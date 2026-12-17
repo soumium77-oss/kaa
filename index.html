@@ -4058,5 +4058,251 @@
   renderAll();
 })();
 </script>
+<!-- ===== 兔老大扩展：喝水 / 久坐轻量圆环（联动胡萝卜币） ===== -->
+<style>
+  #tld-water-wrap {
+    position: fixed;
+    left: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  #tld-water-btn {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 6px 20px rgba(48, 102, 130, 0.18);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s ease, box-shadow 0.2s ease;
+  }
+  #tld-water-btn:active { transform: scale(0.92); }
+  #tld-water-btn.stretch {
+    box-shadow: 0 0 0 3px rgba(242, 145, 75, 0.35), 0 6px 20px rgba(240, 130, 62, 0.24);
+  }
+  #tld-water-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .tld-w-bg {
+    fill: none;
+    stroke: #e3f0f7;
+    stroke-width: 4.5;
+  }
+  .tld-w-fg {
+    fill: none;
+    stroke: #4ba3c7;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+  }
+  #tld-water-btn.done .tld-w-fg { stroke: #f08a46; }
+  #tld-water-btn.stretch .tld-w-fg { stroke: #f2914b; }
+  .tld-w-ico {
+    font-size: 16px;
+    line-height: 1;
+    margin-bottom: 1px;
+    position: relative;
+    z-index: 1;
+  }
+  .tld-w-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: #214559;
+    line-height: 1.05;
+    position: relative;
+    z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  #tld-water-tip {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #cfe3ee;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #2c5b73;
+    box-shadow: 0 4px 14px rgba(48, 102, 130, 0.14);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #tld-water-tip.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  #tld-water-undo {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid #cfe3ee;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #5b7c8f;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.12);
+    -webkit-tap-highlight-color: transparent;
+    display: none;
+  }
+  #tld-water-undo.show { display: inline-flex; align-items: center; justify-content: center; }
+</style>
+
+<script>
+(function () {
+  if (document.getElementById('tld-water-wrap')) return;
+
+  var GOAL = 6;                 // 每日目标杯数（想改成8杯就改这里）
+  var STRETCH_MINS = 50;        // 多少分钟没点就柔和提醒伸懒腰
+  var WATER_KEY = 'tulaoda_water_v1';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+  var CIRC = 2 * Math.PI * 25;
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function loadWater() {
+    try {
+      var raw = localStorage.getItem(WATER_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      if (obj.date !== todayStr()) {
+        return { date: todayStr(), count: 0, lastAt: Date.now(), rewarded: false };
+      }
+      return {
+        date: obj.date,
+        count: Math.max(0, Number(obj.count) || 0),
+        lastAt: Number(obj.lastAt) || Date.now(),
+        rewarded: !!obj.rewarded
+      };
+    } catch (e) {
+      return { date: todayStr(), count: 0, lastAt: Date.now(), rewarded: false };
+    }
+  }
+  function saveWater(w) {
+    try { localStorage.setItem(WATER_KEY, JSON.stringify(w)); } catch (e) {}
+  }
+  function grantCarrotCoins(n) {
+    try {
+      var raw = localStorage.getItem(EXTRAS_KEY);
+      var ex = raw ? JSON.parse(raw) : {};
+      ex.bonusCoins = (Number(ex.bonusCoins) || 0) + n;
+      localStorage.setItem(EXTRAS_KEY, JSON.stringify(ex));
+      var coinPill = document.getElementById('tld-pill-coin');
+      if (coinPill) {
+        var m = coinPill.textContent.match(/\d+/);
+        if (m) coinPill.textContent = '🥕 ' + (Number(m[0]) + n) + '币';
+      }
+    } catch (e) {}
+  }
+
+  var w = loadWater();
+  var wrap = document.createElement('div');
+  wrap.id = 'tld-water-wrap';
+  wrap.innerHTML = [
+    '<button id="tld-water-btn" type="button" aria-label="喝水加一杯">',
+    '  <svg id="tld-water-ring" viewBox="0 0 58 58">',
+    '    <circle class="tld-w-bg" cx="29" cy="29" r="25"></circle>',
+    '    <circle id="tld-w-fg" class="tld-w-fg" cx="29" cy="29" r="25"></circle>',
+    '  </svg>',
+    '  <span id="tld-w-ico" class="tld-w-ico">💧</span>',
+    '  <span id="tld-w-num" class="tld-w-num">0/6</span>',
+    '</button>',
+    '<button id="tld-water-undo" type="button" title="撤回一杯" aria-label="撤回一杯">−</button>',
+    '<div id="tld-water-tip"></div>'
+  ].join('');
+  document.body.appendChild(wrap);
+
+  var btn = document.getElementById('tld-water-btn');
+  var fg = document.getElementById('tld-w-fg');
+  var ico = document.getElementById('tld-w-ico');
+  var num = document.getElementById('tld-w-num');
+  var undoBtn = document.getElementById('tld-water-undo');
+  var tip = document.getElementById('tld-water-tip');
+  fg.setAttribute('stroke-dasharray', String(CIRC));
+
+  var tipTimer = null;
+  function showTip(msg, ms) {
+    tip.textContent = msg;
+    tip.classList.add('show');
+    if (tipTimer) clearTimeout(tipTimer);
+    if (ms) {
+      tipTimer = setTimeout(function () { tip.classList.remove('show'); }, ms);
+    }
+  }
+
+  function render() {
+    if (w.date !== todayStr()) { w = loadWater(); }
+    var ratio = Math.min(1, w.count / GOAL);
+    fg.setAttribute('stroke-dashoffset', String(CIRC * (1 - ratio)));
+    num.textContent = w.count + '/' + GOAL;
+    ico.textContent = w.count >= GOAL ? '🎉' : '💧';
+    btn.classList.toggle('done', w.count >= GOAL);
+    undoBtn.classList.toggle('show', w.count > 0);
+    checkStretch();
+  }
+
+  function checkStretch() {
+    var mins = (Date.now() - w.lastAt) / 60000;
+    var need = mins >= STRETCH_MINS;
+    btn.classList.toggle('stretch', need);
+    if (need && !tip.classList.contains('show')) {
+      showTip('坐有点久啦，喝口水伸个懒腰～', 0);
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    if (w.date !== todayStr()) w = loadWater();
+    w.count += 1;
+    w.lastAt = Date.now();
+    btn.classList.remove('stretch');
+
+    if (w.count >= GOAL && !w.rewarded) {
+      w.rewarded = true;
+      grantCarrotCoins(2);
+      showTip('今日 ' + GOAL + ' 杯达成！+2 🥕币', 2600);
+    } else if (w.count > GOAL) {
+      showTip('又多喝 1 杯，水灵灵～', 1800);
+    } else {
+      showTip('喝水 +1，还差 ' + (GOAL - w.count) + ' 杯', 1600);
+    }
+    saveWater(w);
+    render();
+  });
+
+  undoBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (w.count <= 0) return;
+    w.count -= 1;
+    saveWater(w);
+    showTip('已撤回 1 杯', 1400);
+    render();
+  });
+
+  render();
+  setInterval(checkStretch, 60000);
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
