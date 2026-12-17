@@ -4304,5 +4304,377 @@
   setInterval(checkStretch, 60000);
 })();
 </script>
+<!-- ===== 兔老大扩展：新衣橱素材 + 下班盲盒奖励池 ===== -->
+<style>
+  #tld-box-entry {
+    position: fixed;
+    right: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
+    z-index: 9989;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fff5eb 0%, #ffe6d0 100%);
+    border: 1.5px solid #f4be95;
+    box-shadow: 0 5px 16px rgba(224, 118, 48, 0.22);
+    color: #b85314;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #tld-box-entry:active { transform: scale(0.94); }
+
+  #tld-box-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(24, 52, 68, 0.42);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  #tld-box-modal.open { display: flex; }
+
+  #tld-box-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 82vh;
+    background: linear-gradient(180deg, #fff7ef 0%, #ffffff 30%);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 30px rgba(24, 52, 68, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #214254;
+  }
+  .tld-b-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 8px;
+  }
+  .tld-b-title { font-size: 16px; font-weight: 800; color: #9f450e; }
+  .tld-b-close {
+    width: 30px; height: 30px; border: none; border-radius: 50%;
+    background: #f5eae0; color: #7a5235; font-size: 18px; cursor: pointer;
+  }
+  .tld-b-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 0 14px 10px;
+  }
+  .tld-b-tab {
+    border: 1px solid #f0cfb4; background: #fff9f3; color: #94562a;
+    border-radius: 12px; padding: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .tld-b-tab.active {
+    background: #f0823e; border-color: #f0823e; color: #fff;
+  }
+  .tld-b-body {
+    overflow-y: auto;
+    padding: 4px 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  }
+  .tld-b-pane { display: none; }
+  .tld-b-pane.active { display: block; }
+
+  .tld-b-card {
+    background: #fff; border: 1px solid #f0e1d4; border-radius: 16px;
+    padding: 12px; margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(180, 100, 40, 0.06);
+  }
+  .tld-gacha-box {
+    text-align: center; padding: 14px 10px;
+  }
+  .tld-gacha-result {
+    min-height: 54px; display: flex; align-items: center; justify-content: center;
+    background: #fff7ef; border: 1.5px dashed #f0b98d; border-radius: 14px;
+    padding: 10px 12px; font-size: 14px; font-weight: 700; color: #b24e10;
+    margin: 10px 0 12px;
+  }
+  .tld-gacha-btn {
+    border: none; border-radius: 999px; padding: 10px 24px;
+    background: linear-gradient(135deg, #ff9a52 0%, #ea6d23 100%);
+    color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 5px 14px rgba(234, 109, 35, 0.3);
+  }
+  .tld-gacha-btn:active { transform: scale(0.96); }
+  .tld-gacha-btn:disabled { background: #d6c8bd; box-shadow: none; cursor: default; }
+
+  .tld-pool-row { display: flex; gap: 6px; margin-top: 8px; }
+  .tld-pool-row input {
+    flex: 1; border: 1px solid #e5d2c3; border-radius: 10px;
+    padding: 7px 10px; font-size: 14px; color: #214254;
+  }
+  .tld-pool-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #fff4eb; border: 1px solid #f2cfb3; color: #8c4b1e;
+    border-radius: 999px; padding: 4px 9px; font-size: 12px; margin: 3px 3px 0 0;
+  }
+  .tld-pool-tag button {
+    border: none; background: none; color: #b56c3a; font-size: 13px; padding: 0 2px; cursor: pointer;
+  }
+
+  .tld-ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tld-ex-item {
+    border: 1.5px solid #e6d7cb; border-radius: 14px; padding: 10px;
+    text-align: center; background: #fffdfb;
+  }
+  .tld-ex-item.on { border-color: #f0823e; background: #fff5ec; }
+  .tld-ex-ico { font-size: 26px; line-height: 1.2; }
+  .tld-ex-name { font-size: 13px; font-weight: 800; margin-top: 4px; }
+  .tld-ex-desc { font-size: 11px; color: #7e6858; margin: 2px 0 8px; }
+  .tld-ex-btn {
+    width: 100%; border: none; border-radius: 999px; padding: 6px 8px;
+    font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; background: #f0823e;
+  }
+  .tld-ex-btn.own { background: #3d7d99; }
+  .tld-ex-btn.off { background: #e8ddd4; color: #6e523d; }
+  .tld-ex-stage {
+    text-align: center; padding: 10px; background: #f4f9fc; border-radius: 14px;
+    font-size: 13px; color: #2f5b72; margin-bottom: 10px;
+  }
+  .tld-ex-worn { font-size: 24px; letter-spacing: 6px; margin-top: 4px; min-height: 30px; }
+</style>
+
+<script>
+(function () {
+  if (document.getElementById('tld-box-entry')) return;
+
+  var BOX_KEY = 'tulaoda_box_v1';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+  var DRAW_COST = 5;
+
+  var DEFAULT_POOL = [
+    '🥤 下班买一杯热乎乎的奶茶',
+    '🛌 今晚提前半小时钻被窝',
+    '🎬 毫无负罪感看一集喜欢的剧',
+    '🍰 奖励自己一个小甜点或烤肠',
+    '🎵 戴上耳机慢悠悠散步 15 分钟',
+    '✨ 兔老大特批：今天已经超棒啦！'
+  ];
+
+  var EXTRA_OUTFITS = [
+    { id: 'crown',  ico: '👑', name: '皇冠小发卡',   price: 10, desc: '今天你是实验室内卷王' },
+    { id: 'bow',    ico: '🎀', name: '草莓蝴蝶结',   price: 8,  desc: '甜度超标的软萌发饰' },
+    { id: 'headset',ico: '🎧', name: '降噪耳机',     price: 15, desc: '隔绝噪音专心读文献' },
+    { id: 'sunglass',ico:'🕶️', name: '酷炫墨镜',     price: 12, desc: '下班打卡最飒的仔' },
+    { id: 'luggage',ico: '🧳', name: '返岛小行李箱', price: 20, desc: '提前收拾好去岛上玩' },
+    { id: 'camera', ico: '📷', name: '复古小相机',   price: 16, desc: '记录返岛一路的好风景' }
+  ];
+
+  function loadBox() {
+    try {
+      var raw = localStorage.getItem(BOX_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return {
+        pool: Array.isArray(obj.pool) && obj.pool.length ? obj.pool : DEFAULT_POOL.slice(),
+        history: Array.isArray(obj.history) ? obj.history : [],
+        unlocked: Array.isArray(obj.unlocked) ? obj.unlocked : [],
+        equipped: Array.isArray(obj.equipped) ? obj.equipped : []
+      };
+    } catch (e) {
+      return { pool: DEFAULT_POOL.slice(), history: [], unlocked: [], equipped: [] };
+    }
+  }
+  function saveBox() {
+    try { localStorage.setItem(BOX_KEY, JSON.stringify(box)); } catch (e) {}
+  }
+
+  /* 读写现有胡萝卜币余额 */
+  function readCoinText() {
+    var pill = document.getElementById('tld-pill-coin');
+    if (pill) {
+      var m = pill.textContent.match(/\d+/);
+      if (m) return Number(m[0]);
+    }
+    try {
+      var ex = JSON.parse(localStorage.getItem(EXTRAS_KEY) || '{}');
+      return Math.max(0, (Number(ex.bonusCoins) || 0) - (Number(ex.spentCoins) || 0));
+    } catch (e) { return 0; }
+  }
+  function spendCoins(n) {
+    try {
+      var ex = JSON.parse(localStorage.getItem(EXTRAS_KEY) || '{}');
+      ex.spentCoins = (Number(ex.spentCoins) || 0) + n;
+      localStorage.setItem(EXTRAS_KEY, JSON.stringify(ex));
+      var pill = document.getElementById('tld-pill-coin');
+      if (pill) {
+        var cur = readCoinText();
+        pill.textContent = '🥕 ' + Math.max(0, cur - n) + '币';
+      }
+      var cn = document.getElementById('tld-coin-num');
+      if (cn) cn.textContent = '🥕 ' + Math.max(0, readCoinText()) + ' 币';
+    } catch (e) {}
+  }
+
+  var box = loadBox();
+
+  var entry = document.createElement('button');
+  entry.id = 'tld-box-entry';
+  entry.type = 'button';
+  entry.innerHTML = '🎁 盲盒&新衣';
+  document.body.appendChild(entry);
+
+  var modal = document.createElement('div');
+  modal.id = 'tld-box-modal';
+  modal.innerHTML = [
+    '<div id="tld-box-sheet">',
+    '  <div class="tld-b-head">',
+    '    <div class="tld-b-title">🎁 下班盲盒 & 扩展新衣橱</div>',
+    '    <button id="tld-b-close" class="tld-b-close" type="button">×</button>',
+    '  </div>',
+    '  <div class="tld-b-tabs">',
+    '    <button class="tld-b-tab active" data-btab="gacha" type="button">🎁 下班盲盒</button>',
+    '    <button class="tld-b-tab" data-btab="outfit" type="button">👗 扩展新衣</button>',
+    '  </div>',
+    '  <div class="tld-b-body">',
+    '    <div id="tld-bp-gacha" class="tld-b-pane active">',
+    '      <div class="tld-b-card tld-gacha-box">',
+    '        <div style="font-size:13px;color:#7a5436;font-weight:700;">当前可用：<span id="tld-b-coin">🥕 0 币</span> · 每次 ' + DRAW_COST + ' 币</div>',
+    '        <div id="tld-gacha-result" class="tld-gacha-result">打完下班卡，来摇一个今天的小确幸吧～</div>',
+    '        <button id="tld-gacha-btn" class="tld-gacha-btn" type="button">🎲 摇一次盲盒（-' + DRAW_COST + '币）</button>',
+    '      </div>',
+    '      <div class="tld-b-card">',
+    '        <div style="font-size:13px;font-weight:800;color:#8c4b1e;">自定义奖励池（点 × 可删除）</div>',
+    '        <div id="tld-pool-list" style="margin-top:6px;"></div>',
+    '        <div class="tld-pool-row">',
+    '          <input id="tld-pool-input" type="text" maxlength="24" placeholder="加一个你想奖励自己的小事…" />',
+    '          <button id="tld-pool-add" class="tld-b-tab active" style="padding:6px 12px;" type="button">添加</button>',
+    '        </div>',
+    '      </div>',
+    '      <div class="tld-b-card">',
+    '        <div style="font-size:13px;font-weight:800;color:#8c4b1e;">近期开盒记录</div>',
+    '        <div id="tld-gacha-hist" style="font-size:12px;color:#6c5848;margin-top:6px;line-height:1.6;"></div>',
+    '      </div>',
+    '    </div>',
+    '    <div id="tld-bp-outfit" class="tld-b-pane">',
+    '      <div class="tld-ex-stage">',
+    '        <div>当前佩戴的扩展小道具（与原换装互不影响）</div>',
+    '        <div id="tld-ex-worn" class="tld-ex-worn">兔老大 🐰</div>',
+    '      </div>',
+    '      <div id="tld-ex-grid" class="tld-ex-grid"></div>',
+    '    </div>',
+    '  </div>',
+    '</div>'
+  ].join('');
+  document.body.appendChild(modal);
+
+  function $(id) { return document.getElementById(id); }
+
+  function renderBox() {
+    var bal = readCoinText();
+    $('tld-b-coin').textContent = '🥕 ' + bal + ' 币';
+    $('tld-gacha-btn').disabled = bal < DRAW_COST || box.pool.length === 0;
+
+    var pl = $('tld-pool-list');
+    pl.innerHTML = '';
+    box.pool.forEach(function (txt, idx) {
+      var tag = document.createElement('span');
+      tag.className = 'tld-pool-tag';
+      tag.textContent = txt + ' ';
+      var del = document.createElement('button');
+      del.type = 'button'; del.textContent = '×';
+      del.addEventListener('click', function () {
+        box.pool.splice(idx, 1); saveBox(); renderBox();
+      });
+      tag.appendChild(del);
+      pl.appendChild(tag);
+    });
+
+    var hs = $('tld-gacha-hist');
+    hs.innerHTML = box.history.length
+      ? box.history.slice(0, 8).map(function (h) { return '• ' + h.time + '：' + h.text; }).join('<br>')
+      : '还没有开过盲盒，快来试手气～';
+
+    var wornIcos = EXTRA_OUTFITS.filter(function (it) {
+      return box.equipped.indexOf(it.id) >= 0;
+    }).map(function (it) { return it.ico; }).join(' ');
+    $('tld-ex-worn').textContent = wornIcos ? (wornIcos + ' 🐰') : '🐰（暂未佩戴新道具）';
+
+    var grid = $('tld-ex-grid');
+    grid.innerHTML = '';
+    EXTRA_OUTFITS.forEach(function (it) {
+      var own = box.unlocked.indexOf(it.id) >= 0;
+      var on = box.equipped.indexOf(it.id) >= 0;
+      var card = document.createElement('div');
+      card.className = 'tld-ex-item' + (on ? ' on' : '');
+      card.innerHTML = '<div class="tld-ex-ico">' + it.ico + '</div>'
+        + '<div class="tld-ex-name">' + it.name + '</div>'
+        + '<div class="tld-ex-desc">' + it.desc + '</div>';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      if (own) {
+        btn.className = 'tld-ex-btn ' + (on ? 'off' : 'own');
+        btn.textContent = on ? '佩戴中 · 卸下' : '戴上';
+        btn.addEventListener('click', function () {
+          var i = box.equipped.indexOf(it.id);
+          if (i >= 0) box.equipped.splice(i, 1); else box.equipped.push(it.id);
+          saveBox(); renderBox();
+        });
+      } else {
+        btn.className = 'tld-ex-btn';
+        btn.textContent = bal >= it.price ? ('解锁 ' + it.price + ' 币') : (it.price + '币（差' + (it.price - bal) + '）');
+        btn.disabled = bal < it.price;
+        btn.addEventListener('click', function () {
+          if (readCoinText() < it.price) return;
+          spendCoins(it.price);
+          box.unlocked.push(it.id);
+          box.equipped.push(it.id);
+          saveBox(); renderBox();
+        });
+      }
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  }
+
+  entry.addEventListener('click', function () {
+    modal.classList.add('open');
+    renderBox();
+  });
+  $('tld-b-close').addEventListener('click', function () { modal.classList.remove('open'); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('open'); });
+
+  var btabs = modal.querySelectorAll('.tld-b-tab[data-btab]');
+  for (var i = 0; i < btabs.length; i++) {
+    btabs[i].addEventListener('click', function () {
+      var target = this.getAttribute('data-btab');
+      for (var j = 0; j < btabs.length; j++) btabs[j].classList.toggle('active', btabs[j] === this);
+      $('tld-bp-gacha').classList.toggle('active', target === 'gacha');
+      $('tld-bp-outfit').classList.toggle('active', target === 'outfit');
+    });
+  }
+
+  $('tld-gacha-btn').addEventListener('click', function () {
+    if (readCoinText() < DRAW_COST || !box.pool.length) return;
+    spendCoins(DRAW_COST);
+    var res = $('tld-gacha-result');
+    res.textContent = '🎲 摇晃盲盒中…';
+    setTimeout(function () {
+      var pick = box.pool[Math.floor(Math.random() * box.pool.length)];
+      res.textContent = '🎉 ' + pick;
+      var d = new Date();
+      var ts = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      box.history.unshift({ time: ts, text: pick });
+      saveBox();
+      renderBox();
+    }, 380);
+  });
+
+  $('tld-pool-add').addEventListener('click', function () {
+    var inp = $('tld-pool-input');
+    var v = inp.value.trim();
+    if (!v) return;
+    box.pool.push(v);
+    inp.value = '';
+    saveBox();
+    renderBox();
+  });
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
