@@ -2894,5 +2894,1157 @@
       setTimeout(closeCover, 1800);
     })();
   </script>
+<!-- ===== 兔老大扩展舱：返岛倒计时 / 胡萝卜换装互动 / 实验便签 ===== -->
+<style>
+  #tld-pill {
+    position: fixed;
+    right: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    z-index: 9990;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid #cfe3ee;
+    box-shadow: 0 6px 20px rgba(48, 102, 130, 0.18);
+    color: #214559;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.15s ease;
+  }
+  #tld-pill:active { transform: scale(0.95); }
+  #tld-pill .tld-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f0823e;
+    display: none;
+  }
+  #tld-pill .tld-pill-dot.show { display: inline-block; }
+
+  #tld-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    background: rgba(24, 52, 68, 0.36);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+  }
+  #tld-backdrop.open { opacity: 1; visibility: visible; }
+
+  #tld-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9996;
+    max-width: 540px;
+    margin: 0 auto;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px 24px 0 0;
+    background: linear-gradient(180deg, #dff1f7 0%, #eef7fb 28%, #f8fbfd 100%);
+    box-shadow: 0 -10px 32px rgba(24, 52, 68, 0.18);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    color: #1f3c4e;
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #tld-drawer.open { transform: translateY(0); }
+  #tld-addon-root, #tld-addon-root * { box-sizing: border-box; }
+
+  .tld-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 8px;
+    flex-shrink: 0;
+  }
+  .tld-head-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1b3a4c;
+  }
+  .tld-close {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: #4a6b7d;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tld-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 0 14px 10px;
+    flex-shrink: 0;
+  }
+  .tld-tab {
+    border: 1px solid #cce0eb;
+    background: rgba(255, 255, 255, 0.72);
+    color: #46697d;
+    border-radius: 12px;
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-tab.active {
+    background: #3d7d99;
+    border-color: #3d7d99;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(61, 125, 153, 0.25);
+  }
+
+  .tld-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  }
+  .tld-pane { display: none; }
+  .tld-pane.active { display: block; }
+
+  .tld-card {
+    background: #ffffff;
+    border: 1px solid #e0edf4;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(56, 118, 150, 0.06);
+  }
+
+  /* 倒计时 */
+  .tld-cd-hero { text-align: center; padding: 18px 14px; }
+  .tld-cd-label { font-size: 13px; color: #5c7d8f; font-weight: 600; }
+  .tld-cd-days {
+    margin: 8px 0 4px;
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 900;
+    color: #2c6d89;
+    letter-spacing: -1px;
+  }
+  .tld-cd-days small { font-size: 17px; font-weight: 700; margin-left: 4px; color: #5b7e91; }
+  .tld-cd-clock { font-size: 13px; color: #e27834; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tld-cd-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #e6f1f7;
+    overflow: hidden;
+    margin: 14px 0 8px;
+  }
+  .tld-cd-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6db3cf 0%, #f2914b 100%);
+    transition: width 0.4s ease;
+  }
+  .tld-cd-msg { font-size: 13px; color: #47687b; line-height: 1.5; }
+  .tld-details { margin-top: 10px; font-size: 12.5px; color: #56778a; }
+  .tld-details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .tld-cfg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .tld-cfg-row input {
+    border: 1px solid #cce0eb;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 16px;
+    color: #1f3c4e;
+    background: #f8fbfd;
+    width: 158px;
+  }
+
+  /* 胡萝卜币 & 兔老大 */
+  .tld-coin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tld-coin-num { font-size: 20px; font-weight: 900; color: #df6f26; }
+  .tld-coin-meta { font-size: 11.5px; color: #648294; margin-top: 4px; line-height: 1.45; }
+  .tld-mini-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tld-btn-sm {
+    border: 1px solid #c9dfea;
+    background: #f3f9fc;
+    color: #2f6580;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-btn-sm.orange {
+    background: #fff1e6;
+    border-color: #f4be95;
+    color: #cf621b;
+  }
+  .tld-btn-sm:disabled { opacity: 0.55; cursor: default; }
+
+  .tld-stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef7fb 68%, #e2eff6 100%);
+    border-radius: 16px;
+    padding: 10px 8px 12px;
+    text-align: center;
+    overflow: hidden;
+  }
+  #tld-rabbit-svg {
+    width: 188px;
+    height: 188px;
+    display: block;
+    margin: 0 auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transform-origin: 50% 85%;
+  }
+  #tld-rabbit-svg.tld-bounce { animation: tld-bounce 0.42s ease; }
+  @keyframes tld-bounce {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.07, 0.92); }
+    62% { transform: scale(0.96, 1.05); }
+    100% { transform: scale(1, 1); }
+  }
+  .tld-steam { animation: tld-steam 2.2s ease-in-out infinite; transform-origin: center; }
+  .tld-steam.s2 { animation-delay: 0.7s; }
+  @keyframes tld-steam {
+    0% { transform: translateY(3px); opacity: 0.15; }
+    50% { transform: translateY(-4px); opacity: 0.85; }
+    100% { transform: translateY(-10px); opacity: 0; }
+  }
+  .tld-fx {
+    position: absolute;
+    pointer-events: none;
+    font-size: 20px;
+    animation: tld-float-up 0.95s ease-out forwards;
+  }
+  @keyframes tld-float-up {
+    0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -58px) scale(1.25); opacity: 0; }
+  }
+  .tld-speech {
+    margin: 4px auto 10px;
+    max-width: 94%;
+    background: #ffffff;
+    border: 1px solid #d5e6ef;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #2b4f63;
+    min-height: 38px;
+  }
+  .tld-act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tld-act-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-act-btn.pat { background: #e8f4fa; color: #2a637d; }
+  .tld-act-btn.feed { background: #fff0e3; color: #ce5f18; }
+  .tld-act-btn:active { transform: scale(0.97); }
+  .tld-stat-line { font-size: 11.5px; color: #6c8899; margin-top: 8px; }
+
+  .tld-wardrobe-title { font-size: 13.5px; font-weight: 800; margin: 0 0 10px; color: #22465a; }
+  .tld-wardrobe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tld-item {
+    border: 1.5px solid #dcebf3;
+    border-radius: 14px;
+    padding: 10px;
+    background: #f9fcfe;
+    text-align: center;
+  }
+  .tld-item.equipped { border-color: #f08a46; background: #fff8f2; }
+  .tld-item-ico { font-size: 24px; line-height: 1.2; }
+  .tld-item-name { font-size: 13px; font-weight: 800; color: #214254; margin-top: 4px; }
+  .tld-item-desc { font-size: 11px; color: #6c8796; margin: 2px 0 8px; }
+  .tld-item-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #3d7d99;
+    color: #fff;
+  }
+  .tld-item-btn.buy { background: #f0823e; }
+  .tld-item-btn.off { background: #e3eff5; color: #2f5e75; }
+  .tld-item-btn.lack { background: #dfe9ef; color: #738d9c; }
+
+  /* 实验室便签 */
+  .tld-date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tld-date-nav input[type="date"] {
+    flex: 1;
+    border: 1px solid #cce0eb;
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 16px;
+    color: #1f3c4e;
+    background: #f7fbfd;
+    text-align: center;
+  }
+  .tld-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tld-chip {
+    border: 1px solid #d2e4ee;
+    background: #f4f9fc;
+    color: #3b6377;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-chip.active { background: #ffeadd; border-color: #f29d61; color: #c75b17; font-weight: 700; }
+  #tld-note-text {
+    width: 100%;
+    min-height: 112px;
+    border: 1px solid #cce0eb;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #1f3c4e;
+    background: #fbfdff;
+    resize: vertical;
+    font-family: inherit;
+  }
+  .tld-note-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  #tld-note-status { font-size: 11.5px; color: #678799; }
+  .tld-history-item {
+    border: 1px solid #e1edf3;
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-top: 8px;
+    background: #f9fcfe;
+    cursor: pointer;
+  }
+  .tld-history-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #2b5c73; margin-bottom: 3px; }
+  .tld-history-preview {
+    font-size: 12.5px;
+    color: #4f6d7d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tld-empty { font-size: 12.5px; color: #7893a3; text-align: center; padding: 12px 0; }
+</style>
+
+<script>
+(function () {
+  if (document.getElementById('tld-addon-root')) return;
+
+  var STORE_KEY = 'tulaoda_extras_v1';
+  var ITEMS = [
+    { id: 'scarf',   name: '冬日围巾',   price: 8,  ico: '🧣', desc: '橘白条纹暖绒款' },
+    { id: 'coffee',  name: '热咖啡杯',   price: 12, ico: '☕', desc: '冒着热气的拿铁' },
+    { id: 'labcoat', name: '实验白大褂', price: 18, ico: '🥼', desc: '口袋插着小试管' },
+    { id: 'eyemask', name: '休假日眼罩', price: 25, ico: '😴', desc: '浅蓝云朵午休款' }
+  ];
+  var MOODS = ['✨ 超顺', '😐 正常', '😮‍💨 有点累', '🔥 效率拉满'];
+  var TAGS = ['做实验', '读文献', '数据处理', '写记录', '开组会', '整理台面'];
+
+  var PAT_SOFT = [
+    '嗯～摸摸头，今天打卡也超级稳！',
+    '玳瑁眼镜扶好啦，继续加油哦～',
+    '有本老大盯着，今天一定顺利下班！'
+  ];
+  var PAT_SHY = [
+    '哎、哎呀……别老摸头啦，耳朵要被你摸塌了…',
+    '脸、脸怎么有点热？肯定不是因为开心！',
+    '突然一直摸，本老大都要不好意思监工了…'
+  ];
+  var PAT_TSUN = [
+    '哼！再摸琥珀眼镜都要歪啦！……勉强再让你摸一下下。',
+    '才、才不是喜欢被摸头呢！是在检查你的手劲！',
+    '喂！打卡没搞完就先撸兔，小心扣你胡萝卜分哦（小声：其实挺舒服的…）',
+    '好啦好啦！别欺负兔老大啦，脸都红透了！'
+  ];
+  var FEED_LINES = [
+    '咔嚓咔嚓！这根胡萝卜好脆好甜～',
+    '勉强收下你的投喂啦，下次记得也按时吃饭哦！',
+    '呜哇，喂太多本老大要变圆球啦！……不过再给一根也不是不行。',
+    '嘴里塞满啦，含糊地说一句：谢谢你～'
+  ];
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function localDateStr(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseLocalDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+    if (!m) return null;
+    return new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0);
+  }
+  function shiftDateStr(str, delta) {
+    var d = parseLocalDate(str) || new Date();
+    d.setDate(d.getDate() + delta);
+    return localDateStr(d);
+  }
+  function nowTimeStr() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function defaultState() {
+    return {
+      countdownTitle: '返岛倒计时',
+      targetDate: '2027-01-15',
+      startDate: '2026-12-17',
+      unlocked: [],
+      equipped: [],
+      spentCoins: 0,
+      bonusCoins: 0,
+      lastCheckinCoinDate: '',
+      patCount: 0,
+      feedCount: 0,
+      notes: {}
+    };
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      var obj = JSON.parse(raw);
+      var def = defaultState();
+      return Object.assign(def, obj, {
+        unlocked: Array.isArray(obj.unlocked) ? obj.unlocked : [],
+        equipped: Array.isArray(obj.equipped) ? obj.equipped : [],
+        notes: (obj.notes && typeof obj.notes === 'object') ? obj.notes : {}
+      });
+    } catch (e) { return defaultState(); }
+  }
+  var state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* 只读自动识别已有打卡记录来折算胡萝卜币 */
+  var SKIP_KEYS = {
+    updatedAt: 1, createdAt: 1, savedAt: 1, note: 1, notes: 1,
+    memo: 1, comment: 1, mood: 1, egg: 1, date: 1, id: 1,
+    isWorkday: 1, workday: 1, off: 1, rest: 1, title: 1, label: 1
+  };
+  var TIME_FIELDS = ['time', 'ts', 'timestamp', 'at', 'clock', 'value'];
+  function isTimeLike(v) {
+    if (typeof v === 'string') return /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v.trim());
+    if (typeof v === 'number' && isFinite(v)) {
+      return (v > 1577836800000 && v < 4102444800000) || (v > 1577836800 && v < 4102444800);
+    }
+    return false;
+  }
+  function hasEightHourField(node, depth) {
+    if (!node || typeof node !== 'object' || depth > 2) return false;
+    var keys = Object.keys(node);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], v = node[k];
+      if (typeof v === 'number' && isFinite(v)) {
+        if (/(total|worked|work|duration).*ms/i.test(k) && v >= 28800000) return true;
+        if (/(total|worked|work|duration).*sec/i.test(k) && v >= 28800) return true;
+        if (/(total|worked|work|duration).*min/i.test(k) && v >= 480) return true;
+        if (/(total|worked|work|duration).*h(ou)?r/i.test(k) && v >= 8) return true;
+      }
+      if (v && typeof v === 'object' && !Array.isArray(v) && hasEightHourField(v, depth + 1)) return true;
+    }
+    return false;
+  }
+  function countDayPunches(node, depth) {
+    if (node == null || depth > 4) return 0;
+    if (isTimeLike(node)) return 1;
+    if (typeof node !== 'object') return 0;
+    if (Array.isArray(node)) {
+      var arrSum = 0;
+      for (var i = 0; i < node.length; i++) arrSum += countDayPunches(node[i], depth + 1);
+      return arrSum;
+    }
+    for (var t = 0; t < TIME_FIELDS.length; t++) {
+      var tf = TIME_FIELDS[t];
+      if (Object.prototype.hasOwnProperty.call(node, tf) && isTimeLike(node[tf])) return 1;
+    }
+    var sum = 0;
+    var keys = Object.keys(node);
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      if (SKIP_KEYS[k]) continue;
+      sum += countDayPunches(node[k], depth + 1);
+    }
+    return sum;
+  }
+  function findBestDateMap(obj, depth) {
+    var best = null;
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || depth > 3) return null;
+    var keys = Object.keys(obj);
+    var dateCount = 0;
+    for (var i = 0; i < keys.length; i++) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(keys[i])) dateCount++;
+    }
+    if (dateCount > 0) best = { map: obj, count: dateCount };
+    for (var j = 0; j < keys.length; j++) {
+      var val = obj[keys[j]];
+      if (val && typeof val === 'object' && !Array.isArray(val)) {
+        var sub = findBestDateMap(val, depth + 1);
+        if (sub && (!best || sub.count > best.count)) best = sub;
+      }
+    }
+    return best;
+  }
+  function detectStats() {
+    var bestKey = '';
+    var bestInfo = null;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k === STORE_KEY) continue;
+        var raw = localStorage.getItem(k);
+        if (!raw || (raw[0] !== '{' && raw[0] !== '[')) continue;
+        var parsed = null;
+        try { parsed = JSON.parse(raw); } catch (e) { continue; }
+        var found = findBestDateMap(parsed, 0);
+        if (found && (!bestInfo || found.count > bestInfo.count)) {
+          bestInfo = found;
+          bestKey = k;
+        }
+      }
+    } catch (e) {}
+    if (!bestInfo) return { key: '', days: 0, punches: 0, goals: 0, earnedFromLog: 0 };
+    var days = 0, punches = 0, goals = 0;
+    var dKeys = Object.keys(bestInfo.map);
+    for (var n = 0; n < dKeys.length; n++) {
+      var dk = dKeys[n];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+      var dv = bestInfo.map[dk];
+      var p = Math.min(countDayPunches(dv, 0), 6);
+      if (p > 0) {
+        days++;
+        punches += p;
+        if (p >= 4 || hasEightHourField(dv, 0)) goals++;
+      }
+    }
+    return { key: bestKey, days: days, punches: punches, goals: goals, earnedFromLog: punches + goals * 4 };
+  }
+  var lastStats = detectStats();
+  function getBalance() {
+    return Math.max(0, lastStats.earnedFromLog + (state.bonusCoins || 0) - (state.spentCoins || 0));
+  }
+
+  /* 构建 DOM */
+  var root = document.createElement('div');
+  root.id = 'tld-addon-root';
+  root.innerHTML = [
+    '<button id="tld-pill" type="button" aria-label="打开兔老大扩展舱">',
+    '  <span id="tld-pill-cd">🏝️ --天</span>',
+    '  <span>·</span>',
+    '  <span id="tld-pill-coin">🥕 0币</span>',
+    '  <span id="tld-pill-dot" class="tld-pill-dot"></span>',
+    '</button>',
+    '<div id="tld-backdrop"></div>',
+    '<div id="tld-drawer" role="dialog" aria-label="兔老大扩展舱">',
+    '  <div class="tld-head">',
+    '    <div class="tld-head-title">兔老大百宝箱</div>',
+    '    <button id="tld-close-btn" class="tld-close" type="button" aria-label="关闭">×</button>',
+    '  </div>',
+    '  <div class="tld-tabs">',
+    '    <button class="tld-tab active" type="button" data-tab="cd">🏝️ 返岛</button>',
+    '    <button class="tld-tab" type="button" data-tab="pet">🥕 换装互动</button>',
+    '    <button class="tld-tab" type="button" data-tab="note">📝 实验便签</button>',
+    '  </div>',
+    '  <div class="tld-body">',
+    /* Tab 1: 返岛倒计时 */
+    '    <div id="tld-pane-cd" class="tld-pane active">',
+    '      <div class="tld-card tld-cd-hero">',
+    '        <div id="tld-cd-label" class="tld-cd-label">距 2027-01-15 返岛还有</div>',
+    '        <div id="tld-cd-days" class="tld-cd-days">--<small>天</small></div>',
+    '        <div id="tld-cd-clock" class="tld-cd-clock"></div>',
+    '        <div class="tld-cd-bar"><div id="tld-cd-bar-fill" class="tld-cd-bar-fill" style="width:0%"></div></div>',
+    '        <div id="tld-cd-msg" class="tld-cd-msg"></div>',
+    '        <details class="tld-details">',
+    '          <summary>修改目标日期 / 标题</summary>',
+    '          <div class="tld-cfg-row"><span>标题</span><input id="tld-cfg-title" type="text" maxlength="16" /></div>',
+    '          <div class="tld-cfg-row"><span>目标日期</span><input id="tld-cfg-target" type="date" /></div>',
+    '          <div class="tld-cfg-row"><span>进度起点</span><input id="tld-cfg-start" type="date" /></div>',
+    '        </details>',
+    '      </div>',
+    '    </div>',
+    /* Tab 2: 胡萝卜币 & 换装互动 */
+    '    <div id="tld-pane-pet" class="tld-pane">',
+    '      <div class="tld-card">',
+    '        <div class="tld-coin-bar">',
+    '          <div id="tld-coin-num" class="tld-coin-num">🥕 0 币</div>',
+    '          <div class="tld-mini-btns">',
+    '            <button id="tld-claim-btn" class="tld-btn-sm orange" type="button">今日签到 +2币</button>',
+    '            <button id="tld-refresh-btn" class="tld-btn-sm" type="button">刷新记录</button>',
+    '          </div>',
+    '        </div>',
+    '        <div id="tld-coin-meta" class="tld-coin-meta"></div>',
+    '        <details class="tld-details" style="margin-top:4px;">',
+    '          <summary>算币规则与数据来源</summary>',
+    '          <div id="tld-coin-debug" style="margin-top:4px;line-height:1.5;"></div>',
+    '        </details>',
+    '      </div>',
+    '      <div class="tld-card">',
+    '        <div id="tld-stage" class="tld-stage">',
+    '          <svg id="tld-rabbit-svg" viewBox="0 0 220 220" aria-label="兔老大互动角色">',
+    '            <ellipse cx="78" cy="54" rx="18" ry="38" transform="rotate(-12 78 54)" fill="#fffdf9" stroke="#8a6f59" stroke-width="3.5"/>',
+    '            <ellipse cx="78" cy="56" rx="9" ry="25" transform="rotate(-12 78 56)" fill="#ffd8d8"/>',
+    '            <ellipse cx="142" cy="54" rx="18" ry="38" transform="rotate(12 142 54)" fill="#fffdf9" stroke="#8a6f59" stroke-width="3.5"/>',
+    '            <ellipse cx="142" cy="56" rx="9" ry="25" transform="rotate(12 142 56)" fill="#ffd8d8"/>',
+    '            <ellipse cx="110" cy="186" rx="52" ry="44" fill="#fffdf9" stroke="#8a6f59" stroke-width="3.5"/>',
+    '            <g id="tld-layer-labcoat" style="display:none;">',
+    '              <path d="M63 160 Q110 150 157 160 L165 220 L55 220 Z" fill="#f7fbfe" stroke="#8a6f59" stroke-width="3"/>',
+    '              <path d="M96 160 L110 212 L124 160 Z" fill="#d9edf7"/>',
+    '              <path d="M96 160 L82 178 L100 185 L110 168 Z" fill="#ffffff" stroke="#8ea9b8" stroke-width="2"/>',
+    '              <path d="M124 160 L138 178 L120 185 L110 168 Z" fill="#ffffff" stroke="#8ea9b8" stroke-width="2"/>',
+    '              <circle cx="110" cy="191" r="2.6" fill="#9fb6c4"/>',
+    '              <circle cx="110" cy="205" r="2.6" fill="#9fb6c4"/>',
+    '              <rect x="130" y="182" width="18" height="17" rx="3" fill="#ffffff" stroke="#a6becb" stroke-width="1.8"/>',
+    '              <rect x="134" y="170" width="4.5" height="14" rx="2" fill="#58a6c4"/>',
+    '              <rect x="141" y="172" width="3.5" height="12" rx="1.5" fill="#f0823e"/>',
+    '            </g>',
+    '            <ellipse cx="110" cy="114" rx="60" ry="54" fill="#fffdf9" stroke="#8a6f59" stroke-width="3.5"/>',
+    '            <g id="tld-layer-scarf" style="display:none;">',
+    '              <rect x="74" y="156" width="18" height="38" rx="7" fill="#f0823e" stroke="#8a522a" stroke-width="2.5"/>',
+    '              <rect x="74" y="170" width="18" height="5" fill="#fff4e6"/>',
+    '              <rect x="74" y="181" width="18" height="5" fill="#fff4e6"/>',
+    '              <path d="M62 152 Q110 174 158 152 Q160 164 152 170 Q110 186 68 170 Q60 164 62 152 Z" fill="#f28c4b" stroke="#8a522a" stroke-width="2.5"/>',
+    '              <path d="M78 162 Q82 170 86 173" stroke="#fff4e6" stroke-width="4" stroke-linecap="round"/>',
+    '              <path d="M106 168 L106 177" stroke="#fff4e6" stroke-width="4" stroke-linecap="round"/>',
+    '              <path d="M136 162 Q132 170 128 173" stroke="#fff4e6" stroke-width="4" stroke-linecap="round"/>',
+    '            </g>',
+    '            <ellipse id="tld-blush-l" cx="72" cy="126" rx="11" ry="6.5" fill="#ff9ca3" opacity="0.32"/>',
+    '            <ellipse id="tld-blush-r" cx="148" cy="126" rx="11" ry="6.5" fill="#ff9ca3" opacity="0.32"/>',
+    '            <g id="tld-eyes-normal">',
+    '              <circle cx="88" cy="112" r="5.5" fill="#463125"/>',
+    '              <circle cx="86" cy="110" r="1.9" fill="#ffffff"/>',
+    '              <circle cx="132" cy="112" r="5.5" fill="#463125"/>',
+    '              <circle cx="130" cy="110" r="1.9" fill="#ffffff"/>',
+    '            </g>',
+    '            <g id="tld-eyes-happy" style="display:none;">',
+    '              <path d="M80 114 Q88 104 96 114" fill="none" stroke="#463125" stroke-width="3.5" stroke-linecap="round"/>',
+    '              <path d="M124 114 Q132 104 140 114" fill="none" stroke="#463125" stroke-width="3.5" stroke-linecap="round"/>',
+    '            </g>',
+    '            <g id="tld-eyes-shy" style="display:none;">',
+    '              <path d="M81 107 L93 112 L81 117" fill="none" stroke="#463125" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    '              <path d="M139 107 L127 112 L139 117" fill="none" stroke="#463125" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    '            </g>',
+    '            <g fill="none">',
+    '              <circle cx="88" cy="112" r="19" fill="rgba(255,255,255,0.14)" stroke="#7a4c28" stroke-width="4.2"/>',
+    '              <circle cx="132" cy="112" r="19" fill="rgba(255,255,255,0.14)" stroke="#7a4c28" stroke-width="4.2"/>',
+    '              <path d="M107 111 Q110 107 113 111" stroke="#7a4c28" stroke-width="3.8" stroke-linecap="round"/>',
+    '              <circle cx="74" cy="100" r="2.2" fill="#c78342"/>',
+    '              <circle cx="146" cy="101" r="2.2" fill="#462812"/>',
+    '              <circle cx="101" cy="127" r="2" fill="#c78342"/>',
+    '              <circle cx="119" cy="96" r="2" fill="#462812"/>',
+    '              <path d="M77 104 L85 99" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>',
+    '              <path d="M121 104 L129 99" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>',
+    '            </g>',
+    '            <ellipse cx="110" cy="122" rx="4.2" ry="3" fill="#f29aa2"/>',
+    '            <path id="tld-mouth-normal" d="M101 129 Q105.5 135 110 128 Q114.5 135 119 129" fill="none" stroke="#6c4d3a" stroke-width="2.6" stroke-linecap="round"/>',
+    '            <ellipse id="tld-mouth-open" cx="110" cy="131" rx="4" ry="3.5" fill="#e8878f" style="display:none;"/>',
+    '            <g id="tld-layer-eyemask" style="display:none;">',
+    '              <path d="M62 79 Q110 66 158 79" fill="none" stroke="#6c9db7" stroke-width="5"/>',
+    '              <path d="M72 78 Q82 60 110 66 Q138 60 148 78 Q144 92 126 89 Q110 83 94 89 Q76 92 72 78 Z" fill="#a7d7ee" stroke="#5e93ae" stroke-width="2.6"/>',
+    '              <path d="M84 79 Q92 84 100 79" fill="none" stroke="#4c7a91" stroke-width="2.3" stroke-linecap="round"/>',
+    '              <path d="M120 79 Q128 84 136 79" fill="none" stroke="#4c7a91" stroke-width="2.3" stroke-linecap="round"/>',
+    '            </g>',
+    '            <g id="tld-layer-coffee" style="display:none;">',
+    '              <path class="tld-steam" d="M161 144 Q157 137 161 131" fill="none" stroke="#b9c9d4" stroke-width="2.6" stroke-linecap="round"/>',
+    '              <path class="tld-steam s2" d="M170 144 Q174 137 170 131" fill="none" stroke="#b9c9d4" stroke-width="2.6" stroke-linecap="round"/>',
+    '              <path d="M180 156 Q191 156 191 165 Q191 174 180 174" fill="none" stroke="#8a6f59" stroke-width="3.2"/>',
+    '              <rect x="150" y="149" width="31" height="33" rx="6" fill="#fffaf3" stroke="#8a6f59" stroke-width="2.8"/>',
+    '              <rect x="151.5" y="161" width="28" height="10" fill="#f2914b" opacity="0.88"/>',
+    '              <ellipse cx="149" cy="166" rx="9" ry="7" fill="#fffdf9" stroke="#8a6f59" stroke-width="2.5"/>',
+    '            </g>',
+    '          </svg>',
+    '          <div id="tld-speech" class="tld-speech">扶好玳瑁眼镜～点我摸头或者喂胡萝卜都可以哦！</div>',
+    '          <div class="tld-act-row">',
+    '            <button id="tld-pat-btn" class="tld-act-btn pat" type="button">👋 摸摸头</button>',
+    '            <button id="tld-feed-btn" class="tld-act-btn feed" type="button">🥕 喂胡萝卜（免费）</button>',
+    '          </div>',
+    '          <div id="tld-stat-line" class="tld-stat-line"></div>',
+    '        </div>',
+    '      </div>',
+    '      <div class="tld-card">',
+    '        <div class="tld-wardrobe-title">衣柜小道具（可自由叠穿）</div>',
+    '        <div id="tld-wardrobe" class="tld-wardrobe-grid"></div>',
+    '      </div>',
+    '    </div>',
+    /* Tab 3: 实验室日常记录便签 */
+    '    <div id="tld-pane-note" class="tld-pane">',
+    '      <div class="tld-card">',
+    '        <div class="tld-date-nav">',
+    '          <button id="tld-note-prev" class="tld-btn-sm" type="button">‹</button>',
+    '          <input id="tld-note-date" type="date" />',
+    '          <button id="tld-note-next" class="tld-btn-sm" type="button">›</button>',
+    '          <button id="tld-note-today" class="tld-btn-sm" type="button">今天</button>',
+    '        </div>',
+    '        <div id="tld-mood-chips" class="tld-chips"></div>',
+    '        <div id="tld-tag-chips" class="tld-chips"></div>',
+    '        <textarea id="tld-note-text" placeholder="记录今天在实验室做了什么、结果如何、明天记得做什么…"></textarea>',
+    '        <div class="tld-note-foot">',
+    '          <span id="tld-note-status">自动保存在本机</span>',
+    '          <div class="tld-mini-btns">',
+    '            <button id="tld-note-del" class="tld-btn-sm" type="button">清空当天</button>',
+    '            <button id="tld-note-save" class="tld-btn-sm orange" type="button">保存</button>',
+    '          </div>',
+    '        </div>',
+    '      </div>',
+    '      <div class="tld-card">',
+    '        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">',
+    '          <span style="font-size:13.5px;font-weight:800;color:#22465a;">近期便签记录</span>',
+    '          <div class="tld-mini-btns">',
+    '            <button id="tld-exp-copy" class="tld-btn-sm" type="button">复制全部</button>',
+    '            <button id="tld-exp-txt" class="tld-btn-sm" type="button">导出 .txt</button>',
+    '          </div>',
+    '        </div>',
+    '        <div id="tld-note-history"></div>',
+    '      </div>',
+    '    </div>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+  document.body.appendChild(root);
+
+  function $(id) { return document.getElementById(id); }
+  var drawer = $('tld-drawer'), backdrop = $('tld-backdrop');
+
+  function openDrawer() {
+    backdrop.classList.add('open');
+    drawer.classList.add('open');
+    lastStats = detectStats();
+    renderAll();
+  }
+  function closeDrawer() {
+    backdrop.classList.remove('open');
+    drawer.classList.remove('open');
+  }
+  $('tld-pill').addEventListener('click', openDrawer);
+  $('tld-close-btn').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  /* Tab 切换 */
+  var tabs = root.querySelectorAll('.tld-tab');
+  for (var t = 0; t < tabs.length; t++) {
+    tabs[t].addEventListener('click', function () {
+      var target = this.getAttribute('data-tab');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i] === this);
+      var panes = root.querySelectorAll('.tld-pane');
+      for (var j = 0; j < panes.length; j++) panes[j].classList.toggle('active', panes[j].id === 'tld-pane-' + target);
+    });
+  }
+
+  /* ===== 模块 1：返岛倒计时 ===== */
+  function renderCountdown() {
+    var now = new Date();
+    var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    var targetMid = parseLocalDate(state.targetDate) || new Date(2027, 0, 15, 0, 0, 0, 0);
+    var startMid = parseLocalDate(state.startDate) || new Date(2026, 11, 17, 0, 0, 0, 0);
+    var diffDays = Math.round((targetMid.getTime() - todayMid.getTime()) / 86400000);
+    var title = state.countdownTitle || '返岛倒计时';
+
+    $('tld-cfg-title').value = title;
+    $('tld-cfg-target').value = state.targetDate;
+    $('tld-cfg-start').value = state.startDate;
+
+    var shortName = title.replace(/倒计时$/, '') || '返岛';
+    if (diffDays > 0) {
+      $('tld-pill-cd').textContent = '🏝️ ' + shortName + ' ' + diffDays + '天';
+      $('tld-cd-label').textContent = '距 ' + state.targetDate + ' ' + shortName + '还有';
+      $('tld-cd-days').innerHTML = diffDays + '<small>天</small>';
+      var msLeft = targetMid.getTime() - now.getTime();
+      var d = Math.floor(msLeft / 86400000);
+      var h = Math.floor((msLeft % 86400000) / 3600000);
+      var m = Math.floor((msLeft % 3600000) / 60000);
+      var s = Math.floor((msLeft % 60000) / 1000);
+      $('tld-cd-clock').textContent = '精准倒计时：' + d + '天 ' + pad2(h) + '时 ' + pad2(m) + '分 ' + pad2(s) + '秒';
+      if (diffDays <= 3) $('tld-cd-msg').textContent = '最后冲刺啦！证件、充电器、小东西都检查好没？';
+      else if (diffDays <= 7) $('tld-cd-msg').textContent = '只剩最后一周啦，慢慢把行李理起来，心情先起飞～';
+      else if (diffDays <= 15) $('tld-cd-msg').textContent = '半个月不到咯，稳稳打卡，时间咻一下就到啦！';
+      else $('tld-cd-msg').textContent = '一天天划过去，兔老大陪你一起等出发～';
+    } else if (diffDays === 0) {
+      $('tld-pill-cd').textContent = '🎉 今天' + shortName;
+      $('tld-cd-label').textContent = state.targetDate + ' · 终于等到今天！';
+      $('tld-cd-days').innerHTML = '0<small>天</small>';
+      $('tld-cd-clock').textContent = '出发快乐，一路平安顺遂！';
+      $('tld-cd-msg').textContent = '兔老大挥着小手送你出发啦～';
+    } else {
+      var past = Math.abs(diffDays);
+      $('tld-pill-cd').textContent = '🏝️ 已' + shortName + ' ' + past + '天';
+      $('tld-cd-label').textContent = '距 ' + state.targetDate + ' 已过去';
+      $('tld-cd-days').innerHTML = past + '<small>天</small>';
+      $('tld-cd-clock').textContent = '希望你每天都开开心心～';
+      $('tld-cd-msg').textContent = '可以在下面改一个新目标日期继续倒计时哦。';
+    }
+
+    var totalSpan = targetMid.getTime() - startMid.getTime();
+    var pct = totalSpan > 0 ? ((now.getTime() - startMid.getTime()) / totalSpan) * 100 : (diffDays <= 0 ? 100 : 0);
+    pct = Math.max(0, Math.min(100, pct));
+    $('tld-cd-bar-fill').style.width = pct.toFixed(1) + '%';
+  }
+  $('tld-cfg-title').addEventListener('change', function () {
+    state.countdownTitle = this.value.trim() || '返岛倒计时';
+    saveState(); renderCountdown();
+  });
+  $('tld-cfg-target').addEventListener('change', function () {
+    if (this.value) { state.targetDate = this.value; saveState(); renderCountdown(); }
+  });
+  $('tld-cfg-start').addEventListener('change', function () {
+    if (this.value) { state.startDate = this.value; saveState(); renderCountdown(); }
+  });
+  setInterval(renderCountdown, 1000);
+
+  /* ===== 模块 2：胡萝卜攒币 & 兔老大换装互动 ===== */
+  function spawnFx(emoji) {
+    var stage = $('tld-stage');
+    var el = document.createElement('div');
+    el.className = 'tld-fx';
+    el.textContent = emoji;
+    el.style.left = (35 + Math.random() * 30) + '%';
+    el.style.top = (36 + Math.random() * 14) + '%';
+    stage.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+  }
+  var exprTimer = null, patStreak = 0, streakTimer = null;
+  function setExpr(mode, blushOpacity, ms) {
+    $('tld-eyes-normal').style.display = mode === 'normal' ? '' : 'none';
+    $('tld-eyes-happy').style.display  = mode === 'happy'  ? '' : 'none';
+    $('tld-eyes-shy').style.display    = mode === 'shy'    ? '' : 'none';
+    $('tld-mouth-normal').style.display = mode === 'shy' ? 'none' : '';
+    $('tld-mouth-open').style.display   = mode === 'shy' ? '' : 'none';
+    $('tld-blush-l').setAttribute('opacity', String(blushOpacity));
+    $('tld-blush-r').setAttribute('opacity', String(blushOpacity));
+    if (exprTimer) clearTimeout(exprTimer);
+    if (ms) {
+      exprTimer = setTimeout(function () { setExpr('normal', 0.32, 0); }, ms);
+    }
+  }
+  function bounceRabbit() {
+    var svg = $('tld-rabbit-svg');
+    svg.classList.remove('tld-bounce');
+    void svg.offsetWidth;
+    svg.classList.add('tld-bounce');
+  }
+  function doPat() {
+    patStreak++;
+    state.patCount = (state.patCount || 0) + 1;
+    saveState();
+    if (streakTimer) clearTimeout(streakTimer);
+    streakTimer = setTimeout(function () { patStreak = 0; }, 12000);
+
+    var line;
+    if (patStreak <= 2) {
+      line = PAT_SOFT[(state.patCount - 1) % PAT_SOFT.length];
+      setExpr('happy', 0.58, 1700);
+      spawnFx('✨');
+    } else if (patStreak <= 4) {
+      line = PAT_SHY[(patStreak - 3) % PAT_SHY.length];
+      setExpr('shy', 0.88, 2100);
+      spawnFx('💗');
+    } else {
+      line = PAT_TSUN[(patStreak - 5) % PAT_TSUN.length];
+      setExpr('shy', 0.98, 2500);
+      spawnFx('💢');
+    }
+    bounceRabbit();
+    $('tld-speech').textContent = line;
+    $('tld-stat-line').textContent = '累计摸头 ' + state.patCount + ' 次 · 投喂胡萝卜 ' + (state.feedCount || 0) + ' 根';
+  }
+  function doFeed() {
+    state.feedCount = (state.feedCount || 0) + 1;
+    saveState();
+    var line = FEED_LINES[(state.feedCount - 1) % FEED_LINES.length];
+    setExpr('happy', 0.72, 1800);
+    bounceRabbit();
+    spawnFx('🥕');
+    $('tld-speech').textContent = line;
+    $('tld-stat-line').textContent = '累计摸头 ' + (state.patCount || 0) + ' 次 · 投喂胡萝卜 ' + state.feedCount + ' 根';
+  }
+  $('tld-pat-btn').addEventListener('click', doPat);
+  $('tld-rabbit-svg').addEventListener('click', doPat);
+  $('tld-feed-btn').addEventListener('click', doFeed);
+
+  $('tld-claim-btn').addEventListener('click', function () {
+    var today = localDateStr(new Date());
+    if (state.lastCheckinCoinDate === today) return;
+    state.lastCheckinCoinDate = today;
+    state.bonusCoins = (state.bonusCoins || 0) + 2;
+    saveState();
+    spawnFx('🥕');
+    $('tld-speech').textContent = '今日签到成功，+2 胡萝卜币到账啦！';
+    renderPet();
+  });
+  $('tld-refresh-btn').addEventListener('click', function () {
+    lastStats = detectStats();
+    renderPet();
+    $('tld-speech').textContent = lastStats.punches > 0
+      ? '重新算好啦，已识别到 ' + lastStats.days + ' 天打卡！'
+      : '暂时没识别到已有打卡，先点「今日签到」领币吧～';
+  });
+
+  function renderPet() {
+    var bal = getBalance();
+    var today = localDateStr(new Date());
+    var claimed = state.lastCheckinCoinDate === today;
+    $('tld-pill-coin').textContent = '🥕 ' + bal + '币';
+    $('tld-pill-dot').classList.toggle('show', !claimed);
+    $('tld-coin-num').textContent = '🥕 ' + bal + ' 币';
+    $('tld-claim-btn').disabled = claimed;
+    $('tld-claim-btn').textContent = claimed ? '今日已签' : '今日签到 +2币';
+    $('tld-coin-meta').textContent = '识别到 ' + lastStats.days + ' 天 / ' + lastStats.punches + ' 次打卡 / ' + lastStats.goals + ' 天达标 · 签到累计 +' + (state.bonusCoins || 0) + ' · 已花 ' + (state.spentCoins || 0);
+    $('tld-coin-debug').textContent = '规则：每次有效打卡 +1 币，单日满 4 次或工时 ≥ 8h 额外 +4 币（只读计算，绝不改原记录）。' + (lastStats.key ? ' 当前读取存储键：' + lastStats.key : ' 暂未检测到打卡记录键。');
+    $('tld-stat-line').textContent = '累计摸头 ' + (state.patCount || 0) + ' 次 · 投喂胡萝卜 ' + (state.feedCount || 0) + ' 根';
+
+    /* 同步 SVG 穿戴层 */
+    for (var i = 0; i < ITEMS.length; i++) {
+      var id = ITEMS[i].id;
+      var el = $('tld-layer-' + id);
+      if (el) el.style.display = state.equipped.indexOf(id) >= 0 ? '' : 'none';
+    }
+
+    /* 渲染衣柜卡片 */
+    var wrap = $('tld-wardrobe');
+    wrap.innerHTML = '';
+    ITEMS.forEach(function (it) {
+      var owned = state.unlocked.indexOf(it.id) >= 0;
+      var on = state.equipped.indexOf(it.id) >= 0;
+      var card = document.createElement('div');
+      card.className = 'tld-item' + (on ? ' equipped' : '');
+
+      var ico = document.createElement('div'); ico.className = 'tld-item-ico'; ico.textContent = it.ico;
+      var nm = document.createElement('div'); nm.className = 'tld-item-name'; nm.textContent = it.name;
+      var ds = document.createElement('div'); ds.className = 'tld-item-desc'; ds.textContent = it.desc;
+      var btn = document.createElement('button'); btn.type = 'button';
+
+      if (owned) {
+        btn.className = 'tld-item-btn' + (on ? ' off' : '');
+        btn.textContent = on ? '穿戴中 · 卸下' : '穿上';
+        btn.addEventListener('click', function () {
+          var idx = state.equipped.indexOf(it.id);
+          if (idx >= 0) {
+            state.equipped.splice(idx, 1);
+            $('tld-speech').textContent = '脱下' + it.name + '啦，清爽～';
+          } else {
+            state.equipped.push(it.id);
+            setExpr('happy', 0.7, 1600);
+            bounceRabbit();
+            spawnFx('✨');
+            $('tld-speech').textContent = '换上' + it.name + '咯，本老大今天是不是超好看！';
+          }
+          saveState();
+          renderPet();
+        });
+      } else if (bal >= it.price) {
+        btn.className = 'tld-item-btn buy';
+        btn.textContent = '解锁 ' + it.price + ' 币';
+        btn.addEventListener('click', function () {
+          if (getBalance() < it.price) return;
+          state.spentCoins = (state.spentCoins || 0) + it.price;
+          state.unlocked.push(it.id);
+          if (state.equipped.indexOf(it.id) < 0) state.equipped.push(it.id);
+          saveState();
+          setExpr('happy', 0.85, 2200);
+          bounceRabbit();
+          spawnFx('🎉');
+          $('tld-speech').textContent = '解锁并穿上「' + it.name + '」啦！谢谢老板～';
+          renderPet();
+        });
+      } else {
+        btn.className = 'tld-item-btn lack';
+        btn.textContent = it.price + '币（差' + (it.price - bal) + '）';
+        btn.addEventListener('click', function () {
+          $('tld-speech').textContent = '解锁「' + it.name + '」还差 ' + (it.price - bal) + ' 币，打卡或签到很快就能攒够！';
+        });
+      }
+
+      card.appendChild(ico); card.appendChild(nm); card.appendChild(ds); card.appendChild(btn);
+      wrap.appendChild(card);
+    });
+  }
+
+  /* ===== 模块 3：实验室日常记录便签 ===== */
+  var currentNoteDate = localDateStr(new Date());
+  var saveTimer = null;
+
+  function loadNoteFor(dStr) {
+    currentNoteDate = dStr;
+    $('tld-note-date').value = dStr;
+    var entry = state.notes[dStr] || { text: '', mood: '' };
+    $('tld-note-text').value = entry.text || '';
+    $('tld-note-status').textContent = entry.updatedAt ? ('已保存于 ' + entry.updatedAt) : '自动保存在本机';
+    var mChips = $('tld-mood-chips').querySelectorAll('.tld-chip');
+    for (var i = 0; i < mChips.length; i++) {
+      mChips[i].classList.toggle('active', mChips[i].getAttribute('data-mood') === (entry.mood || ''));
+    }
+  }
+  function saveCurrentNote(showMsg) {
+    var text = $('tld-note-text').value;
+    var existing = state.notes[currentNoteDate] || { text: '', mood: '' };
+    if (!text.trim() && !existing.mood) {
+      delete state.notes[currentNoteDate];
+      saveState();
+      $('tld-note-status').textContent = showMsg ? '已清空当天便签' : '自动保存在本机';
+    } else {
+      var ts = nowTimeStr();
+      state.notes[currentNoteDate] = { text: text, mood: existing.mood || '', updatedAt: ts };
+      saveState();
+      $('tld-note-status').textContent = '已保存 ' + ts;
+    }
+    renderNoteHistory();
+  }
+  function renderNoteChips() {
+    var mWrap = $('tld-mood-chips');
+    mWrap.innerHTML = '';
+    MOODS.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tld-chip'; b.textContent = m;
+      b.setAttribute('data-mood', m);
+      b.addEventListener('click', function () {
+        var entry = state.notes[currentNoteDate] || { text: $('tld-note-text').value, mood: '' };
+        entry.mood = entry.mood === m ? '' : m;
+        entry.text = $('tld-note-text').value;
+        entry.updatedAt = nowTimeStr();
+        state.notes[currentNoteDate] = entry;
+        saveState();
+        loadNoteFor(currentNoteDate);
+        renderNoteHistory();
+      });
+      mWrap.appendChild(b);
+    });
+    var tWrap = $('tld-tag-chips');
+    tWrap.innerHTML = '';
+    TAGS.forEach(function (tg) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tld-chip'; b.textContent = '+ ' + tg;
+      b.addEventListener('click', function () {
+        var ta = $('tld-note-text');
+        var sep = (ta.value && !/\s$/.test(ta.value)) ? '；' : '';
+        ta.value += sep + tg + '：';
+        ta.focus();
+        saveCurrentNote(true);
+      });
+      tWrap.appendChild(b);
+    });
+  }
+  function renderNoteHistory() {
+    var wrap = $('tld-note-history');
+    wrap.innerHTML = '';
+    var keys = Object.keys(state.notes).sort().reverse();
+    if (!keys.length) {
+      var empty = document.createElement('div');
+      empty.className = 'tld-empty';
+      empty.textContent = '还没有记录，写下今天的第一句吧～';
+      wrap.appendChild(empty);
+      return;
+    }
+    keys.slice(0, 20).forEach(function (dk) {
+      var entry = state.notes[dk];
+      if (!entry) return;
+      var item = document.createElement('div');
+      item.className = 'tld-history-item';
+      var top = document.createElement('div'); top.className = 'tld-history-top';
+      var dSpan = document.createElement('span'); dSpan.textContent = dk;
+      var mSpan = document.createElement('span'); mSpan.textContent = entry.mood || '';
+      top.appendChild(dSpan); top.appendChild(mSpan);
+      var prev = document.createElement('div'); prev.className = 'tld-history-preview';
+      prev.textContent = (entry.text || '').replace(/\s+/g, ' ').trim() || '（仅记录了心情）';
+      item.appendChild(top); item.appendChild(prev);
+      item.addEventListener('click', function () { loadNoteFor(dk); });
+      wrap.appendChild(item);
+    });
+  }
+  function buildNotesText() {
+    var keys = Object.keys(state.notes).sort().reverse();
+    if (!keys.length) return '';
+    return keys.map(function (dk) {
+      var e = state.notes[dk];
+      return '【' + dk + (e.mood ? ' · ' + e.mood : '') + '】\n' + (e.text || '').trim();
+    }).join('\n\n--------------------\n\n');
+  }
+
+  $('tld-note-prev').addEventListener('click', function () { loadNoteFor(shiftDateStr(currentNoteDate, -1)); });
+  $('tld-note-next').addEventListener('click', function () { loadNoteFor(shiftDateStr(currentNoteDate, 1)); });
+  $('tld-note-today').addEventListener('click', function () { loadNoteFor(localDateStr(new Date())); });
+  $('tld-note-date').addEventListener('change', function () { if (this.value) loadNoteFor(this.value); });
+  $('tld-note-text').addEventListener('input', function () {
+    $('tld-note-status').textContent = '正在输入…';
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveCurrentNote(false); }, 450);
+  });
+  $('tld-note-save').addEventListener('click', function () { saveCurrentNote(true); });
+  $('tld-note-del').addEventListener('click', function () {
+    if (!state.notes[currentNoteDate]) { $('tld-note-text').value = ''; return; }
+    if (confirm('确定清空 ' + currentNoteDate + ' 的便签吗？')) {
+      delete state.notes[currentNoteDate];
+      saveState();
+      loadNoteFor(currentNoteDate);
+      renderNoteHistory();
+    }
+  });
+  $('tld-exp-copy').addEventListener('click', function () {
+    var txt = buildNotesText();
+    if (!txt) { $('tld-note-status').textContent = '还没有可复制的便签'; return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        $('tld-note-status').textContent = '已复制全部便签！';
+      }).catch(function () { $('tld-note-status').textContent = '复制失败，可点导出 .txt'; });
+    } else {
+      $('tld-note-status').textContent = '请直接点右侧导出 .txt';
+    }
+  });
+  $('tld-exp-txt').addEventListener('click', function () {
+    var txt = buildNotesText();
+    if (!txt) { $('tld-note-status').textContent = '还没有可导出的便签'; return; }
+    var blob = new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '实验室日常便签.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+  });
+
+  function renderAll() {
+    renderCountdown();
+    renderPet();
+    renderNoteHistory();
+  }
+  renderNoteChips();
+  loadNoteFor(currentNoteDate);
+  renderAll();
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
