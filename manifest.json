@@ -1,0 +1,9 @@
+{
+  "name": "每日打卡助手 · 兔老大监工版",
+  "short_name": "兔老大打卡",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eef7fb",
+  "theme_color": "#dff1f7",
+  "description": "零外部依赖、支持离线使用的双板块打卡助手"
+}
