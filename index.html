@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="兔老大打卡" />
+  <meta name="theme-color" content="#dff1f7" />
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23dff1f7'/%3E%3Ccircle cx='50' cy='52' r='34' fill='%239ec9d8'/%3E%3Cellipse cx='50' cy='56' rx='24' ry='20' fill='%23ffffff'/%3E%3Ccircle cx='39' cy='55' r='10' fill='none' stroke='%236b3e26' stroke-width='4'/%3E%3Ccircle cx='61' cy='55' r='10' fill='none' stroke='%236b3e26' stroke-width='4'/%3E%3C/svg%3E" />
+ href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+  <title>每日打卡助手 · 兔老大监工版</title>
+  <style>
+    /* ============================================================
+       全局主题变量（兔老大治愈系：浅雾蓝 + 奶油白 + 玳瑁棕 + 胡萝卜橘）
+       ============================================================ */
+    :root {
+      --bg: #eef7fb;
+      --bg-grad: linear-gradient(180deg, #dff1f7 0%, #eef7fb 36%, #f8fbfd 100%);
+      --card: #ffffff;
+      --soft: #f2f7fa;
+      --line: #d7e6ee;
+      --text: #223442;
+      --muted: #5d707f;
+      --blue: #4f95b0;
+      --blue-d: #2f7895;
+      --blue-l: #e7f4f9;
+      --carrot: #ee8c46;
+      --carrot-d: #c4641f;
+      --carrot-l: #fff1e6;
+      --brown: #6b3e26;
+      --col: #5b6bc0;
+      --col-l: #eef0fb;
+      --ok: #3d9970;
+      --ok-l: #e7f6ee;
+      --warn: #c47d15;
+      --warn-l: #fff6df;
+      --bad: #d64c4c;
+      --bad-l: #fdecec;
+      --radius: 18px;
+      --shadow: 0 4px 16px rgba(47, 120, 149, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+
+    /* 关键防 iOS 自动放大：所有输入控件统一 16px */
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    button:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    button svg, button span, button strong {
+      pointer-events: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 全局错误提示条 */
+    .err-banner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 1500;
+      background: var(--bad-l);
+      color: var(--bad);
+      border-bottom: 1px solid #f4c2c2;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .err-banner.show { display: flex; }
+
+    /* 页面容器 */
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 4px 14px 24px;
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .plaid-top {
+      height: 6px;
+      margin: -15px -15px 12px;
+      border-radius: 17px 17px 0 0;
+      background: repeating-linear-gradient(90deg, #f3c862 0 12px, #fffdf7 12px 22px);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 引导条与备份提醒条 */
+    .notice-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .notice-strip.ios {
+      background: linear-gradient(135deg, #e7f4f9, #fff7e6);
+      border: 1px solid #bcdbe8;
+      color: #265c73;
+    }
+    .notice-strip.backup {
+      background: var(--warn-l);
+      border: 1px solid #f0d08a;
+      color: var(--warn);
+    }
+    .notice-strip.friday {
+      background: linear-gradient(135deg, #fff5db, #e7f4f9);
+      border: 1px solid #f1ce78;
+      color: #7c4d14;
+    }
+    .strip-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-d);
+      flex-shrink: 0;
+    }
+    .strip-close {
+      min-height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* 顶部栏 */
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .avatar-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--blue-l);
+      border: 2px solid #b4dae8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 149, 176, 0.24);
+    }
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1c3140;
+      letter-spacing: 0.2px;
+    }
+
+    /* 徽章 Pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-blue { background: var(--blue-l); color: var(--blue-d); }
+    .pill-carrot { background: var(--carrot-l); color: var(--carrot-d); }
+    .pill-col { background: var(--col-l); color: var(--col); }
+    .pill-ok { background: var(--ok-l); color: var(--ok); }
+    .pill-warn { background: var(--warn-l); color: var(--warn); }
+    .pill-bad { background: var(--bad-l); color: var(--bad); }
+    .pill-muted { background: var(--soft); color: var(--muted); }
+
+    /* 快捷日期切换栏 */
+    .date-switcher {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft);
+      border-radius: 13px;
+      padding: 6px;
+    }
+    .ds-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ds-btn.active-today {
+      background: var(--blue-l);
+      border-color: #b4dae8;
+      color: var(--blue-d);
+    }
+    .ds-center {
+      text-align: center;
+      min-width: 0;
+    }
+    .ds-date {
+      font-weight: 800;
+      font-size: 14px;
+      color: #1c3140;
+    }
+    .ds-type-btn {
+      min-height: 26px;
+      margin-top: 2px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* 兔老大监工气泡 */
+    .bubble-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #ebf6fa 100%);
+      border: 1px solid #cce3ec;
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      text-align: left;
+    }
+    .bubble-text {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: #284657;
+    }
+
+    /* 治愈互动三连按钮 */
+    .fun-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-fun {
+      min-height: 46px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(47, 120, 149, 0.05);
+    }
+    .btn-fun.orange { background: var(--carrot-l); border-color: #f6cba4; color: var(--carrot-d); }
+    .btn-fun.yellow { background: #fff8e2; border-color: #f2d57c; color: #8c5a09; }
+    .btn-fun.blue { background: var(--blue-l); border-color: #b7dce9; color: var(--blue-d); }
+
+    /* 通用按钮 */
+    .btn {
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-full { width: 100%; }
+    .btn-sm { min-height: 44px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-col { background: var(--col); color: #fff; }
+    .btn-carrot { background: var(--carrot); color: #fff; }
+    .btn-soft { background: var(--soft); border: 1px solid var(--line); color: var(--text); }
+    .btn-outline-blue { background: #fff; border: 1.5px solid var(--blue); color: var(--blue-d); }
+    .btn-outline-col { background: #fff; border: 1.5px solid var(--col); color: var(--col); }
+    .btn-bad { background: var(--bad-l); border: 1px solid #f0baba; color: var(--bad); }
+
+    /* 实验室主统计区与胡萝卜进度条 */
+    .hero-box {
+      background: var(--blue-l);
+      border: 1px solid #c3e0ec;
+      border-radius: 15px;
+      padding: 13px;
+      margin: 10px 0 11px;
+    }
+    .hero-box.done {
+      background: var(--carrot-l);
+      border-color: #f5c9a0;
+    }
+    .hero-time {
+      font-size: 31px;
+      font-weight: 800;
+      color: var(--blue-d);
+      line-height: 1.1;
+    }
+    .hero-box.done .hero-time { color: var(--carrot-d); }
+
+    .prog-wrap {
+      position: relative;
+      padding: 14px 0 9px;
+    }
+    .prog-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #98c7dc, #4f95b0, #ee8c46);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .prog-carrot {
+      position: absolute;
+      top: 50%;
+      left: 4%;
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--carrot);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      pointer-events: none;
+      transition: left 0.3s ease;
+      box-shadow: 0 2px 6px rgba(238, 140, 70, 0.28);
+    }
+
+    /* 打卡槽位 */
+    .slot-item {
+      border: 1.5px solid var(--line);
+      background: #fafcfe;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-top: 9px;
+    }
+    .slot-item.done { background: #fff; border-color: #b7dceb; }
+    .slot-item.next { background: #f2f9fc; border-color: var(--blue); }
+    .slot-item.col-open { background: var(--col-l); border-color: var(--col); }
+    .slot-item.col-done { background: var(--ok-l); border-color: #9ddcb9; }
+    .slot-item.col-miss { background: var(--bad-l); border-color: #f0baba; }
+    .slot-item.col-wait { background: #f8fafc; border-style: dashed; opacity: 0.9; }
+
+    .slot-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #1c3140;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .slot-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1.5px solid #b8dceb;
+      color: var(--blue-d);
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .time-chip.col {
+      border-color: #c5caee;
+      color: var(--col);
+    }
+
+    .stamp {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--carrot-d);
+      background: var(--carrot-l);
+      border: 1px dashed var(--carrot);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .note-box {
+      width: 100%;
+      min-height: 82px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--soft);
+      margin-top: 8px;
+      resize: vertical;
+      outline: none;
+      font-size: 16px;
+    }
+    .note-box:focus {
+      background: #fff;
+      border-color: var(--blue);
+    }
+
+    .wait-banner {
+      background: var(--col-l);
+      border: 1px solid #c9cff0;
+      color: #3c4796;
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+
+    /* 标签页切换与底部导航 */
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(var(--safe-bottom) + 8px);
+    }
+    .nav-btn {
+      min-height: 50px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .nav-btn.active {
+      color: var(--blue-d);
+      background: var(--blue-l);
+    }
+
+    /* 统计与纯 CSS 柱状图 */
+    .stats3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: #1c3140; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .bar-chart {
+      position: relative;
+      height: 152px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 18px 4px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bar-line8 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(24px + 72px);
+      border-top: 1.5px dashed var(--carrot);
+      pointer-events: none;
+    }
+    .bar-line8 span {
+      position: absolute;
+      right: 0;
+      top: -16px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--carrot-d);
+    }
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      position: relative;
+    }
+    .bar-val { font-size: 9.5px; color: var(--muted); height: 12px; }
+    .bar-rect {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--blue);
+      min-height: 2px;
+    }
+    .bar-rect.ok { background: var(--carrot); }
+    .bar-rect.zero { background: var(--line); }
+    .bar-lbl {
+      font-size: 9.5px;
+      color: var(--muted);
+      position: absolute;
+      bottom: -20px;
+      white-space: nowrap;
+    }
+
+    /* 月历 */
+    .cal-wd {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day {
+      min-height: 50px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .cal-day.empty { border-color: transparent; background: transparent; pointer-events: none; }
+    .cal-day.off { background: #f3f5f8; color: var(--muted); }
+    .cal-day.today { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+    .cal-day.sel { border-color: var(--carrot); background: #fff9f2; }
+    .cal-tag { font-size: 8.5px; color: var(--col); font-weight: 800; }
+    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot-b { background: var(--blue); }
+    .dot-c { background: var(--carrot); }
+    .dot-col { background: var(--col); }
+
+    /* 彩蛋图鉴 */
+    .egg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .egg-card {
+      border: 1.5px dashed var(--line);
+      background: var(--soft);
+      border-radius: 15px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+    .egg-card.on {
+      border: 1.5px solid var(--carrot);
+      background: #fffaf3;
+      box-shadow: 0 4px 12px rgba(238, 140, 70, 0.14);
+    }
+    .egg-ic { font-size: 26px; margin-bottom: 4px; }
+    .egg-n { font-weight: 800; font-size: 13px; color: #1c3140; }
+    .egg-d { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* 设置页 */
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .set-row:last-child { border-bottom: 0; }
+    .set-t { font-weight: 700; font-size: 13.5px; }
+    .set-s { font-size: 11.5px; color: var(--muted); }
+
+    .switch {
+      width: 48px;
+      height: 28px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .guide-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin: 8px 0 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #2f4352;
+    }
+    .guide-box strong { color: #1c3140; }
+
+    /* 隐藏原生文件选择但保留可点击标签 */
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Toast 提示 */
+    .toast-box {
+      position: fixed;
+      top: calc(var(--safe-top) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 420px;
+      z-index: 1600;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #fff;
+      border: 1.5px solid #b8dceb;
+      border-radius: 14px;
+      padding: 9px 11px;
+      box-shadow: 0 10px 26px rgba(28, 49, 64, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      pointer-events: auto;
+    }
+
+    /* 弹窗与底部抽屉 */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 37, 49, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop.sheet-mode {
+      align-items: flex-end;
+      padding: 0;
+      z-index: 1200;
+    }
+    #drawerBackdrop { z-index: 1000; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      max-height: 86vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(15, 31, 44, 0.25);
+    }
+    .sheet-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px calc(var(--safe-bottom) + 18px);
+      box-shadow: 0 -10px 36px rgba(15, 31, 44, 0.2);
+    }
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: #d5e1e8;
+      margin: 0 auto 12px;
+    }
+
+    /* 自定义底部弹窗时间调整器 */
+    .tp-preview {
+      text-align: center;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--blue-d);
+      background: var(--blue-l);
+      border: 1.5px solid #bfe0ee;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin: 10px 0;
+    }
+    .tp-selects {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .tp-sel {
+      width: 100%;
+      min-height: 50px;
+      border: 1.5px solid #c2d7e2;
+      border-radius: 13px;
+      background: #fff;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      color: #1c3140;
+    }
+    .tp-direct {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid #c2d7e2;
+      border-radius: 12px;
+      padding: 8px 12px;
+      background: var(--soft);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .tp-direct:focus { background: #fff; border-color: var(--blue); }
+    .tp-step-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tp-step-btn {
+      min-height: 44px;
+      border-radius: 11px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 800;
+      color: #223442;
+    }
+    .tp-step-btn:active {
+      background: var(--blue-l);
+      border-color: var(--blue);
+    }
+    .tp-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .tp-pill {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid #c7dce6;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue-d);
+    }
+    .tp-pill.smart { background: var(--carrot-l); border-color: var(--carrot); color: var(--carrot-d); }
+    .tp-pill.now { background: var(--ok-l); border-color: #9ddcb9; color: var(--ok); }
+    .tp-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .tp-msg.err { display: block; background: var(--bad-l); border: 1px solid #f0baba; color: var(--bad); }
+    .tp-msg.warn { display: block; background: var(--warn-l); border: 1px solid #f2cf84; color: var(--warn); }
+    .tp-footer {
+      display: grid;
+      grid-template-columns: auto 1fr 1.4fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* 30秒呼吸引导与撒花 */
+    .breath-ball {
+      width: 118px;
+      height: 118px;
+      margin: 16px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #b9deec 62%, #4f95b0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--blue-d);
+      transition: transform 3.5s ease-in-out;
+    }
+    .breath-ball.in { transform: scale(1.26); }
+    .breath-ball.out { transform: scale(0.9); }
+
+    .confetti-box {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1550;
+      overflow: hidden;
+    }
+    .conf {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      animation: fall 2.3s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+    @keyframes boing {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.16, 0.86); }
+      65% { transform: scale(0.94, 1.08); }
+    }
+    .anim-boing { animation: boing 0.42s ease; }
+
+    /* 三下拉日期选择器 */
+    .ymd-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .ymd-sel {
+      min-height: 44px;
+      border: 1.5px solid #c2d7e2;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px 6px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="errBanner" class="err-banner">
+    <span id="errText">发生轻量异常</span>
+    <button class="btn btn-soft btn-sm" data-action="dismiss-err" type="button">知道了</button>
+  </div>
+  <div id="toastBox" class="toast-box"></div>
+  <div id="confettiBox" class="confetti-box"></div>
+
+  <div class="app">
+    <!-- 主屏幕安装引导条（非 standalone 时显示） -->
+    <div id="iosInstallBanner" class="notice-strip ios" style="display:none;">
+      <span style="flex:1;">📲 添加到 iPhone 主屏幕，断网也能像 App 一样打卡</span>
+      <button class="strip-btn" data-action="open-ios-guide" type="button">怎么装</button>
+      <button class="strip-close" data-action="dismiss-ios-banner" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <!-- 超过 7 天未备份温柔提醒 -->
+    <div id="backupWarnBanner" class="notice-strip backup" style="display:none;">
+      <span id="backupWarnText" style="flex:1;">已多日未备份，存一份到 iPhone 文件更安心</span>
+      <button class="strip-btn" data-action="export-json" type="button">立即备份</button>
+    </div>
+
+    <!-- 周五限定横幅 -->
+    <div id="fridayBar" class="notice-strip friday" style="display:none;">
+      <span>🎉 周五快乐 · 马上周末啦！兔老大陪你稳稳冲线～</span>
+    </div>
+
+    <!-- 顶部栏与快捷日期切换 -->
+    <div class="card">
+      <div class="plaid-top"></div>
+      <div class="header-main">
+        <button id="topAvatar" class="avatar-btn" data-action="poke-bunny" type="button" aria-label="戳戳兔老大"></button>
+        <div style="flex:1; min-width:0;">
+          <div class="row-wrap">
+            <span class="app-title">每日打卡助手</span>
+            <span class="pill pill-carrot" id="eggBadge">彩蛋 0/8</span>
+          </div>
+          <div class="row-wrap" style="margin-top:2px;">
+            <span class="sub tabular" data-live-clock>--:--:--</span>
+            <span class="pill pill-ok" id="standaloneBadge" style="display:none;">独立模式</span>
+          </div>
+        </div>
+      </div>
+      <div class="date-switcher">
+        <button class="ds-btn" data-action="prev-day" type="button">昨天</button>
+        <div class="ds-center">
+          <div class="ds-date tabular" id="curDateText">----/--/--</div>
+          <button class="ds-type-btn pill-blue" id="curDayTypeBtn" data-action="toggle-day-type" type="button">工作日</button>
+        </div>
+        <button class="ds-btn active-today" data-action="go-today" type="button">今天</button>
+        <button class="ds-btn" data-action="pick-view-date" type="button">选日期</button>
+      </div>
+    </div>
+
+    <!-- 标签页 1：打卡 -->
+    <div id="page-punch" class="tab-page active">
+      <button class="bubble-card" data-action="poke-bunny" type="button">
+        <div id="sideBunny" style="width:52px; height:52px; flex-shrink:0;"></div>
+        <div class="bubble-text" id="bunnyMsg">扶好玳瑁眼镜，今天也要稳稳打卡哦～点任意卡片都能调整时间！</div>
+      </button>
+
+      <div class="fun-row">
+        <button class="btn-fun orange" data-action="open-fortune" type="button"><span>🥕 好运签</span></button>
+        <button class="btn-fun yellow" data-action="give-praise" type="button"><span>✨ 求夸夸</span></button>
+        <button class="btn-fun blue" data-action="open-breath" type="button"><span>🫧 呼吸30秒</span></button>
+      </div>
+
+      <!-- 第一板块：实验室打卡 -->
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-size:16px; font-weight:800;">实验室打卡</div>
+            <div class="sub">工作日 4 次 · 排除午休 · 每日目标 8 小时</div>
+          </div>
+          <span class="pill pill-blue" id="labCountBadge">0/4</span>
+        </div>
+
+        <div class="hero-box" id="labHeroBox">
+          <div class="row-wrap">
+            <div>
+              <div class="sub">累计工时</div>
+              <div class="hero-time tabular" data-live-worked>00:00:00</div>
+            </div>
+            <div style="text-align:right; font-size:12px;">
+              <div>目标 <strong>08:00:00</strong></div>
+              <div class="tabular" data-live-remain>还差 08:00:00</div>
+            </div>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-track"><div class="prog-fill" data-live-fill></div></div>
+            <div class="prog-carrot" data-live-carrot>🥕</div>
+          </div>
+          <div class="row-wrap tabular" style="font-size:12px; color:#3d5666;">
+            <span data-live-lunch>午休：--</span>
+            <span data-live-eta>预计下班：--</span>
+          </div>
+        </div>
+
+        <button class="btn btn-blue btn-full" id="labQuickBtn" data-action="lab-quick-punch" type="button">现在打卡</button>
+        <div id="labSlotsWrap"></div>
+
+        <div style="margin-top:12px;">
+          <div class="row">
+            <span style="font-size:12.5px; font-weight:700;">今日备注（暗号：累了/抱抱/开心/发论文等）</span>
+            <button class="btn btn-carrot btn-sm" data-action="save-note" type="button">保存备注</button>
+          </div>
+          <textarea id="noteInput" class="note-box" placeholder="记录今天的小进展，或悄悄跟兔老大说句话…"></textarea>
+        </div>
+      </div>
+
+      <!-- 第二板块：学院打卡 -->
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-size:16px; font-weight:800;">学院打卡</div>
+            <div class="sub">工作日 2 次 · 08:30–10:00 · 18:00–22:00</div>
+          </div>
+          <span class="pill pill-col" id="colStatusBadge">尚未开始</span>
+        </div>
+
+        <div class="wait-banner" id="colWaitBanner" style="display:none;">
+          <div style="font-weight:800;" id="colWaitTitle">学院打卡将于 2026-12-21 开始</div>
+          <div class="tabular" data-live-col-countdown>距开始还有 -- 天 -- 小时 -- 分</div>
+        </div>
+
+        <div id="colSlotsWrap"></div>
+      </div>
+    </div>
+
+    <!-- 标签页 2：月历 -->
+    <div id="page-history" class="tab-page">
+      <div class="stats3">
+        <div class="stat-card"><div class="stat-val tabular" id="stLabPass">0天</div><div class="stat-lbl">本月达标</div></div>
+        <div class="stat-card"><div class="stat-val tabular" id="stLabAvg">0.0h</div><div class="stat-lbl">平均工时</div></div>
+        <div class="stat-card"><div class="stat-val tabular" id="stColRate">未开始</div><div class="stat-lbl">学院完成率</div></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800; margin-bottom:2px;">近 10 个工作日工时</div>
+        <div class="sub">蓝色未满 8h，胡萝卜橘已满 8h 达标</div>
+        <div class="bar-chart" id="barChartWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn btn-soft btn-sm" data-action="cal-prev" type="button">‹ 上月</button>
+          <strong class="tabular" id="calMonthTitle">2026年12月</strong>
+          <button class="btn btn-soft btn-sm" data-action="cal-next" type="button">下月 ›</button>
+        </div>
+        <div class="cal-wd"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+        <div class="cal-grid" id="calGridWrap"></div>
+        <div class="sub" style="margin-top:8px;">点击任意日期可打开详情抽屉：切换工作日/休息日、补卡或调整时间。</div>
+      </div>
+    </div>
+
+    <!-- 标签页 3：彩蛋 -->
+    <div id="page-eggs" class="tab-page">
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-size:16px; font-weight:800;">兔老大彩蛋图鉴</div>
+            <div class="sub" id="eggProgText">已收集 0/8 枚治愈徽章</div>
+          </div>
+          <button class="btn btn-carrot btn-sm" data-action="test-confetti" type="button">🎉 撒花</button>
+        </div>
+      </div>
+      <div class="egg-grid" id="eggGridWrap"></div>
+    </div>
+
+    <!-- 标签页 4：设置 -->
+    <div id="page-settings" class="tab-page">
+      <!-- iPhone 离线指南与工具箱（顶部显眼卡片） -->
+      <div class="card" style="border-color:#b4dae8; background:linear-gradient(180deg, #f3fafd 0%, #ffffff 60%);">
+        <div class="row">
+          <div>
+            <div style="font-size:16px; font-weight:800; color:var(--blue-d);">📱 iPhone 离线指南与工具箱</div>
+            <div class="sub" id="iosModeDesc">检测当前运行模式中…</div>
+          </div>
+          <span class="pill pill-blue" id="iosModePill">浏览器模式</span>
+        </div>
+
+        <div class="guide-box">
+          <strong>方案 A（最推荐 · 断网秒开）：</strong>点击下方下载 <code>index.html</code> 配套的 <strong>sw.js</strong> 与 <strong>manifest.json</strong>，和本文件放进同一文件夹拖到免费 HTTPS 托管（如 Netlify Drop / GitHub Pages / Cloudflare Pages），用 <strong>Safari</strong> 打开后点「分享 → 添加到主屏幕」，联网打开一次完成缓存后即可彻底断网使用！<br />
+          <strong>方案 B（不上传网络）：</strong>请<strong>不要</strong>直接在苹果「文件」App 或聊天预览里点开，建议使用支持本地运行 HTML 的 iOS 应用或电脑浏览器打开。
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-blue btn-sm" data-action="dl-sw" type="button">下载 sw.js</button>
+          <button class="btn btn-outline-blue btn-sm" data-action="dl-manifest" type="button">下载 manifest</button>
+        </div>
+        <button class="btn btn-carrot btn-full" style="margin-top:8px;" data-action="dl-ics" type="button">📅 导出 iPhone 日历提醒 (.ics)</button>
+        <div class="sub" style="margin-top:6px;">导入 iPhone「日历」App 后，<strong>断网锁屏也能准时推送通知</strong>，包含实验室早卡、午休结束与学院开始日（<span id="icsColDateLabel">2026-12-21</span>）起的早晚提醒。</div>
+      </div>
+
+      <!-- 学院开始日期 -->
+      <div class="card">
+        <div style="font-size:16px; font-weight:800; margin-bottom:4px;">学院打卡开始日期</div>
+        <div class="sub">默认 2026-12-21（下周一），此日期前禁用打卡并自动静默学院提醒</div>
+        <div class="ymd-row">
+          <select class="ymd-sel tabular" id="colStartY" data-col-ymd="y" aria-label="年份"></select>
+          <select class="ymd-sel tabular" id="colStartM" data-col-ymd="m" aria-label="月份"></select>
+          <select class="ymd-sel tabular" id="colStartD" data-col-ymd="d" aria-label="日期"></select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:8px; margin-top:8px;">
+          <button class="btn btn-soft btn-sm" data-action="col-start-shift" data-delta="-1" type="button">-1 天</button>
+          <button class="btn btn-soft btn-sm" data-action="col-start-shift" data-delta="1" type="button">+1 天</button>
+          <button class="btn btn-outline-col btn-sm" data-action="col-start-reset" type="button">重置 2026-12-21</button>
+        </div>
+      </div>
+
+      <!-- 提醒规则（使用自定义底部弹窗调时） -->
+      <div class="card">
+        <div style="font-size:16px; font-weight:800; margin-bottom:4px;">提醒规则与提示音</div>
+        <div class="set-row">
+          <div>
+            <div class="set-t">柔和合成提示音</div>
+            <div class="set-s">纯本地 Web Audio，无需外链</div>
+          </div>
+          <input type="checkbox" class="switch" id="setSound" data-setting-toggle="sound" />
+        </div>
+        <div id="remindRowsWrap"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+          <button class="btn btn-blue btn-sm" data-action="test-sound" type="button">🔊 测试/解锁提示音</button>
+          <button class="btn btn-soft btn-sm" data-action="req-notif" type="button">检测系统通知</button>
+        </div>
+        <div class="sub" style="margin-top:6px;">iOS 普通网页/后台会被系统挂起，建议使用上方「导出 iPhone 日历提醒 (.ics)」作为后台必达提醒。</div>
+      </div>
+
+      <!-- 数据导出与备份 -->
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;">
+          <span style="font-size:16px; font-weight:800;">数据导出与备份</span>
+          <span class="sub" id="lastBackupLabel">尚未备份</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-soft btn-sm" data-action="export-csv" type="button">导出 CSV</button>
+          <button class="btn btn-soft btn-sm" data-action="export-json" type="button">导出 JSON 备份</button>
+          <button class="btn btn-soft btn-sm" data-action="copy-json" type="button">复制备份文本</button>
+          <button class="btn btn-soft btn-sm" data-action="open-restore" type="button">恢复备份</button>
+        </div>
+        <button class="btn btn-bad btn-full btn-sm" style="margin-top:10px;" data-action="ask-clear" type="button">清空全部本地数据</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部固定导航（4个大号标签栏） -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-action="switch-tab" data-tab="punch" type="button"><span>⏰</span><span>打卡</span></button>
+    <button class="nav-btn" data-action="switch-tab" data-tab="history" type="button"><span>📅</span><span>月历</span></button>
+    <button class="nav-btn" data-action="switch-tab" data-tab="eggs" type="button"><span>🎁</span><span>彩蛋</span></button>
+    <button class="nav-btn" data-action="switch-tab" data-tab="settings" type="button"><span>⚙️</span><span>设置</span></button>
+  </nav>
+
+  <!-- 历史日期详情抽屉 -->
+  <div class="backdrop sheet-mode" id="drawerBackdrop" data-action="close-drawer-bg">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <strong style="font-size:16px;" id="drawerTitle">日期详情</strong>
+          <div class="sub" id="drawerSub">--</div>
+        </div>
+        <button class="btn btn-soft btn-sm" data-action="close-drawer" type="button">关闭</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <!-- 自定义底部弹窗时间调整器 (Bottom Sheet Time Picker) -->
+  <div class="backdrop sheet-mode" id="tpBackdrop" data-action="close-tp-bg">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="row">
+        <strong style="font-size:15.5px;" id="tpTitle">调整时间</strong>
+        <button class="btn btn-soft btn-sm" data-action="close-tp" type="button">关闭</button>
+      </div>
+
+      <div class="tp-preview tabular" id="tpPreview">08 : 45</div>
+
+      <div class="tp-selects">
+        <select class="tp-sel tabular" id="tpHourSel" aria-label="小时"></select>
+        <strong style="font-size:22px; color:var(--blue-d);">:</strong>
+        <select class="tp-sel tabular" id="tpMinSel" aria-label="分钟"></select>
+      </div>
+
+      <input type="text" inputmode="numeric" class="tp-direct tabular" id="tpDirectInput" placeholder="可直接输入如 0845、8:5、1830" />
+
+      <div class="tp-step-row">
+        <button class="tp-step-btn" data-action="tp-step" data-delta="-30" type="button">-30分</button>
+        <button class="tp-step-btn" data-action="tp-step" data-delta="-15" type="button">-15分</button>
+        <button class="tp-step-btn" data-action="tp-step" data-delta="-5" type="button">-5分</button>
+      </div>
+      <div class="tp-step-row">
+        <button class="tp-step-btn" data-action="tp-step" data-delta="5" type="button">+5分</button>
+        <button class="tp-step-btn" data-action="tp-step" data-delta="15" type="button">+15分</button>
+        <button class="tp-step-btn" data-action="tp-step" data-delta="30" type="button">+30分</button>
+      </div>
+
+      <div class="tp-presets" id="tpPresets"></div>
+      <div class="tp-msg" id="tpMsg"></div>
+
+      <div class="tp-footer">
+        <button class="btn btn-bad" id="tpClearBtn" data-action="tp-clear" type="button">清除此卡</button>
+        <button class="btn btn-soft" data-action="close-tp" type="button">取消</button>
+        <button class="btn btn-blue" id="tpSaveBtn" data-action="tp-save" type="button">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用信息 / 指南 / 备份恢复弹窗 -->
+  <div class="backdrop" id="infoBackdrop" data-action="close-info-bg">
+    <div class="modal-box">
+      <div class="row" style="margin-bottom:8px;">
+        <strong id="infoTitle" style="font-size:16px;">提示</strong>
+        <button class="btn btn-soft btn-sm" data-action="close-info" type="button">关闭</button>
+      </div>
+      <div id="infoBunny" style="text-align:center; margin:4px 0 8px;"></div>
+      <div id="infoText" style="text-align:center; font-size:14px; font-weight:700; line-height:1.6;"></div>
+      <div id="infoExtra" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 30秒呼吸引导弹窗 -->
+  <div class="backdrop" id="breathBackdrop" data-action="close-breath-bg">
+    <div class="modal-box" style="text-align:center;">
+      <strong style="font-size:16px;">🫧 跟着兔老大呼吸 30 秒</strong>
+      <div class="breath-ball" id="breathBall">准备</div>
+      <div class="sub" id="breathText">把肩膀放松下来，点击开始</div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-soft" style="flex:1;" data-action="close-breath" type="button">关闭</button>
+        <button class="btn btn-blue" style="flex:1;" data-action="start-breath" type="button">开始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷选择浏览日期弹窗 -->
+  <div class="backdrop sheet-mode" id="datePickBackdrop" data-action="close-dp-bg">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <strong style="font-size:16px;">切换打卡日期</strong>
+        <button class="btn btn-soft btn-sm" data-action="close-dp" type="button">关闭</button>
+      </div>
+      <div class="ymd-row">
+        <select class="ymd-sel tabular" id="dpY"></select>
+        <select class="ymd-sel tabular" id="dpM"></select>
+        <select class="ymd-sel tabular" id="dpD"></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+        <button class="btn btn-soft" data-action="dp-today" type="button">回到今天</button>
+        <button class="btn btn-blue" data-action="dp-confirm" type="button">查看此日期</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏的 JSON 文件上传 input（用于恢复备份） -->
+  <input type="file" id="jsonFileInput" class="file-input-hidden" accept=".json,application/json" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. 全局防崩溃与安全存储 (localStorage 不可用时降级到内存)
+         ============================================================ */
+      window.addEventListener('error', function (ev) {
+        var b = document.getElementById('errBanner');
+        var t = document.getElementById('errText');
+        if (b && t) {
+          t.textContent = '小提示：发生轻量异常（' + String((ev && ev.message) || '未知') + '），可继续使用或刷新。';
+          b.classList.add('show');
+        }
+      });
+
+      var storageAvailable = false;
+      var memStore = {};
+      try {
+        var testKey = '__tulanda_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+
+      var safeStorage = {
+        get: function (k) {
+          if (storageAvailable) {
+            try { return window.localStorage.getItem(k); } catch (e) {}
+          }
+          return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+        },
+        set: function (k, v) {
+          if (storageAvailable) {
+            try { window.localStorage.setItem(k, String(v)); return; } catch (e) {}
+          }
+          memStore[k] = String(v);
+        },
+        remove: function (k) {
+          if (storageAvailable) {
+            try { window.localStorage.removeItem(k); return; } catch (e) {}
+          }
+          delete memStore[k];
+        }
+      };
+
+      /* ============================================================
+         2. 兔老大高清内联 SVG（6 种表情）
+         ============================================================ */
+      function renderTuLaoDaSVG(mood, size) {
+        var s = size || 56;
+        var m = mood || 'watch';
+        var eyes = '';
+        var mouth = '<path d="M45 64 Q50 70 56 63 Q54 71 49 71 Q46 70 45 64 Z" fill="#8b322e"/>';
+        var extra = '';
+        if (m === 'happy') {
+          eyes = '<path d="M31 53 Q37 46 43 53" fill="none" stroke="#4e2e18" stroke-width="3" stroke-linecap="round"/><path d="M57 53 Q63 46 69 53" fill="none" stroke="#4e2e18" stroke-width="3" stroke-linecap="round"/>';
+          extra = '<circle cx="15" cy="22" r="3" fill="#f3c862"/><circle cx="85" cy="21" r="2.8" fill="#ee8c46"/>';
+        } else if (m === 'cheer') {
+          eyes = '<circle cx="37" cy="52" r="4.5" fill="#4e2e18"/><circle cx="38.5" cy="50.5" r="1.5" fill="#f3c862"/><circle cx="63" cy="52" r="4.5" fill="#4e2e18"/><circle cx="64.5" cy="50.5" r="1.5" fill="#f3c862"/>';
+          extra = '<g transform="translate(76,10)"><line x1="6" y1="26" x2="8" y2="4" stroke="#6b3e26" stroke-width="2.2"/><polygon points="8,4 21,9 7,16" fill="#ee8c46"/></g>'
+            + '<circle cx="14" cy="20" r="2.5" fill="#f3c862"/><circle cx="20" cy="14" r="1.8" fill="#ee8c46"/>';
+        } else if (m === 'lunch') {
+          eyes = '<path d="M31 54 Q37 59 43 54" fill="none" stroke="#4e2e18" stroke-width="2.8" stroke-linecap="round"/><path d="M57 54 Q63 59 69 54" fill="none" stroke="#4e2e18" stroke-width="2.8" stroke-linecap="round"/>';
+          extra = '<path d="M74 68 Q83 78 92 68 Z" fill="#fff" stroke="#4f95b0" stroke-width="1.8"/><rect x="76" y="64" width="14" height="4" rx="2" fill="#f3c862"/>';
+        } else if (m === 'remind') {
+          eyes = '<circle cx="37" cy="52" r="4.5" fill="#4e2e18"/><circle cx="63" cy="52" r="4.5" fill="#4e2e18"/>';
+          extra = '<circle cx="85" cy="18" r="8" fill="#ee8c46"/><rect x="83.8" y="13" width="2.4" height="6" rx="1" fill="#fff"/><circle cx="85" cy="22" r="1.3" fill="#fff"/>';
+        } else if (m === 'sleep') {
+          eyes = '<path d="M32 54 L42 54" stroke="#4e2e18" stroke-width="2.8" stroke-linecap="round"/><path d="M58 54 L68 54" stroke="#4e2e18" stroke-width="2.8" stroke-linecap="round"/>';
+          mouth = '<circle cx="50" cy="66" r="2.2" fill="#8b322e"/>';
+          extra = '<text x="76" y="24" font-size="11" font-weight="800" fill="#4f95b0">Z</text><text x="85" y="16" font-size="8" font-weight="800" fill="#9ec9d8">z</text>';
+        } else {
+          eyes = '<ellipse cx="37" cy="52" rx="6" ry="4.2" fill="#fff" stroke="#4e2e18" stroke-width="1.2"/><ellipse cx="40.5" cy="52" rx="3" ry="3.4" fill="#2c1d11"/><ellipse cx="63" cy="52" rx="6" ry="4.2" fill="#fff" stroke="#4e2e18" stroke-width="1.2"/><ellipse cx="66.5" cy="52" rx="3" ry="3.4" fill="#2c1d11"/>';
+        }
+        return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'
+          + '<rect x="46" y="4" width="8" height="8" rx="3" fill="#f2f7fa" stroke="#9ec9d8" stroke-width="1"/>'
+          + '<ellipse cx="27" cy="18" rx="9" ry="13" transform="rotate(-16 27 18)" fill="#9ec9d8" stroke="#6aa5ba" stroke-width="1.4"/>'
+          + '<ellipse cx="73" cy="18" rx="9" ry="13" transform="rotate(16 73 18)" fill="#b7dce8" stroke="#6aa5ba" stroke-width="1.4"/>'
+          + '<path d="M27 77 Q50 96 73 77 L77 93 Q50 99 23 93 Z" fill="#f3c862" stroke="#d9aa38" stroke-width="1.2"/>'
+          + '<path d="M36 80 L40 94 M48 80 L52 94 M60 80 L64 94" stroke="#fffdf9" stroke-width="3" opacity="0.72"/>'
+          + '<rect x="43" y="81" width="14" height="10" rx="3" fill="#fffdf7" stroke="#d9aa38" stroke-width="1"/>'
+          + '<polygon points="18,75 24,73 22,90" fill="#ee8c46"/>'
+          + '<path d="M13 46 C13 19 30 11 50 11 C70 11 87 19 87 46 C87 69 72 80 50 80 C28 80 13 69 13 46 Z" fill="#9ec9d8" stroke="#6aa5ba" stroke-width="1.4"/>'
+          + '<path d="M36 22 L41 25 L36 28" fill="none" stroke="#221e1b" stroke-width="2" stroke-linecap="round"/>'
+          + '<path d="M64 22 L59 25 L64 28" fill="none" stroke="#221e1b" stroke-width="2" stroke-linecap="round"/>'
+          + '<path d="M44 29 Q47 34 50 29 Q53 34 56 29" fill="none" stroke="#221e1b" stroke-width="2.1" stroke-linecap="round"/>'
+          + '<circle cx="30" cy="31" r="6" fill="#f0b34c" stroke="#c88d29" stroke-width="1" stroke-dasharray="2,1.5"/>'
+          + '<circle cx="70" cy="31" r="6" fill="#f0b34c" stroke="#c88d29" stroke-width="1" stroke-dasharray="2,1.5"/>'
+          + '<path d="M23 51 C23 37 35 35 50 35 C65 35 77 37 77 51 C77 67 65 74 50 74 C35 74 23 67 23 51 Z" fill="#fff"/>'
+          + eyes
+          + '<path d="M47 58 L53 58 L50 61.5 Z" fill="#eba0ae"/>'
+          + mouth
+          + '<circle cx="36.5" cy="52.5" r="13.5" fill="rgba(183,220,232,0.16)" stroke="#6b3e26" stroke-width="3.6"/>'
+          + '<circle cx="63.5" cy="52.5" r="13.5" fill="rgba(183,220,232,0.16)" stroke="#6b3e26" stroke-width="3.6"/>'
+          + '<path d="M28 45 Q32 42 36 44" fill="none" stroke="#fff" stroke-width="1.4" opacity="0.7" stroke-linecap="round"/>'
+          + '<line x1="48" y1="51" x2="52" y2="51" stroke="#6b3e26" stroke-width="3.2" stroke-linecap="round"/>'
+          + extra + '</svg>';
+      }
+
+      /* 动态绘制 180x180 兔老大桌面图标并注入 apple-touch-icon 与 manifest */
+      function initDynamicAppIcons() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 180;
+          c.height = 180;
+          var ctx = c.getContext('2d');
+          if (!ctx) return;
+          // 浅雾蓝圆角背景
+          ctx.fillStyle = '#dff1f7';
+          ctx.fillRect(0, 0, 180, 180);
+          // 兔耳朵
+          ctx.fillStyle = '#9ec9d8';
+          ctx.beginPath(); ctx.ellipse(54, 42, 16, 22, -0.25, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(126, 42, 16, 22, 0.25, 0, Math.PI * 2); ctx.fill();
+          // 头套
+          ctx.fillStyle = '#9ec9d8';
+          ctx.beginPath(); ctx.arc(90, 92, 62, 0, Math.PI * 2); ctx.fill();
+          // 额头弯弯笑眼与 w 嘴
+          ctx.strokeStyle = '#221e1b'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(68, 46); ctx.lineTo(76, 51); ctx.lineTo(68, 56); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(112, 46); ctx.lineTo(104, 51); ctx.lineTo(112, 56); ctx.stroke();
+          ctx.beginPath(); ctx.arc(84, 56, 6, 0, Math.PI); ctx.arc(96, 56, 6, 0, Math.PI); ctx.stroke();
+          // 橘黄腮红
+          ctx.fillStyle = '#f0b34c';
+          ctx.beginPath(); ctx.arc(58, 58, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(122, 58, 10, 0, Math.PI * 2); ctx.fill();
+          // 白绒脸
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(90, 100, 44, 34, 0, 0, Math.PI * 2); ctx.fill();
+          // 眼睛
+          ctx.fillStyle = '#4e2e18';
+          ctx.beginPath(); ctx.arc(69, 98, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(111, 98, 6.5, 0, Math.PI * 2); ctx.fill();
+          // 玳瑁圆框眼镜
+          ctx.strokeStyle = '#6b3e26'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(68, 99, 23, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(112, 99, 23, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(91, 98); ctx.lineTo(89, 98); ctx.stroke();
+          // 小鼻头与微笑
+          ctx.fillStyle = '#eba0ae';
+          ctx.beginPath(); ctx.arc(90, 110, 4.5, 0, Math.PI * 2); ctx.fill();
+          // 小胡萝卜装饰
+          ctx.fillStyle = '#ee8c46';
+          ctx.beginPath(); ctx.moveTo(38, 138); ctx.lineTo(54, 134); ctx.lineTo(44, 162); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#3d9970';
+          ctx.beginPath(); ctx.arc(46, 132, 6, 0, Math.PI * 2); ctx.fill();
+
+          var dataUrl = c.toDataURL('image/png');
+          var appleLink = document.getElementById('appleTouchIconLink');
+          if (appleLink) appleLink.setAttribute('href', dataUrl);
+
+          var manifestObj = {
+            name: '每日打卡助手 · 兔老大监工版',
+            short_name: '兔老大打卡',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#eef7fb',
+            theme_color: '#dff1f7',
+            icons: [{ src: dataUrl, sizes: '180x180', type: 'image/png' }]
+          };
+          var mLink = document.getElementById('manifestLink');
+          if (mLink) {
+            mLink.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj)));
+          }
+        } catch (e) {}
+      }
+
+      /* ============================================================
+         3. 常量与文案数据
+         ============================================================ */
+      var STORAGE_KEY = 'tulanda_ios_checkin_v4';
+      var TARGET_SEC = 8 * 3600;
+      var LAB_SLOTS = [
+        { name: '早晨入室', desc: '建议 09:00 之前完成' },
+        { name: '午饭前离开', desc: '午休开始，不计入工时' },
+        { name: '午休后返回', desc: '下午开工，继续累计' },
+        { name: '下班打卡', desc: '累计满 8 小时安心收工' }
+      ];
+      var COL_SLOTS = [
+        { key: 'am', name: '学院上午打卡', range: '08:30–10:00', s: 8.5 * 3600, e: 10 * 3600 },
+        { key: 'pm', name: '学院晚间打卡', range: '18:00–22:00', s: 18 * 3600, e: 22 * 3600 }
+      ];
+      var FORTUNES = [
+        '实验数据总会慢慢变乖，就像你正在一点点发光。',
+        '不急，能把今天稳稳过好就已经赢了一大半。',
+        '记得把肩放下来，你已经做得够好了。',
+        '每一次按下打卡，都是在悄悄积攒未来的底气。',
+        '慢一点没关系，只要在往前走，就一定能走到。',
+        '允许自己偶尔卡壳，重启一下又是元气满满的小兔！',
+        '今天也别忘了喝口温水，抬头看看窗外的光。',
+        '那些不起眼的坚持，最后都会变成闪闪发光的礼物。',
+        '困了就伸个懒腰，世界不会因为你歇五分钟停下。',
+        '就算今天只推进 1%，也是实实在在的向前呀。',
+        '把焦虑交给明天，把热乎的饭留给今天的自己。',
+        '你比昨天更稳一点，这就已经非常厉害了！',
+        '遇到烦心事就深呼吸三次，兔老大一直站在你这边。',
+        '愿你今天的实验一次成功，Bug 绕道，好运贴脸！',
+        '疲惫说明你真的有用心生活，休息是应得的勋章。',
+        '本兔掐指一算：今天会有让你嘴角上扬的小确幸！',
+        '好东西都在慢慢发生，耐心一点，你值得最好的。',
+        '别和别人比进度啦，你的花期刚刚好。',
+        '今天的风很温柔，下班路记得对自己说声辛苦了。',
+        '把难事拆成小块，一口一口吃掉就像啃胡萝卜！',
+        '论文会写完的，数据会跑通的，周末也会准时来的。',
+        '你眼里有认真生活的样子，真的特别好看。',
+        '偶尔什么都不想做也没关系，电量满格再出发。',
+        '兔老大今日签语：稳稳当当，顺顺利利，天天开心！'
+      ];
+      var PRAISES = [
+        '你也太靠谱了吧！本兔必须给你盖个金胡萝卜章！',
+        '哇，认认真真对待每一天的你，真的超闪耀呀！',
+        '别怀疑自己啦，你一直都做得特别特别棒！',
+        '乖，伸手手，给你一朵小红花和甜胡萝卜～',
+        '兔老大宣布：今天的你，是全实验室最可爱的人！',
+        '能坚持记录每一天的人，以后一定超级厉害！'
+      ];
+      var KEYWORDS = {
+        '累了': '抱抱你，辛苦了这么久，闭眼靠一会儿做个 30 秒呼吸吧～',
+        '好累': '辛苦啦，允许自己歇口气，今天的你已经非常棒了！',
+        '困': '伸个懒腰喝口温水，眨眨眼让脑子放个小假～',
+        '抱抱': '张开毛绒绒的手臂给你一个大大的兔老大抱抱！',
+        '开心': '耶！你开心我也超开心，把好心情存进胡萝卜罐里～',
+        '加油': '冲鸭！一步一步稳稳来，你一定能通通搞定！',
+        '崩溃': '停下来抱抱自己，天不会塌，先去喝口水歇一歇！',
+        '饿了': '快去吃点热乎乎的好吃的，吃饱才有力气发光呀！',
+        '摸鱼': '嘻嘻，劳逸结合才走得更远，本兔睁一只眼闭一只眼！',
+        '发论文': '一定顺顺利利接收！每一步实验和数据都在靠近那一天～'
+      };
+      var EGGS = [
+        { id: 'poke', ic: '👉', n: '摸头狂魔', d: '连续戳兔老大头像 5 次' },
+        { id: 'fortune', ic: '🥕', n: '好运胡萝卜签', d: '抽一次今日好运胡萝卜签' },
+        { id: 'hug', ic: '✨', n: '喘口气拥抱', d: '点击求夸夸或完成 30 秒呼吸' },
+        { id: 'early', ic: '🌅', n: '早鸟小能手', d: '08:30 前完成实验室第 1 卡' },
+        { id: 'lunch', ic: '🍱', n: '干饭治愈官', d: '完成午休第 2 或第 3 次卡' },
+        { id: 'full', ic: '🎉', n: '满 8h 撒花狂欢', d: '当日累计工时达到 8 小时' },
+        { id: 'secret', ic: '💌', n: '秘密暗号捕手', d: '备注输入累了/抱抱/发论文等词' },
+        { id: 'rest', ic: '🌙', n: '不内卷守卫', d: '周末或 22:00 后打开页面' }
+      ];
+      var DEFAULT_SETTINGS = {
+        collegeStartDate: '2026-12-21',
+        sound: true,
+        hideIosBanner: false,
+        lastBackupAt: null,
+        labM: { on: true, t: '08:45' },
+        labL: { on: true, t: '12:00' },
+        labB: { on: true, t: '13:25' },
+        labF: { on: true },
+        colA: { on: true, t: '08:40' },
+        colP: { on: true, t: '18:10' }
+      };
+
+      /* 应用状态 */
+      var state = {
+        records: {},
+        dayOverrides: {},
+        settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+        eggs: {},
+        fired: {}
+      };
+      var todayKey = '';
+      var viewDate = '';
+      var drawerDate = null;
+      var calY = 2026;
+      var calM = 11;
+      var pokeTimes = [];
+      var breathTimer = null;
+      var audioCtx = null;
+      var isStandalone = false;
+
+      /* 时间弹窗状态 */
+      var tpState = { open: false, mode: 'punch', dateKey: '', kind: 'lab', slot: 0, hour: 8, min: 45, settingKey: '' };
+
+      /* ============================================================
+         4. 工具函数
+         ============================================================ */
+      function $(id) { return document.getElementById(id); }
+      function pad(n) { return String(Math.floor(Math.max(0, n))).padStart(2, '0'); }
+      function dKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function nowSec() { var d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
+      function fmtHMS(s) { s = Math.max(0, Math.floor(s || 0)); return pad(s / 3600) + ':' + pad((s % 3600) / 60) + ':' + pad(s % 60); }
+      function fmtHM(s) { s = Math.max(0, Math.floor(s || 0)); return pad(s / 3600) + ':' + pad((s % 3600) / 60); }
+      function parseHM(str) {
+        if (!str) return null;
+        var p = str.split(':').map(Number);
+        if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) return null;
+        return Math.min(23, Math.max(0, p[0])) * 3600 + Math.min(59, Math.max(0, p[1])) * 60;
+      }
+      function parseFlexibleHM(raw) {
+        var s = String(raw || '').trim().replace(/[：.\s]/g, ':');
+        if (!s) return null;
+        var h, m;
+        if (s.indexOf(':') !== -1) {
+          var parts = s.split(':');
+          h = Number(parts[0]);
+          m = Number(parts[1] || 0);
+        } else if (/^\d{3,4}$/.test(s)) {
+          if (s.length === 3) { h = Number(s.slice(0, 1)); m = Number(s.slice(1)); }
+          else { h = Number(s.slice(0, 2)); m = Number(s.slice(2)); }
+        } else if (/^\d{1,2}$/.test(s)) {
+          h = Number(s); m = 0;
+        } else {
+          return null;
+        }
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return { h: h, m: m };
+      }
+      function addDays(dk, delta) {
+        var p = dk.split('-').map(Number);
+        return dKey(new Date(p[0], p[1] - 1, p[2] + delta));
+      }
+      function isWorkday(dk) {
+        if (state.dayOverrides[dk] === 'work') return true;
+        if (state.dayOverrides[dk] === 'rest') return false;
+        var p = dk.split('-').map(Number);
+        var w = new Date(p[0], p[1] - 1, p[2]).getDay();
+        return w >= 1 && w <= 5;
+      }
+      function getRec(dk) {
+        if (!state.records[dk]) {
+          state.records[dk] = { lab: [null, null, null, null], col: { am: null, pm: null }, note: '' };
+        }
+        return state.records[dk];
+      }
+      function loadState() {
+        try {
+          var raw = safeStorage.get(STORAGE_KEY);
+          if (!raw) return;
+          var o = JSON.parse(raw);
+          if (o && typeof o === 'object') {
+            state.records = o.records || {};
+            state.dayOverrides = o.dayOverrides || {};
+            state.eggs = o.eggs || {};
+            state.fired = o.fired || {};
+            state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), o.settings || {});
+          }
+        } catch (e) {}
+      }
+      function saveState() {
+        try { safeStorage.set(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function downloadTextFile(filename, content, mime) {
+        try {
+          var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+          return true;
+        } catch (e) {
+          toast('下载受限', '当前环境限制直接下载，请尝试使用“复制”或用 Safari 打开', 'remind');
+          return false;
+        }
+      }
+
+      /* ============================================================
+         5. 音频、Toast、撒花、信息弹窗
+         ============================================================ */
+      function playSound(chord) {
+        if (!state.settings.sound) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var freqs = chord ? [523.25, 659.25, 783.99] : [640];
+          freqs.forEach(function (f, i) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = chord ? 'triangle' : 'sine';
+            var t = audioCtx.currentTime + i * 0.08;
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + (chord ? 0.45 : 0.2));
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.5);
+          });
+        } catch (e) {}
+      }
+
+      function toast(title, desc, mood) {
+        var box = $('toastBox');
+        var el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = '<div style="flex-shrink:0;">' + renderTuLaoDaSVG(mood || 'happy', 34) + '</div>'
+          + '<div><strong>' + title + '</strong><div style="color:#5d707f;">' + desc + '</div></div>';
+        box.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
+      }
+
+      function spawnConfetti() {
+        var box = $('confettiBox');
+        var colors = ['#ee8c46', '#f3c862', '#4f95b0', '#9ec9d8', '#3d9970'];
+        for (var i = 0; i < 24; i++) {
+          var d = document.createElement('div');
+          d.className = 'conf';
+          d.style.left = (Math.random() * 94 + 3) + '%';
+          d.style.background = colors[i % colors.length];
+          d.style.animationDelay = (Math.random() * 0.4) + 's';
+          box.appendChild(d);
+          (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 2700); })(d);
+        }
+      }
+
+      function showInfo(title, text, mood, extraHtml) {
+        $('infoTitle').textContent = title;
+        $('infoBunny').innerHTML = renderTuLaoDaSVG(mood || 'happy', 78);
+        $('infoText').textContent = text;
+        $('infoExtra').innerHTML = extraHtml || '';
+        $('infoBackdrop').classList.add('open');
+      }
+
+      function unlockEgg(id, quiet) {
+        if (state.eggs[id]) return;
+        state.eggs[id] = true;
+        saveState();
+        renderEggs();
+        if (!quiet) {
+          var e = EGGS.find(function (x) { return x.id === id; });
+          if (e) toast('解锁彩蛋：' + e.n, e.d, 'cheer');
+        }
+      }
+
+      /* ============================================================
+         6. iPhone 离线工具：生成 sw.js / manifest.json / .ics
+         ============================================================ */
+      function buildServiceWorkerCode() {
+        return "const CACHE = 'tulanda-checkin-v4';\n"
+          + "const ASSETS = ['./', './index.html', './manifest.json'];\n"
+          + "self.addEventListener('install', e => {\n"
+          + "  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));\n"
+          + "});\n"
+          + "self.addEventListener('activate', e => {\n"
+          + "  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));\n"
+          + "});\n"
+          + "self.addEventListener('fetch', e => {\n"
+          + "  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./index.html'))));\n"
+          + "});\n";
+      }
+
+      function buildManifestJson() {
+        return JSON.stringify({
+          name: '每日打卡助手 · 兔老大监工版',
+          short_name: '兔老大打卡',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#eef7fb',
+          theme_color: '#dff1f7',
+          description: '零外部依赖、支持离线使用的双板块打卡助手'
+        }, null, 2);
+      }
+
+      function nextWorkdayFrom(dk) {
+        var cur = dk;
+        for (var i = 0; i < 10; i++) {
+          if (isWorkday(cur)) return cur;
+          cur = addDays(cur, 1);
+        }
+        return dk;
+      }
+
+      function fmtICSDate(dk, hmStr) {
+        var dPart = dk.replace(/-/g, '');
+        var tParts = (hmStr || '08:45').split(':');
+        return dPart + 'T' + pad(Number(tParts[0] || 0)) + pad(Number(tParts[1] || 0)) + '00';
+      }
+
+      function buildICSContent() {
+        var s = state.settings;
+        var labStartDay = nextWorkdayFrom(todayKey);
+        var colStartDay = nextWorkdayFrom(s.collegeStartDate || '2026-12-21');
+        var stamp = dKey(new Date()).replace(/-/g, '') + 'T000000Z';
+
+        function makeEvent(uid, dtStart, summary, desc) {
+          return 'BEGIN:VEVENT\r\n'
+            + 'UID:' + uid + '@tulanda-checkin\r\n'
+            + 'DTSTAMP:' + stamp + '\r\n'
+            + 'DTSTART:' + dtStart + '\r\n'
+            + 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\n'
+            + 'SUMMARY:' + summary + '\r\n'
+            + 'DESCRIPTION:' + desc + '\r\n'
+            + 'BEGIN:VALARM\r\n'
+            + 'TRIGGER:-PT0M\r\n'
+            + 'ACTION:DISPLAY\r\n'
+            + 'DESCRIPTION:' + summary + '\r\n'
+            + 'END:VALARM\r\n'
+            + 'END:VEVENT\r\n';
+        }
+
+        var body = 'BEGIN:VCALENDAR\r\n'
+          + 'VERSION:2.0\r\n'
+          + 'PRODID:-//TuLaoDa Checkin//CN\r\n'
+          + 'CALSCALE:GREGORIAN\r\n'
+          + 'X-WR-CALNAME:兔老大打卡提醒\r\n'
+          + makeEvent('lab-morning', fmtICSDate(labStartDay, s.labM.t), '🐰 实验室早上打卡', '记得 09:00 前完成早晨入室第 1 次卡')
+          + makeEvent('lab-back', fmtICSDate(labStartDay, s.labB.t), '🐰 实验室午休结束打卡', '午休结束，打第 3 次卡继续累计工时')
+          + makeEvent('col-am', fmtICSDate(colStartDay, s.colA.t), '📘 学院上午打卡 (08:30-10:00)', '学院规定上午区间打卡，勿错过')
+          + makeEvent('col-pm', fmtICSDate(colStartDay, s.colP.t), '📘 学院晚间打卡 (18:00-22:00)', '学院规定晚间区间打卡，勿错过')
+          + 'END:VCALENDAR\r\n';
+        return body;
+      }
+
+      /* ============================================================
+         7. 工时计算与槽位渲染
+         ============================================================ */
+      function calcLab(rec, isToday, cur) {
+        var l = rec.lab || [null, null, null, null];
+        var w = 0, lunch = 0, eta = null;
+        if (l[0] !== null) {
+          if (l[1] !== null && l[1] >= l[0]) w += l[1] - l[0];
+          else if (isToday && cur > l[0]) w += cur - l[0];
+        }
+        if (l[1] !== null && l[2] !== null && l[2] >= l[1]) lunch = l[2] - l[1];
+        if (l[2] !== null) {
+          if (l[3] !== null && l[3] >= l[2]) w += l[3] - l[2];
+          else if (isToday && cur > l[2]) w += cur - l[2];
+          if (l[0] !== null && l[1] !== null && l[1] >= l[0]) {
+            eta = l[2] + Math.max(0, TARGET_SEC - (l[1] - l[0]));
+          }
+        }
+        var cnt = l.filter(function (v) { return v !== null; }).length;
+        return { w: w, lunch: lunch, eta: eta, ok: w >= TARGET_SEC, cnt: cnt };
+      }
+
+      function buildLabSlotsHTML(dk) {
+        var rec = getRec(dk);
+        var nextIdx = rec.lab.findIndex(function (v) { return v === null; });
+        var html = '';
+        for (var i = 0; i < 4; i++) {
+          var v = rec.lab[i];
+          var cls = v !== null ? 'done' : (i === nextIdx ? 'next' : '');
+          var lateTag = (i === 0 && v !== null && v > 9 * 3600) ? ' <span class="pill pill-warn">晚于09:00</span>' : '';
+          html += '<div class="slot-item ' + cls + '">'
+            + '<div class="row-wrap">'
+            + '<div>'
+            + '<div class="slot-title">' + (i + 1) + '. ' + LAB_SLOTS[i].name + (v !== null ? ' <span class="stamp">已盖章</span>' : '') + lateTag + '</div>'
+            + '<div class="slot-sub">' + LAB_SLOTS[i].desc + '</div>'
+            + '</div>'
+            + '<div class="row">'
+            + (v !== null
+              ? '<button class="time-chip tabular" data-action="open-tp" data-date="' + dk + '" data-kind="lab" data-slot="' + i + '" type="button">' + fmtHM(v) + '</button>'
+              : '')
+            + '<button class="btn ' + (v !== null ? 'btn-outline-blue' : 'btn-soft') + ' btn-sm" data-action="open-tp" data-date="' + dk + '" data-kind="lab" data-slot="' + i + '" type="button">' + (v !== null ? '调时间' : '补卡') + '</button>'
+            + '</div></div></div>';
+        }
+        return html;
+      }
+
+      function buildColSlotsHTML(dk) {
+        var rec = getRec(dk);
+        var colStart = state.settings.collegeStartDate || '2026-12-21';
+        var started = dk >= colStart;
+        var isToday = dk === todayKey;
+        var cur = nowSec();
+        if (!started) {
+          var shortDate = colStart.slice(5).replace('-', '/');
+          return COL_SLOTS.map(function (sl) {
+            return '<div class="slot-item col-wait">'
+              + '<div class="row">'
+              + '<div><div class="slot-title">' + sl.name + '</div><div class="slot-sub">区间：' + sl.range + '</div></div>'
+              + '<button class="btn btn-col btn-sm" disabled type="button">将于 ' + shortDate + ' 启用</button>'
+              + '</div></div>';
+          }).join('');
+        }
+        return COL_SLOTS.map(function (sl) {
+          var v = rec.col[sl.key];
+          var badgeText = '未到时间', badgeCls = 'pill-muted', slotCls = '';
+          if (v !== null) {
+            var outRange = (v < sl.s || v > sl.e);
+            badgeText = outRange ? '区间外/补录' : '已打卡';
+            badgeCls = outRange ? 'pill-warn' : 'pill-ok';
+            slotCls = 'col-done';
+          } else if (isToday && cur >= sl.s && cur <= sl.e) {
+            badgeText = '可打卡'; badgeCls = 'pill-col'; slotCls = 'col-open';
+          } else if (!isToday || cur > sl.e) {
+            badgeText = '已错过'; badgeCls = 'pill-bad'; slotCls = 'col-miss';
+          }
+          return '<div class="slot-item ' + slotCls + '">'
+            + '<div class="row-wrap">'
+            + '<div>'
+            + '<div class="slot-title">' + sl.name + ' <span class="pill ' + badgeCls + '">' + badgeText + '</span></div>'
+            + '<div class="slot-sub">规定区间：' + sl.range + '</div>'
+            + '</div>'
+            + '<div class="row">'
+            + (v !== null
+              ? '<button class="time-chip col tabular" data-action="open-tp" data-date="' + dk + '" data-kind="col" data-slot="' + sl.key + '" type="button">' + fmtHM(v) + '</button>'
+                + '<button class="btn btn-outline-col btn-sm" data-action="open-tp" data-date="' + dk + '" data-kind="col" data-slot="' + sl.key + '" type="button">调时间</button>'
+              : (isToday && cur >= sl.s && cur <= sl.e
+                ? '<button class="btn btn-col btn-sm" data-action="col-quick-punch" data-date="' + dk + '" data-slot="' + sl.key + '" type="button">打卡</button>'
+                : '')
+                + '<button class="btn btn-soft btn-sm" data-action="open-tp" data-date="' + dk + '" data-kind="col" data-slot="' + sl.key + '" type="button">补卡</button>')
+            + '</div></div></div>';
+        }).join('');
+      }
+
+      /* 渲染主打卡页 */
+      function renderPunchView() {
+        var rec = getRec(viewDate);
+        var isToday = viewDate === todayKey;
+        var work = isWorkday(viewDate);
+        var colStart = state.settings.collegeStartDate || '2026-12-21';
+        var started = viewDate >= colStart;
+
+        $('curDateText').textContent = viewDate + (isToday ? ' · 今天' : '');
+        $('curDayTypeBtn').textContent = work ? '工作日' : '休息日';
+        $('curDayTypeBtn').className = 'ds-type-btn ' + (work ? 'pill-blue' : 'pill-muted');
+
+        var st = calcLab(rec, isToday, nowSec());
+        $('labCountBadge').textContent = st.cnt + '/4';
+        var nextIdx = rec.lab.findIndex(function (v) { return v === null; });
+        var qBtn = $('labQuickBtn');
+        if (nextIdx === -1) {
+          qBtn.disabled = true;
+          qBtn.textContent = '今日 4 次实验室打卡已全部完成';
+        } else {
+          qBtn.disabled = false;
+          qBtn.textContent = '现在打卡（第 ' + (nextIdx + 1) + ' 次：' + LAB_SLOTS[nextIdx].name + '）';
+        }
+
+        $('labSlotsWrap').innerHTML = buildLabSlotsHTML(viewDate);
+        if (document.activeElement !== $('noteInput')) {
+          $('noteInput').value = rec.note || '';
+        }
+
+        if (!started) {
+          $('colStatusBadge').textContent = '尚未开始';
+          $('colStatusBadge').className = 'pill pill-col';
+          $('colWaitBanner').style.display = 'block';
+          $('colWaitTitle').textContent = '学院打卡将于 ' + colStart + ' 正式开始';
+        } else {
+          $('colWaitBanner').style.display = 'none';
+          var doneCnt = (rec.col.am !== null ? 1 : 0) + (rec.col.pm !== null ? 1 : 0);
+          $('colStatusBadge').textContent = !work ? '休息日' : (doneCnt + '/2');
+          $('colStatusBadge').className = 'pill ' + (doneCnt === 2 ? 'pill-ok' : (work ? 'pill-col' : 'pill-muted'));
+        }
+        $('colSlotsWrap').innerHTML = buildColSlotsHTML(viewDate);
+
+        updateLiveNodes();
+      }
+
+      /* 仅定向更新 data-live-* 节点，绝不重绘整个页面 */
+      function updateLiveNodes() {
+        var now = new Date();
+        todayKey = dKey(now);
+        var cur = nowSec();
+        var clockEl = document.querySelector('[data-live-clock]');
+        if (clockEl) clockEl.textContent = todayKey + '  ' + fmtHMS(cur);
+        $('fridayBar').style.display = now.getDay() === 5 ? 'flex' : 'none';
+
+        var rec = getRec(viewDate);
+        var st = calcLab(rec, viewDate === todayKey, cur);
+        var hero = $('labHeroBox');
+        if (hero) hero.className = 'hero-box' + (st.ok ? ' done' : '');
+
+        var wEl = document.querySelector('[data-live-worked]');
+        if (wEl) wEl.textContent = fmtHMS(st.w);
+        var rEl = document.querySelector('[data-live-remain]');
+        if (rEl) rEl.textContent = st.ok ? '已满 8 小时 🎉' : '还差 ' + fmtHMS(TARGET_SEC - st.w);
+        var pct = Math.min(100, (st.w / TARGET_SEC) * 100);
+        var fEl = document.querySelector('[data-live-fill]');
+        if (fEl) fEl.style.width = pct.toFixed(1) + '%';
+        var cEl = document.querySelector('[data-live-carrot]');
+        if (cEl) cEl.style.left = Math.max(4, Math.min(96, pct)).toFixed(1) + '%';
+        var lEl = document.querySelector('[data-live-lunch]');
+        if (lEl) lEl.textContent = st.lunch > 0 ? '午休：' + fmtHM(st.lunch) : '午休：--';
+        var eEl = document.querySelector('[data-live-eta]');
+        if (eEl) eEl.textContent = st.eta !== null ? '预计下班：' + fmtHM(st.eta) : '预计下班：--';
+
+        var colStart = state.settings.collegeStartDate || '2026-12-21';
+        var cdEl = document.querySelector('[data-live-col-countdown]');
+        if (cdEl && viewDate < colStart) {
+          var p = colStart.split('-').map(Number);
+          var targetMs = new Date(p[0], p[1] - 1, p[2], 8, 30, 0).getTime();
+          var diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+          var dd = Math.floor(diff / 86400);
+          var hh = Math.floor((diff % 86400) / 3600);
+          var mm = Math.floor((diff % 3600) / 60);
+          cdEl.textContent = '距开始日 08:30 还有 ' + dd + ' 天 ' + hh + ' 小时 ' + mm + ' 分';
+        }
+      }
+
+      /* 历史抽屉 */
+      function openDrawer(dk) {
+        drawerDate = dk;
+        renderDrawer();
+        $('drawerBackdrop').classList.add('open');
+      }
+      function renderDrawer() {
+        if (!drawerDate) return;
+        var rec = getRec(drawerDate);
+        var work = isWorkday(drawerDate);
+        var st = calcLab(rec, drawerDate === todayKey, nowSec());
+        $('drawerTitle').textContent = drawerDate + ' 详情';
+        $('drawerSub').textContent = (work ? '工作日' : '休息日') + ' · 实验室累计 ' + fmtHM(st.w);
+        $('drawerBody').innerHTML =
+          '<div class="row" style="margin-bottom:10px;">'
+          + '<button class="btn btn-soft btn-sm" data-action="drawer-toggle-day" type="button">设为' + (work ? '休息日' : '工作日') + '</button>'
+          + '<button class="btn btn-outline-blue btn-sm" data-action="drawer-jump-main" type="button">在首页查看</button>'
+          + '</div>'
+          + '<div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">实验室打卡</div>'
+          + buildLabSlotsHTML(drawerDate)
+          + '<div style="font-weight:800; font-size:13.5px; margin:12px 0 4px;">学院打卡</div>'
+          + buildColSlotsHTML(drawerDate);
+      }
+
+      /* ============================================================
+         8. 自定义底部弹窗时间调整器（打卡 + 提醒时间共用）
+         ============================================================ */
+      function initTimePickerSelects() {
+        var hs = '', ms = '';
+        for (var h = 0; h < 24; h++) hs += '<option value="' + h + '">' + pad(h) + ' 时</option>';
+        for (var m = 0; m < 60; m++) ms += '<option value="' + m + '">' + pad(m) + ' 分</option>';
+        $('tpHourSel').innerHTML = hs;
+        $('tpMinSel').innerHTML = ms;
+      }
+
+      function openTimePicker(dk, kind, slot) {
+        var rec = getRec(dk);
+        var cur = nowSec();
+        var existing = kind === 'lab' ? rec.lab[Number(slot)] : rec.col[slot];
+        var defSec = existing !== null ? existing : (
+          kind === 'lab'
+            ? [8.75 * 3600, 12 * 3600, 13.5 * 3600, 18.5 * 3600][Number(slot)]
+            : (slot === 'am' ? 9 * 3600 : 19 * 3600)
+        );
+        if (existing === null && dk === todayKey) defSec = cur;
+        tpState = {
+          open: true,
+          mode: 'punch',
+          dateKey: dk,
+          kind: kind,
+          slot: kind === 'lab' ? Number(slot) : slot,
+          hour: Math.floor(defSec / 3600) % 24,
+          min: Math.floor((defSec % 3600) / 60),
+          settingKey: ''
+        };
+        var name = kind === 'lab' ? LAB_SLOTS[tpState.slot].name : (slot === 'am' ? '学院上午打卡' : '学院晚间打卡');
+        $('tpTitle').textContent = '调整 · ' + name + ' · ' + dk;
+        $('tpClearBtn').style.display = existing !== null ? 'inline-flex' : 'none';
+        buildTPPresets();
+        syncTPUI(true);
+        validateTPInline();
+        $('tpBackdrop').classList.add('open');
+      }
+
+      function openSettingTimePicker(settingKey, label) {
+        var parts = (state.settings[settingKey].t || '08:45').split(':').map(Number);
+        tpState = {
+          open: true,
+          mode: 'setting',
+          dateKey: todayKey,
+          kind: 'setting',
+          slot: 0,
+          hour: parts[0] || 0,
+          min: parts[1] || 0,
+          settingKey: settingKey
+        };
+        $('tpTitle').textContent = '设置提醒时间 · ' + label;
+        $('tpClearBtn').style.display = 'none';
+        $('tpPresets').innerHTML = ['08:30', '08:40', '08:45', '08:55', '12:00', '13:25', '18:10', '21:00'].map(function (hm) {
+          return '<button class="tp-pill tabular" data-action="tp-preset" data-hm="' + hm + '" type="button">' + hm + '</button>';
+        }).join('');
+        syncTPUI(true);
+        $('tpMsg').className = 'tp-msg';
+        $('tpSaveBtn').disabled = false;
+        $('tpBackdrop').classList.add('open');
+      }
+
+      function buildTPPresets() {
+        var rec = getRec(tpState.dateKey);
+        var list = [];
+        if (tpState.kind === 'lab') {
+          if (tpState.slot === 0) list = ['08:25', '08:50', '08:55', '09:00'];
+          else if (tpState.slot === 1) list = ['11:30', '12:00', '12:15', '12:30'];
+          else if (tpState.slot === 2) list = ['13:00', '13:30', '14:00'];
+          else list = ['17:30', '18:00', '18:30', '19:00'];
+        } else {
+          list = tpState.slot === 'am' ? ['08:35', '09:00', '09:30', '09:55'] : ['18:10', '19:00', '20:00', '21:30'];
+        }
+        var html = '<button class="tp-pill now" data-action="tp-set-now" type="button">设为现在</button>';
+        if (tpState.kind === 'lab' && tpState.slot === 3 && rec.lab[0] !== null && rec.lab[1] !== null && rec.lab[2] !== null && rec.lab[1] >= rec.lab[0]) {
+          var exact = rec.lab[2] + Math.max(0, TARGET_SEC - (rec.lab[1] - rec.lab[0]));
+          if (exact < 86400) {
+            html += '<button class="tp-pill smart" data-action="tp-preset" data-hm="' + fmtHM(exact) + '" type="button">正好满 8 小时 (' + fmtHM(exact) + ')</button>';
+          }
+        }
+        html += list.map(function (hm) {
+          return '<button class="tp-pill tabular" data-action="tp-preset" data-hm="' + hm + '" type="button">' + hm + '</button>';
+        }).join('');
+        $('tpPresets').innerHTML = html;
+      }
+
+      function syncTPUI(updateDirect) {
+        $('tpPreview').textContent = pad(tpState.hour) + ' : ' + pad(tpState.min);
+        $('tpHourSel').value = String(tpState.hour);
+        $('tpMinSel').value = String(tpState.min);
+        if (updateDirect) $('tpDirectInput').value = pad(tpState.hour) + ':' + pad(tpState.min);
+      }
+
+      function validateTPInline() {
+        var box = $('tpMsg');
+        var saveBtn = $('tpSaveBtn');
+        if (tpState.mode === 'setting') {
+          box.className = 'tp-msg';
+          saveBtn.disabled = false;
+          return true;
+        }
+        var sec = tpState.hour * 3600 + tpState.min * 60;
+        var rec = getRec(tpState.dateKey);
+        if (tpState.kind === 'lab') {
+          var idx = tpState.slot;
+          for (var p = idx - 1; p >= 0; p--) {
+            if (rec.lab[p] !== null && sec <= rec.lab[p]) {
+              box.className = 'tp-msg err';
+              box.textContent = '顺序冲突：需晚于「' + LAB_SLOTS[p].name + ' ' + fmtHM(rec.lab[p]) + '」';
+              saveBtn.disabled = true;
+              return false;
+            }
+          }
+          for (var n = idx + 1; n < 4; n++) {
+            if (rec.lab[n] !== null && sec >= rec.lab[n]) {
+              box.className = 'tp-msg err';
+              box.textContent = '顺序冲突：需早于「' + LAB_SLOTS[n].name + ' ' + fmtHM(rec.lab[n]) + '」';
+              saveBtn.disabled = true;
+              return false;
+            }
+          }
+          box.className = 'tp-msg';
+          saveBtn.disabled = false;
+          return true;
+        } else {
+          var meta = COL_SLOTS.find(function (s) { return s.key === tpState.slot; });
+          if (meta && (sec < meta.s || sec > meta.e)) {
+            box.className = 'tp-msg warn';
+            box.textContent = '提示：当前不在规定区间（' + meta.range + '），仍可保存并标记为「区间外/补录」。';
+          } else {
+            box.className = 'tp-msg';
+          }
+          saveBtn.disabled = false;
+          return true;
+        }
+      }
+
+      function saveTimePicker() {
+        if (!validateTPInline()) return;
+        var hm = pad(tpState.hour) + ':' + pad(tpState.min);
+        if (tpState.mode === 'setting') {
+          state.settings[tpState.settingKey].t = hm;
+          saveState();
+          $('tpBackdrop').classList.remove('open');
+          tpState.open = false;
+          renderSettings();
+          toast('提醒时间已更新', '新的提醒时间为 ' + hm, 'happy');
+          return;
+        }
+        var sec = tpState.hour * 3600 + tpState.min * 60;
+        var rec = getRec(tpState.dateKey);
+        if (tpState.kind === 'lab') {
+          rec.lab[tpState.slot] = sec;
+          if (tpState.slot === 0 && sec < 8.5 * 3600) unlockEgg('early', false);
+          if (tpState.slot === 1 || tpState.slot === 2) unlockEgg('lunch', false);
+          if (calcLab(rec, false, 0).ok) { unlockEgg('full', true); playSound(true); spawnConfetti(); }
+        } else {
+          rec.col[tpState.slot] = sec;
+        }
+        saveState();
+        playSound(false);
+        $('tpBackdrop').classList.remove('open');
+        tpState.open = false;
+        renderPunchView();
+        renderHistory();
+        if (drawerDate && $('drawerBackdrop').classList.contains('open')) renderDrawer();
+        toast('已保存时间', tpState.dateKey + ' · ' + hm, 'happy');
+      }
+
+      /* ============================================================
+         9. 三下拉日期选择器填充 (兼容所有 iOS WebView)
+         ============================================================ */
+      function fillYMDSelects(yId, mId, dId, dk) {
+        var p = dk.split('-').map(Number);
+        var y = p[0], m = p[1], d = p[2];
+        var yHtml = '', mHtml = '', dHtml = '';
+        for (var yy = 2025; yy <= 2028; yy++) yHtml += '<option value="' + yy + '"' + (yy === y ? ' selected' : '') + '>' + yy + '年</option>';
+        for (var mm = 1; mm <= 12; mm++) mHtml += '<option value="' + mm + '"' + (mm === m ? ' selected' : '') + '>' + pad(mm) + '月</option>';
+        var maxD = new Date(y, m, 0).getDate();
+        for (var dd = 1; dd <= maxD; dd++) dHtml += '<option value="' + dd + '"' + (dd === d ? ' selected' : '') + '>' + pad(dd) + '日</option>';
+        $(yId).innerHTML = yHtml;
+        $(mId).innerHTML = mHtml;
+        $(dId).innerHTML = dHtml;
+      }
+
+      /* ============================================================
+         10. 渲染月历、彩蛋、设置与备份提醒
+         ============================================================ */
+      function renderHistory() {
+        var colStart = state.settings.collegeStartDate || '2026-12-21';
+        $('calMonthTitle').textContent = calY + '年' + (calM + 1) + '月';
+        var first = new Date(calY, calM, 1);
+        var totalDays = new Date(calY, calM + 1, 0).getDate();
+        var startOff = (first.getDay() + 6) % 7;
+        var html = '';
+        var pass = 0, sumW = 0, cntW = 0, colOk = 0, colTot = 0;
+
+        for (var i = 0; i < startOff; i++) html += '<div class="cal-day empty"></div>';
+        for (var d = 1; d <= totalDays; d++) {
+          var dk = calY + '-' + pad(calM + 1) + '-' + pad(d);
+          var w = isWorkday(dk);
+          var r = state.records[dk];
+          var dots = '';
+          if (r) {
+            var st = calcLab(r, dk === todayKey, nowSec());
+            if (st.w > 0) {
+              sumW += st.w; cntW++;
+              if (st.ok && w) pass++;
+              dots += '<span class="dot ' + (st.ok ? 'dot-c' : 'dot-b') + '"></span>';
+            }
+            if (dk >= colStart && r.col.am !== null && r.col.pm !== null) {
+              if (w) colOk++;
+              dots += '<span class="dot dot-col"></span>';
+            }
+          }
+          if (w && dk >= colStart && dk <= todayKey) colTot++;
+          var tag = dk === colStart ? '<span class="cal-tag">开卡</span>' : '';
+          html += '<button class="cal-day' + (w ? '' : ' off') + (dk === todayKey ? ' today' : '') + (dk === viewDate ? ' sel' : '') + '" data-action="open-drawer" data-date="' + dk + '" type="button">'
+            + '<div class="row" style="width:100%;"><span>' + d + '</span>' + tag + '</div>'
+            + '<div class="cal-dots">' + dots + '</div></button>';
+        }
+        $('calGridWrap').innerHTML = html;
+        $('stLabPass').textContent = pass + '天';
+        $('stLabAvg').textContent = (cntW ? (sumW / 3600 / cntW).toFixed(1) : '0.0') + 'h';
+        $('stColRate').textContent = colTot === 0 ? '未开始' : Math.round((colOk / colTot) * 100) + '%';
+
+        var arr = [], dt = new Date();
+        while (arr.length < 10) {
+          var k = dKey(dt);
+          if (isWorkday(k)) {
+            var rr = state.records[k];
+            var ss = rr ? calcLab(rr, k === todayKey, nowSec()) : { w: 0, ok: false };
+            arr.unshift({ l: k.slice(5), h: ss.w / 3600, ok: ss.ok });
+          }
+          dt.setDate(dt.getDate() - 1);
+        }
+        $('barChartWrap').innerHTML = '<div class="bar-line8"><span>8h</span></div>' + arr.map(function (it) {
+          var px = Math.min(92, (it.h / 10) * 90);
+          return '<div class="bar-col">'
+            + '<div class="bar-val">' + (it.h > 0 ? it.h.toFixed(1) : '') + '</div>'
+            + '<div class="bar-rect ' + (it.h === 0 ? 'zero' : (it.ok ? 'ok' : '')) + '" style="height:' + px.toFixed(1) + 'px;"></div>'
+            + '<div class="bar-lbl">' + it.l + '</div></div>';
+        }).join('');
+      }
+
+      function renderEggs() {
+        var cnt = EGGS.filter(function (e) { return !!state.eggs[e.id]; }).length;
+        $('eggBadge').textContent = '彩蛋 ' + cnt + '/8';
+        $('eggProgText').textContent = '已收集 ' + cnt + '/8 枚治愈徽章';
+        $('eggGridWrap').innerHTML = EGGS.map(function (e) {
+          var on = !!state.eggs[e.id];
+          return '<div class="egg-card' + (on ? ' on' : '') + '">'
+            + '<div class="egg-ic">' + (on ? e.ic : '🔒') + '</div>'
+            + '<div class="egg-n">' + e.n + '</div>'
+            + '<div class="egg-d">' + e.d + '</div></div>';
+        }).join('');
+      }
+
+      function updateBackupNotice() {
+        var last = state.settings.lastBackupAt;
+        var hasData = Object.keys(state.records).length > 0;
+        var warnEl = $('backupWarnBanner');
+        if (last) {
+          var days = Math.floor((Date.now() - last) / 86400000);
+          $('lastBackupLabel').textContent = '上次备份：' + (days === 0 ? '今天' : days + ' 天前');
+          if (days >= 7 && hasData) {
+            $('backupWarnText').textContent = '已 ' + days + ' 天未备份，存一份到 iPhone 文件更安心';
+            warnEl.style.display = 'flex';
+          } else {
+            warnEl.style.display = 'none';
+          }
+        } else {
+          $('lastBackupLabel').textContent = '尚未备份';
+          warnEl.style.display = 'none';
+        }
+      }
+
+      function renderSettings() {
+        var s = state.settings;
+        $('icsColDateLabel').textContent = s.collegeStartDate || '2026-12-21';
+        $('setSound').checked = !!s.sound;
+        fillYMDSelects('colStartY', 'colStartM', 'colStartD', s.collegeStartDate || '2026-12-21');
+
+        var defs = [
+          { k: 'labM', t: '实验室早上提醒', d: '09:00 前打第 1 次卡', hasTime: true },
+          { k: 'labL', t: '午饭前提醒', d: '开始午休', hasTime: true },
+          { k: 'labB', t: '午休结束提醒', d: '继续累计下午工时', hasTime: true },
+          { k: 'labF', t: '满 8 小时动态提醒', d: '达标自动播报并撒花', hasTime: false },
+          { k: 'colA', t: '学院上午提醒', d: '开始日期前自动静默', hasTime: true },
+          { k: 'colP', t: '学院晚间提醒', d: '开始日期前自动静默', hasTime: true }
+        ];
+        $('remindRowsWrap').innerHTML = defs.map(function (item) {
+          var cfg = s[item.k];
+          return '<div class="set-row">'
+            + '<div><div class="set-t">' + item.t + '</div><div class="set-s">' + item.d + '</div></div>'
+            + '<div class="row">'
+            + (item.hasTime
+              ? '<button class="time-chip tabular" data-action="open-set-tp" data-key="' + item.k + '" data-label="' + item.t + '" type="button">' + cfg.t + '</button>'
+              : '')
+            + '<input type="checkbox" class="switch" data-rem-on="' + item.k + '"' + (cfg.on ? ' checked' : '') + ' />'
+            + '</div></div>';
+        }).join('');
+
+        $('iosModeDesc').textContent = isStandalone ? '已进入主屏幕独立模式，离线使用更稳定' : '当前在浏览器内运行，建议添加到主屏幕';
+        $('iosModePill').textContent = isStandalone ? '独立模式' : '浏览器模式';
+        $('iosModePill').className = 'pill ' + (isStandalone ? 'pill-ok' : 'pill-blue');
+        updateBackupNotice();
+      }
+
+      /* 提醒轮询 */
+      function checkReminders() {
+        if (!isWorkday(todayKey)) return;
+        var s = state.settings;
+        var rec = getRec(todayKey);
+        var cur = nowSec();
+        var fm = state.fired[todayKey] || (state.fired[todayKey] = {});
+        function trigger(id, title, desc) {
+          if (fm[id]) return;
+          fm[id] = true;
+          saveState();
+          playSound(false);
+          toast(title, desc, 'remind');
+          try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body: desc }); } catch (e) {}
+        }
+        if (s.labM.on && rec.lab[0] === null && cur >= parseHM(s.labM.t) && cur < 9.5 * 3600) trigger('labM', '兔老大催早卡', '快扶好眼镜，9:00 前完成第一卡！');
+        if (s.labL.on && rec.lab[0] !== null && rec.lab[1] === null && cur >= parseHM(s.labL.t) && cur < 14 * 3600) trigger('labL', '干饭前打卡提醒', '午饭前记得打第 2 次卡哦～');
+        if (s.labB.on && rec.lab[1] !== null && rec.lab[2] === null && cur >= parseHM(s.labB.t) && cur < 16 * 3600) trigger('labB', '午休结束提醒', '休息完打第 3 次卡继续累计！');
+        if (s.labF.on && rec.lab[3] === null) {
+          var st = calcLab(rec, true, cur);
+          if (st.eta !== null && cur >= st.eta) {
+            trigger('labF', '满 8 小时啦！', '快去打第 4 次下班卡抱走胡萝卜～');
+            unlockEgg('full', true);
+            playSound(true);
+            spawnConfetti();
+          }
+        }
+        if (todayKey >= (s.collegeStartDate || '2026-12-21')) {
+          if (s.colA.on && rec.col.am === null && cur >= parseHM(s.colA.t) && cur < 10 * 3600) trigger('colA', '学院上午提醒', '10:00 截止，记得打卡！');
+          if (s.colP.on && rec.col.pm === null && cur >= parseHM(s.colP.t) && cur < 22 * 3600) trigger('colP', '学院晚间提醒', '22:00 截止，记得打卡！');
+        }
+      }
+
+      /* ============================================================
+         11. 全局事件委托（零内联 onclick）
+         ============================================================ */
+      function handleClick(e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var act = el.getAttribute('data-action');
+
+        if (act === 'dismiss-err') { $('errBanner').classList.remove('show'); return; }
+        if (act === 'dismiss-ios-banner') {
+          state.settings.hideIosBanner = true; saveState();
+          $('iosInstallBanner').style.display = 'none';
+          return;
+        }
+        if (act === 'open-ios-guide') {
+          showInfo('📲 iPhone 添加到主屏幕离线指南', '推荐使用方案 A，断网也能像真 App 一样秒开：', 'watch',
+            '<div class="guide-box"><strong>1. 下载配套文件</strong>：到「设置 → iPhone 离线工具箱」下载 <code>sw.js</code> 与 <code>manifest.json</code>。<br/>'
+            + '<strong>2. 免费托管一次</strong>：将 <code>index.html</code>、<code>sw.js</code>、<code>manifest.json</code> 拖到 Netlify Drop / GitHub Pages。<br/>'
+            + '<strong>3. 添加到主屏幕</strong>：用 <strong>Safari</strong> 打开链接，点底部分享按钮 →「添加到主屏幕」。<br/>'
+            + '<strong>4. 锁屏必达提醒</strong>：导出 <code>.ics</code> 导入 iPhone 自带日历，断网也能准时提醒！</div>'
+            + '<button class="btn btn-blue btn-full" data-action="go-settings-from-guide" type="button">前往设置页工具箱</button>');
+          return;
+        }
+        if (act === 'go-settings-from-guide') {
+          $('infoBackdrop').classList.remove('open');
+          document.querySelector('[data-action="switch-tab"][data-tab="settings"]').click();
+          return;
+        }
+
+        if (act === 'close-info' || (act === 'close-info-bg' && e.target.id === 'infoBackdrop')) { $('infoBackdrop').classList.remove('open'); return; }
+        if (act === 'close-drawer' || (act === 'close-drawer-bg' && e.target.id === 'drawerBackdrop')) { $('drawerBackdrop').classList.remove('open'); return; }
+        if (act === 'close-tp' || (act === 'close-tp-bg' && e.target.id === 'tpBackdrop')) { $('tpBackdrop').classList.remove('open'); tpState.open = false; return; }
+        if (act === 'close-dp' || (act === 'close-dp-bg' && e.target.id === 'datePickBackdrop')) { $('datePickBackdrop').classList.remove('open'); return; }
+        if (act === 'close-breath' || (act === 'close-breath-bg' && e.target.id === 'breathBackdrop')) {
+          if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+          $('breathBackdrop').classList.remove('open');
+          return;
+        }
+
+        if (act === 'switch-tab') {
+          var tab = el.getAttribute('data-tab');
+          document.querySelectorAll('.tab-page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + tab); });
+          document.querySelectorAll('[data-action="switch-tab"]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+          if (tab === 'history') renderHistory();
+          if (tab === 'eggs') renderEggs();
+          if (tab === 'settings') renderSettings();
+          return;
+        }
+
+        if (act === 'prev-day') { viewDate = addDays(todayKey, -1); renderPunchView(); return; }
+        if (act === 'go-today') { viewDate = todayKey; renderPunchView(); return; }
+        if (act === 'pick-view-date') {
+          fillYMDSelects('dpY', 'dpM', 'dpD', viewDate);
+          $('datePickBackdrop').classList.add('open');
+          return;
+        }
+        if (act === 'dp-today') { viewDate = todayKey; $('datePickBackdrop').classList.remove('open'); renderPunchView(); return; }
+        if (act === 'dp-confirm') {
+          var yy = Number($('dpY').value), mm = Number($('dpM').value), dd = Number($('dpD').value);
+          var maxD = new Date(yy, mm, 0).getDate();
+          viewDate = yy + '-' + pad(mm) + '-' + pad(Math.min(dd, maxD));
+          $('datePickBackdrop').classList.remove('open');
+          renderPunchView();
+          return;
+        }
+        if (act === 'toggle-day-type') {
+          state.dayOverrides[viewDate] = isWorkday(viewDate) ? 'rest' : 'work';
+          saveState(); renderPunchView(); return;
+        }
+
+        if (act === 'open-tp') {
+          openTimePicker(el.getAttribute('data-date'), el.getAttribute('data-kind'), el.getAttribute('data-slot'));
+          return;
+        }
+        if (act === 'open-set-tp') {
+          openSettingTimePicker(el.getAttribute('data-key'), el.getAttribute('data-label'));
+          return;
+        }
+        if (act === 'tp-step') {
+          var delta = Number(el.getAttribute('data-delta'));
+          var total = (tpState.hour * 60 + tpState.min + delta + 1440) % 1440;
+          tpState.hour = Math.floor(total / 60);
+          tpState.min = total % 60;
+          syncTPUI(true);
+          validateTPInline();
+          return;
+        }
+        if (act === 'tp-preset') {
+          var parsed = parseFlexibleHM(el.getAttribute('data-hm'));
+          if (parsed) { tpState.hour = parsed.h; tpState.min = parsed.m; syncTPUI(true); validateTPInline(); }
+          return;
+        }
+        if (act === 'tp-set-now') {
+          var n = new Date();
+          tpState.hour = n.getHours(); tpState.min = n.getMinutes();
+          syncTPUI(true); validateTPInline();
+          return;
+        }
+        if (act === 'tp-save') { saveTimePicker(); return; }
+        if (act === 'tp-clear') {
+          var r = getRec(tpState.dateKey);
+          if (tpState.kind === 'lab') r.lab[tpState.slot] = null;
+          else r.col[tpState.slot] = null;
+          saveState();
+          $('tpBackdrop').classList.remove('open');
+          tpState.open = false;
+          renderPunchView(); renderHistory();
+          if (drawerDate && $('drawerBackdrop').classList.contains('open')) renderDrawer();
+          toast('已清除此卡', '随时可以重新打卡或补卡～', 'watch');
+          return;
+        }
+
+        if (act === 'lab-quick-punch') {
+          var rec = getRec(viewDate);
+          var idx = rec.lab.findIndex(function (v) { return v === null; });
+          if (idx === -1) return;
+          var s = nowSec();
+          if (idx > 0 && s <= rec.lab[idx - 1]) {
+            toast('需手动调整', '当前时间不晚于上一卡，已为你打开调时器', 'remind');
+            openTimePicker(viewDate, 'lab', idx);
+            return;
+          }
+          rec.lab[idx] = s;
+          saveState(); playSound(false); renderPunchView();
+          if (idx === 0 && s < 8.5 * 3600) { unlockEgg('early', true); spawnConfetti(); showInfo('🌅 早鸟小能手', '08:30 前开启元气满满的一天，奖励金胡萝卜！', 'cheer'); }
+          else if (idx === 1) { unlockEgg('lunch', true); showInfo('🍱 干饭治愈官', '放下实验，认真吃好每一口热乎饭哦！', 'lunch'); }
+          else if (idx === 3 && calcLab(rec, true, s).ok) { unlockEgg('full', true); playSound(true); spawnConfetti(); showInfo('🎉 满 8h 撒花狂欢', '今日任务圆满达成，快安心收工吧～', 'happy'); }
+          else toast('已盖章打卡', LAB_SLOTS[idx].name + ' · ' + fmtHM(s), 'happy');
+          return;
+        }
+
+        if (act === 'col-quick-punch') {
+          var dk = el.getAttribute('data-date'), sk = el.getAttribute('data-slot');
+          getRec(dk).col[sk] = nowSec();
+          saveState(); playSound(false); renderPunchView();
+          if (drawerDate === dk && $('drawerBackdrop').classList.contains('open')) renderDrawer();
+          toast('学院打卡成功', '已为你盖上兔老大印记！', 'happy');
+          return;
+        }
+
+        if (act === 'save-note') {
+          var txt = $('noteInput').value || '';
+          getRec(viewDate).note = txt;
+          saveState(); playSound(false);
+          var hit = Object.keys(KEYWORDS).find(function (k) { return txt.indexOf(k) !== -1; });
+          if (hit) { unlockEgg('secret', true); spawnConfetti(); showInfo('💌 秘密暗号：「' + hit + '」', KEYWORDS[hit], 'happy'); }
+          else toast('备注已保存', '兔老大帮你收进小卡包啦！', 'happy');
+          return;
+        }
+
+        if (act === 'poke-bunny') {
+          var av = $('topAvatar');
+          av.classList.remove('anim-boing'); void av.offsetWidth; av.classList.add('anim-boing');
+          playSound(false);
+          var nowT = Date.now();
+          pokeTimes = pokeTimes.filter(function (x) { return nowT - x < 4000; });
+          pokeTimes.push(nowT);
+          $('bunnyMsg').textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+          if (pokeTimes.length >= 5) {
+            pokeTimes = []; unlockEgg('poke', true); playSound(true); spawnConfetti();
+            showInfo('🎉 摸头狂魔', '抓到一只偷偷戳头的人！认真生活的你真的超棒～', 'cheer');
+          }
+          return;
+        }
+        if (act === 'open-fortune') {
+          playSound(false); unlockEgg('fortune', false);
+          showInfo('🥕 今日好运胡萝卜签', '「' + FORTUNES[Math.floor(Math.random() * FORTUNES.length)] + '」', 'happy');
+          return;
+        }
+        if (act === 'give-praise') {
+          playSound(false); unlockEgg('hug', false);
+          var pText = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+          $('bunnyMsg').textContent = pText;
+          toast('兔老大夸夸你', pText, 'cheer');
+          return;
+        }
+        if (act === 'open-breath') {
+          $('breathBall').className = 'breath-ball'; $('breathBall').textContent = '准备';
+          $('breathText').textContent = '把肩膀放松下来，点击开始 30 秒呼吸引导';
+          $('breathBackdrop').classList.add('open');
+          return;
+        }
+        if (act === 'start-breath') {
+          if (breathTimer) clearInterval(breathTimer);
+          unlockEgg('hug', false);
+          var rem = 30, ball = $('breathBall'), bTxt = $('breathText');
+          function step() {
+            var m = (30 - rem) % 10;
+            if (m < 4) { ball.className = 'breath-ball in'; ball.textContent = '吸气'; bTxt.textContent = '慢慢吸气… (' + rem + 's)'; }
+            else if (m < 6) { ball.className = 'breath-ball in'; ball.textContent = '屏息'; bTxt.textContent = '轻轻停住… (' + rem + 's)'; }
+            else { ball.className = 'breath-ball out'; ball.textContent = '呼气'; bTxt.textContent = '缓缓呼气… (' + rem + 's)'; }
+          }
+          step();
+          breathTimer = setInterval(function () {
+            rem--;
+            if (rem <= 0) {
+              clearInterval(breathTimer); breathTimer = null;
+              ball.className = 'breath-ball'; ball.textContent = '完成'; bTxt.textContent = '太棒啦，能量已满格！';
+              playSound(true);
+            } else step();
+          }, 1000);
+          return;
+        }
+
+        if (act === 'cal-prev') { calM--; if (calM < 0) { calM = 11; calY--; } renderHistory(); return; }
+        if (act === 'cal-next') { calM++; if (calM > 11) { calM = 0; calY++; } renderHistory(); return; }
+        if (act === 'open-drawer') { openDrawer(el.getAttribute('data-date')); return; }
+        if (act === 'drawer-toggle-day') {
+          state.dayOverrides[drawerDate] = isWorkday(drawerDate) ? 'rest' : 'work';
+          saveState(); renderDrawer(); renderHistory(); renderPunchView(); return;
+        }
+        if (act === 'drawer-jump-main') {
+          viewDate = drawerDate;
+          $('drawerBackdrop').classList.remove('open');
+          document.querySelector('[data-action="switch-tab"][data-tab="punch"]').click();
+          renderPunchView(); return;
+        }
+        if (act === 'test-confetti') { playSound(true); spawnConfetti(); toast('撒花庆祝！', '愿你每天都闪闪发光～', 'cheer'); return; }
+
+        /* iPhone 离线工具下载 */
+        if (act === 'dl-sw') {
+          if (downloadTextFile('sw.js', buildServiceWorkerCode(), 'application/javascript;charset=utf-8')) {
+            toast('已生成 sw.js', '与 index.html、manifest.json 放同目录托管即可离线缓存', 'happy');
+          }
+          return;
+        }
+        if (act === 'dl-manifest') {
+          if (downloadTextFile('manifest.json', buildManifestJson(), 'application/manifest+json;charset=utf-8')) {
+            toast('已生成 manifest.json', '与 index.html 放同目录使用', 'happy');
+          }
+          return;
+        }
+        if (act === 'dl-ics') {
+          if (downloadTextFile('兔老大打卡提醒.ics', buildICSContent(), 'text/calendar;charset=utf-8')) {
+            toast('已导出日历提醒', '导入 iPhone「日历」App 后断网锁屏也能推送！', 'cheer');
+          }
+          return;
+        }
+
+        if (act === 'col-start-shift') {
+          state.settings.collegeStartDate = addDays(state.settings.collegeStartDate || '2026-12-21', Number(el.getAttribute('data-delta')));
+          saveState(); renderSettings(); renderPunchView(); renderHistory(); return;
+        }
+        if (act === 'col-start-reset') {
+          state.settings.collegeStartDate = '2026-12-21';
+          saveState(); renderSettings(); renderPunchView(); renderHistory();
+          toast('已重置', '学院开始日期已恢复为 2026-12-21', 'happy'); return;
+        }
+        if (act === 'test-sound') { playSound(true); toast('提示音已解锁', '柔和合成提示音工作正常～', 'happy'); return; }
+        if (act === 'req-notif') {
+          try {
+            if (!('Notification' in window)) { toast('iOS 建议用日历提醒', '当前环境不支持网页系统通知，请导出 .ics 导入日历', 'remind'); return; }
+            Notification.requestPermission().then(function (p) {
+              toast('通知权限状态', p === 'granted' ? '已允许桌面通知' : '未开启，推荐使用站内或日历提醒', 'happy');
+            }).catch(function () {
+              toast('已降级', '请使用站内提示或导出 .ics 日历提醒', 'remind');
+            });
+          } catch (err) {
+            toast('已降级', '请使用站内提示或导出 .ics 日历提醒', 'remind');
+          }
+          return;
+        }
+
+        if (act === 'export-csv') {
+          var rows = [['日期', '类型', '上班', '午饭前', '午休后', '下班', '累计工时', '学院上午', '学院晚间', '备注']];
+          Object.keys(state.records).sort().forEach(function (k) {
+            var r = state.records[k], st = calcLab(r, false, 0);
+            var started = k >= (state.settings.collegeStartDate || '2026-12-21');
+            rows.push([
+              k, isWorkday(k) ? '工作日' : '休息日',
+              r.lab[0] !== null ? fmtHM(r.lab[0]) : '',
+              r.lab[1] !== null ? fmtHM(r.lab[1]) : '',
+              r.lab[2] !== null ? fmtHM(r.lab[2]) : '',
+              r.lab[3] !== null ? fmtHM(r.lab[3]) : '',
+              fmtHM(st.w),
+              !started ? '未开始' : (r.col.am !== null ? fmtHM(r.col.am) : '未打'),
+              !started ? '未开始' : (r.col.pm !== null ? fmtHM(r.col.pm) : '未打'),
+              (r.note || '').replace(/[\r\n,]+/g, ' ')
+            ]);
+          });
+          downloadTextFile('打卡记录_' + todayKey + '.csv', '\uFEFF' + rows.map(function (r) { return r.join(','); }).join('\n'), 'text/csv;charset=utf-8');
+          return;
+        }
+        if (act === 'export-json') {
+          state.settings.lastBackupAt = Date.now();
+          saveState();
+          updateBackupNotice();
+          if (downloadTextFile('兔老大打卡备份_' + todayKey + '.json', JSON.stringify(state), 'application/json;charset=utf-8')) {
+            toast('备份已导出', '建议保存到 iPhone「文件」App 固定目录', 'happy');
+          }
+          return;
+        }
+        if (act === 'copy-json') {
+          var jTxt = JSON.stringify(state);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(jTxt).then(function () {
+                state.settings.lastBackupAt = Date.now(); saveState(); updateBackupNotice();
+                toast('已复制备份', 'JSON 备份已复制到剪贴板', 'happy');
+              }).catch(function () {
+                showInfo('手动复制备份', '请全选长按复制：', 'watch', '<textarea class="note-box" readonly>' + jTxt + '</textarea>');
+              });
+            } else {
+              showInfo('手动复制备份', '请全选长按复制：', 'watch', '<textarea class="note-box" readonly>' + jTxt + '</textarea>');
+            }
+          } catch (err) {
+            showInfo('手动复制备份', '请全选长按复制：', 'watch', '<textarea class="note-box" readonly>' + jTxt + '</textarea>');
+          }
+          return;
+        }
+        if (act === 'open-restore') {
+          showInfo('恢复 JSON 备份', '可选择 .json 备份文件，或直接粘贴 JSON 文本：', 'watch',
+            '<button class="btn btn-outline-blue btn-full" style="margin-bottom:8px;" data-action="trigger-file-restore" type="button">📂 从 iPhone 文件选择 JSON</button>'
+            + '<textarea id="restoreBox" class="note-box" placeholder="或在此粘贴备份 JSON 文本…"></textarea>'
+            + '<button class="btn btn-blue btn-full" style="margin-top:8px;" data-action="do-restore" type="button">立即恢复</button>');
+          return;
+        }
+        if (act === 'trigger-file-restore') {
+          $('jsonFileInput').click();
+          return;
+        }
+        if (act === 'do-restore') {
+          try {
+            var obj = JSON.parse($('restoreBox').value);
+            state.records = obj.records || {};
+            state.dayOverrides = obj.dayOverrides || obj.overrides || {};
+            state.eggs = obj.eggs || {};
+            state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings || {});
+            saveState(); renderSettings(); renderPunchView(); renderEggs(); renderHistory();
+            $('infoBackdrop').classList.remove('open');
+            toast('恢复成功', '已加载你的全部打卡备份！', 'happy');
+          } catch (err) { toast('格式错误', 'JSON 内容无效，请检查', 'remind'); }
+          return;
+        }
+        if (act === 'ask-clear') {
+          showInfo('确认清空全部数据', '此操作无法撤销，建议先导出 JSON 备份。', 'remind',
+            '<button class="btn btn-bad btn-full" data-action="do-clear" type="button">确认清空</button>');
+          return;
+        }
+        if (act === 'do-clear') {
+          safeStorage.remove(STORAGE_KEY);
+          state = { records: {}, dayOverrides: {}, settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), eggs: {}, fired: {} };
+          renderSettings(); renderPunchView(); renderEggs(); renderHistory();
+          $('infoBackdrop').classList.remove('open');
+          toast('已清空', '本地数据已全部重置', 'happy');
+          return;
+        }
+      }
+
+      /* 表单 change / input 委托 */
+      function handleChange(e) {
+        var t = e.target;
+        if (t.id === 'tpHourSel') { tpState.hour = Number(t.value); syncTPUI(true); validateTPInline(); return; }
+        if (t.id === 'tpMinSel') { tpState.min = Number(t.value); syncTPUI(true); validateTPInline(); return; }
+        if (t.id === 'tpDirectInput') {
+          var p = parseFlexibleHM(t.value);
+          if (p) { tpState.hour = p.h; tpState.min = p.m; syncTPUI(true); validateTPInline(); }
+          return;
+        }
+        if (t.getAttribute('data-col-ymd')) {
+          var yy = Number($('colStartY').value), mm = Number($('colStartM').value), dd = Number($('colStartD').value);
+          var maxD = new Date(yy, mm, 0).getDate();
+          state.settings.collegeStartDate = yy + '-' + pad(mm) + '-' + pad(Math.min(dd, maxD));
+          saveState(); renderSettings(); renderPunchView(); renderHistory();
+          return;
+        }
+        if (t.getAttribute('data-setting-toggle') === 'sound') {
+          state.settings.sound = t.checked; saveState(); return;
+        }
+        var rk = t.getAttribute('data-rem-on');
+        if (rk) { state.settings[rk].on = t.checked; saveState(); return; }
+        if (t.id === 'jsonFileInput' && t.files && t.files[0]) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var obj = JSON.parse(String(reader.result || ''));
+              state.records = obj.records || {};
+              state.dayOverrides = obj.dayOverrides || obj.overrides || {};
+              state.eggs = obj.eggs || {};
+              state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), obj.settings || {});
+              saveState(); renderSettings(); renderPunchView(); renderEggs(); renderHistory();
+              $('infoBackdrop').classList.remove('open');
+              toast('文件恢复成功', '已加载你的 JSON 备份文件！', 'happy');
+            } catch (err) {
+              toast('读取失败', '所选文件不是有效的备份 JSON', 'remind');
+            }
+          };
+          reader.readAsText(t.files[0]);
+          t.value = '';
+        }
+      }
+
+      function handleInput(e) {
+        if (e.target.id === 'tpDirectInput') {
+          var p = parseFlexibleHM(e.target.value);
+          if (p) { tpState.hour = p.h; tpState.min = p.m; syncTPUI(false); validateTPInline(); }
+        }
+      }
+
+      /* ============================================================
+         12. 初始化与 Service Worker 安全注册
+         ============================================================ */
+      try {
+        initDynamicAppIcons();
+        loadState();
+
+        var now = new Date();
+        todayKey = dKey(now);
+        viewDate = todayKey;
+        calY = now.getFullYear();
+        calM = now.getMonth();
+
+        // 主屏幕独立模式检测
+        isStandalone = (window.navigator.standalone === true) ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (isStandalone) {
+          $('standaloneBadge').style.display = 'inline-flex';
+          $('iosInstallBanner').style.display = 'none';
+          if (!safeStorage.get('tulanda_standalone_welcomed')) {
+            safeStorage.set('tulanda_standalone_welcomed', '1');
+            toast('欢迎来到独立模式', '像真 App 一样断网也能稳稳打卡啦！', 'cheer');
+          }
+        } else if (!state.settings.hideIosBanner) {
+          $('iosInstallBanner').style.display = 'flex';
+        }
+
+        // 安全注册 Service Worker（仅在 HTTPS 或 localhost 下执行，绝不在 file:/about: 报错）
+        try {
+          if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+          }
+        } catch (swErr) {}
+
+        var restMood = (!isWorkday(todayKey) || now.getHours() >= 22 || now.getHours() < 5);
+        $('topAvatar').innerHTML = renderTuLaoDaSVG(restMood ? 'sleep' : 'watch', 52);
+        $('sideBunny').innerHTML = renderTuLaoDaSVG(restMood ? 'sleep' : 'watch', 48);
+        if (restMood) unlockEgg('rest', true);
+
+        initTimePickerSelects();
+        renderSettings();
+        renderEggs();
+        renderPunchView();
+
+        if (!storageAvailable) {
+          toast('存储受限提示', '当前预览环境限制本地存储，建议使用 Safari 添加到主屏幕', 'remind');
+        }
+
+        document.addEventListener('click', handleClick);
+        document.addEventListener('change', handleChange);
+        document.addEventListener('input', handleInput);
+
+        setInterval(function () {
+          updateLiveNodes();
+          checkReminders();
+        }, 1000);
+      } catch (err) {
+        var eb = $('errBanner'), et = $('errText');
+        if (eb && et) { et.textContent = '初始化异常：' + String(err); eb.classList.add('show'); }
+      }
+    })();
+  </script>
+</body>
+</html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
