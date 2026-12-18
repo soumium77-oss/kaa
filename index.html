@@ -4851,5 +4851,2216 @@
   });
 })();
 </script>
+<!-- ===== 兔老大扩展：扩充衣柜（14 款真 SVG 配饰，自由叠穿） ===== -->
+<style>
+  #tld-wp-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #d3e5ef;
+  }
+  .tld-wp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tld-wp-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #22465a;
+  }
+  .tld-wp-clear {
+    border: 1px solid #d2e4ee;
+    background: #f4f9fc;
+    color: #4f7386;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-wp-clear:active { transform: scale(0.95); }
+  .tld-wp-cats {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tld-wp-cats::-webkit-scrollbar { display: none; }
+  .tld-wp-cat {
+    flex-shrink: 0;
+    border: 1px solid #cfe2ec;
+    background: #f5fafd;
+    color: #496e82;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-wp-cat.active {
+    background: #3d7d99;
+    border-color: #3d7d99;
+    color: #ffffff;
+  }
+  .tld-wp-twinkle {
+    animation: tld-wp-twinkle 2.1s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .tld-wp-twinkle.t2 { animation-delay: 0.7s; }
+  .tld-wp-twinkle.t3 { animation-delay: 1.3s; }
+  @keyframes tld-wp-twinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  .tld-wp-bubble {
+    animation: tld-wp-bub 2.2s ease-in-out infinite;
+  }
+  .tld-wp-bubble.b2 { animation-delay: 0.9s; }
+  @keyframes tld-wp-bub {
+    0% { transform: translateY(2px); opacity: 0.2; }
+    50% { transform: translateY(-6px); opacity: 0.95; }
+    100% { transform: translateY(-13px); opacity: 0; }
+  }
+</style>
+
+<script>
+(function () {
+  if (document.getElementById('tld-wp-section')) return;
+
+  var PLUS_KEY = 'tulaoda_wardrobe_plus_v1';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+  var CHECKIN_KEY = 'tulanda_ios_checkin_v4';
+
+  var PLUS_ITEMS = [
+    /* 头饰 */
+    {
+      id: 'sprout', cat: 'head', name: '呆毛小嫩芽', price: 6, ico: '🌱', desc: '头顶长出小聪明',
+      fx: '🌱', line: '头顶冒芽啦，今天灵感一定爆棚～',
+      svg: '<path d="M110 61 Q109 49 110 42" fill="none" stroke="#539e4c" stroke-width="3.6" stroke-linecap="round"/>'
+         + '<path d="M109 46 Q94 46 91 34 Q104 33 109 46 Z" fill="#76c45e" stroke="#47873f" stroke-width="2" stroke-linejoin="round"/>'
+         + '<path d="M111 44 Q126 43 129 31 Q116 30 111 44 Z" fill="#8ad46e" stroke="#47873f" stroke-width="2" stroke-linejoin="round"/>'
+    },
+    {
+      id: 'bow', cat: 'head', name: '草莓蝴蝶结', price: 10, ico: '🎀', desc: '甜度超标小发饰',
+      fx: '🎀', line: '别在耳朵旁刚刚好，是不是超甜？',
+      svg: '<g transform="translate(145,57) rotate(20)">'
+         + '<path d="M-3 4 L-11 19 L-1 14 Z" fill="#ff7490" stroke="#9e3d52" stroke-width="2" stroke-linejoin="round"/>'
+         + '<path d="M3 4 L11 19 L1 14 Z" fill="#ff7490" stroke="#9e3d52" stroke-width="2" stroke-linejoin="round"/>'
+         + '<path d="M-2 0 C-14 -14 -24 -6 -22 4 C-20 13 -9 10 -2 3 Z" fill="#ff94aa" stroke="#9e3d52" stroke-width="2.2"/>'
+         + '<path d="M2 0 C14 -14 24 -6 22 4 C20 13 9 10 2 3 Z" fill="#ff94aa" stroke="#9e3d52" stroke-width="2.2"/>'
+         + '<circle cx="-13" cy="-1" r="1.8" fill="#fff"/>'
+         + '<circle cx="-10" cy="5" r="1.5" fill="#fff"/>'
+         + '<circle cx="13" cy="-1" r="1.8" fill="#fff"/>'
+         + '<circle cx="10" cy="5" r="1.5" fill="#fff"/>'
+         + '<ellipse cx="0" cy="2" rx="5" ry="4.5" fill="#ff6685" stroke="#9e3d52" stroke-width="2.2"/>'
+         + '</g>'
+    },
+    {
+      id: 'crown', cat: 'head', name: '金色小皇冠', price: 14, ico: '👑', desc: '今日打卡小冠军',
+      fx: '👑', line: '哼哼，戴上皇冠本老大就是全场MVP！',
+      svg: '<path d="M88 62 L85 41 L99 51 L110 34 L121 51 L135 41 L132 62 Z" fill="#ffd04d" stroke="#a66d18" stroke-width="2.5" stroke-linejoin="round"/>'
+         + '<rect x="88" y="57" width="44" height="6" rx="2.5" fill="#f7b92c" stroke="#a66d18" stroke-width="2"/>'
+         + '<circle cx="85" cy="39" r="3" fill="#fff4bd" stroke="#a66d18" stroke-width="1.8"/>'
+         + '<circle cx="110" cy="32" r="3.4" fill="#fff4bd" stroke="#a66d18" stroke-width="1.8"/>'
+         + '<circle cx="135" cy="39" r="3" fill="#fff4bd" stroke="#a66d18" stroke-width="1.8"/>'
+         + '<circle cx="110" cy="52" r="3" fill="#ff738f"/>'
+    },
+    {
+      id: 'santahat', cat: 'head', name: '圣诞小红帽', price: 15, ico: '🎅', desc: '暖绒绒节日限定',
+      fx: '🎄', line: '圣诞气息拉满啦，提前祝你圣诞快乐～',
+      svg: '<path d="M68 68 Q94 14 146 28 Q169 35 178 68 Q167 55 154 66 Q110 53 68 68 Z" fill="#df4840" stroke="#8c2520" stroke-width="2.5" stroke-linejoin="round"/>'
+         + '<path d="M63 68 Q110 51 155 68 Q155 78 143 76 Q110 63 75 76 Q62 78 63 68 Z" fill="#ffffff" stroke="#b8c4cc" stroke-width="2.2"/>'
+         + '<circle cx="178" cy="70" r="9.5" fill="#ffffff" stroke="#b8c4cc" stroke-width="2.2"/>'
+    },
+    {
+      id: 'beret', cat: 'head', name: '学院贝雷帽', price: 16, ico: '🎨', desc: '优雅学院风必备',
+      fx: '✨', line: '贝雷帽一戴，学院模式气质拿捏！',
+      svg: '<g transform="translate(103,54) rotate(-14)">'
+         + '<path d="M-2 -18 L2 -26" stroke="#6e4426" stroke-width="4" stroke-linecap="round"/>'
+         + '<ellipse cx="0" cy="-2" rx="45" ry="18" fill="#c78a5d" stroke="#6e4426" stroke-width="2.8"/>'
+         + '<path d="M-36 10 Q0 22 36 10 Q32 16 0 18 Q-32 16 -36 10 Z" fill="#a86e44" stroke="#6e4426" stroke-width="2"/>'
+         + '<path d="M-22 -10 Q0 -16 20 -9" fill="none" stroke="rgba(255,244,230,0.45)" stroke-width="3" stroke-linecap="round"/>'
+         + '</g>'
+    },
+    {
+      id: 'headset', cat: 'head', name: '降噪大耳机', price: 18, ico: '🎧', desc: '沉浸读文献神器',
+      fx: '🎵', line: '戴上耳机屏蔽打扰，专心冲进度～',
+      svg: '<path d="M50 108 Q50 48 110 48 Q170 48 170 108" fill="none" stroke="#699eb8" stroke-width="7.5" stroke-linecap="round"/>'
+         + '<path d="M50 108 Q50 51 110 51 Q170 51 170 108" fill="none" stroke="#cfe7f2" stroke-width="2.6" stroke-linecap="round"/>'
+         + '<rect x="37" y="96" width="18" height="34" rx="8" fill="#5e93ae" stroke="#3c667d" stroke-width="2.4"/>'
+         + '<rect x="40" y="102" width="11" height="22" rx="5" fill="#e6f3f9"/>'
+         + '<rect x="165" y="96" width="18" height="34" rx="8" fill="#5e93ae" stroke="#3c667d" stroke-width="2.4"/>'
+         + '<rect x="169" y="102" width="11" height="22" rx="5" fill="#e6f3f9"/>'
+    },
+    /* 穿搭 */
+    {
+      id: 'bowtie', cat: 'wear', name: '学院小领结', price: 9, ico: '👔', desc: '海军蓝条纹款',
+      fx: '✨', line: '整整齐齐系好领结，仪式感满分！',
+      svg: '<path d="M110 173 L92 165 Q90 173 92 181 Z" fill="#355c82" stroke="#1e3852" stroke-width="2.2" stroke-linejoin="round"/>'
+         + '<path d="M110 173 L128 165 Q130 173 128 181 Z" fill="#355c82" stroke="#1e3852" stroke-width="2.2" stroke-linejoin="round"/>'
+         + '<path d="M97 169 L97 177 M123 169 L123 177" stroke="#f5cb64" stroke-width="2.2"/>'
+         + '<rect x="105" y="168" width="10" height="10" rx="3" fill="#294866" stroke="#1e3852" stroke-width="2"/>'
+    },
+    {
+      id: 'cape', cat: 'wear', name: '星夜小披风', price: 22, ico: '🧥', desc: '浅雾蓝星空斗篷',
+      fx: '🌟', line: '披上斗篷出发去冒险，风吹也不怕冷～',
+      svg: '<path d="M56 152 Q110 178 164 152 L182 220 L38 220 Z" fill="#5e99bd" stroke="#3c6782" stroke-width="2.8" stroke-linejoin="round"/>'
+         + '<path d="M62 156 Q110 183 158 156 L160 166 Q110 192 60 166 Z" fill="#eef6fb" stroke="#85abc2" stroke-width="1.8"/>'
+         + '<circle cx="110" cy="176" r="5" fill="#ffd257" stroke="#a6721c" stroke-width="1.8"/>'
+         + '<circle cx="72" cy="196" r="2.2" fill="#fff2b8"/>'
+         + '<circle cx="148" cy="198" r="2.4" fill="#fff2b8"/>'
+         + '<circle cx="132" cy="186" r="1.8" fill="#fff2b8"/>'
+    },
+    /* 手持（左侧，不挡右手咖啡杯） */
+    {
+      id: 'carrot_big', cat: 'hand', name: '巨型胡萝卜', price: 10, ico: '🥕', desc: '抱着啃超满足',
+      fx: '🥕', line: '这么大一根胡萝卜，谁来也不分！',
+      svg: '<g transform="translate(46,158) rotate(-22)">'
+         + '<path d="M-2 -22 L-11 -36 M0 -23 L0 -39 M2 -22 L11 -35" stroke="#53a349" stroke-width="4.2" stroke-linecap="round"/>'
+         + '<path d="M-12 -20 Q0 -26 12 -20 Q10 10 0 28 Q-10 10 -12 -20 Z" fill="#ff8b3d" stroke="#a6521b" stroke-width="2.4"/>'
+         + '<path d="M-6 -10 L1 -10 M2 1 L7 1 M-5 11 L1 11" stroke="#cc6420" stroke-width="2" stroke-linecap="round"/>'
+         + '</g>'
+         + '<ellipse cx="62" cy="165" rx="9" ry="7" fill="#fffdf9" stroke="#8a6f59" stroke-width="2.5"/>'
+    },
+    {
+      id: 'boba', cat: 'hand', name: '珍珠奶茶', price: 12, ico: '🧋', desc: '半糖去冰续命水',
+      fx: '🧋', line: '吸一口珍珠，今天的疲惫立刻退散～',
+      svg: '<path d="M45 144 L39 124" stroke="#f0823e" stroke-width="5" stroke-linecap="round"/>'
+         + '<rect x="34" y="142" width="28" height="34" rx="6" fill="#f3d8b8" stroke="#8a6f59" stroke-width="2.4"/>'
+         + '<path d="M32 144 Q48 135 64 144 Z" fill="#ffffff" stroke="#8a6f59" stroke-width="2.2"/>'
+         + '<circle cx="40" cy="170" r="2.6" fill="#4f3525"/>'
+         + '<circle cx="46" cy="171" r="2.6" fill="#4f3525"/>'
+         + '<circle cx="52" cy="170" r="2.6" fill="#4f3525"/>'
+         + '<circle cx="56" cy="166" r="2.4" fill="#4f3525"/>'
+         + '<circle cx="43" cy="166" r="2.4" fill="#4f3525"/>'
+         + '<path d="M39 150 L39 162" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round"/>'
+         + '<ellipse cx="63" cy="164" rx="9" ry="7" fill="#fffdf9" stroke="#8a6f59" stroke-width="2.5"/>'
+    },
+    {
+      id: 'flask', cat: 'hand', name: '冒泡烧瓶', price: 15, ico: '🧪', desc: '实验室灵魂搭子',
+      fx: '🧪', line: '叮！这瓶蓝色试剂叫「实验一次成功」！',
+      svg: '<circle class="tld-wp-bubble" cx="46" cy="144" r="2.8" fill="#8ee3df"/>'
+         + '<circle class="tld-wp-bubble b2" cx="51" cy="140" r="2.1" fill="#b7f0ee"/>'
+         + '<rect x="43" y="140" width="10" height="14" rx="1.8" fill="#edf7fb" stroke="#5b7e91" stroke-width="2.2"/>'
+         + '<rect x="41" y="138" width="14" height="3.5" rx="1.5" fill="#d3e6f0" stroke="#5b7e91" stroke-width="1.8"/>'
+         + '<circle cx="48" cy="165" r="14.5" fill="#edf7fb" stroke="#5b7e91" stroke-width="2.4"/>'
+         + '<path d="M34.5 166 A13.5 13.5 0 0 0 61.5 166 Q54 162 48 166 Q41 170 34.5 166 Z" fill="#52c7c2"/>'
+         + '<circle cx="44" cy="171" r="1.8" fill="#c9f7f4"/>'
+         + '<circle cx="52" cy="173" r="1.4" fill="#c9f7f4"/>'
+         + '<ellipse cx="62" cy="160" rx="9" ry="7" fill="#fffdf9" stroke="#8a6f59" stroke-width="2.5"/>'
+    },
+    /* 氛围 / 脸饰 */
+    {
+      id: 'sunglass', cat: 'vibe', name: '酷炫墨镜片', price: 12, ico: '🕶️', desc: '秒变下班最飒兔',
+      fx: '😎', line: '墨镜一戴，谁也不爱，准点下班走人！',
+      svg: '<circle cx="88" cy="112" r="17" fill="rgba(26,38,48,0.84)"/>'
+         + '<circle cx="132" cy="112" r="17" fill="rgba(26,38,48,0.84)"/>'
+         + '<path d="M77 106 L87 98 M79 112 L92 101" stroke="rgba(255,255,255,0.52)" stroke-width="2.2" stroke-linecap="round"/>'
+         + '<path d="M121 106 L131 98 M123 112 L136 101" stroke="rgba(255,255,255,0.52)" stroke-width="2.2" stroke-linecap="round"/>'
+    },
+    {
+      id: 'stars', cat: 'vibe', name: '夸夸星光环', price: 20, ico: '✨', desc: '闪闪发光背景板',
+      fx: '✨', line: '你这么努力，当然值得自带星光特效！',
+      svg: '<path class="tld-wp-twinkle" d="M26 30 L28.5 37 L35.5 39.5 L28.5 42 L26 49 L23.5 42 L16.5 39.5 L23.5 37 Z" fill="#ffd257"/>'
+         + '<path class="tld-wp-twinkle t2" d="M192 34 L194.2 40 L200 42.2 L194.2 44.5 L192 50.5 L189.8 44.5 L184 42.2 L189.8 40 Z" fill="#ffad70"/>'
+         + '<path class="tld-wp-twinkle t3" d="M24 106 L25.8 111 L30.8 112.8 L25.8 114.6 L24 119.6 L22.2 114.6 L17.2 112.8 L22.2 111 Z" fill="#82cbe8"/>'
+         + '<path class="tld-wp-twinkle" d="M196 98 L198 103 L203 105 L198 107 L196 112 L194 107 L189 105 L194 103 Z" fill="#ffd257"/>'
+         + '<circle class="tld-wp-twinkle t2" cx="48" cy="20" r="3" fill="#ffbe87"/>'
+         + '<circle class="tld-wp-twinkle t3" cx="172" cy="18" r="3.2" fill="#8fd6f0"/>'
+    },
+    {
+      id: 'suitcase', cat: 'vibe', name: '返岛行李箱', price: 24, ico: '🧳', desc: '贴着海岛贴纸哦',
+      fx: '🏝️', line: '小行李箱备好啦，一起倒数 1 月 15 号！',
+      svg: '<path d="M15 176 L15 158 L29 158 L29 176" fill="none" stroke="#859fab" stroke-width="2.6" stroke-linejoin="round"/>'
+         + '<rect x="13" y="155" width="18" height="4" rx="2" fill="#5e7c8a"/>'
+         + '<circle cx="13" cy="215" r="3.2" fill="#465963"/>'
+         + '<circle cx="31" cy="215" r="3.2" fill="#465963"/>'
+         + '<rect x="6" y="176" width="32" height="38" rx="6" fill="#ffd966" stroke="#8f722e" stroke-width="2.4"/>'
+         + '<path d="M15 176 L15 214 M29 176 L29 214" stroke="#e5b842" stroke-width="2"/>'
+         + '<circle cx="22" cy="193" r="5.5" fill="#4ea3c7"/>'
+         + '<path d="M17.5 196 Q22 192 26.5 196" fill="#52b372"/>'
+    }
+  ];
+
+  var CATS = [
+    { id: 'all',  label: '全部' },
+    { id: 'head', label: '头饰' },
+    { id: 'wear', label: '穿搭' },
+    { id: 'hand', label: '手持' },
+    { id: 'vibe', label: '氛围' }
+  ];
+
+  function loadPlus() {
+    try {
+      var raw = localStorage.getItem(PLUS_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return {
+        unlocked: Array.isArray(obj.unlocked) ? obj.unlocked : [],
+        equipped: Array.isArray(obj.equipped) ? obj.equipped : [],
+        spentCoins: Math.max(0, Number(obj.spentCoins) || 0)
+      };
+    } catch (e) {
+      return { unlocked: [], equipped: [], spentCoins: 0 };
+    }
+  }
+  var plus = loadPlus();
+  function savePlus() {
+    try { localStorage.setItem(PLUS_KEY, JSON.stringify(plus)); } catch (e) {}
+  }
+
+  function parsePunchSec(v) {
+    if (typeof v === 'number' && isFinite(v)) return (v >= 0 && v < 172800) ? v : null;
+    if (typeof v === 'string') {
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v.trim());
+      if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+    }
+    return null;
+  }
+  function isValidPunch(v) {
+    if (parsePunchSec(v) !== null) return true;
+    if (typeof v === 'number' && isFinite(v)) {
+      return (v > 1577836800000 && v < 4102444800000) || (v > 1577836800 && v < 4102444800);
+    }
+    return false;
+  }
+  function calcEarnedFromLog() {
+    try {
+      var raw = localStorage.getItem(CHECKIN_KEY);
+      if (!raw) return 0;
+      var parsed = JSON.parse(raw);
+      var records = (parsed && parsed.records && typeof parsed.records === 'object') ? parsed.records : {};
+      var punches = 0, goals = 0;
+      Object.keys(records).forEach(function (dk) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+        var dv = records[dk];
+        if (!dv || typeof dv !== 'object') return;
+        var p = 0, labSec = 0, colSec = 0;
+        if (Array.isArray(dv.lab)) {
+          for (var i = 0; i < dv.lab.length; i++) if (isValidPunch(dv.lab[i])) p++;
+          var l0 = parsePunchSec(dv.lab[0]), l1 = parsePunchSec(dv.lab[1]);
+          var l2 = parsePunchSec(dv.lab[2]), l3 = parsePunchSec(dv.lab[3]);
+          if (l0 !== null && l1 !== null && l1 >= l0) labSec += (l1 - l0);
+          if (l2 !== null && l3 !== null && l3 >= l2) labSec += (l3 - l2);
+        }
+        if (dv.col && typeof dv.col === 'object') {
+          if (isValidPunch(dv.col.am)) p++;
+          if (isValidPunch(dv.col.pm)) p++;
+          var c0 = parsePunchSec(dv.col.am), c1 = parsePunchSec(dv.col.pm);
+          if (c0 !== null && c1 !== null && c1 >= c0) colSec = (c1 - c0);
+        }
+        if (p > 0) {
+          punches += p;
+          if (p >= 4 || Math.max(labSec, colSec) >= 28800) goals++;
+        }
+      });
+      return punches + goals * 4;
+    } catch (e) { return 0; }
+  }
+  function getExtras() {
+    try { return JSON.parse(localStorage.getItem(EXTRAS_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function getTrueBalance() {
+    var ex = getExtras();
+    var earned = calcEarnedFromLog();
+    var bonus = Number(ex.bonusCoins) || 0;
+    var spentBase = Number(ex.spentCoins) || 0;
+    return Math.max(0, earned + bonus - spentBase - (plus.spentCoins || 0));
+  }
+  function getTotalSpent() {
+    var ex = getExtras();
+    return (Number(ex.spentCoins) || 0) + (plus.spentCoins || 0);
+  }
+
+  function makeSvgLayer(id, innerSvg) {
+    var tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    tmp.innerHTML = '<g id="tld-layer-' + id + '" style="display:none;">' + innerSvg + '</g>';
+    return tmp.firstChild;
+  }
+  function popFx(emoji) {
+    var stage = document.getElementById('tld-stage');
+    if (!stage) return;
+    var el = document.createElement('div');
+    el.className = 'tld-fx';
+    el.textContent = emoji;
+    el.style.left = (35 + Math.random() * 30) + '%';
+    el.style.top = (34 + Math.random() * 14) + '%';
+    stage.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+  }
+  function bounceRabbit() {
+    var svg = document.getElementById('tld-rabbit-svg');
+    if (!svg) return;
+    svg.classList.remove('tld-bounce');
+    void svg.offsetWidth;
+    svg.classList.add('tld-bounce');
+  }
+  function say(txt) {
+    var sp = document.getElementById('tld-speech');
+    if (sp) sp.textContent = txt;
+  }
+
+  var activeCat = 'all';
+  var isSyncing = false;
+
+  function init(attempt) {
+    var svg = document.getElementById('tld-rabbit-svg');
+    var wardrobe = document.getElementById('tld-wardrobe');
+    if (!svg || !wardrobe) {
+      if ((attempt || 0) < 12) setTimeout(function () { init((attempt || 0) + 1); }, 300);
+      return;
+    }
+    if (document.getElementById('tld-wp-section')) return;
+
+    /* 1. 向原兔老大 SVG 注入 14 个新配饰图层（按正确前后层级） */
+    var labcoatAnchor = document.getElementById('tld-layer-labcoat');
+    var scarfAnchor = document.getElementById('tld-layer-scarf');
+    var eyesShyAnchor = document.getElementById('tld-eyes-shy');
+    var coffeeAnchor = document.getElementById('tld-layer-coffee');
+
+    PLUS_ITEMS.forEach(function (it) {
+      if (document.getElementById('tld-layer-' + it.id)) return;
+      var node = makeSvgLayer(it.id, it.svg);
+      if (it.id === 'stars') {
+        svg.insertBefore(node, svg.firstChild);
+      } else if (it.id === 'cape' && labcoatAnchor && labcoatAnchor.parentNode) {
+        labcoatAnchor.parentNode.insertBefore(node, labcoatAnchor);
+      } else if (it.id === 'bowtie' && scarfAnchor && scarfAnchor.parentNode) {
+        scarfAnchor.parentNode.insertBefore(node, scarfAnchor);
+      } else if (it.id === 'sunglass' && eyesShyAnchor && eyesShyAnchor.parentNode) {
+        eyesShyAnchor.parentNode.insertBefore(node, eyesShyAnchor.nextSibling);
+      } else if (coffeeAnchor && coffeeAnchor.parentNode) {
+        coffeeAnchor.parentNode.insertBefore(node, coffeeAnchor);
+      } else {
+        svg.appendChild(node);
+      }
+    });
+
+    /* 2. 防止买原有 4 件衣服时误超支（考虑新增配饰已花金额） */
+    wardrobe.addEventListener('click', function (e) {
+      var btn = e.target;
+      if (!btn || !btn.classList || !btn.classList.contains('tld-item-btn') || !btn.classList.contains('buy')) return;
+      var m = /解锁\s*(\d+)/.exec(btn.textContent || '');
+      if (!m) return;
+      var price = Number(m[1]);
+      var bal = getTrueBalance();
+      if (bal < price) {
+        e.stopPropagation();
+        e.preventDefault();
+        say('还差 ' + (price - bal) + ' 币就能解锁啦，打完卡或签个到很快攒够～');
+      }
+    }, true);
+
+    /* 3. 在原衣柜下方插入「扩充新衣橱」区块（独立兄弟容器，不会闪烁） */
+    var section = document.createElement('div');
+    section.id = 'tld-wp-section';
+    section.innerHTML = [
+      '<div class="tld-wp-head">',
+      '  <span class="tld-wp-title">✨ 扩充新衣橱（14 款 · 直接上身）</span>',
+      '  <button id="tld-wp-clear" class="tld-wp-clear" type="button">卸下新增</button>',
+      '</div>',
+      '<div id="tld-wp-cats" class="tld-wp-cats"></div>',
+      '<div id="tld-wp-grid" class="tld-wardrobe-grid"></div>'
+    ].join('');
+    wardrobe.parentNode.appendChild(section);
+
+    var catsWrap = document.getElementById('tld-wp-cats');
+    CATS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tld-wp-cat' + (c.id === activeCat ? ' active' : '');
+      b.textContent = c.label;
+      b.addEventListener('click', function () {
+        activeCat = c.id;
+        var all = catsWrap.querySelectorAll('.tld-wp-cat');
+        for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === b);
+        renderGrid();
+      });
+      catsWrap.appendChild(b);
+    });
+
+    document.getElementById('tld-wp-clear').addEventListener('click', function () {
+      if (!plus.equipped.length) return;
+      plus.equipped = [];
+      savePlus();
+      syncSvgLayers();
+      renderGrid();
+      say('新增小道具都收进衣柜啦，清爽模式上线～');
+    });
+
+    function syncSvgLayers() {
+      PLUS_ITEMS.forEach(function (it) {
+        var el = document.getElementById('tld-layer-' + it.id);
+        if (el) el.style.display = plus.equipped.indexOf(it.id) >= 0 ? '' : 'none';
+      });
+    }
+
+    function syncCoinDisplays() {
+      if (isSyncing) return;
+      isSyncing = true;
+      try {
+        var bal = getTrueBalance();
+        var pill = document.getElementById('tld-pill-coin');
+        var wantPill = '🥕 ' + bal + '币';
+        if (pill && pill.textContent !== wantPill) pill.textContent = wantPill;
+
+        var coinNum = document.getElementById('tld-coin-num');
+        var wantNum = '🥕 ' + bal + ' 币';
+        if (coinNum && coinNum.textContent !== wantNum) coinNum.textContent = wantNum;
+
+        var meta = document.getElementById('tld-coin-meta');
+        if (meta && /已花\s*\d+/.test(meta.textContent)) {
+          var wantMeta = meta.textContent.replace(/已花\s*\d+/, '已花 ' + getTotalSpent());
+          if (meta.textContent !== wantMeta) meta.textContent = wantMeta;
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function renderGrid() {
+      var grid = document.getElementById('tld-wp-grid');
+      if (!grid) return;
+      var bal = getTrueBalance();
+      grid.innerHTML = '';
+
+      PLUS_ITEMS.forEach(function (it) {
+        if (activeCat !== 'all' && it.cat !== activeCat) return;
+        var owned = plus.unlocked.indexOf(it.id) >= 0;
+        var on = plus.equipped.indexOf(it.id) >= 0;
+
+        var card = document.createElement('div');
+        card.className = 'tld-item' + (on ? ' equipped' : '');
+
+        var ico = document.createElement('div'); ico.className = 'tld-item-ico'; ico.textContent = it.ico;
+        var nm = document.createElement('div'); nm.className = 'tld-item-name'; nm.textContent = it.name;
+        var ds = document.createElement('div'); ds.className = 'tld-item-desc'; ds.textContent = it.desc;
+        var btn = document.createElement('button'); btn.type = 'button';
+
+        if (owned) {
+          btn.className = 'tld-item-btn' + (on ? ' off' : '');
+          btn.textContent = on ? '穿戴中 · 卸下' : '穿上';
+          btn.addEventListener('click', function () {
+            var idx = plus.equipped.indexOf(it.id);
+            if (idx >= 0) {
+              plus.equipped.splice(idx, 1);
+              say('收起' + it.name + '啦～');
+            } else {
+              plus.equipped.push(it.id);
+              bounceRabbit();
+              popFx(it.fx);
+              say(it.line);
+            }
+            savePlus();
+            syncSvgLayers();
+            renderGrid();
+          });
+        } else if (bal >= it.price) {
+          btn.className = 'tld-item-btn buy';
+          btn.textContent = '解锁 ' + it.price + ' 币';
+          btn.addEventListener('click', function () {
+            if (getTrueBalance() < it.price) return;
+            plus.spentCoins = (plus.spentCoins || 0) + it.price;
+            plus.unlocked.push(it.id);
+            if (plus.equipped.indexOf(it.id) < 0) plus.equipped.push(it.id);
+            savePlus();
+            syncSvgLayers();
+            syncCoinDisplays();
+            renderGrid();
+            bounceRabbit();
+            popFx('🎉');
+            say('解锁并穿上「' + it.name + '」！' + it.line);
+          });
+        } else {
+          btn.className = 'tld-item-btn lack';
+          btn.textContent = it.price + '币（差' + (it.price - bal) + '）';
+          btn.addEventListener('click', function () {
+            say('解锁「' + it.name + '」还差 ' + (it.price - bal) + ' 币，继续打卡很快就凑够啦～');
+          });
+        }
+
+        card.appendChild(ico); card.appendChild(nm); card.appendChild(ds); card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    syncSvgLayers();
+    syncCoinDisplays();
+    renderGrid();
+
+    /* 监听币数变化（如签到、刷新、买旧衣服、抽盲盒），自动保持两边同步 */
+    var watchTargets = [document.getElementById('tld-coin-num'), document.getElementById('tld-pill-coin')];
+    if (typeof MutationObserver !== 'undefined') {
+      var mo = new MutationObserver(function () {
+        if (isSyncing) return;
+        syncCoinDisplays();
+        renderGrid();
+      });
+      watchTargets.forEach(function (el) {
+        if (el) mo.observe(el, { childList: true, characterData: true, subtree: true });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(0); });
+  } else {
+    init(0);
+  }
+})();
+</script>
+<!-- ===== 兔老大游乐场整合包：小票出图 / 扭蛋机 / 吃啥转盘 / 番茄钟 / 成就徽章（兼退役旧版悬浮盲盒） ===== -->
+<style>
+  /* 收起旧版无新意的悬浮盲盒按钮，主屏更清爽 */
+  #tld-box-entry, #tld-box-modal { display: none !important; }
+
+  /* 抽屉顶部 4 个标签页适配窄屏 iPhone */
+  #tld-drawer .tld-tabs {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+  }
+  #tld-drawer .tld-tab {
+    font-size: 12px !important;
+    padding: 8px 2px !important;
+    white-space: nowrap;
+  }
+
+  /* 游乐场内部 */
+  .tld-pl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #d9eaf2;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #365e73;
+  }
+  .tld-pl-top strong { color: #df6f26; font-size: 13.5px; }
+  .tld-pl-badge-evt {
+    background: #edf7fc;
+    color: #2f6c8a;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .tld-pl-subtabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .tld-pl-sub {
+    border: 1px solid #cfe2ec;
+    background: rgba(255, 255, 255, 0.85);
+    color: #466a7e;
+    border-radius: 11px;
+    padding: 7px 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-pl-sub.active {
+    background: #f0823e;
+    border-color: #f0823e;
+    color: #ffffff;
+    box-shadow: 0 3px 9px rgba(240, 130, 62, 0.28);
+  }
+  .tld-pl-pane { display: none; position: relative; }
+  .tld-pl-pane.active { display: block; }
+
+  /* 通用小按钮 & 输入框（16px 防 iOS 放大） */
+  .tld-pl-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .tld-pl-input {
+    flex: 1;
+    min-width: 120px;
+    border: 1px solid #cce0eb;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 16px;
+    color: #1f3c4e;
+    background: #fbfdff;
+  }
+  .tld-pl-act {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    background: linear-gradient(135deg, #ff9950 0%, #e76c21 100%);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(231, 108, 33, 0.26);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-pl-act:active { transform: scale(0.96); }
+  .tld-pl-act:disabled { background: #cfdbe2; box-shadow: none; color: #7b909c; cursor: default; }
+  .tld-pl-ghost {
+    border: 1px solid #cce0eb;
+    background: #f4f9fc;
+    color: #31647d;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-pl-ghost.active {
+    background: #3d7d99;
+    border-color: #3d7d99;
+    color: #fff;
+  }
+
+  /* 监工小票 */
+  .tld-rcp-stage {
+    background: #e6f0f6;
+    border-radius: 16px;
+    padding: 12px 10px;
+    text-align: center;
+    margin-top: 8px;
+  }
+  #tld-rcp-img {
+    width: 100%;
+    max-width: 310px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+    box-shadow: 0 8px 22px rgba(34, 68, 86, 0.16);
+    -webkit-touch-callout: default;
+  }
+  .tld-rcp-hint {
+    font-size: 11.5px;
+    color: #5d7b8c;
+    margin-top: 8px;
+  }
+
+  /* 扭蛋机 */
+  .tld-gacha-machine {
+    width: 186px;
+    margin: 4px auto 10px;
+    text-align: center;
+    position: relative;
+  }
+  .tld-gacha-dome {
+    width: 150px;
+    height: 126px;
+    margin: 0 auto;
+    border-radius: 50% 50% 42% 42%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(217,241,250,0.68) 60%, rgba(169,215,235,0.58) 100%);
+    border: 4px solid #6fa6c0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 -10px 16px rgba(90, 150, 180, 0.18);
+  }
+  .tld-gacha-dome.shake { animation: tld-pl-shake 0.55s ease-in-out; }
+  @keyframes tld-pl-shake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-7deg) translateY(-2px); }
+    40% { transform: rotate(7deg) translateY(-4px); }
+    60% { transform: rotate(-5deg) translateY(-2px); }
+    80% { transform: rotate(4deg); }
+  }
+  .tld-ball {
+    position: absolute;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    border: 2.2px solid rgba(90, 70, 50, 0.25);
+    box-shadow: inset -4px -5px 0 rgba(0, 0, 0, 0.08), inset 4px 4px 0 rgba(255, 255, 255, 0.45);
+  }
+  .tld-gacha-base {
+    width: 132px;
+    height: 44px;
+    margin: -8px auto 0;
+    background: linear-gradient(180deg, #ff9d5a 0%, #ea7831 100%);
+    border: 3.5px solid #9d5121;
+    border-radius: 14px 14px 20px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .tld-gacha-knob {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff5e8;
+    border: 2.5px solid #9d5121;
+    position: relative;
+    transition: transform 0.5s ease;
+  }
+  .tld-gacha-knob::after {
+    content: "";
+    position: absolute;
+    left: 2px; right: 2px; top: 8px; height: 4px;
+    background: #ea7831;
+    border-radius: 2px;
+  }
+  .tld-gacha-knob.spin { transform: rotate(180deg); }
+  .tld-gacha-chute {
+    width: 38px; height: 22px;
+    background: #5a341e;
+    border-radius: 8px 8px 10px 10px;
+    border: 2px solid #9d5121;
+  }
+  .tld-gacha-drop {
+    min-height: 54px;
+    margin: 10px 0 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fff7ef;
+    border: 1.5px dashed #f0b98d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #b24e10;
+    text-align: center;
+  }
+  .tld-rarity {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 800;
+  }
+  .tld-rarity.SSR { background: linear-gradient(90deg, #ff7b54, #ffb26b); }
+  .tld-rarity.SR { background: #5a95b5; }
+  .tld-rarity.R { background: #7da692; }
+  .tld-refund-note {
+    background: #eefaf1;
+    border: 1px solid #b8e3c4;
+    color: #2c6f42;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    margin-bottom: 8px;
+  }
+  .tld-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f5fafd;
+    border: 1px solid #d1e3ee;
+    color: #365d73;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 12px;
+    margin: 3px 4px 0 0;
+  }
+  .tld-tag-pill button {
+    border: none;
+    background: none;
+    color: #84a0b0;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+  }
+
+  /* 吃啥转盘 */
+  .tld-wheel-box {
+    position: relative;
+    width: 248px;
+    height: 248px;
+    margin: 6px auto 10px;
+  }
+  .tld-wheel-ptr {
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-top: 22px solid #e76c21;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));
+    z-index: 3;
+  }
+  #tld-wheel-cv {
+    width: 248px;
+    height: 248px;
+    display: block;
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(46, 98, 124, 0.16);
+  }
+  .tld-wheel-res {
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #265973;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f9fc;
+    border-radius: 12px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+  }
+
+  /* 番茄钟 */
+  .tld-pomo-ring-wrap {
+    position: relative;
+    width: 176px;
+    height: 176px;
+    margin: 8px auto 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .tld-pomo-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .tld-pomo-time {
+    font-size: 38px;
+    font-weight: 900;
+    color: #224e66;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1px;
+    position: relative;
+  }
+  .tld-pomo-sub {
+    font-size: 11.5px;
+    color: #678799;
+    margin-top: 2px;
+    position: relative;
+  }
+
+  /* 成就徽章 */
+  .tld-ach-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tld-ach {
+    border: 1.5px solid #dcebf3;
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+    background: #f8fbfd;
+    opacity: 0.72;
+  }
+  .tld-ach.unlocked {
+    opacity: 1;
+    border-color: #f4be95;
+    background: linear-gradient(180deg, #fffaf4 0%, #ffffff 100%);
+  }
+  .tld-ach.claimed {
+    opacity: 1;
+    border-color: #9ecce0;
+    background: linear-gradient(180deg, #f3fafd 0%, #ffffff 100%);
+  }
+  .tld-ach-ico { font-size: 26px; line-height: 1.15; filter: grayscale(1); }
+  .tld-ach.unlocked .tld-ach-ico,
+  .tld-ach.claimed .tld-ach-ico { filter: none; }
+  .tld-ach-name { font-size: 12.5px; font-weight: 800; color: #224559; margin-top: 4px; }
+  .tld-ach-desc { font-size: 10.5px; color: #678494; margin: 2px 0 7px; min-height: 26px; line-height: 1.3; }
+  .tld-ach-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: #e1ecf2;
+    color: #6d8696;
+    cursor: default;
+  }
+  .tld-ach-btn.claim {
+    background: linear-gradient(135deg, #ff9950 0%, #e76c21 100%);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 9px rgba(231, 108, 33, 0.25);
+  }
+  .tld-ach-btn.done {
+    background: #e3f2f8;
+    color: #2f6c8a;
+  }
+
+  /* 撒花粒子 */
+  .tld-confetti {
+    position: fixed;
+    pointer-events: none;
+    z-index: 10002;
+    font-size: 18px;
+    animation: tld-cf 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+  @keyframes tld-cf {
+    0% { transform: translate(0, 0) scale(0.7) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); opacity: 0; }
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__tldPlaygroundBooted) return;
+  window.__tldPlaygroundBooted = true;
+
+  var CHECKIN_KEY = 'tulanda_ios_checkin_v4';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+  var PLUS_KEY = 'tulaoda_wardrobe_plus_v1';
+  var WATER_KEY = 'tulaoda_water_v1';
+  var BOX_KEY = 'tulaoda_box_v1';
+  var PLAY_KEY = 'tulaoda_play_v1';
+  var DRAW_COST = 5;
+
+  var LEGACY_PRICES = { crown: 10, bow: 8, headset: 15, sunglass: 12, luggage: 20, camera: 16 };
+  var DEFAULT_POOL = [
+    '🥤 下班买一杯热乎乎的奶茶',
+    '🛌 今晚提前半小时钻被窝',
+    '🎬 毫无负罪感看一集喜欢的剧',
+    '🍰 奖励自己一个小甜点或烤肠',
+    '🎵 戴上耳机慢悠悠散步 15 分钟',
+    '✨ 兔老大特批：今天已经超棒啦！'
+  ];
+  var DEFAULT_FOODS = [
+    '黄焖鸡米饭', '麻辣烫', '牛肉面', '轻食沙拉',
+    '饺子馄饨', '烤肉拌饭', '食堂盲选', '盖浇饭'
+  ];
+  var WHEEL_COLORS = ['#cde8f4', '#ffe5cc', '#dff2e1', '#fff2bf', '#e6e0f8', '#ffd9df', '#d1eff0', '#f7e4cf'];
+
+  /* 无感保护：避免旧内存 saveState() 覆盖游乐场/喝水/盲盒改过的币数 */
+  var internalWrite = false;
+  var readInTick = false;
+  var readTimer = null;
+  var origGet = Storage.prototype.getItem;
+  var origSet = Storage.prototype.setItem;
+
+  function readJson(k, fb) {
+    try {
+      var raw = origGet.call(localStorage, k);
+      return raw ? JSON.parse(raw) : fb;
+    } catch (e) { return fb; }
+  }
+  function writeJson(k, obj) {
+    try {
+      internalWrite = true;
+      origSet.call(localStorage, k, JSON.stringify(obj));
+    } catch (e) {
+    } finally {
+      internalWrite = false;
+    }
+  }
+
+  var bootEx = readJson(EXTRAS_KEY, {});
+  var tab2Bonus = Number(bootEx.bonusCoins) || 0;
+  var tab2Spent = Number(bootEx.spentCoins) || 0;
+
+  if (!window.__tldStoragePatched) {
+    window.__tldStoragePatched = true;
+    try {
+      Storage.prototype.getItem = function (k) {
+        if (this === window.localStorage && k === EXTRAS_KEY && !internalWrite) {
+          readInTick = true;
+          if (readTimer) clearTimeout(readTimer);
+          readTimer = setTimeout(function () { readInTick = false; }, 0);
+        }
+        return origGet.call(this, k);
+      };
+      Storage.prototype.setItem = function (k, v) {
+        if (this === window.localStorage && k === EXTRAS_KEY && !internalWrite && !readInTick) {
+          try {
+            var prev = readJson(EXTRAS_KEY, {});
+            var inc = JSON.parse(v);
+            var incB = Number(inc.bonusCoins) || 0;
+            var incS = Number(inc.spentCoins) || 0;
+            var dB = incB - tab2Bonus;
+            var dS = incS - tab2Spent;
+            if (dB > 0) tab2Bonus = incB; else dB = 0;
+            if (dS > 0) tab2Spent = incS; else dS = 0;
+            inc.bonusCoins = (Number(prev.bonusCoins) || 0) + dB;
+            inc.spentCoins = (Number(prev.spentCoins) || 0) + dS;
+            return origSet.call(this, k, JSON.stringify(inc));
+          } catch (e) {}
+        }
+        return origSet.call(this, k, v);
+      };
+    } catch (e) {}
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseLocalDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0) : null;
+  }
+  function secToHM(s) {
+    if (s === null || !isFinite(s)) return '--:--';
+    s = Math.round(s);
+    var h = Math.floor(s / 3600) % 24;
+    var m = Math.floor((s % 3600) / 60);
+    return pad2(h) + ':' + pad2(m);
+  }
+  function fmtDur(sec) {
+    if (!sec || sec <= 0) return '0分';
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    if (h && m) return h + '小时' + m + '分';
+    if (h) return h + '小时';
+    return m + '分钟';
+  }
+  function fmtDurShort(sec) {
+    var h = (sec || 0) / 3600;
+    return h.toFixed(1) + 'h';
+  }
+  function parsePunchSec(v) {
+    if (typeof v === 'number' && isFinite(v)) return (v >= 0 && v < 172800) ? v : null;
+    if (typeof v === 'string') {
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v.trim());
+      if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+    }
+    return null;
+  }
+  function isValidPunch(v) {
+    if (parsePunchSec(v) !== null) return true;
+    if (typeof v === 'number' && isFinite(v)) {
+      return (v > 1577836800000 && v < 4102444800000) || (v > 1577836800 && v < 4102444800);
+    }
+    return false;
+  }
+
+  /* 读写各模块数据 */
+  function loadPlay() {
+    var obj = readJson(PLAY_KEY, {}) || {};
+    return {
+      foods: Array.isArray(obj.foods) && obj.foods.length ? obj.foods : DEFAULT_FOODS.slice(),
+      claimedBadges: Array.isArray(obj.claimedBadges) ? obj.claimedBadges : [],
+      seenWaterGoal: !!obj.seenWaterGoal,
+      legacyRefunded: !!obj.legacyRefunded,
+      legacyRefundAmt: Number(obj.legacyRefundAmt) || 0,
+      pomo: obj.pomo && typeof obj.pomo === 'object'
+        ? obj.pomo
+        : { mins: 25, running: false, endAt: 0, remainSec: 1500, totalDone: 0, date: todayStr(), doneToday: 0, rewardedToday: 0 }
+    };
+  }
+  var play = loadPlay();
+  function savePlay() { writeJson(PLAY_KEY, play); }
+
+  function loadBox() {
+    var obj = readJson(BOX_KEY, {}) || {};
+    return {
+      pool: Array.isArray(obj.pool) && obj.pool.length ? obj.pool : DEFAULT_POOL.slice(),
+      history: Array.isArray(obj.history) ? obj.history : [],
+      unlocked: Array.isArray(obj.unlocked) ? obj.unlocked : [],
+      equipped: Array.isArray(obj.equipped) ? obj.equipped : []
+    };
+  }
+  var box = loadBox();
+  function saveBox() { writeJson(BOX_KEY, box); }
+
+  function getCheckinData() {
+    return readJson(CHECKIN_KEY, { records: {}, settings: {} }) || { records: {}, settings: {} };
+  }
+  function analyzeDay(dv) {
+    var out = { punches: 0, lab: [], col: { am: null, pm: null }, workSec: 0, breakSec: 0, earliest: null, note: '' };
+    if (!dv || typeof dv !== 'object') return out;
+    out.note = typeof dv.note === 'string' ? dv.note.trim() : '';
+    var labSec = 0, colSec = 0;
+    if (Array.isArray(dv.lab)) {
+      for (var i = 0; i < 4; i++) {
+        var s = parsePunchSec(dv.lab[i]);
+        out.lab.push(s);
+        if (isValidPunch(dv.lab[i])) {
+          out.punches++;
+          if (s !== null && (out.earliest === null || s < out.earliest)) out.earliest = s;
+        }
+      }
+      if (out.lab[0] !== null && out.lab[1] !== null && out.lab[1] >= out.lab[0]) labSec += out.lab[1] - out.lab[0];
+      if (out.lab[2] !== null && out.lab[3] !== null && out.lab[3] >= out.lab[2]) labSec += out.lab[3] - out.lab[2];
+      if (out.lab[1] !== null && out.lab[2] !== null && out.lab[2] >= out.lab[1]) out.breakSec = out.lab[2] - out.lab[1];
+    }
+    if (dv.col && typeof dv.col === 'object') {
+      var c0 = parsePunchSec(dv.col.am), c1 = parsePunchSec(dv.col.pm);
+      out.col.am = c0; out.col.pm = c1;
+      if (isValidPunch(dv.col.am)) {
+        out.punches++;
+        if (c0 !== null && (out.earliest === null || c0 < out.earliest)) out.earliest = c0;
+      }
+      if (isValidPunch(dv.col.pm)) out.punches++;
+      if (c0 !== null && c1 !== null && c1 >= c0) colSec = c1 - c0;
+    }
+    out.workSec = Math.max(labSec, colSec);
+    return out;
+  }
+  function getAllStats() {
+    var data = getCheckinData();
+    var records = data.records && typeof data.records === 'object' ? data.records : {};
+    var days = 0, punches = 0, goals = 0, maxWork = 0, earliestEver = null;
+    var punchedDates = [];
+    Object.keys(records).sort().reverse().forEach(function (dk) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+      var info = analyzeDay(records[dk]);
+      if (info.punches > 0) {
+        days++;
+        punches += info.punches;
+        punchedDates.push(dk);
+        if (info.punches >= 4 || info.workSec >= 28800) goals++;
+        if (info.workSec > maxWork) maxWork = info.workSec;
+        if (info.earliest !== null && (earliestEver === null || info.earliest < earliestEver)) earliestEver = info.earliest;
+      }
+    });
+    return {
+      data: data,
+      records: records,
+      days: days,
+      punches: punches,
+      goals: goals,
+      maxWork: maxWork,
+      earliestEver: earliestEver,
+      punchedDates: punchedDates,
+      earnedFromLog: punches + goals * 4
+    };
+  }
+
+  function getBalance() {
+    var st = getAllStats();
+    var ex = readJson(EXTRAS_KEY, {});
+    var plus = readJson(PLUS_KEY, {});
+    return Math.max(0, st.earnedFromLog + (Number(ex.bonusCoins) || 0) - (Number(ex.spentCoins) || 0) - (Number(plus.spentCoins) || 0));
+  }
+  function addCoins(n) {
+    var ex = readJson(EXTRAS_KEY, {});
+    ex.bonusCoins = (Number(ex.bonusCoins) || 0) + n;
+    writeJson(EXTRAS_KEY, ex);
+    syncCoinUI();
+  }
+  function spendCoins(n) {
+    var ex = readJson(EXTRAS_KEY, {});
+    ex.spentCoins = (Number(ex.spentCoins) || 0) + n;
+    writeJson(EXTRAS_KEY, ex);
+    syncCoinUI();
+  }
+  function syncCoinUI() {
+    var bal = getBalance();
+    var p = document.getElementById('tld-pill-coin');
+    if (p) p.textContent = '🥕 ' + bal + '币';
+    var cn = document.getElementById('tld-coin-num');
+    if (cn) cn.textContent = '🥕 ' + bal + ' 币';
+    var pc = document.getElementById('tld-pl-coin');
+    if (pc) pc.textContent = '🥕 ' + bal + ' 币';
+    var gb = document.getElementById('tld-pl-gacha-btn');
+    if (gb) gb.disabled = bal < DRAW_COST || box.pool.length === 0;
+  }
+
+  /* 自动一次性退还旧版纯 emoji 扩展衣饰币数 */
+  if (!play.legacyRefunded) {
+    var refAmt = 0;
+    if (Array.isArray(box.unlocked) && box.unlocked.length) {
+      box.unlocked.forEach(function (id) { refAmt += LEGACY_PRICES[id] || 0; });
+      if (refAmt > 0) {
+        var exNow = readJson(EXTRAS_KEY, {});
+        exNow.bonusCoins = (Number(exNow.bonusCoins) || 0) + refAmt;
+        writeJson(EXTRAS_KEY, exNow);
+      }
+      box.unlocked = [];
+      box.equipped = [];
+      saveBox();
+    }
+    play.legacyRefunded = true;
+    play.legacyRefundAmt = refAmt;
+    savePlay();
+  }
+
+  /* 轻快合成音效（遵循设置里的 sound 开关） */
+  var audioCtx = null;
+  function soundOn() {
+    var d = getCheckinData();
+    return !(d.settings && d.settings.sound === false);
+  }
+  function ensureCtx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn()) return;
+    try {
+      var c = ensureCtx();
+      if (!c) return;
+      var t = c.currentTime + (delay || 0);
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfxTick() { tone(760, 0.03, 'triangle', 0.04, 0); }
+  function sfxWin() {
+    tone(523.25, 0.14, 'sine', 0.09, 0);
+    tone(659.25, 0.14, 'sine', 0.09, 0.08);
+    tone(783.99, 0.22, 'sine', 0.10, 0.16);
+    tone(1046.5, 0.32, 'sine', 0.08, 0.25);
+  }
+  function sfxShake() {
+    tone(260, 0.06, 'triangle', 0.06, 0);
+    tone(320, 0.06, 'triangle', 0.06, 0.12);
+    tone(290, 0.06, 'triangle', 0.06, 0.24);
+  }
+
+  /* 撒彩带 */
+  function burstConfetti(emojis, originEl) {
+    var rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight * 0.45, width: 0, height: 0 };
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    for (var i = 0; i < 12; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'tld-confetti';
+      sp.textContent = emojis[i % emojis.length];
+      var ang = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+      var dist = 56 + Math.random() * 84;
+      sp.style.left = cx + 'px';
+      sp.style.top = cy + 'px';
+      sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      sp.style.setProperty('--dy', (Math.sin(ang) * dist - 42).toFixed(0) + 'px');
+      sp.style.setProperty('--rot', ((Math.random() - 0.5) * 260).toFixed(0) + 'deg');
+      document.body.appendChild(sp);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1200);
+      })(sp);
+    }
+  }
+
+  /* 通用圆角矩形绘制（兼容旧版 iOS） */
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* 监听喝水达标，永久记录 seenWaterGoal */
+  function checkWaterGoal() {
+    var w = readJson(WATER_KEY, {});
+    if (w && (w.rewarded || Number(w.count) >= 6)) {
+      if (!play.seenWaterGoal) { play.seenWaterGoal = true; savePlay(); }
+    }
+    return play.seenWaterGoal;
+  }
+
+  /* 挂载到兔老大百宝箱 */
+  function init(attempt) {
+    var drawer = document.getElementById('tld-drawer');
+    if (!drawer) {
+      if ((attempt || 0) < 15) setTimeout(function () { init((attempt || 0) + 1); }, 300);
+      return;
+    }
+    if (document.getElementById('tld-pane-play')) return;
+
+    var tabBar = drawer.querySelector('.tld-tabs');
+    var body = drawer.querySelector('.tld-body');
+    if (!tabBar || !body) return;
+
+    /* 缩短原 2 个较长 tab 名称以保证 4 列一行放得下 */
+    var origTabs = tabBar.querySelectorAll('.tld-tab');
+    for (var ot = 0; ot < origTabs.length; ot++) {
+      var dt = origTabs[ot].getAttribute('data-tab');
+      if (dt === 'pet') origTabs[ot].textContent = '🥕 换装';
+      if (dt === 'note') origTabs[ot].textContent = '📝 便签';
+    }
+
+    var playTab = document.createElement('button');
+    playTab.className = 'tld-tab';
+    playTab.type = 'button';
+    playTab.setAttribute('data-tab', 'play');
+    playTab.textContent = '🎡 游乐场';
+    tabBar.appendChild(playTab);
+
+    var pane = document.createElement('div');
+    pane.id = 'tld-pane-play';
+    pane.className = 'tld-pane';
+    pane.innerHTML = [
+      '<div class="tld-pl-top">',
+      '  <div>余额 <strong id="tld-pl-coin">🥕 0 币</strong></div>',
+      '  <div id="tld-pl-evt" class="tld-pl-badge-evt"></div>',
+      '</div>',
+      '<div class="tld-pl-subtabs">',
+      '  <button class="tld-pl-sub active" data-sub="rcp" type="button">🧾 小票</button>',
+      '  <button class="tld-pl-sub" data-sub="gacha" type="button">🎰 扭蛋</button>',
+      '  <button class="tld-pl-sub" data-sub="wheel" type="button">🎡 吃啥</button>',
+      '  <button class="tld-pl-sub" data-sub="pomo" type="button">🍅 番茄</button>',
+      '  <button class="tld-pl-sub" data-sub="ach" type="button">🏅 徽章</button>',
+      '</div>',
+
+      /* 1. 监工小票 */
+      '<div id="tld-ps-rcp" class="tld-pl-pane active">',
+      '  <div class="tld-card">',
+      '    <div class="tld-pl-row" style="justify-content:space-between;">',
+      '      <div class="tld-pl-row">',
+      '        <button id="tld-rcp-mode-day" class="tld-pl-ghost active" type="button">单日小票</button>',
+      '        <button id="tld-rcp-mode-wk" class="tld-pl-ghost" type="button">本周战绩</button>',
+      '      </div>',
+      '      <input id="tld-rcp-date" type="date" style="border:1px solid #cce0eb;border-radius:9px;padding:4px 6px;font-size:16px;color:#1f3c4e;background:#f8fbfd;width:142px;" />',
+      '    </div>',
+      '    <div class="tld-rcp-stage">',
+      '      <img id="tld-rcp-img" alt="兔老大监工小票" />',
+      '      <div class="tld-rcp-hint">✨ 长按上方小票图片即可保存到 iPhone 相册</div>',
+      '    </div>',
+      '  </div>',
+      '</div>',
+
+      /* 2. 扭蛋机 */
+      '<div id="tld-ps-gacha" class="tld-pl-pane">',
+      '  <div class="tld-card" style="text-align:center;">',
+      (play.legacyRefundAmt > 0 ? '<div class="tld-refund-note">旧版文字小衣饰已下线，之前花费的 <b>' + play.legacyRefundAmt + ' 胡萝卜币</b> 已自动退回账本啦！</div>' : ''),
+      '    <div class="tld-gacha-machine">',
+      '      <div id="tld-gacha-dome" class="tld-gacha-dome">',
+      '        <span class="tld-ball" style="left:16px;bottom:8px;background:#ff9aa2;"></span>',
+      '        <span class="tld-ball" style="left:48px;bottom:6px;background:#8ed1ea;"></span>',
+      '        <span class="tld-ball" style="left:82px;bottom:9px;background:#ffd875;"></span>',
+      '        <span class="tld-ball" style="left:108px;bottom:14px;background:#b7e5a8;"></span>',
+      '        <span class="tld-ball" style="left:32px;bottom:34px;background:#d6c6fa;"></span>',
+      '        <span class="tld-ball" style="left:66px;bottom:32px;background:#ffbe85;"></span>',
+      '        <span class="tld-ball" style="left:94px;bottom:39px;background:#9ae3d8;"></span>',
+      '        <span class="tld-ball" style="left:50px;bottom:58px;background:#ffb7c5;"></span>',
+      '      </div>',
+      '      <div class="tld-gacha-base">',
+      '        <div id="tld-gacha-knob" class="tld-gacha-knob"></div>',
+      '        <div class="tld-gacha-chute"></div>',
+      '      </div>',
+      '    </div>',
+      '    <div id="tld-gacha-drop" class="tld-gacha-drop">打完下班卡，花 ' + DRAW_COST + ' 币扭一颗今天的小确幸！</div>',
+      '    <button id="tld-pl-gacha-btn" class="tld-pl-act" type="button">🎲 扭一颗（-' + DRAW_COST + ' 币）</button>',
+      '  </div>',
+      '  <div class="tld-card">',
+      '    <div style="font-size:13px;font-weight:800;color:#22465a;margin-bottom:6px;">奖池小纸条（点 × 删除）</div>',
+      '    <div id="tld-pl-pool"></div>',
+      '    <div class="tld-pl-row" style="margin-top:8px;">',
+      '      <input id="tld-pl-pool-in" class="tld-pl-input" type="text" maxlength="24" placeholder="加一个小奖励…" />',
+      '      <button id="tld-pl-pool-add" class="tld-pl-ghost active" type="button">添加</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="tld-card">',
+      '    <div style="font-size:13px;font-weight:800;color:#22465a;margin-bottom:4px;">最近出货</div>',
+      '    <div id="tld-pl-ghist" style="font-size:12px;color:#5a7889;line-height:1.6;"></div>',
+      '  </div>',
+      '</div>',
+
+      /* 3. 今天吃啥转盘 */
+      '<div id="tld-ps-wheel" class="tld-pl-pane">',
+      '  <div class="tld-card" style="text-align:center;">',
+      '    <div class="tld-wheel-box">',
+      '      <div class="tld-wheel-ptr"></div>',
+      '      <canvas id="tld-wheel-cv" width="496" height="496"></canvas>',
+      '    </div>',
+      '    <div id="tld-wheel-res" class="tld-wheel-res">选择困难？让兔老大转盘帮你拍板（免费）</div>',
+      '    <button id="tld-wheel-go" class="tld-pl-act" type="button">🎡 开始转！</button>',
+      '  </div>',
+      '  <div class="tld-card">',
+      '    <div style="font-size:13px;font-weight:800;color:#22465a;margin-bottom:6px;">候选菜单（点 × 删除）</div>',
+      '    <div id="tld-food-list"></div>',
+      '    <div class="tld-pl-row" style="margin-top:8px;">',
+      '      <input id="tld-food-in" class="tld-pl-input" type="text" maxlength="12" placeholder="比如：猪脚饭、寿司…" />',
+      '      <button id="tld-food-add" class="tld-pl-ghost active" type="button">加入</button>',
+      '    </div>',
+      '  </div>',
+      '</div>',
+
+      /* 4. 番茄钟 */
+      '<div id="tld-ps-pomo" class="tld-pl-pane">',
+      '  <div class="tld-card" style="text-align:center;">',
+      '    <div class="tld-pl-row" style="justify-content:center;margin-bottom:6px;">',
+      '      <button class="tld-pl-ghost" data-pm="25" type="button">25分 专注</button>',
+      '      <button class="tld-pl-ghost" data-pm="15" type="button">15分 短冲</button>',
+      '      <button class="tld-pl-ghost" data-pm="5" type="button">5分 喘气</button>',
+      '    </div>',
+      '    <div class="tld-pomo-ring-wrap">',
+      '      <svg class="tld-pomo-svg" viewBox="0 0 176 176">',
+      '        <circle cx="88" cy="88" r="76" fill="none" stroke="#e4f0f6" stroke-width="11"></circle>',
+      '        <circle id="tld-pomo-fg" cx="88" cy="88" r="76" fill="none" stroke="#4ba3c7" stroke-width="11" stroke-linecap="round"></circle>',
+      '      </svg>',
+      '      <div id="tld-pomo-time" class="tld-pomo-time">25:00</div>',
+      '      <div id="tld-pomo-sub" class="tld-pomo-sub">准备就绪</div>',
+      '    </div>',
+      '    <div id="tld-pomo-msg" style="font-size:12.5px;color:#4a6f82;margin-bottom:10px;line-height:1.45;"></div>',
+      '    <div class="tld-pl-row" style="justify-content:center;">',
+      '      <button id="tld-pomo-toggle" class="tld-pl-act" type="button">▶ 开始专注</button>',
+      '      <button id="tld-pomo-reset" class="tld-pl-ghost" type="button">重置</button>',
+      '    </div>',
+      '    <div id="tld-pomo-stat" style="font-size:11.5px;color:#7390a0;margin-top:10px;"></div>',
+      '  </div>',
+      '</div>',
+
+      /* 5. 成就徽章墙 */
+      '<div id="tld-ps-ach" class="tld-pl-pane">',
+      '  <div class="tld-card">',
+      '    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">',
+      '      <span style="font-size:13.5px;font-weight:800;color:#22465a;">小成就徽章墙</span>',
+      '      <span id="tld-ach-prog" style="font-size:12px;color:#df6f26;font-weight:800;">0/10</span>',
+      '    </div>',
+      '    <div id="tld-ach-grid" class="tld-ach-grid"></div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+    body.appendChild(pane);
+
+    function $(id) { return document.getElementById(id); }
+
+    /* 顶部学院/返岛状态小标签 */
+    function renderEvtTag() {
+      var st = getAllStats();
+      var colStr = (st.data.settings && st.data.settings.collegeStartDate) || '2026-12-21';
+      var colDate = parseLocalDate(colStr) || new Date(2026, 11, 21);
+      var now = new Date();
+      var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diffCol = Math.round((colDate.getTime() - mid.getTime()) / 86400000);
+      var el = $('tld-pl-evt');
+      if (!el) return;
+      if (diffCol > 0) el.textContent = '📚 距学院开启 ' + diffCol + '天';
+      else el.textContent = '🎓 学院新副本已开启';
+    }
+
+    /* 主抽屉 Tab 协同切换 */
+    function deactivatePlay() {
+      playTab.classList.remove('active');
+      pane.classList.remove('active');
+    }
+    for (var i = 0; i < origTabs.length; i++) {
+      origTabs[i].addEventListener('click', deactivatePlay);
+    }
+    playTab.addEventListener('click', function () {
+      var allT = tabBar.querySelectorAll('.tld-tab');
+      for (var t = 0; t < allT.length; t++) allT[t].classList.remove('active');
+      var allP = body.querySelectorAll('.tld-pane');
+      for (var p = 0; p < allP.length; p++) allP[p].classList.remove('active');
+      playTab.classList.add('active');
+      pane.classList.add('active');
+      refreshPlay();
+    });
+
+    /* 子 Tab 切换 */
+    var subBtns = pane.querySelectorAll('.tld-pl-sub');
+    for (var s = 0; s < subBtns.length; s++) {
+      subBtns[s].addEventListener('click', function () {
+        var target = this.getAttribute('data-sub');
+        for (var a = 0; a < subBtns.length; a++) subBtns[a].classList.toggle('active', subBtns[a] === this);
+        var subPanes = pane.querySelectorAll('.tld-pl-pane');
+        for (var b = 0; b < subPanes.length; b++) subPanes[b].classList.toggle('active', subPanes[b].id === 'tld-ps-' + target);
+        if (target === 'rcp') renderReceipt();
+        if (target === 'wheel') drawWheel();
+        if (target === 'ach') renderBadges();
+        if (target === 'pomo') renderPomo();
+        if (target === 'gacha') renderGacha();
+      });
+    }
+
+    /* ===== 模块 A：Canvas 复古热敏监工小票 ===== */
+    var rcpMode = 'day';
+    var stBoot = getAllStats();
+    var rcpDate = stBoot.punchedDates.length ? stBoot.punchedDates[0] : todayStr();
+    $('tld-rcp-date').value = rcpDate;
+
+    function pickTitle(info) {
+      if (!info.punches) return '待监工·休整日';
+      if (info.workSec >= 36000) return '超长待机战士';
+      if (info.earliest !== null && info.earliest < 32400) return '早起小标兵';
+      if (info.breakSec >= 10800) return '午休充能大师';
+      if (info.punches >= 4 && info.lab[3] !== null && info.lab[3] <= 66600) return '准点跑路王';
+      if (info.punches >= 4) return '稳稳满勤选手';
+      return '进度推进中';
+    }
+    function drawRabbitStamp(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.18);
+      ctx.strokeStyle = 'rgba(218, 86, 62, 0.78)';
+      ctx.fillStyle = 'rgba(218, 86, 62, 0.78)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, r - 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = 'bold 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('兔老大认证', 0, -14);
+      ctx.font = '900 22px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('已监工', 0, 14);
+      ctx.font = 'bold 14px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('★ GOOD JOB ★', 0, 36);
+      ctx.restore();
+    }
+    function drawMiniRabbit(ctx, cx, cy) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = '#6f5542';
+      ctx.fillStyle = '#fffdf9';
+      ctx.lineWidth = 3;
+      /* ears */
+      ctx.beginPath(); ctx.ellipse(-14, -30, 8, 18, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(14, -30, 8, 18, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      /* head */
+      ctx.beginPath(); ctx.ellipse(0, 0, 28, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      /* tortoiseshell glasses */
+      ctx.strokeStyle = '#7a4c28'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(-10, -1, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(10, -1, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(1, -1); ctx.stroke();
+      /* eyes */
+      ctx.fillStyle = '#463125';
+      ctx.beginPath(); ctx.arc(-10, -1, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -1, 2.8, 0, Math.PI * 2); ctx.fill();
+      /* nose & w mouth */
+      ctx.fillStyle = '#f29aa2';
+      ctx.beginPath(); ctx.ellipse(0, 5, 2.6, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6c4d3a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-5, 9); ctx.quadraticCurveTo(-2.5, 13, 0, 9); ctx.quadraticCurveTo(2.5, 13, 5, 9); ctx.stroke();
+      ctx.restore();
+    }
+    function drawSerratedBg(ctx, W, H) {
+      var tooth = 20, th = 12;
+      ctx.fillStyle = '#fffdf8';
+      ctx.beginPath();
+      ctx.moveTo(0, th);
+      for (var x = 0; x < W; x += tooth) {
+        ctx.lineTo(x + tooth / 2, 0);
+        ctx.lineTo(x + tooth, th);
+      }
+      ctx.lineTo(W, H - th);
+      for (var x2 = W; x2 > 0; x2 -= tooth) {
+        ctx.lineTo(x2 - tooth / 2, H);
+        ctx.lineTo(x2 - tooth, H - th);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    function drawDashed(ctx, y, W) {
+      ctx.save();
+      ctx.strokeStyle = '#c9c2b4';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 7]);
+      ctx.beginPath(); ctx.moveTo(42, y); ctx.lineTo(W - 42, y); ctx.stroke();
+      ctx.restore();
+    }
+    function drawBarcode(ctx, x, y, w, h, seed) {
+      ctx.fillStyle = '#2d3740';
+      var cx = x, i = 0;
+      while (cx < x + w - 4) {
+        var bw = ((seed + i * 7) % 3 === 0) ? 6 : (((seed + i * 13) % 2 === 0) ? 3 : 2);
+        var gap = ((seed + i * 5) % 4 === 0) ? 5 : 3;
+        ctx.fillRect(cx, y, bw, h);
+        cx += bw + gap;
+        i++;
+      }
+    }
+    function wrapTextLines(ctx, text, maxW) {
+      var lines = [], line = '';
+      for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        if (ch === '\n') { lines.push(line); line = ''; continue; }
+        var test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = ch;
+        } else { line = test; }
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, 3);
+    }
+    function getDaysLeftIsland() {
+      var ex = readJson(EXTRAS_KEY, {});
+      var t = parseLocalDate(ex.targetDate || '2027-01-15') || new Date(2027, 0, 15);
+      var now = new Date();
+      var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((t.getTime() - mid.getTime()) / 86400000);
+    }
+
+    function renderReceipt() {
+      var st = getAllStats();
+      var cv = document.createElement('canvas');
+      var W = 620, H = 960;
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      var font = '-apple-system, "PingFang SC", "Helvetica Neue", sans-serif';
+
+      drawSerratedBg(ctx, W, H);
+      drawMiniRabbit(ctx, W / 2, 92);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#243c4a';
+      ctx.font = '900 32px ' + font;
+      ctx.fillText(rcpMode === 'week' ? '兔老大 · 周报结算单' : '兔老大 · 监工结算小票', W / 2, 154);
+
+      ctx.fillStyle = '#6c7c85';
+      ctx.font = '600 18px ' + font;
+      var islandLeft = getDaysLeftIsland();
+      ctx.fillText(islandLeft > 0 ? ('距 返岛出发 还有 ' + islandLeft + ' 天') : '返岛快乐 · 一路平安', W / 2, 186);
+
+      drawDashed(ctx, 214, W);
+
+      var y = 258;
+      if (rcpMode === 'day') {
+        var dStr = $('tld-rcp-date').value || rcpDate;
+        var dtObj = parseLocalDate(dStr) || new Date();
+        var wk = ['日', '一', '二', '三', '四', '五', '六'][dtObj.getDay()];
+        var dv = st.records[dStr] || {};
+        var info = analyzeDay(dv);
+        var ex = readJson(EXTRAS_KEY, {});
+        var labNote = (ex.notes && ex.notes[dStr] && ex.notes[dStr].text) ? ex.notes[dStr].text.trim() : '';
+        var wData = readJson(WATER_KEY, {});
+        var waterStr = wData.date === dStr ? (wData.count + '/6 杯') : '—';
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#2d4554'; ctx.font = '700 22px ' + font;
+        ctx.fillText('日期：' + dStr + '（周' + wk + '）', 48, y);
+        y += 42;
+
+        ctx.fillStyle = '#657a87'; ctx.font = '600 20px ' + font;
+        var rows = [
+          ['上午入室', info.lab[0] !== null ? secToHM(info.lab[0]) : '--:--'],
+          ['午休离室', info.lab[1] !== null ? secToHM(info.lab[1]) : '--:--'],
+          ['下午返室', info.lab[2] !== null ? secToHM(info.lab[2]) : '--:--'],
+          ['下班签退', info.lab[3] !== null ? secToHM(info.lab[3]) : '--:--']
+        ];
+        if (info.col.am !== null || info.col.pm !== null) {
+          rows.push(['学院上午 / 晚', (info.col.am !== null ? secToHM(info.col.am) : '--:--') + ' / ' + (info.col.pm !== null ? secToHM(info.col.pm) : '--:--')]);
+        }
+        rows.push(['午休时长', info.breakSec ? fmtDur(info.breakSec) : '--']);
+        rows.push(['今日喝水', waterStr]);
+
+        rows.forEach(function (rw) {
+          ctx.textAlign = 'left'; ctx.fillStyle = '#5c727f'; ctx.font = '600 21px ' + font;
+          ctx.fillText(rw[0], 48, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#203746'; ctx.font = '700 22px ' + font;
+          ctx.fillText(rw[1], W - 48, y);
+          y += 40;
+        });
+
+        drawDashed(ctx, y + 6, W);
+        y += 50;
+
+        /* 工时大字 + 称号 */
+        ctx.textAlign = 'left'; ctx.fillStyle = '#5c727f'; ctx.font = '700 22px ' + font;
+        ctx.fillText('当日总工时', 48, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#df6f26'; ctx.font = '900 36px ' + font;
+        ctx.fillText(info.workSec ? fmtDur(info.workSec) : '暂未完结', W - 48, y + 4);
+        y += 54;
+
+        var title = pickTitle(info);
+        roundRect(ctx, 48, y - 28, W - 96, 48, 12);
+        ctx.fillStyle = '#fff1e4'; ctx.fill();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#c45b18'; ctx.font = '900 23px ' + font;
+        ctx.fillText('今日称号 · 「' + title + '」', W / 2, y + 4);
+        y += 58;
+
+        var noteTxt = info.note || labNote || '稳稳推进的一天，辛苦啦～';
+        ctx.textAlign = 'left'; ctx.fillStyle = '#4c6573'; ctx.font = '600 19px ' + font;
+        ctx.fillText('小记：', 48, y);
+        var wrapped = wrapTextLines(ctx, noteTxt, W - 156);
+        wrapped.forEach(function (ln, idx) {
+          ctx.fillText(ln, 108, y + idx * 28);
+        });
+        y += Math.max(wrapped.length, 1) * 28 + 20;
+
+        drawRabbitStamp(ctx, W - 132, 704, 62);
+      } else {
+        /* 本周战绩 + 柱状图 */
+        var refDt = parseLocalDate($('tld-rcp-date').value || todayStr()) || new Date();
+        var dayIdx = (refDt.getDay() + 6) % 7; // Mon=0
+        var mon = new Date(refDt.getFullYear(), refDt.getMonth(), refDt.getDate() - dayIdx);
+        var wkNames = ['一', '二', '三', '四', '五', '六', '日'];
+        var wkItems = [], totSec = 0, activeDays = 0, totPunch = 0, goalDays = 0;
+
+        for (var k = 0; k < 7; k++) {
+          var cd = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + k);
+          var ks = todayStr(cd);
+          var ki = analyzeDay(st.records[ks]);
+          wkItems.push({ label: wkNames[k], sec: ki.workSec, punches: ki.punches });
+          totSec += ki.workSec;
+          totPunch += ki.punches;
+          if (ki.punches > 0) activeDays++;
+          if (ki.punches >= 4 || ki.workSec >= 28800) goalDays++;
+        }
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#2d4554'; ctx.font = '700 21px ' + font;
+        var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+        ctx.fillText('周期：' + (mon.getMonth() + 1) + '/' + mon.getDate() + ' – ' + (sun.getMonth() + 1) + '/' + sun.getDate(), 48, y);
+        y += 50;
+
+        /* 迷你柱状图 */
+        var chartX = 52, chartY = y, chartW = W - 104, chartH = 190;
+        var maxH = 36000;
+        wkItems.forEach(function (it) { if (it.sec > maxH) maxH = it.sec; });
+        roundRect(ctx, chartX - 10, chartY - 12, chartW + 20, chartH + 56, 14);
+        ctx.fillStyle = '#f4f8fa'; ctx.fill();
+
+        /* 8h 基准线 */
+        var lineY = chartY + chartH - (28800 / maxH) * chartH;
+        ctx.save(); ctx.strokeStyle = '#f0a26a'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(chartX, lineY); ctx.lineTo(chartX + chartW, lineY); ctx.stroke();
+        ctx.restore();
+        ctx.textAlign = 'right'; ctx.fillStyle = '#e07a34'; ctx.font = '600 13px ' + font;
+        ctx.fillText('8h达标', chartX + chartW, lineY - 5);
+
+        var slotW = chartW / 7;
+        wkItems.forEach(function (it, idx) {
+          var bh = it.sec ? Math.max(10, (it.sec / maxH) * chartH) : 4;
+          var bx = chartX + idx * slotW + slotW * 0.2;
+          var bw = slotW * 0.6;
+          var by = chartY + chartH - bh;
+          ctx.fillStyle = it.sec >= 28800 ? '#4f95b0' : (it.sec > 0 ? '#a8d3e3' : '#dde6eb');
+          roundRect(ctx, bx, by, bw, bh, 6); ctx.fill();
+          ctx.textAlign = 'center'; ctx.fillStyle = '#3a5969'; ctx.font = '700 17px ' + font;
+          ctx.fillText('周' + it.label, bx + bw / 2, chartY + chartH + 26);
+          if (it.sec > 0) {
+            ctx.fillStyle = '#2a4a5c'; ctx.font = '700 14px ' + font;
+            ctx.fillText(fmtDurShort(it.sec), bx + bw / 2, by - 7);
+          }
+        });
+        y += chartH + 88;
+
+        var wRows = [
+          ['本周打卡天数', activeDays + ' 天'],
+          ['累计打卡次数', totPunch + ' 次'],
+          ['8h 达标天数', goalDays + ' 天'],
+          ['日均工时', activeDays ? fmtDur(totSec / activeDays) : '--']
+        ];
+        wRows.forEach(function (rw) {
+          ctx.textAlign = 'left'; ctx.fillStyle = '#5c727f'; ctx.font = '600 21px ' + font;
+          ctx.fillText(rw[0], 48, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#203746'; ctx.font = '700 22px ' + font;
+          ctx.fillText(rw[1], W - 48, y);
+          y += 40;
+        });
+
+        drawDashed(ctx, y + 6, W);
+        y += 50;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#5c727f'; ctx.font = '700 22px ' + font;
+        ctx.fillText('本周累计工时', 48, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#df6f26'; ctx.font = '900 34px ' + font;
+        ctx.fillText(fmtDur(totSec), W - 48, y + 4);
+
+        drawRabbitStamp(ctx, W - 132, 704, 62);
+      }
+
+      /* 底部条形码与感谢语 */
+      drawDashed(ctx, 816, W);
+      drawBarcode(ctx, 130, 838, W - 260, 48, (rcpMode === 'week' ? 29 : 17) + (getBalance() % 97));
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7e8f99';
+      ctx.font = '600 16px ' + font;
+      ctx.fillText('谢谢你今天也这么努力 · TULAODA LAB RECEIPT', W / 2, 916);
+
+      $('tld-rcp-img').src = cv.toDataURL('image/png');
+    }
+
+    $('tld-rcp-mode-day').addEventListener('click', function () {
+      rcpMode = 'day';
+      this.classList.add('active');
+      $('tld-rcp-mode-wk').classList.remove('active');
+      renderReceipt();
+    });
+    $('tld-rcp-mode-wk').addEventListener('click', function () {
+      rcpMode = 'week';
+      this.classList.add('active');
+      $('tld-rcp-mode-day').classList.remove('active');
+      renderReceipt();
+    });
+    $('tld-rcp-date').addEventListener('change', function () {
+      if (this.value) { rcpDate = this.value; renderReceipt(); }
+    });
+
+    /* ===== 模块 B：升级版扭蛋机 ===== */
+    function renderGacha() {
+      syncCoinUI();
+      var pl = $('tld-pl-pool');
+      pl.innerHTML = '';
+      box.pool.forEach(function (txt, idx) {
+        var sp = document.createElement('span');
+        sp.className = 'tld-tag-pill';
+        var t = document.createElement('span'); t.textContent = txt;
+        var del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
+        del.addEventListener('click', function () {
+          box.pool.splice(idx, 1); saveBox(); renderGacha();
+        });
+        sp.appendChild(t); sp.appendChild(del); pl.appendChild(sp);
+      });
+      var hs = $('tld-pl-ghist');
+      hs.innerHTML = '';
+      if (!box.history.length) {
+        hs.textContent = '还没有出过货，扭第一颗试试手气吧～';
+      } else {
+        box.history.slice(0, 8).forEach(function (h) {
+          var row = document.createElement('div');
+          row.textContent = '• ' + h.time + '：' + h.text;
+          hs.appendChild(row);
+        });
+      }
+    }
+    var gachaBusy = false;
+    $('tld-pl-gacha-btn').addEventListener('click', function () {
+      if (gachaBusy || getBalance() < DRAW_COST || !box.pool.length) return;
+      gachaBusy = true;
+      spendCoins(DRAW_COST);
+      var dome = $('tld-gacha-dome');
+      var knob = $('tld-gacha-knob');
+      var drop = $('tld-gacha-drop');
+      dome.classList.remove('shake'); knob.classList.remove('spin');
+      void dome.offsetWidth;
+      dome.classList.add('shake'); knob.classList.add('spin');
+      drop.textContent = '彩球咣当咣当滚落中…';
+      sfxShake();
+      setTimeout(function () {
+        var pick = box.pool[Math.floor(Math.random() * box.pool.length)];
+        var rv = Math.random();
+        var rare = rv < 0.2 ? 'SSR' : (rv < 0.6 ? 'SR' : 'R');
+        var rareTxt = rare === 'SSR' ? 'SSR · 欧皇特批' : (rare === 'SR' ? 'SR · 超值确幸' : 'R · 日常小甜');
+        drop.innerHTML = '';
+        var rb = document.createElement('span'); rb.className = 'tld-rarity ' + rare; rb.textContent = rareTxt;
+        var tx = document.createElement('div'); tx.textContent = pick;
+        drop.appendChild(rb); drop.appendChild(tx);
+        var d = new Date();
+        var ts = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        box.history.unshift({ time: ts, text: pick });
+        saveBox();
+        sfxWin();
+        burstConfetti(['🎉', '✨', '🥕', '🎁'], drop);
+        gachaBusy = false;
+        renderGacha();
+      }, 620);
+    });
+    $('tld-pl-pool-add').addEventListener('click', function () {
+      var inp = $('tld-pl-pool-in');
+      var v = inp.value.trim();
+      if (!v) return;
+      box.pool.push(v);
+      inp.value = '';
+      saveBox();
+      renderGacha();
+    });
+
+    /* ===== 模块 C：今天吃啥物理转盘 ===== */
+    var wheelRot = 0, wheelSpinning = false, lastSlice = -1;
+    function drawWheel() {
+      var cv = $('tld-wheel-cv');
+      if (!cv) return;
+      var ctx = cv.getContext('2d');
+      var W = cv.width, R = W / 2 - 12, cx = W / 2, cy = W / 2;
+      ctx.clearRect(0, 0, W, W);
+
+      var items = play.foods.length ? play.foods : ['随便吃点'];
+      var n = items.length;
+      var arc = (Math.PI * 2) / n;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(wheelRot);
+      for (var i = 0; i < n; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, R, i * arc, (i + 1) * arc);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(i * arc + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#2a4d60';
+        ctx.font = '800 ' + (n > 10 ? 22 : 26) + 'px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(items[i], R - 24, 9);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      /* 外圈 & 中心小圆 */
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = '#6ba3be'; ctx.lineWidth = 8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#f0823e'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#df6f26';
+      ctx.font = '900 22px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('吃!', cx, cy + 8);
+    }
+    function renderFoods() {
+      var wrap = $('tld-food-list');
+      wrap.innerHTML = '';
+      play.foods.forEach(function (fd, idx) {
+        var sp = document.createElement('span');
+        sp.className = 'tld-tag-pill';
+        var tx = document.createElement('span'); tx.textContent = fd;
+        var del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
+        del.addEventListener('click', function () {
+          if (play.foods.length <= 2) return;
+          play.foods.splice(idx, 1); savePlay(); renderFoods(); drawWheel();
+        });
+        sp.appendChild(tx); sp.appendChild(del); wrap.appendChild(sp);
+      });
+    }
+    $('tld-wheel-go').addEventListener('click', function () {
+      if (wheelSpinning || !play.foods.length) return;
+      wheelSpinning = true;
+      var btn = this; btn.disabled = true;
+      $('tld-wheel-res').textContent = '转盘呼呼转起来啦…';
+      var startRot = wheelRot;
+      var extra = Math.PI * 2 * (5 + Math.floor(Math.random() * 3)) + Math.random() * Math.PI * 2;
+      var dur = 3400, t0 = performance.now();
+      var n = play.foods.length, arc = (Math.PI * 2) / n;
+
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var ease = 1 - Math.pow(1 - p, 3);
+        wheelRot = startRot + extra * ease;
+        drawWheel();
+        var ang = (-Math.PI / 2 - wheelRot) % (Math.PI * 2);
+        if (ang < 0) ang += Math.PI * 2;
+        var idx = Math.floor(ang / arc) % n;
+        if (idx !== lastSlice) { lastSlice = idx; sfxTick(); }
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          wheelSpinning = false;
+          btn.disabled = false;
+          var pick = play.foods[idx];
+          var quips = ['就决定是它啦，趁热吃！', '兔老大认证，今天配一份【' + pick + '】刚刚好！', '命中注定的【' + pick + '】，快去干饭吧～'];
+          $('tld-wheel-res').textContent = '🍽️ ' + pick + ' · ' + quips[Math.floor(Math.random() * quips.length)];
+          sfxWin();
+          burstConfetti(['🍽️', '✨', '😋', '🥕'], $('tld-wheel-res'));
+        }
+      }
+      requestAnimationFrame(step);
+    });
+    $('tld-food-add').addEventListener('click', function () {
+      var inp = $('tld-food-in');
+      var v = inp.value.trim();
+      if (!v) return;
+      play.foods.push(v);
+      inp.value = '';
+      savePlay();
+      renderFoods();
+      drawWheel();
+    });
+
+    /* ===== 模块 D：陪读番茄钟 ===== */
+    var POMO_CIRC = 2 * Math.PI * 76;
+    $('tld-pomo-fg').setAttribute('stroke-dasharray', String(POMO_CIRC));
+    function syncPomoDay() {
+      var td = todayStr();
+      if (play.pomo.date !== td) {
+        play.pomo.date = td;
+        play.pomo.doneToday = 0;
+        play.pomo.rewardedToday = 0;
+        savePlay();
+      }
+    }
+    function isCollegeActive() {
+      var st = getAllStats();
+      var colStr = (st.data.settings && st.data.settings.collegeStartDate) || '2026-12-21';
+      return todayStr() >= colStr;
+    }
+    function getPomoRemain() {
+      if (play.pomo.running) {
+        return Math.max(0, Math.ceil((play.pomo.endAt - Date.now()) / 1000));
+      }
+      return Math.max(0, Math.round(play.pomo.remainSec));
+    }
+    function renderPomo() {
+      syncPomoDay();
+      var totalSec = (play.pomo.mins || 25) * 60;
+      var rem = getPomoRemain();
+      if (play.pomo.running && rem <= 0) {
+        play.pomo.running = false;
+        play.pomo.remainSec = totalSec;
+        var earnedMsg = '休息好啦，喝口水继续哦！';
+        if (play.pomo.mins >= 15) {
+          play.pomo.totalDone = (play.pomo.totalDone || 0) + 1;
+          play.pomo.doneToday = (play.pomo.doneToday || 0) + 1;
+          if ((play.pomo.rewardedToday || 0) < 5) {
+            play.pomo.rewardedToday = (play.pomo.rewardedToday || 0) + 1;
+            addCoins(1);
+            earnedMsg = '专注完成！+1 胡萝卜币到手啦，站起来伸个懒腰～';
+          } else {
+            earnedMsg = '专注完成！今天奖励上限 5 币已拿满，你太卷啦！';
+          }
+        }
+        savePlay();
+        rem = totalSec;
+        sfxWin();
+        burstConfetti(['🍅', '✨', '🥕', '🎉'], $('tld-pomo-time'));
+        $('tld-pomo-msg').textContent = earnedMsg;
+      }
+
+      var mm = Math.floor(rem / 60), ss = rem % 60;
+      $('tld-pomo-time').textContent = pad2(mm) + ':' + pad2(ss);
+      var ratio = totalSec > 0 ? (1 - rem / totalSec) : 0;
+      $('tld-pomo-fg').setAttribute('stroke-dashoffset', String(POMO_CIRC * (1 - ratio)));
+      $('tld-pomo-fg').setAttribute('stroke', play.pomo.mins <= 5 ? '#6abf8c' : '#4ba3c7');
+      $('tld-pomo-sub').textContent = play.pomo.running ? (play.pomo.mins <= 5 ? '放松喘气中…' : '认真专注中…') : '准备就绪';
+      $('tld-pomo-toggle').textContent = play.pomo.running ? '⏸ 暂停' : '▶ 开始专注';
+      if (!$('tld-pomo-msg').textContent || play.pomo.running) {
+        $('tld-pomo-msg').textContent = isCollegeActive()
+          ? '🎓 学院陪读模式：兔老大扶着眼镜陪你专心推进！'
+          : '🧪 实验室冲刺模式：每完成 1 次专注（≥15分）奖 +1 币（每天限 5 次）';
+      }
+      var pmBtns = pane.querySelectorAll('[data-pm]');
+      for (var i = 0; i < pmBtns.length; i++) {
+        pmBtns[i].classList.toggle('active', Number(pmBtns[i].getAttribute('data-pm')) === play.pomo.mins);
+      }
+      $('tld-pomo-stat').textContent = '今日完成 ' + (play.pomo.doneToday || 0) + ' 次 · 累计专注 ' + (play.pomo.totalDone || 0) + ' 次';
+    }
+    var pmBtns = pane.querySelectorAll('[data-pm]');
+    for (var m = 0; m < pmBtns.length; m++) {
+      pmBtns[m].addEventListener('click', function () {
+        var mins = Number(this.getAttribute('data-pm'));
+        play.pomo.mins = mins;
+        play.pomo.running = false;
+        play.pomo.remainSec = mins * 60;
+        savePlay();
+        renderPomo();
+      });
+    }
+    $('tld-pomo-toggle').addEventListener('click', function () {
+      if (play.pomo.running) {
+        play.pomo.remainSec = getPomoRemain();
+        play.pomo.running = false;
+      } else {
+        if (!play.pomo.remainSec || play.pomo.remainSec <= 0) play.pomo.remainSec = (play.pomo.mins || 25) * 60;
+        play.pomo.endAt = Date.now() + play.pomo.remainSec * 1000;
+        play.pomo.running = true;
+        sfxTick();
+      }
+      savePlay();
+      renderPomo();
+    });
+    $('tld-pomo-reset').addEventListener('click', function () {
+      play.pomo.running = false;
+      play.pomo.remainSec = (play.pomo.mins || 25) * 60;
+      savePlay();
+      renderPomo();
+    });
+    setInterval(function () {
+      if (play.pomo.running) renderPomo();
+    }, 1000);
+
+    /* ===== 模块 E：小成就徽章墙 ===== */
+    function buildBadges() {
+      var st = getAllStats();
+      var ex = readJson(EXTRAS_KEY, {});
+      var plus = readJson(PLUS_KEY, {});
+      var noteCnt = ex.notes ? Object.keys(ex.notes).filter(function (k) {
+        return ex.notes[k] && ((ex.notes[k].text || '').trim() || ex.notes[k].mood);
+      }).length : 0;
+      var outfitsCnt = (Array.isArray(ex.unlocked) ? ex.unlocked.length : 0) + (Array.isArray(plus.unlocked) ? plus.unlocked.length : 0);
+      var waterDone = checkWaterGoal();
+      var islandDays = getDaysLeftIsland();
+
+      return [
+        { id: 'first', ico: '🌱', name: '初来乍到', desc: '完成至少 1 天打卡', reward: 2, ok: st.days >= 1 },
+        { id: 'full4', ico: '🛡️', name: '全勤铁人', desc: '单日满 4 卡或工时≥8h', reward: 2, ok: st.goals >= 1 },
+        { id: 'over10', ico: '⚡', name: '超长待机', desc: '单日工时突破 10 小时', reward: 3, ok: st.maxWork >= 36000 },
+        { id: 'early', ico: '🐦', name: '早起小鸟', desc: '在 09:00 前打上卡', reward: 2, ok: st.earliestEver !== null && st.earliestEver < 32400 },
+        { id: 'pat20', ico: '🐰', name: '撸兔狂魔', desc: '累计摸头 ≥ 20 次', reward: 2, ok: (Number(ex.patCount) || 0) >= 20 },
+        { id: 'note1', ico: '📓', name: '实验记录家', desc: '写下至少 1 篇实验便签', reward: 2, ok: noteCnt >= 1 },
+        { id: 'water1', ico: '💧', name: '水光达人', desc: '单日喝水达成 6 杯目标', reward: 2, ok: waterDone },
+        { id: 'style3', ico: '👑', name: '时尚总监', desc: '解锁 ≥ 3 件兔老大衣饰', reward: 3, ok: outfitsCnt >= 3 },
+        { id: 'island30', ico: '🏝️', name: '返岛倒数中', desc: '距返岛日 ≤ 30 天', reward: 2, ok: islandDays <= 30 },
+        { id: 'pomo1', ico: '🍅', name: '专注达人', desc: '完成至少 1 次番茄钟', reward: 2, ok: (play.pomo.totalDone || 0) >= 1 }
+      ];
+    }
+    function renderBadges() {
+      var list = buildBadges();
+      var doneCnt = 0;
+      var grid = $('tld-ach-grid');
+      grid.innerHTML = '';
+      list.forEach(function (b) {
+        var claimed = play.claimedBadges.indexOf(b.id) >= 0;
+        if (b.ok) doneCnt++;
+        var card = document.createElement('div');
+        card.className = 'tld-ach' + (claimed ? ' claimed' : (b.ok ? ' unlocked' : ''));
+        card.innerHTML = '<div class="tld-ach-ico">' + b.ico + '</div>'
+          + '<div class="tld-ach-name">' + b.name + '</div>'
+          + '<div class="tld-ach-desc">' + b.desc + '</div>';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        if (claimed) {
+          btn.className = 'tld-ach-btn done';
+          btn.textContent = '已点亮 ✓';
+        } else if (b.ok) {
+          btn.className = 'tld-ach-btn claim';
+          btn.textContent = '领奖 +' + b.reward + ' 币';
+          btn.addEventListener('click', function () {
+            if (play.claimedBadges.indexOf(b.id) >= 0) return;
+            play.claimedBadges.push(b.id);
+            savePlay();
+            addCoins(b.reward);
+            sfxWin();
+            burstConfetti([b.ico, '✨', '🥕', '🎉'], btn);
+            renderBadges();
+          });
+        } else {
+          btn.className = 'tld-ach-btn';
+          btn.textContent = '未解锁 · +' + b.reward + '币';
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+      $('tld-ach-prog').textContent = doneCnt + '/' + list.length;
+    }
+
+    function refreshPlay() {
+      renderEvtTag();
+      syncCoinUI();
+      renderReceipt();
+      renderGacha();
+      renderFoods();
+      drawWheel();
+      renderPomo();
+      renderBadges();
+    }
+    refreshPlay();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(0); });
+  } else {
+    init(0);
+  }
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
