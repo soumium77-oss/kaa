@@ -9619,5 +9619,1854 @@
   }
 })();
 </script>
+<!-- ===== 兔老大扩展：全屏 Labs（实验记录 + 文献阅读工作台，替换彩蛋入口） ===== -->
+<style>
+  /* 隐藏被切换掉的原页面与彩蛋按钮 */
+  .tld-lb-hidden-peer { display: none !important; }
+  .tld-lb-hidden-egg { display: none !important; }
+
+  /* 全屏编辑时隐藏所有悬浮挂件，避免遮挡软键盘打字区 */
+  body.tld-lb-editing {
+    overflow: hidden !important;
+    touch-action: none;
+  }
+  body.tld-lb-editing #tld-pill,
+  body.tld-lb-editing #tld-water-btn,
+  body.tld-lb-editing #tld-water-tip,
+  body.tld-lb-editing #tld-water-undo,
+  body.tld-lb-editing #tld-drawer-mask,
+  body.tld-lb-editing #tld-drawer,
+  body.tld-lb-editing #tld-box-entry {
+    display: none !important;
+  }
+
+  /* Labs 主页面（列表态） */
+  #tld-labs-page {
+    display: none;
+    padding: 4px 2px 118px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--text, #223442);
+  }
+  #tld-labs-page.open { display: block; }
+
+  .tld-lb-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.06);
+  }
+  .tld-lb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tld-lb-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--blue-d, #2f7895);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tld-lb-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .tld-lb-stat {
+    background: var(--soft, #f2f7fa);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 11px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .tld-lb-stat-n {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--blue-d, #2f7895);
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-lb-stat-k {
+    font-size: 10.5px;
+    color: var(--muted, #5d707f);
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  .tld-lb-new-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tld-lb-btn-prim {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #4f95b0 0%, #2f7895 100%);
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(47, 120, 149, 0.22);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-lb-btn-prim.lit {
+    background: linear-gradient(135deg, #ff9950 0%, #e76c21 100%);
+    box-shadow: 0 3px 10px rgba(231, 108, 33, 0.22);
+  }
+  .tld-lb-btn-prim:active { transform: scale(0.97); }
+
+  .tld-lb-ghost {
+    border: 1px solid var(--line, #d7e6ee);
+    background: var(--soft, #f2f7fa);
+    color: var(--blue-d, #2f7895);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-lb-ghost.active {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #fff;
+  }
+  .tld-lb-ghost.warn {
+    color: #c24b40;
+    border-color: #ebc9c5;
+    background: #fdf4f3;
+  }
+
+  /* 分段筛选 + 日期 + 搜索 */
+  .tld-lb-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .tld-lb-seg button {
+    border: 1px solid var(--line, #d7e6ee);
+    background: var(--soft, #f2f7fa);
+    color: var(--muted, #5d707f);
+    border-radius: 10px;
+    padding: 7px 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-lb-seg button.active {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #fff;
+  }
+
+  .tld-lb-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .tld-lb-search {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 16px;
+    color: var(--text, #223442);
+    background: var(--soft, #f2f7fa);
+  }
+  .tld-lb-date-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tld-lb-date-nav input[type="date"] {
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 9px;
+    padding: 5px 5px;
+    font-size: 16px;
+    color: var(--text, #223442);
+    background: var(--soft, #f2f7fa);
+    width: 136px;
+  }
+  .tld-lb-chips {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tld-lb-chips::-webkit-scrollbar { display: none; }
+  .tld-lb-chip {
+    flex-shrink: 0;
+    border: 1px solid var(--line, #d7e6ee);
+    background: var(--soft, #f2f7fa);
+    color: var(--muted, #5d707f);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-lb-chip.active {
+    background: var(--blue-l, #e7f4f9);
+    border-color: var(--blue, #4f95b0);
+    color: var(--blue-d, #2f7895);
+  }
+
+  /* 上周今日小提示 */
+  .tld-lb-hint {
+    background: linear-gradient(90deg, #fff8ef 0%, var(--card, #ffffff) 100%);
+    border: 1px solid #f0d7be;
+    border-radius: 13px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #8c5326;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  /* 日期分组与条目卡片 */
+  .tld-lb-day-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px 5px;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--blue-d, #2f7895);
+  }
+  .tld-lb-day-work {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted, #5d707f);
+    background: var(--soft, #f2f7fa);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .tld-lb-entry {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-left: 4px solid var(--blue, #4f95b0);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(48, 102, 130, 0.05);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-lb-entry.lit { border-left-color: #ef833a; }
+  .tld-lb-entry:active { transform: scale(0.99); }
+  .tld-lb-e-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .tld-lb-e-kind {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted, #5d707f);
+  }
+  .tld-lb-badge {
+    border: none;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  /* 实验状态色 */
+  .tld-lb-badge.doing { background: #e3f2fa; color: #24688a; }
+  .tld-lb-badge.ok { background: #e3f5e8; color: #276e3e; }
+  .tld-lb-badge.retry { background: #fde9e6; color: #b83d32; }
+  .tld-lb-badge.review { background: #fff1dc; color: #9f5e14; }
+  /* 文献状态色 */
+  .tld-lb-badge.todo { background: #eceff2; color: #546470; }
+  .tld-lb-badge.reading { background: #fff1dc; color: #9f5e14; }
+  .tld-lb-badge.done { background: #e3f5e8; color: #276e3e; }
+  .tld-lb-badge.cite { background: #fde9f0; color: #a8325f; }
+
+  .tld-lb-e-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text, #223442);
+    line-height: 1.35;
+    margin-bottom: 3px;
+  }
+  .tld-lb-e-meta {
+    font-size: 11.5px;
+    color: var(--muted, #5d707f);
+    margin-bottom: 4px;
+  }
+  .tld-lb-e-tldr {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #9f5016;
+    background: #fff6ec;
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin: 4px 0;
+  }
+  .tld-lb-e-body {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted, #5d707f);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: pre-wrap;
+  }
+  .tld-lb-e-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .tld-lb-e-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tld-lb-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--blue-d, #2f7895);
+    background: var(--blue-l, #e7f4f9);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+  .tld-lb-e-links {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .tld-lb-link {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue-d, #2f7895);
+    text-decoration: none;
+    background: var(--soft, #f2f7fa);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .tld-lb-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted, #5d707f);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ===== 沉浸全屏编辑态 ===== */
+  #tld-labs-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 10012;
+    height: 100vh;
+    height: 100dvh;
+    display: none;
+    flex-direction: column;
+    background: var(--bg, #eef7fb);
+    color: var(--text, #223442);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  #tld-labs-editor.open { display: flex; }
+
+  .tld-lbe-hd {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+    background: var(--card, #ffffff);
+    border-bottom: 1px solid var(--line, #d7e6ee);
+  }
+  .tld-lbe-back {
+    border: none;
+    background: var(--soft, #f2f7fa);
+    color: var(--blue-d, #2f7895);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .tld-lbe-kindsw {
+    display: inline-flex;
+    background: var(--soft, #f2f7fa);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 999px;
+    padding: 2px;
+  }
+  .tld-lbe-kindsw button {
+    border: none;
+    background: none;
+    color: var(--muted, #5d707f);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tld-lbe-kindsw button.active {
+    background: var(--card, #ffffff);
+    color: var(--blue-d, #2f7895);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+  .tld-lbe-save {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted, #5d707f);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .tld-lbe-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 12px 12px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  }
+  .tld-lbe-box {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .tld-lbe-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .tld-lbe-row:last-child { margin-bottom: 0; }
+  .tld-lbe-inp {
+    width: 100%;
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 16px;
+    color: var(--text, #223442);
+    background: var(--soft, #f2f7fa);
+    box-sizing: border-box;
+  }
+  .tld-lbe-title-inp {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--line, #d7e6ee);
+    padding: 6px 2px 9px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text, #223442);
+    background: transparent;
+    outline: none;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+  }
+  .tld-lbe-tools {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tld-lbe-tools::-webkit-scrollbar { display: none; }
+  .tld-lbe-tool {
+    flex-shrink: 0;
+    border: 1px solid var(--line, #d7e6ee);
+    background: var(--soft, #f2f7fa);
+    color: var(--blue-d, #2f7895);
+    border-radius: 9px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tld-lbe-tool.time {
+    background: #fff4e9;
+    border-color: #f0c8a4;
+    color: #b85617;
+  }
+  .tld-lbe-textarea {
+    width: 100%;
+    min-height: 250px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    color: var(--text, #223442);
+    font-size: 16px;
+    line-height: 1.65;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    box-sizing: border-box;
+  }
+  .tld-lbe-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted, #5d707f);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tld-lbe-stars button {
+    border: none;
+    background: none;
+    font-size: 20px;
+    padding: 0 2px;
+    cursor: pointer;
+    filter: grayscale(1);
+    opacity: 0.35;
+  }
+  .tld-lbe-stars button.on { filter: none; opacity: 1; }
+  .tld-lbe-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  /* 导出 / 汇总弹窗 */
+  #tld-lb-exp-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10018;
+    background: rgba(16, 32, 46, 0.5);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  #tld-lb-exp-modal.open { display: flex; }
+  #tld-lb-exp-sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 86vh;
+    background: var(--card, #ffffff);
+    color: var(--text, #223442);
+    border-radius: 22px 22px 0 0;
+    padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 -10px 30px rgba(10, 24, 38, 0.22);
+  }
+  #tld-lb-exp-text {
+    width: 100%;
+    min-height: 220px;
+    max-height: 44vh;
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text, #223442);
+    background: var(--soft, #f2f7fa);
+    box-sizing: border-box;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* 轻提示 Toast */
+  #tld-lb-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
+    transform: translateX(-50%);
+    z-index: 10025;
+    background: rgba(24, 48, 64, 0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* 抽屉旧便签入口跳转条 */
+  #tld-lb-drawer-jump {
+    background: var(--blue-l, #e7f4f9);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 13px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--blue-d, #2f7895);
+    font-weight: 700;
+  }
+
+  /* 深夜星空暗色模式适配 */
+  body.tld-dark #tld-labs-page,
+  body.tld-dark #tld-labs-editor {
+    color: var(--text, #e8f1f7) !important;
+  }
+  body.tld-dark #tld-labs-editor {
+    background: var(--bg, #15202b) !important;
+  }
+  body.tld-dark .tld-lb-card,
+  body.tld-dark .tld-lb-entry,
+  body.tld-dark .tld-lbe-box,
+  body.tld-dark .tld-lbe-hd,
+  body.tld-dark #tld-lb-exp-sheet {
+    background: var(--card, #1f2f3f) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e8f1f7) !important;
+  }
+  body.tld-dark .tld-lb-entry.lit { border-left-color: #ef833a !important; }
+  body.tld-dark .tld-lb-stat,
+  body.tld-dark .tld-lb-seg button:not(.active),
+  body.tld-dark .tld-lb-chip:not(.active),
+  body.tld-dark .tld-lb-ghost:not(.active),
+  body.tld-dark .tld-lbe-tool:not(.time),
+  body.tld-dark .tld-lbe-back,
+  body.tld-dark .tld-lbe-kindsw,
+  body.tld-dark .tld-lb-day-work,
+  body.tld-dark .tld-lb-link,
+  body.tld-dark #tld-lb-exp-text {
+    background: var(--soft, #27394b) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #d8e7f2) !important;
+  }
+  body.tld-dark .tld-lbe-kindsw button.active {
+    background: #1a2836 !important;
+    color: #91d2ec !important;
+  }
+  body.tld-dark .tld-lb-hint {
+    background: linear-gradient(90deg, #342921 0%, #1f2f3f 100%) !important;
+    border-color: #7d5332 !important;
+    color: #f3caa0 !important;
+  }
+  body.tld-dark .tld-lb-e-tldr {
+    background: #33271e !important;
+    color: #f3c89c !important;
+  }
+  body.tld-dark .tld-lbe-tool.time {
+    background: #36291f !important;
+    border-color: #8a5b33 !important;
+    color: #f7c391 !important;
+  }
+  body.tld-dark .tld-lb-tag {
+    background: #243b4f !important;
+    color: #92d0ea !important;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__tldLabsBooted) return;
+  window.__tldLabsBooted = true;
+
+  var LABS_KEY = 'tulaoda_labs_v1';
+  var CHECKIN_KEY = 'tulanda_ios_checkin_v4';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+
+  var LAB_STATUS = [
+    { id: 'doing', label: '进行中' },
+    { id: 'ok', label: '成功' },
+    { id: 'review', label: '待复盘' },
+    { id: 'retry', label: '翻车重做' }
+  ];
+  var LIT_STATUS = [
+    { id: 'todo', label: '待读' },
+    { id: 'reading', label: '精读中' },
+    { id: 'done', label: '已读完' },
+    { id: 'cite', label: '必引' }
+  ];
+  var QUICK_TAGS = ['对照组', '读文献', '待补图', '组会', '灵感', '报错'];
+  var TEMPLATES = {
+    normal: {
+      label: '常规实验',
+      kind: 'lab',
+      text: '【目的】\n\n【关键参数 / 条件】\n\n【现象与结果】\n\n【下一步计划】\n'
+    },
+    debug: {
+      label: '报错排查',
+      kind: 'lab',
+      text: '【异常现象】\n\n【怀疑原因】\n\n【尝试处理】\n\n【最终结论】\n'
+    },
+    meeting: {
+      label: '组会/灵感',
+      kind: 'lab',
+      text: '【导师建议】\n\n【待补数据 / 对比】\n\n【截止时间】\n\n【临时想法】\n'
+    },
+    paper: {
+      label: '精读模板',
+      kind: 'lit',
+      text: '【核心结论】\n\n【研究方法 / 实验设计】\n\n【可借鉴点】\n\n【不足 / 存疑】\n'
+    }
+  };
+
+  /* 工具函数 */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseLocalDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0) : null;
+  }
+  function shiftDate(str, delta) {
+    var d = parseLocalDate(str) || new Date();
+    d.setDate(d.getDate() + delta);
+    return todayStr(d);
+  }
+  function getWeekBounds(refStr) {
+    var d = parseLocalDate(refStr || todayStr()) || new Date();
+    var idx = (d.getDay() + 6) % 7;
+    var mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - idx);
+    var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    return { start: todayStr(mon), end: todayStr(sun) };
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  }
+  function normalizeLink(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    var doi = s.replace(/^doi\s*:\s*/i, '').trim();
+    if (/^10\.\d{4,9}\/[^\s]+$/i.test(doi)) return 'https://doi.org/' + doi;
+    return '';
+  }
+  function readJson(k, fb) {
+    try {
+      var r = localStorage.getItem(k);
+      return r ? JSON.parse(r) : fb;
+    } catch (e) { return fb; }
+  }
+  function writeJson(k, obj) {
+    try { localStorage.setItem(k, JSON.stringify(obj)); } catch (e) {}
+  }
+  function statusMeta(kind, id) {
+    var arr = kind === 'lit' ? LIT_STATUS : LAB_STATUS;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return arr[0];
+  }
+  function cycleStatus(entry) {
+    var arr = entry.kind === 'lit' ? LIT_STATUS : LAB_STATUS;
+    var idx = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === entry.status) { idx = i; break; }
+    }
+    entry.status = arr[(idx + 1) % arr.length].id;
+    entry.updatedAt = Date.now();
+  }
+  function parsePunchSec(v) {
+    if (typeof v === 'number' && isFinite(v)) return (v >= 0 && v < 172800) ? v : null;
+    if (typeof v === 'string') {
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v.trim());
+      if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+    }
+    return null;
+  }
+  function getWorkDurMap() {
+    var parsed = readJson(CHECKIN_KEY, {}) || {};
+    var records = parsed.records && typeof parsed.records === 'object' ? parsed.records : {};
+    var out = {};
+    Object.keys(records).forEach(function (dk) {
+      var dv = records[dk];
+      if (!dv || typeof dv !== 'object') return;
+      var labSec = 0, colSec = 0;
+      if (Array.isArray(dv.lab)) {
+        var l0 = parsePunchSec(dv.lab[0]), l1 = parsePunchSec(dv.lab[1]);
+        var l2 = parsePunchSec(dv.lab[2]), l3 = parsePunchSec(dv.lab[3]);
+        if (l0 !== null && l1 !== null && l1 >= l0) labSec += l1 - l0;
+        if (l2 !== null && l3 !== null && l3 >= l2) labSec += l3 - l2;
+      }
+      if (dv.col && typeof dv.col === 'object') {
+        var c0 = parsePunchSec(dv.col.am), c1 = parsePunchSec(dv.col.pm);
+        if (c0 !== null && c1 !== null && c1 >= c0) colSec = c1 - c0;
+      }
+      var sec = Math.max(labSec, colSec);
+      if (sec > 0) {
+        var h = Math.floor(sec / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        out[dk] = h ? (h + 'h' + (m ? m + 'm' : '')) : (m + 'm');
+      }
+    });
+    return out;
+  }
+  function copyText(txt, msg) {
+    function ok() { toast(msg || '已复制到剪贴板'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(function () { fallbackCopy(txt, ok); });
+    } else {
+      fallbackCopy(txt, ok);
+    }
+  }
+  function fallbackCopy(txt, done) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (done) done();
+  }
+  function downloadText(filename, content, mime) {
+    try {
+      var blob = new Blob([content], { type: (mime || 'text/plain') + ';charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('已发起下载：' + filename);
+    } catch (e) {
+      toast('当前浏览器不支持直接下载，请点一键复制');
+    }
+  }
+
+  /* 数据读取 & 无损导入旧版百宝箱便签 */
+  function loadStore() {
+    var obj = readJson(LABS_KEY, {}) || {};
+    var entries = Array.isArray(obj.entries) ? obj.entries : [];
+    var changed = false;
+
+    var ex = readJson(EXTRAS_KEY, {}) || {};
+    if (ex.notes && typeof ex.notes === 'object') {
+      var seenLegacy = {};
+      entries.forEach(function (e) { if (e.legacyKey) seenLegacy[e.legacyKey] = true; });
+      Object.keys(ex.notes).forEach(function (dk) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+        var lkey = 'extras:' + dk;
+        if (seenLegacy[lkey]) return;
+        var nv = ex.notes[dk];
+        var text = nv && typeof nv.text === 'string' ? nv.text.trim() : '';
+        if (!text) return;
+        entries.push({
+          id: 'lab_leg_' + dk,
+          kind: 'lab',
+          date: dk,
+          title: '旧便签 · ' + dk.slice(5),
+          body: text,
+          status: 'done' === nv.status ? 'ok' : 'doing',
+          tags: ['旧便签迁移'],
+          assetRef: '',
+          meta: '',
+          doi: '',
+          tldr: '',
+          stars: 2,
+          legacyKey: lkey,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        seenLegacy[lkey] = true;
+        changed = true;
+      });
+    }
+    var store = { entries: entries };
+    if (changed) writeJson(LABS_KEY, store);
+    return store;
+  }
+  var store = loadStore();
+  function saveStore() { writeJson(LABS_KEY, store); }
+
+  /* UI 状态 */
+  var filterKind = 'all';     // all | lab | lit
+  var filterStatus = 'all';   // all | statusId
+  var filterTag = 'all';      // all | tagName
+  var dateMode = 'all';       // all | day | week
+  var activeDate = todayStr();
+  var searchQuery = '';
+  var editingId = null;
+  var saveTimer = null;
+  var expMode = 'week';       // week | all | json
+
+  /* 轻提示 */
+  var toastEl = document.createElement('div');
+  toastEl.id = 'tld-lb-toast';
+  document.body.appendChild(toastEl);
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, 1900);
+  }
+
+  /* 导航栏定位与改造：隐藏彩蛋 → 新增 Labs（打卡 → Labs → 月历 → 设置） */
+  function cleanLabel(el) {
+    return (el.textContent || '').replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '');
+  }
+  function findNavStructure() {
+    var keys = { checkin: '打卡', cal: '月历', egg: '彩蛋', settings: '设置' };
+    var candidates = [];
+    var els = document.querySelectorAll('button, a, li, div[role="tab"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && (el.closest('#page-settings') || el.closest('#tld-drawer') || el.closest('#tld-labs-page') || el.closest('#tld-labs-editor'))) continue;
+      var cl = cleanLabel(el);
+      if (!cl || cl.length > 8) continue;
+      var p = el.parentElement;
+      if (!p || p.tagName === 'SELECT' || p.tagName === 'OPTGROUP' || candidates.indexOf(p) >= 0) continue;
+      if (cl === '打卡' || cl === '月历' || cl === '彩蛋' || cl === '设置') candidates.push(p);
+    }
+    var best = null, bestScore = 0;
+    candidates.forEach(function (p) {
+      var map = {}, score = 0;
+      var ch = p.children;
+      for (var j = 0; j < ch.length; j++) {
+        var c = ch[j];
+        var cl = cleanLabel(c);
+        if (!cl || cl.length > 8) continue;
+        Object.keys(keys).forEach(function (k) {
+          if (!map[k] && cl === keys[k]) {
+            map[k] = c;
+            score++;
+          }
+        });
+      }
+      if (score >= 3 && score > bestScore) {
+        bestScore = score;
+        best = { nav: p, map: map };
+      }
+    });
+    return best;
+  }
+
+  function detectActiveTabClass(nav) {
+    var names = ['active', 'on', 'selected', 'current', 'is-active'];
+    var ch = nav.children;
+    for (var i = 0; i < ch.length; i++) {
+      for (var j = 0; j < names.length; j++) {
+        if (ch[i].classList && ch[i].classList.contains(names[j])) return names[j];
+      }
+    }
+    return 'active';
+  }
+
+  function buildLabsTabButton(sampleEl, activeCls) {
+    var btn = document.createElement(sampleEl.tagName);
+    btn.className = (sampleEl.className || '').trim();
+    btn.classList.remove(activeCls);
+    btn.classList.remove('tld-lb-hidden-egg');
+    if (btn.tagName === 'BUTTON') btn.type = 'button';
+    btn.id = 'tld-tab-labs';
+    btn.setAttribute('data-tld-tab', 'labs');
+    btn.setAttribute('aria-label', 'Labs');
+
+    var hasEmoji = /[\u2600-\u27bf\ud83c-\ud83e]/.test(sampleEl.textContent || '');
+    var hasSvg = !!sampleEl.querySelector('svg');
+    if (hasSvg) {
+      var inner = sampleEl.innerHTML;
+      var beaker = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.7 19.5A1.5 1.5 0 0 0 6 21.7h12a1.5 1.5 0 0 0 1.3-2.2L14 9.31V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>';
+      btn.innerHTML = inner
+        .replace(/<svg[\s\S]*?<\/svg>/i, beaker)
+        .replace(/彩蛋|月历|打卡|设置/g, 'Labs');
+    } else if (sampleEl.children && sampleEl.children.length >= 2) {
+      btn.innerHTML = sampleEl.innerHTML;
+      var swappedIcon = false;
+      for (var i = 0; i < btn.children.length; i++) {
+        var ch = btn.children[i];
+        var txt = (ch.textContent || '').trim();
+        if (/彩蛋|月历|打卡|设置/.test(txt)) ch.textContent = 'Labs';
+        else if (!swappedIcon && txt.length <= 3) { ch.textContent = '🧪'; swappedIcon = true; }
+      }
+    } else {
+      btn.textContent = (hasEmoji ? '🧪 ' : '') + 'Labs';
+    }
+    return btn;
+  }
+
+  function getPeerPages(pageContainer, nav, labsPage) {
+    var sPage = document.getElementById('page-settings');
+    var baseCls = '';
+    if (sPage && sPage.classList) {
+      for (var ci = 0; ci < sPage.classList.length; ci++) {
+        if (!/^(active|on|show|current|selected|is-active|tld-lb-hidden-peer)$/.test(sPage.classList[ci])) {
+          baseCls = sPage.classList[ci];
+          break;
+        }
+      }
+    }
+    var peers = [];
+    var ch = pageContainer.children;
+    for (var i = 0; i < ch.length; i++) {
+      var el = ch[i];
+      if (el === labsPage || el === nav || el.contains(nav)) continue;
+      if (/^(SCRIPT|STYLE|HEADER|NAV|FOOTER)$/.test(el.tagName)) continue;
+      if ((el.id && el.id.indexOf('page-') === 0) || (baseCls && el.classList.contains(baseCls))) {
+        peers.push(el);
+      }
+    }
+    if (!peers.length && sPage) peers.push(sPage);
+    return peers;
+  }
+
+  /* 构建 Labs 全屏页面 + 编辑器 + 导出弹窗 */
+  function createLabsDOM() {
+    var page = document.createElement('section');
+    page.id = 'tld-labs-page';
+    page.innerHTML = [
+      '<div class="tld-lb-card">',
+      '  <div class="tld-lb-top">',
+      '    <div class="tld-lb-title">🧪 Labs 工作台</div>',
+      '    <button id="tld-lb-exp-open" class="tld-lb-ghost" type="button">📤 汇总/备份</button>',
+      '  </div>',
+      '  <div class="tld-lb-stats">',
+      '    <div class="tld-lb-stat"><div id="tld-lb-st-lab" class="tld-lb-stat-n">0</div><div class="tld-lb-stat-k">实验记录</div></div>',
+      '    <div class="tld-lb-stat"><div id="tld-lb-st-lit" class="tld-lb-stat-n">0</div><div class="tld-lb-stat-k">本周已读文献</div></div>',
+      '    <div class="tld-lb-stat"><div id="tld-lb-st-todo" class="tld-lb-stat-n">0</div><div class="tld-lb-stat-k">待读 / 精读中</div></div>',
+      '  </div>',
+      '  <div class="tld-lb-new-row">',
+      '    <button id="tld-lb-new-lab" class="tld-lb-btn-prim" type="button">＋ 记实验</button>',
+      '    <button id="tld-lb-new-lit" class="tld-lb-btn-prim lit" type="button">＋ 记文献</button>',
+      '  </div>',
+      '  <div class="tld-lb-seg">',
+      '    <button data-k="all" class="active" type="button">全部</button>',
+      '    <button data-k="lab" type="button">🧪 实验</button>',
+      '    <button data-k="lit" type="button">📄 文献</button>',
+      '  </div>',
+      '  <div class="tld-lb-filter-row">',
+      '    <input id="tld-lb-search" class="tld-lb-search" type="search" placeholder="搜索标题、正文、期刊或标签…" />',
+      '  </div>',
+      '  <div class="tld-lb-filter-row" style="justify-content:space-between;">',
+      '    <div style="display:flex;gap:4px;">',
+      '      <button class="tld-lb-ghost active" data-dm="all" type="button">全部日期</button>',
+      '      <button class="tld-lb-ghost" data-dm="week" type="button">本周</button>',
+      '      <button class="tld-lb-ghost" data-dm="day" type="button">单日</button>',
+      '    </div>',
+      '    <div id="tld-lb-dnav" class="tld-lb-date-nav" style="display:none;">',
+      '      <button id="tld-lb-dprev" class="tld-lb-ghost" type="button">‹</button>',
+      '      <input id="tld-lb-date" type="date" />',
+      '      <button id="tld-lb-dnext" class="tld-lb-ghost" type="button">›</button>',
+      '    </div>',
+      '  </div>',
+      '  <div id="tld-lb-chips" class="tld-lb-chips"></div>',
+      '</div>',
+      '<div id="tld-lb-hint-wrap"></div>',
+      '<div id="tld-lb-list"></div>'
+    ].join('');
+
+    /* 沉浸全屏编辑态 */
+    var editor = document.createElement('div');
+    editor.id = 'tld-labs-editor';
+    editor.innerHTML = [
+      '<div class="tld-lbe-hd">',
+      '  <button id="tld-lbe-back" class="tld-lbe-back" type="button">← 返回</button>',
+      '  <div class="tld-lbe-kindsw">',
+      '    <button data-ek="lab" type="button">🧪 实验</button>',
+      '    <button data-ek="lit" type="button">📄 文献</button>',
+      '  </div>',
+      '  <div id="tld-lbe-save" class="tld-lbe-save">已保存</div>',
+      '</div>',
+      '<div class="tld-lbe-body">',
+      '  <div class="tld-lbe-box">',
+      '    <div class="tld-lbe-row" style="justify-content:space-between;">',
+      '      <input id="tld-lbe-date" type="date" class="tld-lbe-inp" style="width:152px;padding:5px 8px;" />',
+      '      <div id="tld-lbe-stars-wrap" class="tld-lbe-stars" style="display:none;">',
+      '        <button data-star="1" type="button">⭐</button>',
+      '        <button data-star="2" type="button">⭐</button>',
+      '        <button data-star="3" type="button">⭐</button>',
+      '      </div>',
+      '    </div>',
+      '    <div id="tld-lbe-statuses" class="tld-lb-chips" style="margin-top:4px;"></div>',
+      '  </div>',
+
+      /* 文献专属信息框 */
+      '  <div id="tld-lbe-lit-box" class="tld-lbe-box" style="display:none;">',
+      '    <div class="tld-lbe-label"><span>📄 文献信息</span><button id="tld-lbe-cite" class="tld-lb-ghost" type="button">复制引用</button></div>',
+      '    <input id="tld-lbe-meta" class="tld-lbe-inp" type="text" placeholder="期刊 · 年份 · 一作（例：Nature · 2025 · Zhang）" style="margin-bottom:7px;" />',
+      '    <div style="display:flex;gap:6px;align-items:center;margin-bottom:7px;">',
+      '      <input id="tld-lbe-doi" class="tld-lbe-inp" type="text" placeholder="DOI 或原文链接（10.1038/... 或 https://...）" />',
+      '      <a id="tld-lbe-open-doi" class="tld-lb-ghost" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">打开↗</a>',
+      '    </div>',
+      '    <input id="tld-lbe-tldr" class="tld-lbe-inp" type="text" placeholder="一句话核心结论（列表页直接高亮显示）" />',
+      '  </div>',
+
+      /* 标题 + 工具条 + 大正文区 */
+      '  <div class="tld-lbe-box">',
+      '    <input id="tld-lbe-title" class="tld-lbe-title-inp" type="text" maxlength="100" placeholder="输入标题（实验名 / 论文标题）…" />',
+      '    <div class="tld-lbe-tools">',
+      '      <button id="tld-lbe-time" class="tld-lbe-tool time" type="button">⏱ ＋时间戳</button>',
+      '      <button class="tld-lbe-tool" data-tpl="normal" type="button">常规实验</button>',
+      '      <button class="tld-lbe-tool" data-tpl="debug" type="button">报错排查</button>',
+      '      <button class="tld-lbe-tool" data-tpl="meeting" type="button">组会/灵感</button>',
+      '      <button class="tld-lbe-tool" data-tpl="paper" type="button">精读模板</button>',
+      '    </div>',
+      '    <textarea id="tld-lbe-body-txt" class="tld-lbe-textarea" placeholder="写下实验步骤、观察现象，或这篇文献的方法亮点与启发…"></textarea>',
+      '    <div class="tld-lbe-label" style="margin-top:6px;"><span id="tld-lbe-cnt">0 字</span><span>自动保存 · 无须点保存</span></div>',
+      '  </div>',
+
+      /* 标签与编号备注 */
+      '  <div class="tld-lbe-box">',
+      '    <div class="tld-lbe-label"><span>🏷️ 标签</span></div>',
+      '    <div id="tld-lbe-tag-list" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;"></div>',
+      '    <div style="display:flex;gap:6px;margin-bottom:8px;">',
+      '      <input id="tld-lbe-tag-in" class="tld-lbe-inp" type="text" maxlength="14" placeholder="加自定义标签…" />',
+      '      <button id="tld-lbe-tag-add" class="tld-lb-ghost active" type="button">添加</button>',
+      '    </div>',
+      '    <div id="tld-lbe-quick-tags" class="tld-lb-chips"></div>',
+      '  </div>',
+
+      '  <div id="tld-lbe-asset-box" class="tld-lbe-box">',
+      '    <div class="tld-lbe-label"><span>📎 照片/数据编号备注（不占本地存储）</span></div>',
+      '    <input id="tld-lbe-asset" class="tld-lbe-inp" type="text" maxlength="80" placeholder="例：手机相册 14:32 / D:\\data\\exp05" />',
+      '  </div>',
+
+      '  <div class="tld-lbe-foot">',
+      '    <button id="tld-lbe-del" class="tld-lb-ghost warn" type="button">🗑️ 删除这条记录</button>',
+      '    <button id="tld-lbe-done" class="tld-lb-btn-prim" style="padding:8px 20px;" type="button">完成并返回</button>',
+      '  </div>',
+      '</div>'
+    ].join('');
+
+    /* 汇总 / 备份弹窗 */
+    var expModal = document.createElement('div');
+    expModal.id = 'tld-lb-exp-modal';
+    expModal.innerHTML = [
+      '<div id="tld-lb-exp-sheet">',
+      '  <div class="tld-lb-top" style="margin-bottom:0;">',
+      '    <div class="tld-lb-title">📤 实验 & 文献汇总 / 备份</div>',
+      '    <button id="tld-lb-exp-close" class="tld-lb-ghost" type="button">关闭</button>',
+      '  </div>',
+      '  <div class="tld-lb-seg" style="margin-bottom:0;">',
+      '    <button data-em="week" class="active" type="button">本周汇总</button>',
+      '    <button data-em="all" type="button">全部 Markdown</button>',
+      '    <button data-em="json" type="button">JSON 备份</button>',
+      '  </div>',
+      '  <textarea id="tld-lb-exp-text" readonly></textarea>',
+      '  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">',
+      '    <div style="display:flex;gap:6px;">',
+      '      <button id="tld-lb-exp-copy" class="tld-lb-btn-prim" style="padding:8px 16px;" type="button">一键复制</button>',
+      '      <button id="tld-lb-exp-dl" class="tld-lb-ghost active" style="padding:8px 14px;" type="button">下载文件</button>',
+      '    </div>',
+      '    <label class="tld-lb-ghost" style="padding:8px 12px;display:inline-flex;align-items:center;">导入 JSON<input id="tld-lb-imp-file" type="file" accept=".json,application/json" style="display:none;" /></label>',
+      '  </div>',
+      '</div>'
+    ].join('');
+
+    return { page: page, editor: editor, expModal: expModal };
+  }
+
+  /* 挂载并绑定逻辑 */
+  function init(attempt) {
+    var settingsPage = document.getElementById('page-settings');
+    var navInfo = findNavStructure();
+    if (!settingsPage || !navInfo) {
+      if ((attempt || 0) < 20) setTimeout(function () { init((attempt || 0) + 1); }, 250);
+      return;
+    }
+    if (document.getElementById('tld-labs-page')) return;
+
+    var nav = navInfo.nav;
+    var map = navInfo.map;
+    var activeCls = detectActiveTabClass(nav);
+    var sample = map.egg || map.cal || map.settings || map.checkin;
+    var btnLabs = buildLabsTabButton(sample, activeCls);
+
+    /* 隐藏彩蛋按钮并重排导航栏为：打卡 -> Labs -> 月历 -> 设置 */
+    if (map.egg) map.egg.classList.add('tld-lb-hidden-egg');
+    var ordered = [];
+    if (map.checkin) ordered.push(map.checkin);
+    ordered.push(btnLabs);
+    if (map.cal) ordered.push(map.cal);
+    if (map.settings) ordered.push(map.settings);
+    ordered.forEach(function (el) { nav.appendChild(el); });
+
+    /* 挂载 DOM */
+    var dom = createLabsDOM();
+    var pageContainer = settingsPage.parentElement;
+    pageContainer.insertBefore(dom.page, settingsPage.nextSibling);
+    document.body.appendChild(dom.editor);
+    document.body.appendChild(dom.expModal);
+
+    function $(id) { return document.getElementById(id); }
+    $('tld-lb-date').value = activeDate;
+
+    function showLabsPage() {
+      var peers = getPeerPages(pageContainer, nav, dom.page);
+      peers.forEach(function (p) { p.classList.add('tld-lb-hidden-peer'); });
+      dom.page.classList.add('open');
+
+      var ch = nav.children;
+      for (var i = 0; i < ch.length; i++) {
+        if (ch[i] !== btnLabs) ch[i].classList.remove(activeCls);
+      }
+      btnLabs.classList.add(activeCls);
+      renderList();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    function hideLabsPage() {
+      if (!dom.page.classList.contains('open')) return;
+      dom.page.classList.remove('open');
+      btnLabs.classList.remove(activeCls);
+      var peers = getPeerPages(pageContainer, nav, dom.page);
+      peers.forEach(function (p) { p.classList.remove('tld-lb-hidden-peer'); });
+    }
+
+    btnLabs.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      showLabsPage();
+    });
+
+    [map.checkin, map.cal, map.settings].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        hideLabsPage();
+      }, true);
+    });
+
+    /* 如果原本打开在彩蛋页，切到打卡或 Labs */
+    if (map.egg && map.egg.classList.contains(activeCls)) {
+      map.egg.classList.remove(activeCls);
+      if (map.checkin) map.checkin.click(); else showLabsPage();
+    }
+
+    /* 在抽屉的旧便签页顶部加一条快捷跳转 */
+    var notePane = document.getElementById('tld-pane-note');
+    if (notePane && !document.getElementById('tld-lb-drawer-jump')) {
+      var jp = document.createElement('div');
+      jp.id = 'tld-lb-drawer-jump';
+      jp.innerHTML = '<span>✨ 已升级为全屏「Labs」实验与文献本</span>';
+      var jb = document.createElement('button');
+      jb.type = 'button';
+      jb.className = 'tld-lb-ghost active';
+      jb.textContent = '去看看 →';
+      jb.addEventListener('click', function () {
+        var clsBtn = document.getElementById('tld-close');
+        if (clsBtn) clsBtn.click();
+        showLabsPage();
+      });
+      jp.appendChild(jb);
+      notePane.insertBefore(jp, notePane.firstChild);
+    }
+
+    /* ===== 列表渲染 ===== */
+    function renderList() {
+      var wb = getWeekBounds(todayStr());
+      var labTotal = 0, litWeekDone = 0, litPending = 0;
+      store.entries.forEach(function (e) {
+        if (e.kind === 'lab') labTotal++;
+        else {
+          if (e.status === 'todo' || e.status === 'reading') litPending++;
+          if ((e.status === 'done' || e.status === 'cite') && e.date >= wb.start && e.date <= wb.end) litWeekDone++;
+        }
+      });
+      $('tld-lb-st-lab').textContent = String(labTotal);
+      $('tld-lb-st-lit').textContent = String(litWeekDone);
+      $('tld-lb-st-todo').textContent = String(litPending);
+
+      /* 筛选项芯片条：根据类型显示状态 + 标签 */
+      var chips = $('tld-lb-chips');
+      chips.innerHTML = '';
+      var allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'tld-lb-chip' + (filterStatus === 'all' && filterTag === 'all' ? ' active' : '');
+      allChip.textContent = '全部';
+      allChip.addEventListener('click', function () { filterStatus = 'all'; filterTag = 'all'; renderList(); });
+      chips.appendChild(allChip);
+
+      if (filterKind === 'lab' || filterKind === 'lit') {
+        var sList = filterKind === 'lit' ? LIT_STATUS : LAB_STATUS;
+        sList.forEach(function (sm) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tld-lb-chip' + (filterStatus === sm.id ? ' active' : '');
+          b.textContent = sm.label;
+          b.addEventListener('click', function () {
+            filterStatus = filterStatus === sm.id ? 'all' : sm.id;
+            renderList();
+          });
+          chips.appendChild(b);
+        });
+      }
+
+      var tagCount = {};
+      store.entries.forEach(function (e) {
+        if (Array.isArray(e.tags)) e.tags.forEach(function (t) { tagCount[t] = (tagCount[t] || 0) + 1; });
+      });
+      Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a]; }).slice(0, 12).forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tld-lb-chip' + (filterTag === t ? ' active' : '');
+        b.textContent = '#' + t;
+        b.addEventListener('click', function () {
+          filterTag = filterTag === t ? 'all' : t;
+          renderList();
+        });
+        chips.appendChild(b);
+      });
+
+      /* 上周今日小回顾 */
+      var hw = $('tld-lb-hint-wrap');
+      hw.innerHTML = '';
+      var lastWk = shiftDate(todayStr(), -7);
+      var wkMatches = store.entries.filter(function (e) { return e.date === lastWk; });
+      if (wkMatches.length && !searchQuery && dateMode === 'all') {
+        var first = wkMatches[0];
+        var hint = document.createElement('div');
+        hint.className = 'tld-lb-hint';
+        hint.innerHTML = '<span>🕰️ 上周今天（' + lastWk.slice(5) + '）：<b>' + esc(first.title || (first.body || '').slice(0, 16) || '未命名记录') + '</b></span><span style="flex-shrink:0;">查看 ›</span>';
+        hint.addEventListener('click', function () { openEditor(first.id); });
+        hw.appendChild(hint);
+      }
+
+      /* 过滤 */
+      var q = searchQuery.trim().toLowerCase();
+      var list = store.entries.filter(function (e) {
+        if (filterKind !== 'all' && e.kind !== filterKind) return false;
+        if (filterStatus !== 'all' && e.status !== filterStatus) return false;
+        if (filterTag !== 'all' && (!Array.isArray(e.tags) || e.tags.indexOf(filterTag) < 0)) return false;
+        if (dateMode === 'day' && e.date !== activeDate) return false;
+        if (dateMode === 'week') {
+          var b = getWeekBounds(activeDate);
+          if (e.date < b.start || e.date > b.end) return false;
+        }
+        if (q) {
+          var hay = [e.title, e.body, e.meta, e.tldr, e.doi, e.assetRef, (e.tags || []).join(' ')].join(' ').toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+
+      list.sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      var wrap = $('tld-lb-list');
+      wrap.innerHTML = '';
+      if (!list.length) {
+        wrap.innerHTML = '<div class="tld-lb-card tld-lb-empty">还没有匹配的记录～<br>点上方「<b>＋ 记实验</b>」或「<b>＋ 记文献</b>」开始第一条吧！</div>';
+        return;
+      }
+
+      var workMap = getWorkDurMap();
+      var curDate = '';
+      list.forEach(function (e) {
+        if (e.date !== curDate) {
+          curDate = e.date;
+          var dt = parseLocalDate(curDate);
+          var wk = dt ? ['日', '一', '二', '三', '四', '五', '六'][dt.getDay()] : '';
+          var hd = document.createElement('div');
+          hd.className = 'tld-lb-day-hd';
+          var label = curDate === todayStr() ? (curDate + ' · 今天') : (curDate + ' · 周' + wk);
+          hd.innerHTML = '<span>' + esc(label) + '</span>'
+            + (workMap[curDate] ? '<span class="tld-lb-day-work">打卡工时 ' + esc(workMap[curDate]) + '</span>' : '');
+          wrap.appendChild(hd);
+        }
+
+        var sm = statusMeta(e.kind, e.status);
+        var card = document.createElement('div');
+        card.className = 'tld-lb-entry' + (e.kind === 'lit' ? ' lit' : '');
+
+        var starTxt = e.kind === 'lit' ? ' ' + '⭐'.repeat(Math.max(1, Math.min(3, Number(e.stars) || 1))) : '';
+        var topHtml = '<div class="tld-lb-e-top">'
+          + '<span class="tld-lb-e-kind">' + (e.kind === 'lit' ? ('📄 文献' + starTxt) : '🧪 实验') + '</span>'
+          + '<button type="button" class="tld-lb-badge ' + esc(sm.id) + '" data-stbtn="1" title="点一下切换状态">' + esc(sm.label) + ' ↻</button>'
+          + '</div>';
+        var titleHtml = '<div class="tld-lb-e-title">' + esc(e.title || (e.kind === 'lit' ? '未命名文献' : '未命名实验')) + '</div>';
+        var metaHtml = (e.kind === 'lit' && e.meta) ? ('<div class="tld-lb-e-meta">' + esc(e.meta) + '</div>') : '';
+        var tldrHtml = (e.kind === 'lit' && e.tldr) ? ('<div class="tld-lb-e-tldr">💡 ' + esc(e.tldr) + '</div>') : '';
+        var bodyTxt = (e.body || '').trim();
+        var bodyHtml = bodyTxt ? ('<div class="tld-lb-e-body">' + esc(bodyTxt) + '</div>') : '';
+
+        var tagsHtml = (Array.isArray(e.tags) ? e.tags : []).map(function (t) {
+          return '<span class="tld-lb-tag">#' + esc(t) + '</span>';
+        }).join('');
+        var safeUrl = e.kind === 'lit' ? normalizeLink(e.doi) : '';
+        var linksHtml = '';
+        if (safeUrl) linksHtml += '<a class="tld-lb-link" href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer" data-nolink="1">原文↗</a>';
+        if (e.kind === 'lit') linksHtml += '<button type="button" class="tld-lb-link" data-copycite="1" style="cursor:pointer;">引用</button>';
+
+        card.innerHTML = topHtml + titleHtml + metaHtml + tldrHtml + bodyHtml
+          + '<div class="tld-lb-e-foot"><div class="tld-lb-e-tags">' + tagsHtml + '</div><div class="tld-lb-e-links">' + linksHtml + '</div></div>';
+
+        card.addEventListener('click', function (ev) {
+          var t = ev.target;
+          if (t && t.getAttribute && t.getAttribute('data-stbtn')) {
+            ev.stopPropagation();
+            cycleStatus(e);
+            saveStore();
+            renderList();
+            toast('状态已切到「' + statusMeta(e.kind, e.status).label + '」');
+            return;
+          }
+          if (t && t.getAttribute && t.getAttribute('data-copycite')) {
+            ev.stopPropagation();
+            copyCite(e);
+            return;
+          }
+          if (t && t.getAttribute && t.getAttribute('data-nolink')) {
+            ev.stopPropagation();
+            return;
+          }
+          openEditor(e.id);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function copyCite(e) {
+      var u = normalizeLink(e.doi);
+      var parts = [];
+      if (e.meta) parts.push(e.meta.trim());
+      if (e.title) parts.push(e.title.trim());
+      if (u) parts.push(u);
+      var txt = parts.join(' · ') || '（空文献引用）';
+      copyText(txt, '已复制文献引用');
+    }
+
+    /* ===== 筛选交互绑定 ===== */
+    var segBtns = dom.page.querySelectorAll('.tld-lb-seg button');
+    for (var sb = 0; sb < segBtns.length; sb++) {
+      segBtns[sb].addEventListener('click', function () {
+        filterKind = this.getAttribute('data-k');
+        filterStatus = 'all';
+        for (var j = 0; j < segBtns.length; j++) segBtns[j].classList.toggle('active', segBtns[j] === this);
+        renderList();
+      });
+    }
+    var dmBtns = dom.page.querySelectorAll('[data-dm]');
+    for (var db = 0; db < dmBtns.length; db++) {
+      dmBtns[db].addEventListener('click', function () {
+        dateMode = this.getAttribute('data-dm');
+        for (var j = 0; j < dmBtns.length; j++) dmBtns[j].classList.toggle('active', dmBtns[j] === this);
+        $('tld-lb-dnav').style.display = dateMode === 'all' ? 'none' : 'flex';
+        renderList();
+      });
+    }
+    $('tld-lb-date').addEventListener('change', function () {
+      if (this.value) { activeDate = this.value; renderList(); }
+    });
+    $('tld-lb-dprev').addEventListener('click', function () {
+      activeDate = shiftDate(activeDate, dateMode === 'week' ? -7 : -1);
+      $('tld-lb-date').value = activeDate;
+      renderList();
+    });
+    $('tld-lb-dnext').addEventListener('click', function () {
+      activeDate = shiftDate(activeDate, dateMode === 'week' ? 7 : 1);
+      $('tld-lb-date').value = activeDate;
+      renderList();
+    });
+    $('tld-lb-search').addEventListener('input', function () {
+      searchQuery = this.value;
+      renderList();
+    });
+
+    /* ===== 沉浸全屏编辑器 ===== */
+    function getEditingEntry() {
+      for (var i = 0; i < store.entries.length; i++) if (store.entries[i].id === editingId) return store.entries[i];
+      return null;
+    }
+
+    function createEntry(kind) {
+      var id = 'lab_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      var entry = {
+        id: id,
+        kind: kind,
+        date: dateMode === 'day' ? activeDate : todayStr(),
+        title: '',
+        body: '',
+        status: kind === 'lit' ? 'reading' : 'doing',
+        tags: kind === 'lit' ? ['读文献'] : [],
+        assetRef: '',
+        meta: '',
+        doi: '',
+        tldr: '',
+        stars: 2,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      store.entries.unshift(entry);
+      saveStore();
+      openEditor(id);
+    }
+
+    function openEditor(id) {
+      editingId = id;
+      var e = getEditingEntry();
+      if (!e) return;
+      document.body.classList.add('tld-lb-editing');
+      dom.editor.classList.add('open');
+      populateEditor(e);
+    }
+
+    function closeEditor() {
+      flushSave();
+      /* 如果是全新且完全空白的记录，返回时自动清理 */
+      var e = getEditingEntry();
+      if (e && !e.title.trim() && !e.body.trim() && !e.meta.trim() && !e.tldr.trim() && !e.doi.trim()) {
+        store.entries = store.entries.filter(function (x) { return x.id !== e.id; });
+        saveStore();
+      }
+      editingId = null;
+      dom.editor.classList.remove('open');
+      document.body.classList.remove('tld-lb-editing');
+      renderList();
+    }
+
+    function populateEditor(e) {
+      var isLit = e.kind === 'lit';
+      var kBtns = dom.editor.querySelectorAll('[data-ek]');
+      for (var i = 0; i < kBtns.length; i++) kBtns[i].classList.toggle('active', kBtns[i].getAttribute('data-ek') === e.kind);
+      $('tld-lbe-date').value = e.date || todayStr();
+      $('tld-lbe-lit-box').style.display = isLit ? 'block' : 'none';
+      $('tld-lbe-stars-wrap').style.display = isLit ? 'flex' : 'none';
+      $('tld-lbe-asset-box').style.display = isLit ? 'none' : 'block';
+
+      $('tld-lbe-title').value = e.title || '';
+      $('tld-lbe-body-txt').value = e.body || '';
+      $('tld-lbe-meta').value = e.meta || '';
+      $('tld-lbe-doi').value = e.doi || '';
+      $('tld-lbe-tldr').value = e.tldr || '';
+      $('tld-lbe-asset').value = e.assetRef || '';
+      syncDoiLink(e.doi);
+      syncStars(e.stars || 2);
+      renderEditorStatuses(e);
+      renderEditorTags(e);
+      $('tld-lbe-cnt').textContent = (e.body || '').length + ' 字';
+      $('tld-lbe-save').textContent = '已自动保存';
+    }
+
+    function renderEditorStatuses(e) {
+      var wrap = $('tld-lbe-statuses');
+      wrap.innerHTML = '';
+      var arr = e.kind === 'lit' ? LIT_STATUS : LAB_STATUS;
+      arr.forEach(function (sm) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tld-lb-chip' + (e.status === sm.id ? ' active' : '');
+        b.textContent = sm.label;
+        b.addEventListener('click', function () {
+          e.status = sm.id;
+          scheduleSave();
+          renderEditorStatuses(e);
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function syncStars(n) {
+      var btns = $('tld-lbe-stars-wrap').querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('on', Number(btns[i].getAttribute('data-star')) <= n);
+      }
+    }
+    function syncDoiLink(val) {
+      var u = normalizeLink(val);
+      var a = $('tld-lbe-open-doi');
+      if (u) { a.href = u; a.style.display = 'inline-block'; }
+      else { a.style.display = 'none'; }
+    }
+
+    function renderEditorTags(e) {
+      var list = $('tld-lbe-tag-list');
+      list.innerHTML = '';
+      if (!Array.isArray(e.tags)) e.tags = [];
+      e.tags.forEach(function (t, idx) {
+        var sp = document.createElement('span');
+        sp.className = 'tld-lb-chip active';
+        sp.textContent = '#' + t + ' ×';
+        sp.addEventListener('click', function () {
+          e.tags.splice(idx, 1);
+          scheduleSave();
+          renderEditorTags(e);
+        });
+        list.appendChild(sp);
+      });
+
+      var qt = $('tld-lbe-quick-tags');
+      qt.innerHTML = '';
+      QUICK_TAGS.forEach(function (t) {
+        if (e.tags.indexOf(t) >= 0) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tld-lb-chip';
+        b.textContent = '＋ ' + t;
+        b.addEventListener('click', function () {
+          if (e.tags.indexOf(t) < 0) { e.tags.push(t); scheduleSave(); renderEditorTags(e); }
+        });
+        qt.appendChild(b);
+      });
+    }
+
+    function readFieldsInto(e) {
+      e.date = $('tld-lbe-date').value || todayStr();
+      e.title = $('tld-lbe-title').value;
+      e.body = $('tld-lbe-body-txt').value;
+      e.meta = $('tld-lbe-meta').value;
+      e.doi = $('tld-lbe-doi').value;
+      e.tldr = $('tld-lbe-tldr').value;
+      e.assetRef = $('tld-lbe-asset').value;
+      e.updatedAt = Date.now();
+    }
+
+    function flushSave() {
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      var e = getEditingEntry();
+      if (!e) return;
+      readFieldsInto(e);
+      saveStore();
+      var d = new Date();
+      $('tld-lbe-save').textContent = '已保存 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    function scheduleSave() {
+      $('tld-lbe-save').textContent = '保存中…';
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(flushSave, 350);
+    }
+
+    function insertAtCursor(ta, text) {
+      var start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+      var end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+      ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+      var pos = start + text.length;
+      try { ta.focus(); ta.setSelectionRange(pos, pos); } catch (e) {}
+      $('tld-lbe-cnt').textContent = ta.value.length + ' 字';
+      scheduleSave();
+    }
+
+    /* 编辑器事件绑定 */
+    $('tld-lb-new-lab').addEventListener('click', function () { createEntry('lab'); });
+    $('tld-lb-new-lit').addEventListener('click', function () { createEntry('lit'); });
+    $('tld-lbe-back').addEventListener('click', closeEditor);
+    $('tld-lbe-done').addEventListener('click', closeEditor);
+
+    var ekBtns = dom.editor.querySelectorAll('[data-ek]');
+    for (var ek = 0; ek < ekBtns.length; ek++) {
+      ekBtns[ek].addEventListener('click', function () {
+        var e = getEditingEntry();
+        if (!e) return;
+        readFieldsInto(e);
+        var nextK = this.getAttribute('data-ek');
+        if (e.kind !== nextK) {
+          e.kind = nextK;
+          e.status = nextK === 'lit' ? 'reading' : 'doing';
+          saveStore();
+          populateEditor(e);
+        }
+      });
+    }
+
+    ['tld-lbe-date', 'tld-lbe-title', 'tld-lbe-body-txt', 'tld-lbe-meta', 'tld-lbe-doi', 'tld-lbe-tldr', 'tld-lbe-asset'].forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        if (id === 'tld-lbe-doi') syncDoiLink(this.value);
+        if (id === 'tld-lbe-body-txt') $('tld-lbe-cnt').textContent = this.value.length + ' 字';
+        scheduleSave();
+      });
+    });
+
+    var starBtns = $('tld-lbe-stars-wrap').querySelectorAll('button');
+    for (var stI = 0; stI < starBtns.length; stI++) {
+      starBtns[stI].addEventListener('click', function () {
+        var e = getEditingEntry();
+        if (!e) return;
+        e.stars = Number(this.getAttribute('data-star')) || 2;
+        syncStars(e.stars);
+        scheduleSave();
+      });
+    }
+
+    $('tld-lbe-time').addEventListener('click', function () {
+      var d = new Date();
+      insertAtCursor($('tld-lbe-body-txt'), '[' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '] ');
+    });
+    var tplBtns = dom.editor.querySelectorAll('[data-tpl]');
+    for (var tp = 0; tp < tplBtns.length; tp++) {
+      tplBtns[tp].addEventListener('click', function () {
+        var key = this.getAttribute('data-tpl');
+        var tpl = TEMPLATES[key];
+        if (!tpl) return;
+        var ta = $('tld-lbe-body-txt');
+        var prefix = ta.value && !/\n$/.test(ta.value) ? '\n\n' : '';
+        insertAtCursor(ta, prefix + tpl.text);
+        toast('已插入「' + tpl.label + '」模板');
+      });
+    }
+
+    $('tld-lbe-tag-add').addEventListener('click', function () {
+      var e = getEditingEntry();
+      var inp = $('tld-lbe-tag-in');
+      var v = inp.value.trim().replace(/^#+/, '');
+      if (!e || !v) return;
+      if (e.tags.indexOf(v) < 0) {
+        e.tags.push(v);
+        scheduleSave();
+        renderEditorTags(e);
+      }
+      inp.value = '';
+    });
+    $('tld-lbe-cite').addEventListener('click', function () {
+      var e = getEditingEntry();
+      if (!e) return;
+      readFieldsInto(e);
+      copyCite(e);
+    });
+    $('tld-lbe-del').addEventListener('click', function () {
+      var e = getEditingEntry();
+      if (!e) return;
+      if (!confirm('确定删除这条记录吗？删除后无法恢复。')) return;
+      store.entries = store.entries.filter(function (x) { return x.id !== e.id; });
+      saveStore();
+      editingId = null;
+      dom.editor.classList.remove('open');
+      document.body.classList.remove('tld-lb-editing');
+      renderList();
+      toast('已删除');
+    });
+
+    /* ===== 汇总 / Markdown / JSON 备份弹窗 ===== */
+    function buildMarkdown(entries, title) {
+      var workMap = getWorkDurMap();
+      var sorted = entries.slice().sort(function (a, b) { return a.date === b.date ? (a.createdAt - b.createdAt) : (a.date > b.date ? 1 : -1); });
+      var lines = ['# ' + title, ''];
+      var labs = sorted.filter(function (e) { return e.kind === 'lab'; });
+      var lits = sorted.filter(function (e) { return e.kind === 'lit'; });
+
+      lines.push('## 🧪 实验记录（' + labs.length + ' 条）');
+      if (!labs.length) lines.push('- 暂无实验记录');
+      var curD = '';
+      labs.forEach(function (e) {
+        if (e.date !== curD) {
+          curD = e.date;
+          lines.push('', '### ' + curD + (workMap[curD] ? ('（打卡工时 ' + workMap[curD] + '）') : ''));
+        }
+        var sm = statusMeta('lab', e.status).label;
+        var tg = (e.tags || []).length ? (' ' + e.tags.map(function (t) { return '#' + t; }).join(' ')) : '';
+        lines.push('- **[' + sm + '] ' + (e.title || '未命名实验') + '**' + tg);
+        if (e.body && e.body.trim()) lines.push('  ' + e.body.trim().replace(/\n/g, '\n  '));
+        if (e.assetRef) lines.push('  - 编号/照片：' + e.assetRef);
+      });
+
+      lines.push('', '## 📄 文献阅读（' + lits.length + ' 篇）');
+      if (!lits.length) lines.push('- 暂无文献记录');
+      lits.forEach(function (e) {
+        var sm = statusMeta('lit', e.status).label;
+        var stars = '⭐'.repeat(Math.max(1, Math.min(3, Number(e.stars) || 1)));
+        lines.push('- **[' + sm + '] ' + (e.title || '未命名文献') + '** ' + stars + '（' + e.date + '）');
+        if (e.meta) lines.push('  - 出处：' + e.meta);
+        var u = normalizeLink(e.doi);
+        if (u) lines.push('  - 链接：' + u);
+        if (e.tldr) lines.push('  - 一句话结论：' + e.tldr);
+        if (e.body && e.body.trim()) lines.push('  - 笔记：' + e.body.trim().replace(/\n/g, '\n    '));
+      });
+      return lines.join('\n');
+    }
+
+    function renderExport() {
+      var ta = $('tld-lb-exp-text');
+      if (expMode === 'week') {
+        var wb = getWeekBounds(todayStr());
+        var wk = store.entries.filter(function (e) { return e.date >= wb.start && e.date <= wb.end; });
+        ta.value = buildMarkdown(wk, 'Labs 本周汇总（' + wb.start + ' ～ ' + wb.end + '）');
+      } else if (expMode === 'all') {
+        ta.value = buildMarkdown(store.entries, 'Labs 全部实验与文献记录（导出于 ' + todayStr() + '）');
+      } else {
+        ta.value = JSON.stringify({ app: 'tulaoda_labs_v1', exportedAt: todayStr(), entries: store.entries }, null, 2);
+      }
+    }
+
+    $('tld-lb-exp-open').addEventListener('click', function () {
+      dom.expModal.classList.add('open');
+      renderExport();
+    });
+    $('tld-lb-exp-close').addEventListener('click', function () {
+      dom.expModal.classList.remove('open');
+    });
+    dom.expModal.addEventListener('click', function (ev) {
+      if (ev.target === dom.expModal) dom.expModal.classList.remove('open');
+    });
+    var emBtns = dom.expModal.querySelectorAll('[data-em]');
+    for (var em = 0; em < emBtns.length; em++) {
+      emBtns[em].addEventListener('click', function () {
+        expMode = this.getAttribute('data-em');
+        for (var j = 0; j < emBtns.length; j++) emBtns[j].classList.toggle('active', emBtns[j] === this);
+        renderExport();
+      });
+    }
+    $('tld-lb-exp-copy').addEventListener('click', function () {
+      copyText($('tld-lb-exp-text').value, '已复制汇总内容');
+    });
+    $('tld-lb-exp-dl').addEventListener('click', function () {
+      var isJson = expMode === 'json';
+      var name = 'tulaoda-labs-' + expMode + '-' + todayStr() + (isJson ? '.json' : '.md');
+      downloadText(name, $('tld-lb-exp-text').value, isJson ? 'application/json' : 'text/markdown');
+    });
+    $('tld-lb-imp-file').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || '{}'));
+          var inc = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : []);
+          if (!inc.length) { toast('文件里没有找到可导入的记录'); return; }
+          var exist = {};
+          store.entries.forEach(function (e) { exist[e.id] = true; });
+          var added = 0;
+          inc.forEach(function (e) {
+            if (!e || !e.id || exist[e.id]) return;
+            store.entries.push(e);
+            exist[e.id] = true;
+            added++;
+          });
+          saveStore();
+          renderList();
+          renderExport();
+          toast('已合并导入 ' + added + ' 条记录');
+        } catch (err) {
+          toast('导入失败：JSON 格式不对');
+        }
+      };
+      reader.readAsText(f);
+      this.value = '';
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(0); });
+  } else {
+    init(0);
+  }
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
