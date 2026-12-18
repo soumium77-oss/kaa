@@ -17403,7 +17403,7 @@ function $(id) {
   }
 })();
 </script>
-  <!-- ===== 兔老大扩展：Labs 图片上传 V3（正文直绑 + 卡片内缩略图 + 全量备份 + 诊断） ===== -->
+<!-- ===== 兔老大扩展：Labs 图片上传 V4（无痕隐藏编号 + 同记录绑定 + 缩略图 + 全量备份 + 诊断） ===== -->
 <style>
   #tld-lp-panel{flex-shrink:0;margin:10px 0 12px;padding:9px 10px;background:var(--soft,#f4f9fc);border:1px solid var(--line,#d4e4ee);border-radius:14px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442);box-sizing:border-box}
   .tld-lp-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -17488,8 +17488,8 @@ function $(id) {
 
 <script>
 (function(){
-  if(window.__tldLabsPhotoV3) return;
-  window.__tldLabsPhotoV3 = true;
+  if(window.__tldLabsPhotoV4) return;
+  window.__tldLabsPhotoV4 = true;
 
   var DB='tulaoda_labs_media_v1',ST='photos',CK='tulaoda_labs_photo_cfg_v1';
   var SKIP={tulaoda_labs_photo_cfg_v1:1,tulaoda_vb_cfg_v1:1,tulaoda_desk_ui_v1:1,tulaoda_desk_games_v1:1,tulaoda_travel_game_v1:1};
@@ -17505,12 +17505,26 @@ function $(id) {
   function fBytes(n){n=Number(n)||0;return n<1024?n+'B':(n<1048576?(n/1024).toFixed(0)+'KB':(n/1048576).toFixed(2)+'MB');}
   function tokRe(){return /\[\[\s*(?:图|img)\s*[:：]\s*([A-Za-z0-9_,\s-]+)\s*\]\]/gi;}
   function getIds(s){var r=tokRe(),m,out=[],seen={};s=String(s||'');while((m=r.exec(s))){m[1].split(/[,\s]+/).forEach(function(x){x=x.trim();if(x&&!seen[x]){seen[x]=1;out.push(x);}});}return out;}
+  function stripTok(s){
+    s=String(s||'');if(!tokRe().test(s))return s;
+    s=s.replace(/\r?\n[ \t]*\[\[\s*(?:图|img)\s*[:：]\s*[A-Za-z0-9_,\s-]+\s*\]\][ \t]*(?=\r?\n|$)/gi,'');
+    s=s.replace(/^[ \t]*\[\[\s*(?:图|img)\s*[:：]\s*[A-Za-z0-9_,\s-]+\s*\]\][ \t]*(?:\r?\n|$)/gi,'');
+    s=s.replace(/[ \t]*\[\[\s*(?:图|img)\s*[:：]\s*[A-Za-z0-9_,\s-]+\s*\]\][ \t]*/gi,function(m,off,str){return(off>0&&off+m.length<str.length)?' ':'';});
+    return s;
+  }
+  function syncTokInStr(str,ids){
+    var clean=stripTok(str);
+    if(!ids||!ids.length)return clean;
+    var tok='[[图:'+ids.join(',')+']]';
+    return clean?(clean+(/\n\s*$/.test(clean)?'':'\n')+tok):tok;
+  }
   function vis(el){if(!el||!el.getBoundingClientRect)return false;var c=getComputedStyle(el);if(c.display==='none'||c.visibility==='hidden')return false;var r=el.getBoundingClientRect();return r.width>0||r.height>0;}
   function rCfg(){try{var c=JSON.parse(localStorage.getItem(CK)||'{}');return{q:c.q||'std',col:!!c.col};}catch(e){return{q:'std',col:false};}}
   function sCfg(c){try{localStorage.setItem(CK,JSON.stringify(c));}catch(e){}}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
   var cfg=rCfg(),all=[],byId={},db=null,dbErr='',upTxt='',dirty=false,edOpen=false,pickMode=false,gTag='all',gQ='',lbList=[],lbIdx=0,lbZ=1;
+  var activeIds=[],boundRec=null,injecting=false,savingNow=false,origSetItem=null;
   var toastEl=document.createElement('div');toastEl.id='tld-lp-toast';document.body.appendChild(toastEl);
   var tmr=null;function toast(m){toastEl.textContent=m;toastEl.style.display='block';clearTimeout(tmr);tmr=setTimeout(function(){toastEl.style.display='none';},2400);}
 
@@ -17538,7 +17552,7 @@ function $(id) {
     openPreview:function(list,i){openLB(list,i);}
   };
 
-  /* 扫描正文中的绑定关系 */
+  /* 扫描本地记录中的隐藏绑定关系 */
   function scanBound(){
     var b={},recs=[];
     function walk(node){
@@ -17557,8 +17571,39 @@ function $(id) {
     try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(!k||SKIP[k])continue;var v=localStorage.getItem(k)||'';if(v.indexOf('[[图:')<0&&v.indexOf('[[img:')<0&&v.indexOf('[[图：')<0)continue;getIds(v).forEach(function(id){b[id]=1;});if(v[0]==='{'||v[0]==='['){try{walk(JSON.parse(v));}catch(e){}}}}catch(e){}
     return{map:b,recs:recs};
   }
+  function matchBoundRecord(ids){
+    if(!ids||!ids.length)return null;
+    var want={},best=null;ids.forEach(function(id){want[id]=1;});
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i)||'';if(!k||SKIP[k])continue;
+        var v=localStorage.getItem(k)||'';if(v[0]!=='{'&&v[0]!=='[')continue;
+        if(v.indexOf('[[图:')<0&&v.indexOf('[[img:')<0&&v.indexOf('[[图：')<0)continue;
+        if(!ids.some(function(id){return v.indexOf(id)>=0;}))continue;
+        try{
+          var obj=JSON.parse(v);
+          (function walk(node){
+            if(!node||typeof node!=='object')return;
+            if(Array.isArray(node)){node.forEach(walk);return;}
+            var bKey='',found=false;
+            Object.keys(node).forEach(function(pk){
+              if(!found&&typeof node[pk]==='string'&&tokRe().test(node[pk])){
+                if(getIds(node[pk]).some(function(x){return want[x];})){bKey=pk;found=true;}
+              }
+            });
+            if(found){
+              var cand={lsKey:k,recId:node.id!=null?String(node.id):'',bodyKey:bKey,title:String(node.title||node.name||node.subject||'').trim(),date:String(node.date||node.day||'').slice(0,10)};
+              if(!best||(!best.recId&&cand.recId))best=cand;
+            }
+            Object.keys(node).forEach(function(pk){if(node[pk]&&typeof node[pk]==='object')walk(node[pk]);});
+          })(obj);
+        }catch(e){}
+      }
+    }catch(e){}
+    return best;
+  }
 
-  /* 编辑器字段识别与锚点读写 */
+  /* 编辑器字段识别与读写 */
   function edFields(ed){
     if(!ed)return{body:null,title:null,date:null,bodies:[]};
     var dEl=null,ds=ed.querySelectorAll('input[type="date"]');
@@ -17578,38 +17623,121 @@ function $(id) {
     el.dispatchEvent(new Event('input',{bubbles:true}));
     el.dispatchEvent(new Event('change',{bubbles:true}));
   }
-  function edIds(ed){var f=edFields(ed),o=[],sn={};f.bodies.forEach(function(b){getIds(rTxt(b)).forEach(function(x){if(!sn[x]){sn[x]=1;o.push(x);}});});return o;}
   function edMeta(ed){var f=edFields(ed);return{title:f.title?String(f.title.value||'').trim():'',date:f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date.value||'')?f.date.value:today()};}
-  function addIds(ed,nIds){
-    var f=edFields(ed),tg=f.body;if(!tg)return false;
-    var cur=rTxt(tg),ex=getIds(cur),sn={},mg=[];
-    ex.concat(nIds).forEach(function(x){if(!sn[x]){sn[x]=1;mg.push(x);}});
-    var tok='[[图:'+mg.join(',')+']]';
-    if(tokRe().test(cur)){
-      if(tg.tagName==='TEXTAREA'||tg.tagName==='INPUT'){var rep=false;wTxt(tg,cur.replace(tokRe(),function(){if(!rep){rep=true;return tok;}return '';}));}
-      else{var tw=document.createTreeWalker(tg,NodeFilter.SHOW_TEXT),n,rep=false;while((n=tw.nextNode())){if(n.nodeValue&&tokRe().test(n.nodeValue)){n.nodeValue=n.nodeValue.replace(tokRe(),function(){if(!rep){rep=true;return tok;}return '';});}}tg.dispatchEvent(new Event('input',{bubbles:true}));tg.dispatchEvent(new Event('change',{bubbles:true}));}
-    }else if(tg.tagName==='TEXTAREA'||tg.tagName==='INPUT'){
-      wTxt(tg,cur+(!cur||/\n\s*$/.test(cur)?'':'\n')+tok);
-    }else{
-      var dv=document.createElement('div');dv.textContent=tok;tg.appendChild(dv);
-      tg.dispatchEvent(new Event('input',{bubbles:true}));tg.dispatchEvent(new Event('change',{bubbles:true}));
-    }
-    dirty=true;return true;
-  }
-  function remId(ed,id){
-    if(!ed)return;
-    edFields(ed).bodies.forEach(function(b){
-      var tx=rTxt(b),lf=getIds(tx).filter(function(x){return x!==id;});if(lf.length===getIds(tx).length)return;
-      if(b.tagName==='TEXTAREA'||b.tagName==='INPUT'){var f=true;wTxt(b,tx.replace(tokRe(),function(){if(f&&lf.length){f=false;return '[[图:'+lf.join(',')+']]';}return '';}).replace(/\n{3,}/g,'\n\n').replace(/\n+$/,''));}
-      else{var tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),n,f=true;while((n=tw.nextNode())){if(n.nodeValue&&tokRe().test(n.nodeValue)){n.nodeValue=n.nodeValue.replace(tokRe(),function(){if(f&&lf.length){f=false;return '[[图:'+lf.join(',')+']]';}return '';});}}b.dispatchEvent(new Event('input',{bubbles:true}));b.dispatchEvent(new Event('change',{bubbles:true}));}
-      dirty=true;
-    });
-  }
   function isEdOpen(ed){if(!ed)return false;if(document.body.classList.contains('tld-lb-editing')||ed.classList.contains('open'))return true;var c=getComputedStyle(ed);return c.display!=='none'&&c.visibility!=='hidden'&&ed.getBoundingClientRect().height>60;}
+
+  function addActiveIds(ids,markDirty){
+    var sn={};activeIds.forEach(function(x){sn[x]=1;});
+    var chg=false;
+    (ids||[]).forEach(function(x){if(x&&!sn[x]){sn[x]=1;activeIds.push(x);chg=true;}});
+    if(chg&&markDirty&&edOpen)dirty=true;
+    return chg;
+  }
+  /* 把正文框里裸露的 [[图:...]] 吸收进隐藏状态并立刻清空显示 */
+  function absorbEditorTokens(ed){
+    if(!ed||!isEdOpen(ed)||injecting||savingNow)return false;
+    var f=edFields(ed),found=[],cleaned=false;
+    f.bodies.forEach(function(b){
+      var cur=rTxt(b);if(!tokRe().test(cur))return;
+      getIds(cur).forEach(function(x){found.push(x);});
+    });
+    if(!found.length)return false;
+    addActiveIds(found,false);
+    if(!boundRec)boundRec=matchBoundRecord(activeIds);
+    injecting=true;
+    try{
+      f.bodies.forEach(function(b){
+        var cur=rTxt(b);if(!tokRe().test(cur))return;
+        if(b.tagName==='TEXTAREA'||b.tagName==='INPUT'){wTxt(b,stripTok(cur));cleaned=true;}
+        else{
+          var tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),n,hits=[];
+          while((n=tw.nextNode())){if(n.nodeValue&&tokRe().test(n.nodeValue))hits.push(n);}
+          if(hits.length){
+            hits.forEach(function(nd){
+              nd.nodeValue=stripTok(nd.nodeValue);
+              if(nd.nodeValue===''&&nd.parentElement&&nd.parentElement!==b&&nd.parentElement.tagName==='DIV'&&nd.parentElement.childNodes.length===1)nd.parentElement.remove();
+            });
+            b.dispatchEvent(new Event('input',{bubbles:true}));
+            b.dispatchEvent(new Event('change',{bubbles:true}));
+            cleaned=true;
+          }
+        }
+      });
+    }finally{injecting=false;}
+    if(cleaned)rPanel();
+    return cleaned;
+  }
+  /* 点击「保存」瞬间暗中注入编号，供原生保存逻辑读取，保存完立刻再隐藏 */
+  function writeTokToEl(tg,ids){
+    var cur=rTxt(tg),next=syncTokInStr(cur,ids);
+    if(next===cur)return;
+    if(tg.tagName==='TEXTAREA'||tg.tagName==='INPUT'){wTxt(tg,next);}
+    else{
+      var tw=document.createTreeWalker(tg,NodeFilter.SHOW_TEXT),n,hits=[];
+      while((n=tw.nextNode())){if(n.nodeValue&&tokRe().test(n.nodeValue))hits.push(n);}
+      hits.forEach(function(nd){nd.nodeValue=stripTok(nd.nodeValue);});
+      if(ids.length){var dv=document.createElement('div');dv.textContent='[[图:'+ids.join(',')+']]';tg.appendChild(dv);}
+      tg.dispatchEvent(new Event('input',{bubbles:true}));
+      tg.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
+  function prepareSave(ed){
+    if(!ed||!isEdOpen(ed)||savingNow)return;
+    if(!activeIds.length&&!boundRec)return;
+    var f=edFields(ed),tg=f.body;if(!tg)return;
+    savingNow=true;injecting=true;
+    try{writeTokToEl(tg,activeIds);}finally{injecting=false;}
+    setTimeout(function(){
+      savingNow=false;
+      var e2=document.getElementById('tld-labs-editor');
+      if(e2&&isEdOpen(e2)){
+        if(activeIds.length&&!boundRec)boundRec=matchBoundRecord(activeIds);
+        absorbEditorTokens(e2);
+      }else{
+        edOpen=false;dirty=false;activeIds=[];boundRec=null;schedCards();rBar();
+      }
+    },20);
+  }
+  function isSaveBtn(btn){
+    if(!btn||btn.closest('#tld-lp-panel,#tld-lp-gal,#tld-lp-lb,#tld-lp-diag,#tld-vb-mask,#tld-vb-fab'))return false;
+    var tx=((btn.textContent||'')+' '+(btn.getAttribute('aria-label')||'')+' '+(btn.title||'')).trim();
+    if(/删除|取消|放弃|返回|清空|重置|模板|排查|时间戳|组会|灵感|常规实验|精读|关闭|拍照|选图|挂入|备份|导出|导入|诊断/i.test(tx))return false;
+    return btn.type==='submit'||/保存|存好|存稿|确定|确认|完成|提交|更新|save|done|submit|confirm/i.test(tx);
+  }
+
+  /* 静默拦截自动保存：即使编辑框隐藏了编号，自动保存也不会把绑定冲掉 */
+  try{
+    origSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      if(this===window.localStorage&&edOpen&&!savingNow&&boundRec&&k===boundRec.lsKey&&typeof v==='string'&&(v[0]==='{'||v[0]==='[')){
+        try{
+          var obj=JSON.parse(v),changed=false;
+          (function patch(node){
+            if(!node||typeof node!=='object')return;
+            if(Array.isArray(node)){node.forEach(patch);return;}
+            var hit=false;
+            if(boundRec.recId&&node.id!=null&&String(node.id)===boundRec.recId)hit=true;
+            else if(!boundRec.recId&&boundRec.title&&typeof node[boundRec.bodyKey]==='string'){
+              var ttl=String(node.title||node.name||node.subject||'').trim();
+              var dt=String(node.date||node.day||'').slice(0,10);
+              if(ttl===boundRec.title&&(!boundRec.date||dt===boundRec.date))hit=true;
+            }
+            if(hit&&typeof node[boundRec.bodyKey]==='string'){
+              var next=syncTokInStr(node[boundRec.bodyKey],activeIds);
+              if(next!==node[boundRec.bodyKey]){node[boundRec.bodyKey]=next;changed=true;}
+            }
+            Object.keys(node).forEach(function(pk){if(node[pk]&&typeof node[pk]==='object')patch(node[pk]);});
+          })(obj);
+          if(changed)v=JSON.stringify(obj);
+        }catch(err){}
+      }
+      return origSetItem.call(this,k,v);
+    };
+  }catch(e){}
 
   /* 编辑器内图片条 */
   var panel=document.createElement('div');panel.id='tld-lp-panel';if(cfg.col)panel.className='collapsed';
-  panel.innerHTML='<div class="tld-lp-hd"><div class="tld-lp-tw" id="tld-lp-tg"><span class="tld-lp-t">📷 本记录图片</span><span id="tld-lp-cnt" class="tld-lp-cnt">0</span><span id="tld-lp-ar" style="font-size:11px;color:var(--muted,#5d707f)">'+(cfg.col?'▾':'▴')+'</span></div><div class="tld-lp-btns"><button id="tld-lp-orph" type="button" class="tld-lp-pill orphan" style="display:none">挂入旧图</button><label class="tld-lp-pill">拍照<input id="tld-lp-cam" type="file" accept="image/*" capture="environment" class="tld-lp-file"/></label><label class="tld-lp-pill prim">＋ 选图<input id="tld-lp-pk" type="file" accept="image/*" multiple class="tld-lp-file"/></label></div></div><div class="tld-lp-body"><div id="tld-lp-st" class="tld-lp-st"></div><div class="tld-lp-qrow"><span class="tld-lp-qlbl">清晰度（曲线/读数选超清）</span><div id="tld-lp-qb" class="tld-lp-qbtns"></div></div><div id="tld-lp-str" class="tld-lp-strip"></div><div id="tld-lp-tip" class="tld-lp-tip">已把图片编号写入正文，退出前记得点「保存」就和文字一起存住啦 ✓</div></div>';
+  panel.innerHTML='<div class="tld-lp-hd"><div class="tld-lp-tw" id="tld-lp-tg"><span class="tld-lp-t">📷 本记录图片</span><span id="tld-lp-cnt" class="tld-lp-cnt">0</span><span id="tld-lp-ar" style="font-size:11px;color:var(--muted,#5d707f)">'+(cfg.col?'▾':'▴')+'</span></div><div class="tld-lp-btns"><button id="tld-lp-orph" type="button" class="tld-lp-pill orphan" style="display:none">挂入旧图</button><label class="tld-lp-pill">拍照<input id="tld-lp-cam" type="file" accept="image/*" capture="environment" class="tld-lp-file"/></label><label class="tld-lp-pill prim">＋ 选图<input id="tld-lp-pk" type="file" accept="image/*" multiple class="tld-lp-file"/></label></div></div><div class="tld-lp-body"><div id="tld-lp-st" class="tld-lp-st"></div><div class="tld-lp-qrow"><span class="tld-lp-qlbl">清晰度（曲线/读数选超清）</span><div id="tld-lp-qb" class="tld-lp-qbtns"></div></div><div id="tld-lp-str" class="tld-lp-strip"></div><div id="tld-lp-tip" class="tld-lp-tip">已绑定到本记录（正文不显示编号），点「保存」就和文字一起存住啦 ✓</div></div>';
   var qb=panel.querySelector('#tld-lp-qb');
   QUAL.forEach(function(q){var b=document.createElement('button');b.type='button';b.className='tld-lp-qbtn'+(cfg.q===q.id?' active':'');b.textContent=q.l;b.onclick=function(){cfg.q=q.id;sCfg(cfg);qb.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});toast('已切到「'+q.l+'」'+q.e+'px');};qb.appendChild(b);});
   panel.querySelector('#tld-lp-tg').onclick=function(){cfg.col=!cfg.col;sCfg(cfg);panel.classList.toggle('collapsed',cfg.col);panel.querySelector('#tld-lp-ar').textContent=cfg.col?'▾':'▴';};
@@ -17617,17 +17745,17 @@ function $(id) {
   panel.querySelector('#tld-lp-cam').onchange=function(){upload(this.files,'status');this.value='';};
   panel.querySelector('#tld-lp-pk').onchange=function(){upload(this.files,'data');this.value='';};
 
-  function curPhotos(){var ed=document.getElementById('tld-labs-editor');return(!ed||!isEdOpen(ed))?[]:edIds(ed).map(function(id){return byId[id];}).filter(Boolean);}
+  function curPhotos(){var ed=document.getElementById('tld-labs-editor');return(!ed||!isEdOpen(ed))?[]:activeIds.map(function(id){return byId[id];}).filter(Boolean);}
   function rPanel(){
-    var list=curPhotos(),b=scanBound().map,ed=document.getElementById('tld-labs-editor');
-    if(ed&&isEdOpen(ed))edIds(ed).forEach(function(x){b[x]=1;});
+    var list=curPhotos(),b=scanBound().map;
+    if(edOpen)activeIds.forEach(function(x){b[x]=1;});
     var un=all.filter(function(p){return!b[p.id];}).length;
     panel.querySelector('#tld-lp-cnt').textContent=list.length;
     var ob=panel.querySelector('#tld-lp-orph');ob.style.display=un?'inline-flex':'none';ob.textContent='挂入旧图('+un+')';
     panel.querySelector('#tld-lp-tip').style.display=dirty?'block':'none';
     var st=panel.querySelector('#tld-lp-st');st.style.display=(dbErr||upTxt)?'block':'none';st.textContent=dbErr?('⚠️ '+dbErr):upTxt;
     var str=panel.querySelector('#tld-lp-str');str.innerHTML='';
-    if(!list.length){var ids=(ed&&isEdOpen(ed))?edIds(ed):[];str.innerHTML='<div class="tld-lp-empty">'+(ids.length?'正文里有 '+ids.length+' 个图片编号，但本机图库没找到对应图（可到实验图库导入备份）。':'点击「拍照 / ＋选图」会直接把编号写进本条记录里，保存后永远跟着文字！以前传过的图点「挂入旧图」即可找回。')+'</div>';return;}
+    if(!list.length){str.innerHTML='<div class="tld-lp-empty">'+(activeIds.length?'本记录关联了 '+activeIds.length+' 张图，但本机图库没找到对应图片（可到实验图库导入备份）。':'点「拍照 / ＋选图」会直接无痕绑定到本记录，正文不显示编号！删图请点开缩略图点「删除」。以前传过的图点「挂入旧图」即可找回。')+'</div>';return;}
     list.forEach(function(p,i){var tm=tMeta(p.tag),d=document.createElement('div');d.className='tld-lp-thumb';d.innerHTML='<img src="'+(IMG_RE.test(p.dataUrl)?p.dataUrl:'')+'" alt=""/><span class="tld-lp-tb">'+tm.i+tm.l+'</span><span class="tld-lp-tc">'+esc(p.caption||fTime(p.createdAt).slice(6))+'</span>';d.onclick=function(){openLB(list,i);};str.appendChild(d);});
   }
 
@@ -17638,7 +17766,7 @@ function $(id) {
   function rBar(){
     var s=bar.querySelector('#tld-lp-bs');if(!s)return;if(dbErr){s.textContent='图库暂不可用：'+dbErr;return;}
     var b=scanBound().map,sz=0,un=0;all.forEach(function(p){sz+=Number(p.size)||0;if(!b[p.id])un++;});
-    s.textContent=all.length?('共 '+all.length+' 张 · 约 '+fBytes(sz)+(un?' · '+un+' 张未挂入正文':' · 已全部同存')):'暂无图片 · 打开任意记录拍照或上传';
+    s.textContent=all.length?('共 '+all.length+' 张 · 约 '+fBytes(sz)+(un?' · '+un+' 张未挂入记录':' · 已全部同存')):'暂无图片 · 打开任意记录拍照或上传';
   }
 
   /* 总图库 & 诊断弹窗 */
@@ -17664,7 +17792,7 @@ function $(id) {
     var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(String(rd.result||'')),ls=o&&o.localStorage;if(ls&&typeof ls==='object'&&confirm('备份包含文字记录，是否一并恢复？（点“取消”仅导图）'))Object.keys(ls).forEach(function(k){if(typeof ls[k]==='string')try{localStorage.setItem(k,ls[k]);}catch(e){}});var arr=Array.isArray(o)?o:(o&&Array.isArray(o.photos)?o.photos:[]),ex={};all.forEach(function(p){ex[p.id]=1;});var add=arr.filter(function(p){return p&&p.id&&!ex[p.id]&&IMG_RE.test(p.dataUrl||'');});dbPut(add).then(function(){toast('导入完成（新增 '+add.length+' 张）'+(ls?'，刷新生效':''));refresh();}).catch(function(){toast('写入图库失败');});}catch(e){toast('备份文件格式错误');}};rd.readAsText(f);
   };
   gal.querySelector('#tld-lp-dg').onclick=function(){
-    var ed=document.getElementById('tld-labs-editor'),ln=['=== Labs 诊断 '+today()+' ===','IndexedDB 图片: '+all.length+(dbErr?' Err:'+dbErr:''),'正文已绑定ID: '+Object.keys(scanBound().map).length,'编辑器: '+(ed?'存在 open='+isEdOpen(ed):'未找到')];
+    var ed=document.getElementById('tld-labs-editor'),ln=['=== Labs 诊断 '+today()+' (V4) ===','IndexedDB 图片: '+all.length+(dbErr?' Err:'+dbErr:''),'已绑定ID总数: '+Object.keys(scanBound().map).length,'当前编辑隐藏ID: '+activeIds.length+(boundRec?' rec='+boundRec.lsKey+'/'+boundRec.bodyKey:''),'编辑器: '+(ed?'存在 open='+isEdOpen(ed):'未找到')];
     if(ed){var f=edFields(ed);ln.push('正文框数: '+f.bodies.length+(f.body?' 主框='+f.body.tagName:''));}
     ln.push('\n--- localStorage ---');
     try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k)||'',sh=v[0]==='{'?'Obj':(v[0]==='['?'Arr':'Txt'),ky='';if(sh==='Obj')try{ky=' keys=['+Object.keys(JSON.parse(v)).slice(0,10).join(',')+']';}catch(e){}ln.push('• '+k+' ('+v.length+'B '+sh+')'+ky);}}catch(e){}
@@ -17674,7 +17802,8 @@ function $(id) {
   diag.querySelector('#tld-lp-dc').onclick=function(){var t=diag.querySelector('#tld-lp-dp').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('已复制诊断信息');},function(){toast('请长按复制');});else toast('请长按复制');};
 
   function rGal(){
-    var b=scanBound().map,ed=document.getElementById('tld-labs-editor');if(ed&&isEdOpen(ed))edIds(ed).forEach(function(x){b[x]=1;});
+    var b=scanBound().map;if(edOpen)activeIds.forEach(function(x){b[x]=1;});
+    var ed=document.getElementById('tld-labs-editor');
     var list=all.slice().sort(function(a,c){return(c.createdAt||0)-(a.createdAt||0);}).filter(function(p){
       if(gTag==='un'&&b[p.id])return false;if(gTag!=='all'&&gTag!=='un'&&p.tag!==gTag)return false;
       if(gQ&&[p.caption,p.entryTitle,p.entryDate,p.id].join(' ').toLowerCase().indexOf(gQ)<0)return false;return true;
@@ -17686,7 +17815,7 @@ function $(id) {
     list.forEach(function(p,i){
       var tm=tMeta(p.tag),un=!b[p.id],c=document.createElement('div');c.className='tld-lp-gc';
       c.innerHTML='<div class="tld-lp-gw"><img src="'+(IMG_RE.test(p.dataUrl)?p.dataUrl:'')+'" alt=""/><span class="tld-lp-tb'+(un?' un':'')+'">'+(un?'🧩未挂入':(tm.i+tm.l))+'</span></div><div class="tld-lp-gm"><div class="tld-lp-gc1">'+esc(p.caption||p.entryTitle||fTime(p.createdAt))+'</div><div class="tld-lp-gc2">'+esc((p.entryDate||fTime(p.createdAt).slice(0,5))+' · '+(pickMode?'点此挂入':'已'+(un?'存未挂':'绑定')))+'</div></div>';
-      c.onclick=function(){if(pickMode&&ed&&isEdOpen(ed)){if(addIds(ed,[p.id])){toast('已挂入当前记录，记得点保存 ✓');closeGal();rPanel();schedCards();}else toast('未找到正文框');return;}openLB(list,i);};
+      c.onclick=function(){if(pickMode&&ed&&isEdOpen(ed)){addActiveIds([p.id],true);toast('已挂入本记录（正文无编号），记得点保存 ✓');closeGal();rPanel();schedCards();return;}openLB(list,i);};
       gr.appendChild(c);
     });
   }
@@ -17713,15 +17842,16 @@ function $(id) {
   lb.querySelector('#tld-lp-lbdel').onclick=function(){
     var p=lbList[lbIdx];if(!p||!confirm('确定删除这张图片？'))return;
     dbDel(p.id).then(function(){
-      var ed=document.getElementById('tld-labs-editor');if(ed&&isEdOpen(ed))remId(ed,p.id);
-      all=all.filter(function(x){return x.id!==p.id;});reidx();lbList.splice(lbIdx,1);
+      all=all.filter(function(x){return x.id!==p.id;});reidx();
+      if(edOpen&&activeIds.indexOf(p.id)>=0){activeIds=activeIds.filter(function(x){return x!==p.id;});dirty=true;}
+      lbList.splice(lbIdx,1);
       rPanel();rBar();if(gal.classList.contains('open'))rGal();schedCards();toast('已删除');
       if(!lbList.length)return closeLB();if(lbIdx>=lbList.length)lbIdx=lbList.length-1;
       lb.querySelector('#tld-lp-lb-img').src=IMG_RE.test(lbList[lbIdx].dataUrl)?lbList[lbIdx].dataUrl:'';lbZ=1;apZ();rLB();
     });
   };
 
-  /* 上传：存入 IndexedDB 并把短锚点直写正文 */
+  /* 上传：存入 IndexedDB 并只保存在隐藏绑定列表，不污染正文 */
   function upload(fl,defTag){
     if(!fl||!fl.length)return;if(dbErr){toast('图库不可用：'+dbErr);return;}
     var files=Array.prototype.slice.call(fl),pr=qMeta(cfg.q),ed=document.getElementById('tld-labs-editor'),mt=edMeta(ed),added=[],idx=0;
@@ -17732,7 +17862,7 @@ function $(id) {
         dbPut(added).then(function(){
           all=all.concat(added);reidx();
           var newIds=added.map(function(a){return a.id;});
-          if(ed&&addIds(ed,newIds))toast('已写入正文 '+added.length+' 张，记得点保存 ✓');
+          if(ed&&isEdOpen(ed)){addActiveIds(newIds,true);toast('已无痕绑定 '+added.length+' 张，记得点保存 ✓');}
           else toast('已存入图库 '+added.length+' 张（可在「挂入旧图」插入）');
           window.dispatchEvent(new CustomEvent('tld-photo-saved',{detail:{count:added.length}}));
           rBar();rPanel();if(gal.classList.contains('open'))rGal();schedCards();
@@ -17767,20 +17897,17 @@ function $(id) {
     try{
       lp.querySelectorAll('.tld-lp-cthumbs').forEach(function(x){x.remove();});
       if(!all.length)return;
-      /* A. 隐藏列表里直接暴露的 [[图:...]] 文本，并就地挂载缩略图 */
       var tw=document.createTreeWalker(lp,NodeFilter.SHOW_TEXT),n,hits=[];
       while((n=tw.nextNode())){
         var pe=n.parentElement;if(!pe||pe.closest('#tld-lp-bar,#tld-labs-editor,textarea,input,[contenteditable="true"]'))continue;
         if(n.nodeValue&&/\[\[\s*(?:图|img)\s*[:：]/i.test(n.nodeValue))hits.push(n);
       }
       hits.forEach(function(node){
-        var ids=getIds(node.nodeValue);node.nodeValue=node.nodeValue.replace(tokRe(),'').replace(/[ \t]+$/,'');
+        var ids=getIds(node.nodeValue);node.nodeValue=stripTok(node.nodeValue);
         var card=node.parentElement.closest('article,li,[data-id],[data-entry-id]')||node.parentElement.parentElement||node.parentElement;
         if(card&&card!==lp)appendMiniThumbs(card,ids);
       });
-      /* B. 如果卡片只预览标题/日期，根据 localStorage 已绑记录补挂缩略图 */
-      var recs=scanBound().recs;
-      recs.forEach(function(rc){
+      scanBound().recs.forEach(function(rc){
         if(!rc.ids.length)return;
         var card=null;
         if(rc.id){var a=lp.querySelectorAll('[data-id],[data-entry-id],[data-key]');for(var i=0;i<a.length;i++)if((a[i].dataset.id||a[i].dataset.entryId||a[i].dataset.key)===rc.id){card=a[i];break;}}
@@ -17802,9 +17929,15 @@ function $(id) {
   function chkEd(){
     var ed=document.getElementById('tld-labs-editor');if(!ed)return;
     var op=isEdOpen(ed);
-    if(op&&!edOpen){edOpen=true;dirty=false;mountPanel(ed);rPanel();setTimeout(rPanel,80);}
-    else if(!op&&edOpen){edOpen=false;dirty=false;schedCards();rBar();}
-    else if(op)mountPanel(ed);
+    if(op&&!edOpen){
+      edOpen=true;dirty=false;activeIds=[];boundRec=null;
+      mountPanel(ed);absorbEditorTokens(ed);rPanel();
+      setTimeout(function(){absorbEditorTokens(ed);rPanel();},60);
+      setTimeout(function(){absorbEditorTokens(ed);rPanel();},180);
+      setTimeout(function(){absorbEditorTokens(ed);rPanel();},420);
+    }else if(!op&&edOpen){
+      edOpen=false;dirty=false;activeIds=[];boundRec=null;schedCards();rBar();
+    }else if(op){mountPanel(ed);absorbEditorTokens(ed);}
   }
   function refresh(){
     return dbAll().then(function(rows){
@@ -17813,24 +17946,35 @@ function $(id) {
     }).catch(function(e){dbErr=(e&&e.message)||'无法读取本地图库';rBar();rPanel();});
   }
 
+  /* 监听点击保存与表单提交，以及定时清理延迟填入的裸编号 */
   document.addEventListener('click',function(e){
     var t=e.target;if(!t||!t.closest)return;
+    var ed=t.closest('#tld-labs-editor');
+    if(ed){
+      var btn=t.closest('button,[role="button"]');
+      if(btn&&isSaveBtn(btn))prepareSave(ed);
+      else if(!t.closest('#tld-lp-panel')){setTimeout(chkEd,60);setTimeout(chkEd,280);}
+    }
     if(t.closest('#tld-labs-page')&&!t.closest('#tld-lp-bar,.tld-lp-cthumbs')){setTimeout(chkEd,40);setTimeout(chkEd,200);}
-    if(t.closest('#tld-labs-editor')&&!t.closest('#tld-lp-panel')){setTimeout(chkEd,60);setTimeout(chkEd,280);}
     if(t.closest('#tld-tab-labs')||/Labs/.test(t.textContent||''))setTimeout(function(){mountBar();schedCards();},100);
+  },true);
+  document.addEventListener('submit',function(e){
+    var ed=e.target&&e.target.closest?e.target.closest('#tld-labs-editor'):null;
+    if(ed)prepareSave(ed);
   },true);
   document.addEventListener('paste',function(e){
     var ed=document.getElementById('tld-labs-editor');if(!ed||!isEdOpen(ed)||gal.classList.contains('open')||lb.classList.contains('open'))return;
     var it=(e.clipboardData&&e.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++)if(it[i].type&&it[i].type.indexOf('image/')===0){var f=it[i].getAsFile&&it[i].getAsFile();if(f)fs.push(f);}
     if(fs.length)upload(fs,'screen');
   });
+  setInterval(function(){if(edOpen&&!injecting&&!savingNow){var ed=document.getElementById('tld-labs-editor');if(ed&&isEdOpen(ed))absorbEditorTokens(ed);}},350);
 
   function boot(n){
     mountBar();chkEd();
     if(window.MutationObserver){
       new MutationObserver(chkEd).observe(document.body,{attributes:true,attributeFilter:['class']});
       var lp=document.getElementById('tld-labs-page');
-      if(lp&&!lp.dataset.lpV3){lp.dataset.lpV3='1';new MutationObserver(function(ms){var mine=ms.every(function(m){if(m.type==='attributes')return true;var ns=Array.prototype.slice.call(m.addedNodes).concat(Array.prototype.slice.call(m.removedNodes));return ns.length&&ns.every(function(x){return x.id==='tld-lp-bar'||(x.classList&&(x.classList.contains('tld-lp-cthumbs')||x.classList.contains('tld-lp-cmini')));});});mountBar();if(!mine)schedCards();}).observe(lp,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+      if(lp&&!lp.dataset.lpV4){lp.dataset.lpV4='1';new MutationObserver(function(ms){var mine=ms.every(function(m){if(m.type==='attributes')return true;var ns=Array.prototype.slice.call(m.addedNodes).concat(Array.prototype.slice.call(m.removedNodes));return ns.length&&ns.every(function(x){return x.id==='tld-lp-bar'||(x.classList&&(x.classList.contains('tld-lp-cthumbs')||x.classList.contains('tld-lp-cmini')));});});mountBar();if(!mine)schedCards();}).observe(lp,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
     }
     refresh();
     if((!document.getElementById('tld-labs-page')||!document.getElementById('tld-labs-editor'))&&(n||0)<20)setTimeout(function(){boot((n||0)+1);},300);
