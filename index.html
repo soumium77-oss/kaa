@@ -15353,5 +15353,2055 @@ function $(id) {
   }
 })();
 </script>
+<!-- ===== 兔老大扩展：礼包二（唱片机/小白猫/圣诞跨年窗景 + 2048滑动图鉴/随机翻牌盲盒 + 返岛28天 + 底部防遮挡/Labs图标） ===== -->
+<style>
+  /* 1. 解决底部悬浮栏与喝水提醒气泡遮挡正文 */
+  #page-checkin, #page-cal, #page-settings, #tld-labs-page,
+  [id^="page-"]:not(#tld-labs-editor) {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px) !important;
+  }
+  #tld-water-tip {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 132px) !important;
+    left: 12px !important;
+    right: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    width: auto !important;
+    margin: 0 !important;
+    z-index: 9996 !important;
+    transition: opacity 0.25s ease, transform 0.25s ease !important;
+  }
+  #tld-water-tip.tld-b2-tip-folded {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(10px) scale(0.92) !important;
+  }
+  #tld-b2-water-dot {
+    position: fixed;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff6b57;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(255, 107, 87, 0.55);
+    z-index: 9998;
+    cursor: pointer;
+    display: none;
+    animation: tld-b2-pulse 1.8s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes tld-b2-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+  }
+
+  /* 后台切走时暂停动画省电 */
+  body.tld-b2-paused #tld-dk-svg *,
+  body.tld-b2-paused #tld-b2-water-dot {
+    animation-play-state: paused !important;
+  }
+
+  /* 2. 小书桌扩展：黑胶唱片机 / 小白猫 / 圣诞 & 跨年动画 */
+  #tld-dk-ext-shop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 7px;
+  }
+  .tld-dk-skybtn-ext {
+    flex-shrink: 0;
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f5fafd);
+    color: var(--muted, #4f7082);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-dk-skybtn-ext.active {
+    background: linear-gradient(135deg, #df5348 0%, #c4372d 100%);
+    border-color: transparent;
+    color: #ffffff;
+  }
+  .tld-dk-skybtn-ext.ny.active {
+    background: linear-gradient(135deg, #6256c7 0%, #3d338a 100%);
+  }
+  .tld-b2-spin {
+    animation: tld-b2-spin 3.2s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes tld-b2-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .tld-b2-note {
+    animation: tld-b2-note 2.1s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tld-b2-note.n2 { animation-delay: 0.7s; }
+  .tld-b2-note.n3 { animation-delay: 1.4s; }
+  @keyframes tld-b2-note {
+    0% { transform: translate(0, 4px) scale(0.7); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translate(6px, -22px) scale(1.1); opacity: 0; }
+  }
+  .tld-b2-breathe {
+    animation: tld-b2-breathe 3.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  @keyframes tld-b2-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.03, 0.96); }
+  }
+  .tld-b2-zzz {
+    animation: tld-b2-zzz 2.8s ease-in-out infinite;
+  }
+  .tld-b2-zzz.z2 { animation-delay: 1.3s; }
+  @keyframes tld-b2-zzz {
+    0% { transform: translate(0, 2px) scale(0.75); opacity: 0; }
+    30% { opacity: 0.9; }
+    100% { transform: translate(5px, -16px) scale(1.1); opacity: 0; }
+  }
+  .tld-b2-fw {
+    animation: tld-b2-fw 2.6s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tld-b2-fw.f2 { animation-delay: 0.85s; }
+  .tld-b2-fw.f3 { animation-delay: 1.7s; }
+  @keyframes tld-b2-fw {
+    0% { transform: scale(0.15); opacity: 0; }
+    20% { opacity: 1; }
+    72% { transform: scale(1.1); opacity: 0.95; }
+    100% { transform: scale(1.32); opacity: 0; }
+  }
+  .tld-b2-blink {
+    animation: tld-b2-blink 1.6s ease-in-out infinite;
+  }
+  .tld-b2-blink.b2 { animation-delay: 0.55s; }
+  .tld-b2-blink.b3 { animation-delay: 1.1s; }
+  @keyframes tld-b2-blink {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  #tld-b2-audio-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #c25e1a;
+    margin-left: 6px;
+  }
+
+  /* 3. 合成大萝卜：优化长标题 + 冬日雪绒皮肤 + 图鉴条 */
+  #tld-m2048-board .tld-m-lbl {
+    font-size: 8.5px !important;
+    line-height: 1.08 !important;
+    letter-spacing: -0.2px;
+  }
+  #tld-m2048-wrap.tld-b2-winter {
+    background: linear-gradient(145deg, #c2dff2 0%, #99c3e0 100%) !important;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.72), 0 4px 12px rgba(58, 108, 148, 0.22);
+  }
+  #tld-m2048-wrap.tld-b2-winter .tld-m-cell:not(.filled) {
+    background: rgba(255, 255, 255, 0.68) !important;
+  }
+  #tld-b2-atlas {
+    margin-top: 10px;
+    border-top: 1px dashed var(--line, #d4e4ee);
+    padding-top: 8px;
+  }
+  .tld-b2-at-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .tld-b2-at-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--blue-d, #2f7895);
+  }
+  .tld-b2-at-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .tld-b2-at-chip {
+    border: 1px solid var(--line, #d5e5ee);
+    background: var(--soft, #f3f8fb);
+    border-radius: 10px;
+    padding: 5px 3px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted, #627b8a);
+    line-height: 1.25;
+  }
+  .tld-b2-at-chip.unlocked {
+    background: #fff9ef;
+    border-color: #efca9d;
+    color: #7d4a1e;
+    font-weight: 700;
+  }
+  .tld-b2-at-chip.claim {
+    border-color: #ef7e32;
+    background: #fff0df;
+    color: #b54708;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(239, 126, 50, 0.25);
+    animation: tld-b2-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* 4. 翻牌隐藏闪光盲盒卡 */
+  .tld-fm-card.blind .tld-fm-front {
+    background: linear-gradient(145deg, #fff6cf 0%, #ffd984 100%) !important;
+    border-color: #e69d2c !important;
+    color: #6b3c00 !important;
+    box-shadow: 0 0 12px rgba(245, 181, 61, 0.45) !important;
+  }
+
+  /* 5. 返岛 28 天盲盒 & 行李清单卡片（打卡页） */
+  #tld-b2-return-box {
+    margin: 10px 0 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--text, #223442);
+  }
+  .tld-b2-rcard {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.06);
+  }
+  .tld-b2-rhd {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #fff9f0 0%, var(--card, #ffffff) 100%);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-b2-rt {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #9e521b;
+  }
+  .tld-b2-rs {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted, #5d707f);
+    margin-top: 2px;
+  }
+  .tld-b2-rbody {
+    display: none;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--line, #e4eff5);
+  }
+  #tld-b2-return-box.open .tld-b2-rbody { display: block; }
+  .tld-b2-rtabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .tld-b2-rtab {
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f3f9fc);
+    color: var(--muted, #5d707f);
+    border-radius: 10px;
+    padding: 6px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tld-b2-rtab.active {
+    background: #f0823e;
+    border-color: #f0823e;
+    color: #ffffff;
+  }
+  .tld-b2-bgrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .tld-b2-box {
+    aspect-ratio: 1 / 1.05;
+    border-radius: 9px;
+    border: 1px solid var(--line, #d7e6ee);
+    background: var(--soft, #f5f9fc);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted, #5d707f);
+    cursor: pointer;
+    padding: 1px;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-b2-box.today {
+    background: linear-gradient(145deg, #ffe9ce 0%, #ffd09b 100%);
+    border-color: #e67e2c;
+    color: #8f3a0e;
+    box-shadow: 0 2px 6px rgba(230, 126, 44, 0.25);
+  }
+  .tld-b2-box.past {
+    background: #eef6fa;
+    border-color: #9ec5d9;
+    color: #2f7895;
+  }
+  .tld-b2-box.opened {
+    background: #e9f6ec;
+    border-color: #97cfa6;
+    color: #2d7344;
+  }
+  .tld-b2-box.locked {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .tld-b2-box.fest {
+    border-style: dashed;
+    border-color: #d95d54;
+  }
+  .tld-b2-msg {
+    margin-top: 8px;
+    background: #fff7ee;
+    border: 1px dashed #ecbe92;
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #9a4e19;
+    line-height: 1.45;
+  }
+  .tld-b2-pk-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--soft, #f6fafc);
+    border: 1px solid var(--line, #e0ecf2);
+    border-radius: 10px;
+    padding: 7px 9px;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+  }
+  .tld-b2-pk-row.done span {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+  .tld-b2-pk-add {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .tld-b2-pk-in {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--line, #cfe2ec);
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 16px;
+    color: var(--text, #223442);
+    background: var(--soft, #f5f9fc);
+  }
+
+  /* 6. 逾期 DDL 醒目红条 */
+  #tld-b2-ddl-alert {
+    margin-bottom: 7px;
+    background: #fdebe8;
+    border: 1px solid #ecc0ba;
+    border-radius: 12px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #a93228;
+    flex-wrap: wrap;
+  }
+  .tld-b2-ddl-btn {
+    border: 1px solid #e2a29b;
+    background: #ffffff;
+    color: #a93228;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* 轻提示 */
+  #tld-b2-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 46px);
+    transform: translateX(-50%);
+    z-index: 10040;
+    background: rgba(24, 48, 64, 0.94);
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* 深夜星空暗色模式适配 */
+  body.tld-dark .tld-b2-rcard,
+  body.tld-dark .tld-b2-rhd {
+    background: var(--card, #1f2f3f) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e8f1f7) !important;
+  }
+  body.tld-dark .tld-b2-rt { color: #f2be91 !important; }
+  body.tld-dark .tld-b2-box:not(.today):not(.opened):not(.past),
+  body.tld-dark .tld-b2-pk-row,
+  body.tld-dark .tld-b2-pk-in,
+  body.tld-dark .tld-b2-at-chip:not(.unlocked):not(.claim),
+  body.tld-dark .tld-dk-skybtn-ext:not(.active),
+  body.tld-dark .tld-b2-rtab:not(.active) {
+    background: var(--soft, #27394b) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e0ecf5) !important;
+  }
+  body.tld-dark .tld-b2-box.opened {
+    background: #1f3c2d !important;
+    border-color: #467d5f !important;
+    color: #9be2b8 !important;
+  }
+  body.tld-dark .tld-b2-box.past {
+    background: #21374a !important;
+    border-color: #467091 !important;
+    color: #9bd0ee !important;
+  }
+  body.tld-dark .tld-b2-msg {
+    background: #2f261e !important;
+    border-color: #825835 !important;
+    color: #f3c89c !important;
+  }
+  body.tld-dark .tld-b2-at-chip.unlocked {
+    background: #332920 !important;
+    border-color: #8a643d !important;
+    color: #f3d2ad !important;
+  }
+  body.tld-dark #tld-b2-ddl-alert {
+    background: #3b2222 !important;
+    border-color: #7d3f3b !important;
+    color: #f7aba3 !important;
+  }
+  body.tld-dark .tld-b2-ddl-btn {
+    background: #291818 !important;
+    border-color: #854641 !important;
+    color: #f7aba3 !important;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__tldBundle2Booted) return;
+  window.__tldBundle2Booted = true;
+
+  var B2_KEY = 'tulaoda_bundle2_v1';
+  var CHECKIN_KEY = 'tulanda_ios_checkin_v4';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+  var PLUS_KEY = 'tulaoda_wardrobe_plus_v1';
+  var DESK_KEY = 'tulaoda_desk_v1';
+  var GAMES_KEY = 'tulaoda_desk_games_v1';
+  var TRAVEL_KEY = 'tulaoda_travel_game_v1';
+  var SCHED_KEY = 'tulaoda_schedule_v1';
+  var MINI_DAILY_CAP = 4;
+  var FLIP_BLIND_CAP = 2;
+
+  /* 新增 2 件有声/会动小书桌家具 */
+  var EXT_FURNITURE = [
+    { id: 'vinyl', ico: '🎵', name: '黑胶唱片机', price: 12, desc: '转动放雨声/黑胶底噪' },
+    { id: 'cat',   ico: '🐱', name: '打盹小白猫', price: 10, desc: '点一下伸懒腰打呼噜' }
+  ];
+
+  /* 2048 图鉴与首达奖励 */
+  var ATLAS_TIERS = [
+    { v: 2,    ico: '🌰', lbl: '小种子',     coin: 0 },
+    { v: 4,    ico: '🌱', lbl: '小嫩芽',     coin: 0 },
+    { v: 8,    ico: '🥬', lbl: '萝卜苗',     coin: 0 },
+    { v: 16,   ico: '🥕', lbl: '萝卜丁',     coin: 1 },
+    { v: 32,   ico: '🧡', lbl: '小胡萝卜',   coin: 0 },
+    { v: 64,   ico: '🥕', lbl: '大萝卜',     coin: 1 },
+    { v: 128,  ico: '🧺', lbl: '满筐萝卜',   coin: 1 },
+    { v: 256,  ico: '✨', lbl: '闪光萝卜',   coin: 1 },
+    { v: 512,  ico: '🎁', lbl: '珍藏萝卜',   coin: 1 },
+    { v: 1024, ico: '💎', lbl: '琉璃萝卜',   coin: 1 },
+    { v: 2048, ico: '👑', lbl: '金萝卜皇冠', coin: 3 }
+  ];
+
+  var STICKER_CATALOG = [
+    { id: 'ginkgo',      ico: '🍂', name: '银杏书签', src: 'sticker' },
+    { id: 'shell',       ico: '🐚', name: '海盐贝壳', src: 'sticker' },
+    { id: 'coffee',      ico: '🫘', name: '咖啡豆',   src: 'sticker' },
+    { id: 'stamp',       ico: '📮', name: '限定邮票', src: 'sticker' },
+    { id: 'beaker',      ico: '🧪', name: '迷你烧杯', src: 'sticker' },
+    { id: 'daifuku',     ico: '🍓', name: '草莓大福', src: 'sticker' },
+    { id: 'pebble',      ico: '🪨', name: '幸运小石', src: 'sticker' },
+    { id: 'starjar',     ico: '✨', name: '星光瓶',   src: 'sticker' },
+    { id: 'onigiri',     ico: '🍙', name: '小熊饭团', src: 'sticker' },
+    { id: 'snow',        ico: '❄️', name: '雪花挂饰', src: 'sticker' },
+    { id: 'library',     ico: '📚', name: '图书馆',   src: 'album' },
+    { id: 'rooftop',     ico: '🌇', name: '天台晚霞', src: 'album' },
+    { id: 'cafe',        ico: '☕', name: '转角猫咖', src: 'album' },
+    { id: 'bookstore',   ico: '📖', name: '旧书店',   src: 'album' },
+    { id: 'nightmarket', ico: '🏮', name: '烟火夜市', src: 'album' },
+    { id: 'island',      ico: '🏝️', name: '海岛栈桥', src: 'album' },
+    { id: 'onsen',       ico: '♨️', name: '雪山暖汤', src: 'album' },
+    { id: 'ferris',      ico: '🎡', name: '摩天轮',   src: 'album' }
+  ];
+
+  var DEFAULT_PACKING = [
+    '身份证 / 学生证', '手机充电器 & 充电宝', '电脑 & 数据线',
+    '耳机', '常用药 & 创可贴', '保暖外套 / 围巾',
+    '洗漱用品 / 护肤小样', '带回家的伴手礼'
+  ];
+
+  var BOX_MSGS = [
+    '倒数 28 天启程！今天顺顺利利打卡，离温暖的海岛又近一步啦～',
+    '收拾一下实验数据备份，给未来的自己留一份安心。',
+    '记得喝水哦，冬天空调房里嘴巴干干的，多润润喉。',
+    '挑一件这周最想做的轻巧小事先完成吧。',
+    '天气冷的时候肩膀容易耸起来，呼气沉肩 3 秒钟。',
+    '平安夜前夕的小预热：兔老大偷偷把小铃铛挂好啦！',
+    '🔔 平安夜快乐！今晚早点收工，吃口甜的犒劳自己～',
+    '🎄 圣诞快乐！愿你的实验一次出好结果，好运像雪花一样落满肩。',
+    '如果最近有点累，就去小书桌点亮暖光台灯听会儿雨声吧。',
+    '翻翻旅行相册里带回来的贴纸，挑一张最喜欢的心情。',
+    '年底最后几天，不追求完美，稳稳推进就已经很棒。',
+    '整理一格文件夹或抽屉，给新年腾出一点清爽空间。',
+    '明天就是跨年夜啦！想好给 2027 的自己说哪句悄悄话了吗？',
+    '🎆 跨年夜快乐！窗外烟花已就位，谢谢辛苦了一整年的你！',
+    '✨ 2027 元旦快乐！新的一年继续带着好奇心和好胃口前行～',
+    '记得提前把想带回家的礼物和必带物品写进行李清单哦。',
+    '做实验卡壳的时候，站起来伸个大懒腰比硬盯屏幕管用。',
+    '离返岛只剩 10 多天啦，慢慢收尾手头的小任务。',
+    '今天也要夸夸坚持打卡的自己，超厉害！',
+    '检查一下充电宝、转接头和常用药有没有准备齐全。',
+    '吃顿暖乎乎的热饭，把胃和心情都填得满满的。',
+    '把重要数据顺手导出留个副本，回家玩得更踏实。',
+    '晚上早半小时放下手机，睡个香喷喷的觉。',
+    '最后一周冲刺期！节奏放稳，稳中带皮。',
+    '倒数第 4 天，可以先把不常穿的衣服叠进行李箱啦。',
+    '倒数第 3 天，核对车票 / 航班时间和天气预报～',
+    '倒数第 2 天，桌面上该收的东西慢慢归位吧。',
+    '🎉 就是明天出发！行李检查一遍，带上兔老大开心返岛！'
+  ];
+
+  /* ===== 基础工具 ===== */
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function fmtDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayStr() { return fmtDate(new Date()); }
+  function parseLocalDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0) : null;
+  }
+  function shiftDate(str, delta) {
+    var d = parseLocalDate(str) || new Date();
+    d.setDate(d.getDate() + delta);
+    return fmtDate(d);
+  }
+  function diffDays(aStr, bStr) {
+    var a = parseLocalDate(aStr), b = parseLocalDate(bStr);
+    if (!a || !b) return 0;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  }
+  function readJson(k, fb) {
+    try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+  }
+  function writeJson(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function cleanLabel(el) {
+    return (el.textContent || '').replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '');
+  }
+
+  /* 轻提示 */
+  var toastEl = document.getElementById('tld-b2-toast');
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 'tld-b2-toast';
+    document.body.appendChild(toastEl);
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, 2100);
+  }
+
+  /* 存档读写 */
+  function loadB2() {
+    var obj = readJson(B2_KEY, {}) || {};
+    if (!Array.isArray(obj.deskOwnedExt)) obj.deskOwnedExt = [];
+    if (!Array.isArray(obj.deskPlacedExt)) obj.deskPlacedExt = [];
+    if (typeof obj.deskThemeOverride !== 'string') obj.deskThemeOverride = '';
+    if (!obj.atlasClaimed || typeof obj.atlasClaimed !== 'object') obj.atlasClaimed = {};
+    if (!obj.countdownOpened || typeof obj.countdownOpened !== 'object') obj.countdownOpened = {};
+    if (!obj.packingInited) {
+      obj.packingItems = DEFAULT_PACKING.map(function (t, i) {
+        return { id: 'pk_' + i, text: t, done: false };
+      });
+      obj.packingInited = true;
+      writeJson(B2_KEY, obj);
+    } else if (!Array.isArray(obj.packingItems)) {
+      obj.packingItems = [];
+    }
+    return obj;
+  }
+  var b2 = loadB2();
+  function saveB2() { writeJson(B2_KEY, b2); }
+
+  /* 币数读写（与原系统严格同口径） */
+  function parsePunchSec(v) {
+    if (typeof v === 'number' && isFinite(v)) return (v >= 0 && v < 172800) ? v : null;
+    if (typeof v === 'string') {
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v.trim());
+      if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+    }
+    return null;
+  }
+  function isValidPunch(v) {
+    if (parsePunchSec(v) !== null) return true;
+    if (typeof v === 'number' && isFinite(v)) {
+      return (v > 1577836800000 && v < 4102444800000) || (v > 1577836800 && v < 4102444800);
+    }
+    return false;
+  }
+  function calcEarnedFromLog() {
+    var parsed = readJson(CHECKIN_KEY, {}) || {};
+    var records = parsed.records && typeof parsed.records === 'object' ? parsed.records : {};
+    var punches = 0, goals = 0;
+    Object.keys(records).forEach(function (dk) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+      var dv = records[dk];
+      if (!dv || typeof dv !== 'object') return;
+      var p = 0, labSec = 0, colSec = 0;
+      if (Array.isArray(dv.lab)) {
+        for (var i = 0; i < dv.lab.length; i++) if (isValidPunch(dv.lab[i])) p++;
+        var l0 = parsePunchSec(dv.lab[0]), l1 = parsePunchSec(dv.lab[1]);
+        var l2 = parsePunchSec(dv.lab[2]), l3 = parsePunchSec(dv.lab[3]);
+        if (l0 !== null && l1 !== null && l1 >= l0) labSec += l1 - l0;
+        if (l2 !== null && l3 !== null && l3 >= l2) labSec += l3 - l2;
+      }
+      if (dv.col && typeof dv.col === 'object') {
+        if (isValidPunch(dv.col.am)) p++;
+        if (isValidPunch(dv.col.pm)) p++;
+        var c0 = parsePunchSec(dv.col.am), c1 = parsePunchSec(dv.col.pm);
+        if (c0 !== null && c1 !== null && c1 >= c0) colSec = c1 - c0;
+      }
+      if (p > 0) {
+        punches += p;
+        if (p >= 4 || Math.max(labSec, colSec) >= 28800) goals++;
+      }
+    });
+    return punches + goals * 4;
+  }
+  function getBalance() {
+    var ex = readJson(EXTRAS_KEY, {});
+    var plus = readJson(PLUS_KEY, {});
+    return Math.max(0, calcEarnedFromLog() + (Number(ex.bonusCoins) || 0) - (Number(ex.spentCoins) || 0) - (Number(plus.spentCoins) || 0));
+  }
+  function addCoins(n) {
+    if (!n) return;
+    var ex = readJson(EXTRAS_KEY, {});
+    ex.bonusCoins = (Number(ex.bonusCoins) || 0) + n;
+    writeJson(EXTRAS_KEY, ex);
+    syncCoinUI();
+  }
+  function spendCoins(n) {
+    if (!n) return;
+    var ex = readJson(EXTRAS_KEY, {});
+    ex.spentCoins = (Number(ex.spentCoins) || 0) + n;
+    writeJson(EXTRAS_KEY, ex);
+    syncCoinUI();
+  }
+  function syncCoinUI() {
+    var bal = getBalance();
+    var p = document.getElementById('tld-pill-coin');
+    if (p) p.textContent = '🥕 ' + bal + '币';
+    var cn = document.getElementById('tld-coin-num');
+    if (cn) cn.textContent = '🥕 ' + bal + ' 币';
+    var pc = document.getElementById('tld-pl-coin');
+    if (pc) pc.textContent = '🥕 ' + bal + ' 币';
+    var gb = document.getElementById('tld-pl-gacha-btn');
+    if (gb) gb.disabled = bal < 5;
+    refreshOldShopButtons(bal);
+  }
+  function refreshOldShopButtons(bal) {
+    var shop = document.getElementById('tld-dk-shop');
+    if (!shop) return;
+    var btns = shop.querySelectorAll('.tld-dk-i-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b.classList.contains('buy') && !b.classList.contains('lack')) continue;
+      var price = Number(b.getAttribute('data-b2-price') || 0);
+      if (!price) {
+        var m = /(\d+)\s*币/.exec(b.textContent || '');
+        if (m) { price = +m[1]; b.setAttribute('data-b2-price', String(price)); }
+      }
+      if (!price) continue;
+      if (bal >= price) {
+        b.className = 'tld-dk-i-btn buy';
+        b.textContent = '购买 ' + price + ' 币';
+      } else {
+        b.className = 'tld-dk-i-btn lack';
+        b.textContent = price + '币（差' + (price - bal) + '）';
+      }
+    }
+  }
+  function updateOwnedCounter() {
+    var cnt = document.getElementById('tld-dk-owned-cnt');
+    if (!cnt) return;
+    var desk = readJson(DESK_KEY, {}) || {};
+    var baseOwned = Array.isArray(desk.owned) ? desk.owned.length : 1;
+    cnt.textContent = '已拥有 ' + (baseOwned + b2.deskOwnedExt.length) + '/10';
+  }
+
+  /* ===== Web Audio 轻音效 + 白噪音 + 猫呼噜 ===== */
+  var aCtx = null;
+  var ambientNode = null;
+  var ambientGain = null;
+  var ambientMode = 'off'; // off | rain | vinyl
+
+  function soundOn() {
+    var d = readJson(CHECKIN_KEY, { settings: {} }) || { settings: {} };
+    return !(d.settings && d.settings.sound === false);
+  }
+  function ensureCtx() {
+    try {
+      if (navigator.audioSession && 'type' in navigator.audioSession) {
+        navigator.audioSession.type = 'playback';
+      }
+      if (!aCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) aCtx = new AC();
+      }
+      if (aCtx && aCtx.state === 'suspended') aCtx.resume();
+    } catch (e) {}
+    return aCtx;
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn()) return;
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    try {
+      var t = ctx.currentTime + (delay || 0);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.06, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function sfxClick() { tone(520, 0.04, 'triangle', 0.05, 0); }
+  function sfxWin()   { tone(523, 0.11, 'sine', 0.07, 0); tone(659, 0.11, 'sine', 0.07, 0.08); tone(784, 0.16, 'sine', 0.08, 0.16); tone(1046, 0.24, 'sine', 0.06, 0.24); }
+  function sfxErr()   { tone(240, 0.08, 'triangle', 0.05, 0); tone(185, 0.09, 'triangle', 0.04, 0.06); }
+  function sfxMeow()  {
+    if (!soundOn()) return;
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    try {
+      var t = ctx.currentTime;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(660, t);
+      o.frequency.exponentialRampToValueAtTime(920, t + 0.09);
+      o.frequency.exponentialRampToValueAtTime(590, t + 0.28);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.055, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.32);
+      /* 轻柔呼噜颤音 */
+      var p = ctx.createOscillator(), pg = ctx.createGain();
+      p.type = 'sine'; p.frequency.setValueAtTime(42, t + 0.2);
+      pg.gain.setValueAtTime(0.0001, t + 0.2);
+      pg.gain.linearRampToValueAtTime(0.035, t + 0.35);
+      pg.gain.linearRampToValueAtTime(0.0001, t + 0.95);
+      p.connect(pg); pg.connect(ctx.destination);
+      p.start(t + 0.2); p.stop(t + 1.0);
+    } catch (e) {}
+  }
+
+  function stopAmbient() {
+    if (ambientNode) {
+      try { ambientNode.stop(); ambientNode.disconnect(); } catch (e) {}
+      ambientNode = null;
+    }
+    if (ambientGain) {
+      try { ambientGain.disconnect(); } catch (e) {}
+      ambientGain = null;
+    }
+    ambientMode = 'off';
+    syncVinylVisual();
+  }
+  function startAmbient(mode) {
+    stopAmbient();
+    if (!soundOn()) { toast('请先在设置中打开音效～'); return; }
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    try {
+      var len = ctx.sampleRate * 3;
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      var last = 0;
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+        if (mode === 'rain') {
+          last = (last + 0.04 * w) / 1.04;
+          data[i] = last * 2.8 + w * 0.06;
+        } else {
+          last = (last + 0.02 * w) / 1.02;
+          var crackle = Math.random() < 0.0007 ? (Math.random() * 0.65 - 0.3) : 0;
+          data[i] = last * 2.2 + crackle;
+        }
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      var flt = ctx.createBiquadFilter();
+      flt.type = mode === 'rain' ? 'bandpass' : 'lowpass';
+      flt.frequency.value = mode === 'rain' ? 760 : 920;
+      flt.Q.value = 0.65;
+      var gn = ctx.createGain();
+      gn.gain.value = 0.14;
+      src.connect(flt); flt.connect(gn); gn.connect(ctx.destination);
+      src.start();
+      ambientNode = src;
+      ambientGain = gn;
+      ambientMode = mode;
+      syncVinylVisual();
+    } catch (e) {}
+  }
+
+  /* 后台切走时暂停动画与白噪音 */
+  document.addEventListener('visibilitychange', function () {
+    document.body.classList.toggle('tld-b2-paused', !!document.hidden);
+    if (document.hidden && ambientMode !== 'off') stopAmbient();
+  });
+
+  /* ===== A. 底部喝水气泡防遮挡 + 小红点 ===== */
+  function initWaterTipFix() {
+    var tip = document.getElementById('tld-water-tip');
+    var wBtn = document.getElementById('tld-water-btn');
+    if (!tip || !wBtn) return;
+    if (document.getElementById('tld-b2-water-dot')) return;
+
+    var dot = document.createElement('div');
+    dot.id = 'tld-b2-water-dot';
+    dot.title = '查看喝水提醒';
+    document.body.appendChild(dot);
+
+    var foldTimer = null;
+    var lastTipTxt = '';
+
+    function syncDotPos() {
+      var r = wBtn.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || window.getComputedStyle(wBtn).display === 'none') {
+        dot.style.display = 'none';
+        return;
+      }
+      dot.style.left = Math.round(r.right - 10) + 'px';
+      dot.style.top = Math.round(r.top - 2) + 'px';
+    }
+    function isTipActive() {
+      var cs = window.getComputedStyle(tip);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && (tip.textContent || '').trim().length > 0;
+    }
+    function foldTip() {
+      if (!isTipActive()) { dot.style.display = 'none'; return; }
+      tip.classList.add('tld-b2-tip-folded');
+      syncDotPos();
+      dot.style.display = 'block';
+    }
+    function unfoldTip() {
+      tip.classList.remove('tld-b2-tip-folded');
+      dot.style.display = 'none';
+      if (foldTimer) clearTimeout(foldTimer);
+      foldTimer = setTimeout(foldTip, 6000);
+    }
+
+    tip.addEventListener('click', function () {
+      if (foldTimer) clearTimeout(foldTimer);
+      foldTip();
+    });
+    dot.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      unfoldTip();
+    });
+
+    function checkTipState() {
+      var editing = document.body.classList.contains('tld-lb-editing') || document.body.classList.contains('tld-sc-editing');
+      if (editing) { dot.style.display = 'none'; return; }
+      var txt = (tip.textContent || '').trim();
+      if (isTipActive()) {
+        if (txt !== lastTipTxt) {
+          lastTipTxt = txt;
+          unfoldTip();
+        } else if (tip.classList.contains('tld-b2-tip-folded')) {
+          syncDotPos();
+          dot.style.display = 'block';
+        }
+      } else {
+        dot.style.display = 'none';
+        lastTipTxt = '';
+      }
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(checkTipState).observe(tip, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+    }
+    window.addEventListener('resize', syncDotPos);
+    setTimeout(checkTipState, 400);
+    setInterval(function () { if (!document.hidden && dot.style.display === 'block') syncDotPos(); }, 1500);
+  }
+
+  /* ===== B. 底栏 Labs 换同款线框 SVG + 页面高亮校准 ===== */
+  function findNavStructure() {
+    var keys = { checkin: '打卡', labs: 'Labs', cal: '月历', egg: '彩蛋', settings: '设置' };
+    var candidates = [];
+    var els = document.querySelectorAll('button, a, li, div[role="tab"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && (el.closest('#page-settings') || el.closest('#tld-drawer') || el.closest('#tld-labs-page') || el.closest('#tld-labs-editor'))) continue;
+      var cl = cleanLabel(el);
+      if (!cl || cl.length > 8) continue;
+      var p = el.parentElement;
+      if (!p || p.tagName === 'SELECT' || p.tagName === 'OPTGROUP' || candidates.indexOf(p) >= 0) continue;
+      if (cl === '打卡' || cl === '月历' || cl === '设置' || cl === '彩蛋' || cl === 'Labs') candidates.push(p);
+    }
+    var best = null, bestScore = 0;
+    candidates.forEach(function (p) {
+      var map = {}, score = 0;
+      for (var j = 0; j < p.children.length; j++) {
+        var c = p.children[j];
+        var cl = cleanLabel(c);
+        if (!cl || cl.length > 8) continue;
+        Object.keys(keys).forEach(function (k) {
+          if (!map[k] && cl === keys[k]) { map[k] = c; score++; }
+        });
+      }
+      if (score >= 3 && score > bestScore) { bestScore = score; best = { nav: p, map: map }; }
+    });
+    return best;
+  }
+
+  function initLabsIconAndNavSync() {
+    var navInfo = findNavStructure();
+    var labsBtn = document.getElementById('tld-tab-labs') || (navInfo && navInfo.map && navInfo.map.labs);
+    if (!labsBtn) return;
+
+    if (!labsBtn.getAttribute('data-b2-icon')) {
+      labsBtn.setAttribute('data-b2-icon', '1');
+      var flaskSvg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 2px;"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.8A2 2 0 0 0 6.3 21.8h11.4a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 16h9"/></svg>';
+      var ch = labsBtn.children;
+      if (ch && ch.length >= 2) {
+        ch[0].innerHTML = flaskSvg;
+        ch[0].style.display = 'flex';
+        ch[0].style.alignItems = 'center';
+        ch[0].style.justifyContent = 'center';
+        if (ch[1].textContent.trim() !== 'Labs') ch[1].textContent = 'Labs';
+      } else {
+        labsBtn.innerHTML = flaskSvg + '<span style="font-size:11px;font-weight:700;display:block;line-height:1.1;">Labs</span>';
+      }
+    }
+
+    if (navInfo && navInfo.map) {
+      var m = navInfo.map;
+      var activeCls = 'active';
+      var names = ['active', 'on', 'selected', 'current', 'is-active'];
+      for (var ni = 0; ni < navInfo.nav.children.length; ni++) {
+        for (var nj = 0; nj < names.length; nj++) {
+          if (navInfo.nav.children[ni].classList.contains(names[nj])) { activeCls = names[nj]; break; }
+        }
+      }
+      [m.checkin, m.cal, m.settings].forEach(function (tabBtn) {
+        if (!tabBtn || tabBtn.getAttribute('data-b2-sync')) return;
+        tabBtn.setAttribute('data-b2-sync', '1');
+        tabBtn.addEventListener('click', function () {
+          setTimeout(function () {
+            var lp = document.getElementById('tld-labs-page');
+            if (lp && lp.classList.contains('open')) lp.classList.remove('open');
+            var hiddenPeers = document.querySelectorAll('.tld-lb-hidden-peer');
+            for (var hp = 0; hp < hiddenPeers.length; hp++) hiddenPeers[hp].classList.remove('tld-lb-hidden-peer');
+            if (labsBtn !== tabBtn) labsBtn.classList.remove(activeCls);
+            [m.checkin, m.cal, m.settings].forEach(function (x) {
+              if (x && x !== tabBtn) x.classList.remove(activeCls);
+            });
+            tabBtn.classList.add(activeCls);
+          }, 20);
+        });
+      });
+    }
+  }
+
+  /* ===== C. 小书桌升级：黑胶唱片机 + 小白猫 + 圣诞 & 跨年窗景 + 月牙挖空 ===== */
+  function svgFrag(markup) {
+    var tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    tmp.innerHTML = markup;
+    var frag = document.createDocumentFragment();
+    while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+    return frag;
+  }
+
+  function syncVinylVisual() {
+    var platter = document.getElementById('tld-b2-vinyl-disc');
+    var notes = document.getElementById('tld-b2-vinyl-notes');
+    var led = document.getElementById('tld-b2-vinyl-led');
+    var tag = document.getElementById('tld-b2-audio-tag');
+    var playing = ambientMode !== 'off';
+    if (platter) platter.classList.toggle('tld-b2-spin', playing);
+    if (notes) notes.style.display = playing ? '' : 'none';
+    if (led) led.setAttribute('fill', playing ? '#66e088' : '#7b8b8e');
+    if (tag) tag.textContent = ambientMode === 'rain' ? '· 雨声播放中' : (ambientMode === 'vinyl' ? '· 黑胶白噪中' : '');
+  }
+
+  function resolveFestivalAuto() {
+    var d = new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    if ((m === 12 && day >= 31) || (m === 1 && day <= 2)) return 'newyear';
+    if (m === 12 && day >= 18 && day <= 26) return 'xmas';
+    return '';
+  }
+
+  function applyFestiveWindow() {
+    var xmasWin = document.getElementById('tld-b2-xmas-win');
+    var xmasFrm = document.getElementById('tld-b2-xmas-frame');
+    var nyWin = document.getElementById('tld-b2-ny-win');
+    var nyFrm = document.getElementById('tld-b2-ny-frame');
+    var skyTop = document.getElementById('tld-dk-sky-top');
+    var skyBot = document.getElementById('tld-dk-sky-bot');
+    var sun = document.getElementById('tld-dk-sun');
+    var moon = document.getElementById('tld-dk-moon');
+    var stars = document.getElementById('tld-dk-stars');
+    var clouds = document.getElementById('tld-dk-clouds');
+    var snow = document.getElementById('tld-dk-snow');
+    var wall = document.getElementById('tld-dk-wall');
+    var shade = document.getElementById('tld-dk-shade');
+    var skyTag = document.getElementById('tld-dk-sky-tag');
+    if (!xmasFrm || !nyFrm) return;
+
+    var mode = b2.deskThemeOverride || '';
+    var autoFest = resolveFestivalAuto();
+    var eff = mode || autoFest;
+
+    var btnX = document.getElementById('tld-b2-sky-xmas');
+    var btnN = document.getElementById('tld-b2-sky-ny');
+    if (btnX) btnX.classList.toggle('active', mode === 'xmas');
+    if (btnN) btnN.classList.toggle('active', mode === 'newyear');
+
+    if (eff === 'xmas') {
+      xmasFrm.style.display = '';
+      nyFrm.style.display = 'none';
+      if (nyWin) nyWin.style.display = 'none';
+      if (xmasWin) xmasWin.style.display = '';
+      if (mode === 'xmas') {
+        if (skyTop) skyTop.setAttribute('stop-color', '#1f3a59');
+        if (skyBot) skyBot.setAttribute('stop-color', '#6089ad');
+        if (sun) sun.style.display = 'none';
+        if (moon) moon.style.display = '';
+        if (stars) stars.style.display = '';
+        if (clouds) clouds.style.display = 'none';
+        if (snow) snow.style.display = '';
+        if (wall) wall.setAttribute('fill', '#efe3d6');
+        if (shade) shade.setAttribute('opacity', '0.32');
+        if (skyTag) skyTag.textContent = '窗外 · 圣诞飘雪限定';
+      } else if (skyTag && skyTag.textContent.indexOf('🎄') < 0) {
+        skyTag.textContent = skyTag.textContent + ' 🎄';
+      }
+    } else if (eff === 'newyear') {
+      xmasFrm.style.display = 'none';
+      if (xmasWin) xmasWin.style.display = 'none';
+      nyFrm.style.display = '';
+      if (nyWin) nyWin.style.display = '';
+      if (mode === 'newyear') {
+        if (skyTop) skyTop.setAttribute('stop-color', '#0e1633');
+        if (skyBot) skyBot.setAttribute('stop-color', '#2c3b72');
+        if (sun) sun.style.display = 'none';
+        if (moon) moon.style.display = '';
+        if (stars) stars.style.display = '';
+        if (clouds) clouds.style.display = 'none';
+        if (snow) snow.style.display = 'none';
+        if (wall) wall.setAttribute('fill', '#e6dcd4');
+        if (shade) shade.setAttribute('opacity', '0.44');
+        if (skyTag) skyTag.textContent = '窗外 · 2027 跨年烟花';
+      } else if (skyTag && skyTag.textContent.indexOf('🎆') < 0) {
+        skyTag.textContent = skyTag.textContent + ' 🎆';
+      }
+    } else {
+      xmasFrm.style.display = 'none';
+      nyFrm.style.display = 'none';
+      if (xmasWin) xmasWin.style.display = 'none';
+      if (nyWin) nyWin.style.display = 'none';
+    }
+  }
+
+  function initDeskUpgrade() {
+    var svg = document.getElementById('tld-dk-svg');
+    var shop = document.getElementById('tld-dk-shop');
+    var skyBar = document.getElementById('tld-dk-sky-btns');
+    var stage = document.getElementById('tld-dk-stage');
+    if (!svg || !shop || !skyBar) return;
+    if (document.getElementById('tld-dk-ext-shop')) return;
+
+    function popFx(emoji, xPct, yPct) {
+      if (!stage) return;
+      var el = document.createElement('div');
+      el.className = 'tld-dk-popfx';
+      el.textContent = emoji;
+      el.style.left = xPct + '%';
+      el.style.top = yPct + '%';
+      stage.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 950);
+    }
+    function say(txt) {
+      var sp = document.getElementById('tld-dk-speech');
+      if (sp) sp.textContent = txt;
+    }
+
+    /* 1. 修复夜空月牙用 <mask> 挖空 */
+    var defs = svg.querySelector('defs');
+    var moonG = document.getElementById('tld-dk-moon');
+    if (defs && moonG && !document.getElementById('tld-dk-moonmask')) {
+      defs.appendChild(svgFrag('<mask id="tld-dk-moonmask"><rect x="176" y="22" width="46" height="46" fill="white"/><circle cx="201" cy="39" r="10.2" fill="black"/></mask>'));
+      var mCircles = moonG.querySelectorAll('circle');
+      if (mCircles.length >= 2) {
+        mCircles[0].setAttribute('mask', 'url(#tld-dk-moonmask)');
+        mCircles[1].style.display = 'none';
+      }
+    }
+
+    /* 2. 向窗内 clipPath 注入圣诞小树/雪堆 & 跨年烟花 */
+    var winG = document.getElementById('tld-dk-win');
+    var clipG = winG ? winG.querySelector('g[clip-path]') : null;
+    if (clipG && !document.getElementById('tld-b2-xmas-win')) {
+      clipG.appendChild(svgFrag(
+        '<g id="tld-b2-xmas-win" style="display:none;">'
+        + '  <path d="M110 106 Q140 96 172 102 Q204 95 230 104 L230 108 L110 108 Z" fill="rgba(255,255,255,0.92)"/>'
+        + '  <polygon points="126,102 136,72 146,102" fill="#2e6b4f"/>'
+        + '  <polygon points="128,88 136,64 144,88" fill="#3a805e"/>'
+        + '  <circle cx="136" cy="63" r="2.2" fill="#ffd966"/>'
+        + '  <circle cx="133" cy="82" r="1.4" fill="#ff6b6b"/>'
+        + '  <circle cx="139" cy="91" r="1.4" fill="#ffe066"/>'
+        + '</g>'
+        + '<g id="tld-b2-ny-win" style="display:none;">'
+        + '  <g class="tld-b2-fw" transform="translate(138,44)">'
+        + '    <circle r="16" fill="none" stroke="#ffd866" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>'
+        + '    <circle r="9" fill="none" stroke="#fff3b8" stroke-width="1.6" stroke-dasharray="1.5 4"/>'
+        + '  </g>'
+        + '  <g class="tld-b2-fw f2" transform="translate(194,68)">'
+        + '    <circle r="14" fill="none" stroke="#ff8fab" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>'
+        + '    <circle r="7" fill="none" stroke="#ffe0ea" stroke-width="1.5" stroke-dasharray="1.5 4"/>'
+        + '  </g>'
+        + '  <g class="tld-b2-fw f3" transform="translate(166,38)">'
+        + '    <circle r="13" fill="none" stroke="#7ae7ff" stroke-width="1.9" stroke-dasharray="2 4.5" stroke-linecap="round"/>'
+        + '    <circle r="6" fill="none" stroke="#d9f9ff" stroke-width="1.4" stroke-dasharray="1.2 4"/>'
+        + '  </g>'
+        + '</g>'
+      ));
+    }
+
+    /* 3. 窗框圣诞花环 & 彩灯 / 跨年 2027 小横幅 */
+    if (winG && !document.getElementById('tld-b2-xmas-frame')) {
+      winG.appendChild(svgFrag(
+        '<g id="tld-b2-xmas-frame" style="display:none;" pointer-events="none">'
+        + '  <path d="M100 14 Q135 24 170 15 Q205 24 240 14" fill="none" stroke="#2d6e4e" stroke-width="6" stroke-linecap="round"/>'
+        + '  <circle class="tld-b2-blink" cx="118" cy="18" r="2.6" fill="#ff5a52"/>'
+        + '  <circle class="tld-b2-blink b2" cx="140" cy="20" r="2.5" fill="#ffd966"/>'
+        + '  <circle class="tld-b2-blink b3" cx="200" cy="20" r="2.5" fill="#ffd966"/>'
+        + '  <circle class="tld-b2-blink" cx="222" cy="18" r="2.6" fill="#ff5a52"/>'
+        + '  <g transform="translate(170,19)">'
+        + '    <circle r="11" fill="none" stroke="#2e7550" stroke-width="5.5"/>'
+        + '    <circle r="11" fill="none" stroke="#439669" stroke-width="2" stroke-dasharray="3 4"/>'
+        + '    <path d="M0 -10 L-6 -14 L-5 -7 Z M0 -10 L6 -14 L5 -7 Z" fill="#e04640"/>'
+        + '    <circle cx="0" cy="-10" r="2.4" fill="#ff736e"/>'
+        + '    <circle cx="-9" cy="4" r="2" fill="#e04640"/>'
+        + '    <circle cx="9" cy="4" r="2" fill="#ffd966"/>'
+        + '    <circle cx="0" cy="11" r="2" fill="#e04640"/>'
+        + '  </g>'
+        + '  <circle class="tld-b2-blink b2" cx="112" cy="112" r="2.1" fill="#ff6b6b"/>'
+        + '  <circle class="tld-b2-blink b3" cx="136" cy="112" r="2.1" fill="#ffd966"/>'
+        + '  <circle class="tld-b2-blink" cx="170" cy="112" r="2.1" fill="#7ae7a2"/>'
+        + '  <circle class="tld-b2-blink b2" cx="204" cy="112" r="2.1" fill="#ffd966"/>'
+        + '  <circle class="tld-b2-blink b3" cx="228" cy="112" r="2.1" fill="#ff6b6b"/>'
+        + '</g>'
+        + '<g id="tld-b2-ny-frame" style="display:none;" pointer-events="none">'
+        + '  <path d="M100 12 Q170 28 240 12" fill="none" stroke="#d9b45b" stroke-width="1.6"/>'
+        + '  <polygon points="122,16 138,18 129,29" fill="#f06e88"/>'
+        + '  <polygon points="145,19 161,20 153,31" fill="#ffd866"/>'
+        + '  <polygon points="179,20 195,19 187,31" fill="#78d9f0"/>'
+        + '  <polygon points="202,18 218,16 211,29" fill="#b49bff"/>'
+        + '  <rect x="148" y="3" width="44" height="16" rx="8" fill="#232c59" stroke="#f5cb64" stroke-width="1.4"/>'
+        + '  <text x="170" y="14.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffe180">2027</text>'
+        + '</g>'
+      ));
+    }
+
+    /* 4. 新增黑胶唱片机 & 打呼噜小白猫 */
+    var shade = document.getElementById('tld-dk-shade');
+    if (shade && !document.getElementById('tld-dk-vinyl')) {
+      svg.insertBefore(svgFrag(
+        '<g id="tld-dk-vinyl" class="tld-dk-click" style="display:none;">'
+        + '  <rect x="115" y="177" width="48" height="20" rx="4" fill="#9c6844" stroke="#694227" stroke-width="1.8"/>'
+        + '  <rect x="118" y="170" width="42" height="10" rx="3" fill="#b8825a" stroke="#694227" stroke-width="1.6"/>'
+        + '  <g id="tld-b2-vinyl-disc">'
+        + '    <ellipse cx="136" cy="175" rx="12" ry="4.4" fill="#24292e" stroke="#111" stroke-width="1"/>'
+        + '    <ellipse cx="136" cy="175" rx="4.2" ry="1.6" fill="#ff9452"/>'
+        + '  </g>'
+        + '  <path d="M153 171 L147 175" stroke="#dce5ea" stroke-width="1.8" stroke-linecap="round"/>'
+        + '  <circle id="tld-b2-vinyl-led" cx="123" cy="188" r="2.2" fill="#7b8b8e"/>'
+        + '  <rect x="131" y="185" width="24" height="6" rx="2" fill="#7a4e30"/>'
+        + '</g>'
+        + '<g id="tld-dk-cat" class="tld-dk-click" style="display:none;">'
+        + '  <g class="tld-b2-breathe">'
+        + '    <path d="M214 188 Q226 183 224 192 Q219 197 211 193" fill="none" stroke="#99928a" stroke-width="2" stroke-linecap="round"/>'
+        + '    <ellipse cx="198" cy="187" rx="18" ry="10.5" fill="#fffdf9" stroke="#857c73" stroke-width="1.9"/>'
+        + '    <path d="M180 183 L177 173 L185 178 Z" fill="#fffdf9" stroke="#857c73" stroke-width="1.6" stroke-linejoin="round"/>'
+        + '    <path d="M188 180 L191 171 L195 179 Z" fill="#fffdf9" stroke="#857c73" stroke-width="1.6" stroke-linejoin="round"/>'
+        + '    <ellipse cx="185" cy="184" rx="9" ry="7.4" fill="#fffdf9" stroke="#857c73" stroke-width="1.8"/>'
+        + '    <path d="M180 184 Q182 186 184 184 M186 184 Q188 186 190 184" fill="none" stroke="#635a52" stroke-width="1.3" stroke-linecap="round"/>'
+        + '    <circle cx="185" cy="186.5" r="1.2" fill="#f29aa2"/>'
+        + '    <ellipse cx="179" cy="186.5" rx="2" ry="1.1" fill="rgba(255,155,170,0.5)"/>'
+        + '    <ellipse cx="191" cy="186.5" rx="2" ry="1.1" fill="rgba(255,155,170,0.5)"/>'
+        + '  </g>'
+        + '</g>'
+      ), shade);
+
+      svg.appendChild(svgFrag(
+        '<g id="tld-b2-vinyl-notes" style="display:none;" pointer-events="none">'
+        + '  <text class="tld-b2-note" x="128" y="164" font-size="11" font-weight="900" fill="#ff9e5c">♪</text>'
+        + '  <text class="tld-b2-note n2" x="142" y="160" font-size="10" font-weight="900" fill="#ffd966">♫</text>'
+        + '  <text class="tld-b2-note n3" x="135" y="156" font-size="11" font-weight="900" fill="#92d8f0">♪</text>'
+        + '</g>'
+        + '<g id="tld-b2-cat-zzz" style="display:none;" pointer-events="none">'
+        + '  <text class="tld-b2-zzz" x="190" y="170" font-size="9" font-weight="900" fill="#6f8da3">z</text>'
+        + '  <text class="tld-b2-zzz z2" x="198" y="164" font-size="11" font-weight="900" fill="#6f8da3">Z</text>'
+        + '</g>'
+      ));
+
+      var vinylEl = document.getElementById('tld-dk-vinyl');
+      var catEl = document.getElementById('tld-dk-cat');
+      vinylEl.addEventListener('click', function () {
+        if (ambientMode === 'off') {
+          startAmbient('rain');
+          say('黑胶唱片转起来啦，先放一段温柔雨声陪你～再点一次可切黑胶底噪！');
+          popFx('🌧️', 40, 74);
+        } else if (ambientMode === 'rain') {
+          startAmbient('vinyl');
+          say('切到复古暖意黑胶底噪啦～再点一次关闭白噪音。');
+          popFx('🎵', 40, 74);
+        } else {
+          stopAmbient();
+          say('唱片机先停下来休息啦～');
+        }
+      });
+      catEl.addEventListener('click', function () {
+        sfxMeow();
+        catEl.classList.remove('tld-dk-squish');
+        void catEl.getBoundingClientRect();
+        catEl.classList.add('tld-dk-squish');
+        var msgs = ['呼噜呼噜～小白猫伸了个大懒腰蹭了蹭你！', '喵呜～它翻了个身把软肚皮露出来啦！', '打盹小白猫在桌角陪你一起冲刺，别着急哦～'];
+        say(msgs[Math.floor(Math.random() * msgs.length)]);
+        popFx('🐾', 58, 76);
+      });
+    }
+
+    /* 5. 在窗景按钮栏追加「🎄 圣诞」与「🎆 跨年」手动预览按钮 */
+    var skyTag = document.getElementById('tld-dk-sky-tag');
+    if (skyTag && !document.getElementById('tld-b2-audio-tag')) {
+      var at = document.createElement('span');
+      at.id = 'tld-b2-audio-tag';
+      skyTag.parentNode.appendChild(at);
+    }
+
+    var xBtn = document.createElement('button');
+    xBtn.id = 'tld-b2-sky-xmas';
+    xBtn.type = 'button';
+    xBtn.className = 'tld-dk-skybtn-ext';
+    xBtn.textContent = '🎄 圣诞';
+    xBtn.addEventListener('click', function () {
+      b2.deskThemeOverride = b2.deskThemeOverride === 'xmas' ? '' : 'xmas';
+      saveB2(); sfxClick();
+      applyFestiveWindow();
+      say(b2.deskThemeOverride === 'xmas' ? '叮叮当！圣诞花环和窗外小雪都挂好啦🎄' : '已切回日常自动窗景～');
+    });
+
+    var nBtn = document.createElement('button');
+    nBtn.id = 'tld-b2-sky-ny';
+    nBtn.type = 'button';
+    nBtn.className = 'tld-dk-skybtn-ext ny';
+    nBtn.textContent = '🎆 跨年';
+    nBtn.addEventListener('click', function () {
+      b2.deskThemeOverride = b2.deskThemeOverride === 'newyear' ? '' : 'newyear';
+      saveB2(); sfxClick();
+      applyFestiveWindow();
+      say(b2.deskThemeOverride === 'newyear' ? '2027 跨年烟花提前绽放！祝新的一年顺遂闪耀🎆' : '已切回日常自动窗景～');
+    });
+
+    skyBar.appendChild(xBtn);
+    skyBar.appendChild(nBtn);
+
+    skyBar.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.classList && t.classList.contains('tld-dk-skybtn')) {
+        b2.deskThemeOverride = '';
+        saveB2();
+        setTimeout(applyFestiveWindow, 10);
+      }
+    });
+
+    /* 6. 新增家具小铺扩展区（紧贴原 #tld-dk-shop 下方） */
+    var extShop = document.createElement('div');
+    extShop.id = 'tld-dk-ext-shop';
+    shop.parentNode.insertBefore(extShop, shop.nextSibling);
+
+    function syncExtDeskPlaced() {
+      var hasV = b2.deskPlacedExt.indexOf('vinyl') >= 0;
+      var hasC = b2.deskPlacedExt.indexOf('cat') >= 0;
+      var vEl = document.getElementById('tld-dk-vinyl');
+      var cEl = document.getElementById('tld-dk-cat');
+      var zEl = document.getElementById('tld-b2-cat-zzz');
+      if (vEl) vEl.style.display = hasV ? '' : 'none';
+      if (cEl) cEl.style.display = hasC ? '' : 'none';
+      if (zEl) zEl.style.display = hasC ? '' : 'none';
+      if (!hasV && ambientMode !== 'off') stopAmbient();
+    }
+
+    function renderExtShop() {
+      extShop.innerHTML = '';
+      var bal = getBalance();
+      EXT_FURNITURE.forEach(function (it) {
+        var owned = b2.deskOwnedExt.indexOf(it.id) >= 0;
+        var on = b2.deskPlacedExt.indexOf(it.id) >= 0;
+        var card = document.createElement('div');
+        card.className = 'tld-dk-item' + (on ? ' placed' : '');
+        card.innerHTML = '<div class="tld-dk-i-ico">' + it.ico + '</div>'
+          + '<div class="tld-dk-i-name">' + it.name + '</div>'
+          + '<div class="tld-dk-i-desc">' + it.desc + '</div>';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        if (owned) {
+          btn.className = 'tld-dk-i-btn' + (on ? ' off' : '');
+          btn.textContent = on ? '摆放中 · 收起' : '摆上书桌';
+          btn.addEventListener('click', function () {
+            var idx = b2.deskPlacedExt.indexOf(it.id);
+            if (idx >= 0) { b2.deskPlacedExt.splice(idx, 1); say('先把「' + it.name + '」收起来啦～'); }
+            else { b2.deskPlacedExt.push(it.id); say('摆上「' + it.name + '」啦，快点点看互动！'); popFx(it.ico, 50, 68); }
+            saveB2(); sfxClick(); syncExtDeskPlaced(); renderExtShop();
+          });
+        } else if (bal >= it.price) {
+          btn.className = 'tld-dk-i-btn buy';
+          btn.textContent = '购买 ' + it.price + ' 币';
+          btn.addEventListener('click', function () {
+            if (getBalance() < it.price) return;
+            spendCoins(it.price);
+            b2.deskOwnedExt.push(it.id);
+            if (b2.deskPlacedExt.indexOf(it.id) < 0) b2.deskPlacedExt.push(it.id);
+            saveB2(); sfxWin(); popFx('✨', 50, 64);
+            say('新添置「' + it.name + '」上桌咯！快点它听听声音～');
+            syncExtDeskPlaced(); renderExtShop(); updateOwnedCounter();
+          });
+        } else {
+          btn.className = 'tld-dk-i-btn lack';
+          btn.textContent = it.price + '币（差' + (it.price - bal) + '）';
+        }
+        card.appendChild(btn);
+        extShop.appendChild(card);
+      });
+      updateOwnedCounter();
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        updateOwnedCounter();
+        refreshOldShopButtons(getBalance());
+        renderExtShop();
+      }).observe(shop, { childList: true });
+    }
+
+    syncExtDeskPlaced();
+    renderExtShop();
+    applyFestiveWindow();
+    syncVinylVisual();
+  }
+
+  /* ===== D. 合成大萝卜：FLIP 滑动过渡 + 图鉴领币 + 冬日皮肤 ===== */
+  function init2048Upgrade() {
+    var pane = document.getElementById('tld-mn-pane-merge');
+    var wrap = document.getElementById('tld-m2048-wrap');
+    var board = document.getElementById('tld-m2048-board');
+    if (!pane || !wrap || !board) return;
+    if (document.getElementById('tld-b2-atlas')) return;
+
+    var prevVals = [];
+    var lastDir = '';
+    var tsX = 0, tsY = 0;
+
+    function readVals() {
+      var arr = [];
+      var cells = board.children;
+      for (var i = 0; i < cells.length; i++) {
+        var nEl = cells[i].querySelector('.tld-m-num');
+        arr.push(nEl ? (Number(nEl.textContent) || 0) : 0);
+      }
+      return arr;
+    }
+    prevVals = readVals();
+
+    wrap.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches[0]) { tsX = e.touches[0].clientX; tsY = e.touches[0].clientY; }
+    }, { passive: true, capture: true });
+    wrap.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      var dx = e.changedTouches[0].clientX - tsX;
+      var dy = e.changedTouches[0].clientY - tsY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      lastDir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    }, { passive: true, capture: true });
+
+    pane.addEventListener('click', function (e) {
+      var arr = e.target && e.target.closest ? e.target.closest('.tld-m-arrow[data-dir]') : null;
+      if (arr) { lastDir = arr.getAttribute('data-dir') || ''; return; }
+      if (e.target && (e.target.id === 'tld-m2048-undo' || e.target.id === 'tld-m2048-reset' || e.target.id === 'tld-m2048-ov-btn')) {
+        lastDir = '';
+      }
+    }, true);
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') lastDir = 'left';
+      else if (e.key === 'ArrowRight') lastDir = 'right';
+      else if (e.key === 'ArrowUp') lastDir = 'up';
+      else if (e.key === 'ArrowDown') lastDir = 'down';
+    }, true);
+
+    function computeFlipOffsets(oldV, newV, dir) {
+      var off = new Array(16);
+      for (var k = 0; k < 16; k++) off[k] = null;
+      if (!dir || oldV.length !== 16 || newV.length !== 16) return off;
+
+      for (var i = 0; i < 4; i++) {
+        var idxs = [];
+        for (var j = 0; j < 4; j++) {
+          var r = i, c = j;
+          if (dir === 'right') { r = i; c = 3 - j; }
+          if (dir === 'up')    { r = j; c = i; }
+          if (dir === 'down')  { r = 3 - j; c = i; }
+          idxs.push(r * 4 + c);
+        }
+        var sources = [];
+        for (var s = 0; s < 4; s++) if (oldV[idxs[s]] > 0) sources.push({ val: oldV[idxs[s]], idx: idxs[s] });
+        var sp = 0;
+        for (var t = 0; t < 4; t++) {
+          var nv = newV[idxs[t]];
+          if (!nv || sp >= sources.length) continue;
+          var src = sources[sp];
+          if (src.val === nv) {
+            off[idxs[t]] = src.idx;
+            sp++;
+          } else if (sp + 1 < sources.length && src.val + sources[sp + 1].val === nv) {
+            off[idxs[t]] = sources[sp + 1].idx;
+            sp += 2;
+          } else {
+            sp++;
+          }
+        }
+      }
+      return off;
+    }
+
+    function applyFlipAnim(newV) {
+      if (!lastDir || document.hidden) return;
+      var offsets = computeFlipOffsets(prevVals, newV, lastDir);
+      var cells = board.children;
+      if (cells.length < 16) return;
+      var stepX = cells[1].offsetLeft - cells[0].offsetLeft;
+      var stepY = cells[4].offsetTop - cells[0].offsetTop;
+      if (!stepX || !stepY) return;
+      var moved = [];
+      for (var idx = 0; idx < 16; idx++) {
+        var fromIdx = offsets[idx];
+        if (fromIdx === null || fromIdx === idx) continue;
+        var dr = Math.floor(fromIdx / 4) - Math.floor(idx / 4);
+        var dc = (fromIdx % 4) - (idx % 4);
+        if (!dr && !dc) continue;
+        var cell = cells[idx];
+        cell.style.transition = 'none';
+        cell.style.transform = 'translate(' + (dc * stepX) + 'px,' + (dr * stepY) + 'px)';
+        moved.push(cell);
+      }
+      if (moved.length) {
+        board.getBoundingClientRect();
+        requestAnimationFrame(function () {
+          moved.forEach(function (cell) {
+            cell.style.transition = 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1)';
+            cell.style.transform = '';
+          });
+        });
+      }
+    }
+
+    /* 图鉴 UI */
+    var atlas = document.createElement('div');
+    atlas.id = 'tld-b2-atlas';
+    pane.appendChild(atlas);
+
+    function getMaxSeen() {
+      var g = readJson(GAMES_KEY, {}) || {};
+      var m = Number(g.mMaxEver) || 0;
+      if (Array.isArray(g.board)) g.board.forEach(function (v) { if (v > m) m = v; });
+      readVals().forEach(function (v) { if (v > m) m = v; });
+      return m;
+    }
+
+    function applyWinterSkin(maxSeen) {
+      var unlocked = maxSeen >= 2048;
+      wrap.classList.toggle('tld-b2-winter', unlocked && !!b2.winterSkinOn);
+    }
+
+    function renderAtlas() {
+      var maxSeen = getMaxSeen();
+      var litCnt = 0;
+      ATLAS_TIERS.forEach(function (t) { if (maxSeen >= t.v) litCnt++; });
+      var unlockedSkin = maxSeen >= 2048;
+      applyWinterSkin(maxSeen);
+
+      atlas.innerHTML = '<div class="tld-b2-at-hd">'
+        + '<span class="tld-b2-at-title">📖 萝卜图鉴（' + litCnt + '/' + ATLAS_TIERS.length + '）</span>'
+        + '<button id="tld-b2-skin-btn" type="button" class="tld-pl-ghost' + (b2.winterSkinOn && unlockedSkin ? ' active' : '') + '">'
+        + (unlockedSkin ? (b2.winterSkinOn ? '❄️ 冬日皮肤中' : '切换冬日皮肤') : '🔒 2048 解锁冬日皮肤')
+        + '</button></div>'
+        + '<div id="tld-b2-at-grid" class="tld-b2-at-grid"></div>';
+
+      var skinBtn = document.getElementById('tld-b2-skin-btn');
+      if (skinBtn) {
+        skinBtn.addEventListener('click', function () {
+          if (!unlockedSkin) { toast('合出「金萝卜皇冠(2048)」即可解锁❄️冬日雪绒皮肤！'); return; }
+          b2.winterSkinOn = !b2.winterSkinOn;
+          saveB2(); sfxClick(); renderAtlas();
+        });
+      }
+
+      var grid = document.getElementById('tld-b2-at-grid');
+      ATLAS_TIERS.forEach(function (t) {
+        var isLit = maxSeen >= t.v;
+        var canClaim = isLit && t.coin > 0 && !b2.atlasClaimed[String(t.v)];
+        var ch = document.createElement('div');
+        ch.className = 'tld-b2-at-chip' + (canClaim ? ' claim' : (isLit ? ' unlocked' : ''));
+        ch.innerHTML = '<div style="font-size:15px;">' + (isLit ? t.ico : '❔') + '</div>'
+          + '<div>' + (isLit ? t.lbl : ('LV.' + t.v)) + '</div>'
+          + (canClaim ? '<div style="font-size:9px;font-weight:900;">领 +' + t.coin + '币</div>'
+            : (isLit && t.coin > 0 ? '<div style="font-size:9px;opacity:0.65;">已领</div>' : ''));
+        if (canClaim) {
+          ch.addEventListener('click', function () {
+            if (b2.atlasClaimed[String(t.v)]) return;
+            b2.atlasClaimed[String(t.v)] = true;
+            saveB2();
+            addCoins(t.coin);
+            sfxWin();
+            toast('点亮「' + t.lbl + '」图鉴！奖励 +' + t.coin + ' 胡萝卜币');
+            renderAtlas();
+          });
+        }
+        grid.appendChild(ch);
+      });
+    }
+
+    var obsLock = false;
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (obsLock) return;
+        var cur = readVals();
+        var same = cur.length === prevVals.length && cur.every(function (v, idx) { return v === prevVals[idx]; });
+        if (same) return;
+        obsLock = true;
+        try {
+          applyFlipAnim(cur);
+          prevVals = cur;
+          renderAtlas();
+        } finally {
+          obsLock = false;
+          lastDir = '';
+        }
+      }).observe(board, { childList: true });
+    }
+    renderAtlas();
+  }
+
+  /* ===== E. 贴纸翻牌：真·随机洗牌 + 隐藏闪光盲盒卡 ===== */
+  function initFlipUpgrade() {
+    var flipPane = document.getElementById('tld-mn-pane-flip');
+    var mergePane = document.getElementById('tld-mn-pane-merge');
+    var swFlip = document.getElementById('tld-mn-sw-flip');
+    var swMerge = document.getElementById('tld-mn-sw-merge');
+    var grid = document.getElementById('tld-fm-grid');
+    if (!flipPane || !swFlip || !grid) return;
+
+    var fmMode = 'easy';
+    var fmCards = [], fmOpen = [], fmLocked = false, fmMatched = 0, fmMoves = 0;
+    var fmTimer = null, fmSec = 0, fmStarted = false;
+
+    function stopTimer() { if (fmTimer) { clearInterval(fmTimer); fmTimer = null; } }
+    function getGameObj() {
+      var g = readJson(GAMES_KEY, {}) || {};
+      if (g.date !== todayStr()) { g.date = todayStr(); g.earnedToday = 0; }
+      return g;
+    }
+    function grantMini(want) {
+      var g = getGameObj();
+      var got = Math.min(want, Math.max(0, MINI_DAILY_CAP - (Number(g.earnedToday) || 0)));
+      if (got > 0) {
+        g.earnedToday = (Number(g.earnedToday) || 0) + got;
+        writeJson(GAMES_KEY, g);
+        addCoins(got);
+      }
+      var daily = document.getElementById('tld-mn-daily');
+      if (daily) daily.textContent = '今日奖励 ' + g.earnedToday + '/' + MINI_DAILY_CAP + ' 币';
+      var cgSub = document.getElementById('tld-cg-sub');
+      if (cgSub) cgSub.textContent = '合成大萝卜 · 贴纸翻牌 · 今日奖励 ' + g.earnedToday + '/' + MINI_DAILY_CAP + ' 币';
+      return got;
+    }
+    function getFlipPool() {
+      var tr = readJson(TRAVEL_KEY, {}) || {};
+      var os = tr.stickers && typeof tr.stickers === 'object' ? tr.stickers : {};
+      var oa = tr.album && typeof tr.album === 'object' ? tr.album : {};
+      var owned = [], fallback = [];
+      STICKER_CATALOG.forEach(function (it) {
+        var isOwn = (it.src === 'sticker' && (os[it.id] || 0) > 0) || (it.src === 'album' && (oa[it.id] || 0) > 0);
+        var o = { id: it.id, ico: it.ico, name: it.name, owned: isOwn, blind: false };
+        if (isOwn) owned.push(o); else fallback.push(o);
+      });
+      return { owned: shuffle(owned), fallback: shuffle(fallback) };
+    }
+    function updateHud() {
+      var mv = document.getElementById('tld-fm-moves');
+      var tm = document.getElementById('tld-fm-time');
+      var bs = document.getElementById('tld-fm-best');
+      var g = getGameObj();
+      var bVal = fmMode === 'hard' ? Number(g.fmBestHard) || 0 : Number(g.fmBestEasy) || 0;
+      if (mv) mv.textContent = String(fmMoves);
+      if (tm) tm.textContent = fmSec + 's';
+      if (bs) bs.textContent = bVal ? (bVal + '步') : '--';
+    }
+    function startFmV2() {
+      stopTimer();
+      var pairs = fmMode === 'hard' ? 8 : 6;
+      var pool = getFlipPool();
+      var td = todayStr();
+      if (b2.flipBonusDate !== td) { b2.flipBonusDate = td; b2.flipBonusToday = 0; saveB2(); }
+      var includeBlind = (b2.flipBonusToday < FLIP_BLIND_CAP) && (fmMode === 'hard' || Math.random() < 0.65 || b2.flipBonusToday === 0);
+      var pickNeed = pairs - (includeBlind ? 1 : 0);
+      var combined = pool.owned.concat(pool.fallback);
+      var chosen = combined.slice(0, pickNeed);
+      if (includeBlind) {
+        chosen.push({ id: '__blind__', ico: '🎁', name: '闪光盲盒', owned: true, blind: true });
+      }
+      var ownedUsed = Math.min(pool.owned.length, pickNeed);
+      var note = document.getElementById('tld-fm-note');
+      if (note) {
+        note.textContent = (ownedUsed > 0 ? ('已随机抽入 ' + ownedUsed + ' 种旅行收藏(★)') : '已随机洗牌基础贴纸')
+          + (includeBlind ? (' · 藏着 1 对🎁闪光盲盒(+1币，今剩' + (FLIP_BLIND_CAP - b2.flipBonusToday) + '次)') : '');
+      }
+      var deck = [];
+      chosen.forEach(function (it) {
+        deck.push({ key: it.id, ico: it.ico, name: it.name, owned: it.owned, blind: !!it.blind });
+        deck.push({ key: it.id, ico: it.ico, name: it.name, owned: it.owned, blind: !!it.blind });
+      });
+      fmCards = shuffle(deck);
+      fmOpen = []; fmLocked = false; fmMatched = 0; fmMoves = 0; fmSec = 0; fmStarted = false;
+      var ov = document.getElementById('tld-fm-ov');
+      if (ov) ov.classList.remove('show');
+      updateHud();
+
+      grid.innerHTML = '';
+      fmCards.forEach(function (c, idx) {
+        var card = document.createElement('div');
+        card.className = 'tld-fm-card' + (c.blind ? ' blind' : '');
+        card.innerHTML = '<div class="tld-fm-inner">'
+          + '<div class="tld-fm-face tld-fm-back">🥕</div>'
+          + '<div class="tld-fm-face tld-fm-front">'
+          + (c.owned && !c.blind ? '<span class="tld-fm-own">★</span>' : '')
+          + '<div class="tld-fm-ico">' + c.ico + '</div>'
+          + '<div class="tld-fm-nm">' + c.name + '</div>'
+          + '</div></div>';
+        card.addEventListener('click', function () {
+          if (fmLocked || card.classList.contains('flip') || card.classList.contains('matched')) return;
+          if (!fmStarted) {
+            fmStarted = true;
+            fmTimer = setInterval(function () {
+              if (flipPane.style.display === 'none' || document.hidden) return;
+              fmSec++; updateHud();
+            }, 1000);
+          }
+          card.classList.add('flip');
+          sfxClick();
+          fmOpen.push({ idx: idx, el: card, key: c.key, blind: c.blind });
+          if (fmOpen.length === 2) {
+            fmMoves++;
+            updateHud();
+            var a = fmOpen[0], b = fmOpen[1];
+            if (a.key === b.key) {
+              a.el.classList.add('matched');
+              b.el.classList.add('matched');
+              fmOpen = [];
+              fmMatched += 2;
+              if (a.blind) {
+                var tdy = todayStr();
+                if (b2.flipBonusDate !== tdy) { b2.flipBonusDate = tdy; b2.flipBonusToday = 0; }
+                if (b2.flipBonusToday < FLIP_BLIND_CAP) {
+                  b2.flipBonusToday++;
+                  saveB2();
+                  addCoins(1);
+                  sfxWin();
+                  toast('✨ 配对闪光盲盒！额外 +1 胡萝卜币');
+                } else { sfxWin(); }
+              } else {
+                tone(540, 0.07, 'triangle', 0.06, 0); tone(780, 0.09, 'sine', 0.06, 0.05);
+              }
+              if (fmMatched >= fmCards.length) {
+                stopTimer();
+                var g = getGameObj();
+                var bKey = fmMode === 'hard' ? 'fmBestHard' : 'fmBestEasy';
+                if (!g[bKey] || fmMoves < g[bKey]) g[bKey] = fmMoves;
+                writeJson(GAMES_KEY, g);
+                var got = grantMini(fmMode === 'hard' ? 2 : 1);
+                updateHud();
+                sfxWin();
+                var od = document.getElementById('tld-fm-ov-desc');
+                var ov = document.getElementById('tld-fm-ov');
+                if (od) od.textContent = '用了 ' + fmMoves + ' 步 · ' + fmSec + ' 秒' + (got > 0 ? (' · 奖励 +' + got + ' 胡萝卜币！') : ' · 今日游戏奖励已拿满～');
+                if (ov) ov.classList.add('show');
+              }
+            } else {
+              fmLocked = true;
+              sfxErr();
+              setTimeout(function () { a.el.classList.add('shake'); b.el.classList.add('shake'); }, 220);
+              setTimeout(function () {
+                a.el.classList.remove('flip', 'shake');
+                b.el.classList.remove('flip', 'shake');
+                fmOpen = []; fmLocked = false;
+              }, 680);
+            }
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* 捕获阶段接管翻牌按钮，避免旧固定抽牌重复跑 */
+    swFlip.addEventListener('click', function (ev) {
+      ev.stopImmediatePropagation();
+      swFlip.classList.add('active');
+      if (swMerge) swMerge.classList.remove('active');
+      if (mergePane) mergePane.style.display = 'none';
+      flipPane.style.display = '';
+      startFmV2();
+    }, true);
+
+    var easyBtn = document.getElementById('tld-fm-easy');
+    var hardBtn = document.getElementById('tld-fm-hard');
+    var resetBtn = document.getElementById('tld-fm-reset');
+    var ovBtn = document.getElementById('tld-fm-ov-btn');
+    if (easyBtn) easyBtn.addEventListener('click', function (ev) {
+      ev.stopImmediatePropagation();
+      fmMode = 'easy';
+      easyBtn.classList.add('active');
+      if (hardBtn) hardBtn.classList.remove('active');
+      startFmV2();
+    }, true);
+    if (hardBtn) hardBtn.addEventListener('click', function (ev) {
+      ev.stopImmediatePropagation();
+      fmMode = 'hard';
+      hardBtn.classList.add('active');
+      if (easyBtn) easyBtn.classList.remove('active');
+      startFmV2();
+    }, true);
+    if (resetBtn) resetBtn.addEventListener('click', function (ev) {
+      ev.stopImmediatePropagation(); sfxClick(); startFmV2();
+    }, true);
+    if (ovBtn) ovBtn.addEventListener('click', function (ev) {
+      ev.stopImmediatePropagation(); sfxClick(); startFmV2();
+    }, true);
+  }
+
+  /* ===== F. 返岛 28 天每日盲盒 + 行李打包清单（打卡页） ===== */
+  function initReturnBox() {
+    var deskBox = document.getElementById('tld-home-desk-box');
+    if (!deskBox || !deskBox.parentElement) return;
+    if (document.getElementById('tld-b2-return-box')) return;
+
+    var box = document.createElement('div');
+    box.id = 'tld-b2-return-box';
+    var activeTab = 'blind'; // blind | pack
+    var lastOpenedMsg = '';
+
+    function getTargetDate() {
+      var ex = readJson(EXTRAS_KEY, {}) || {};
+      return /^\d{4}-\d{2}-\d{2}$/.test(ex.targetDate || '') ? ex.targetDate : '2027-01-15';
+    }
+    function render() {
+      var target = getTargetDate();
+      var td = todayStr();
+      var left = diffDays(td, target);
+      var start = shiftDate(target, -28);
+      var todayInRange = td >= start && td < target;
+      var todayUnopened = todayInRange && !b2.countdownOpened[td];
+      var openedCount = 0;
+      for (var i = 0; i < 28; i++) if (b2.countdownOpened[shiftDate(start, i)]) openedCount++;
+      var pkDone = b2.packingItems.filter(function (x) { return x.done; }).length;
+      var subTxt = (left > 0 ? ('距 ' + target.slice(5) + ' 还有 ' + left + ' 天') : (left === 0 ? '🎉 今天返岛啦！' : '旅途愉快～'))
+        + ' · 已拆 ' + openedCount + '/28 · 行李 ' + pkDone + '/' + b2.packingItems.length;
+
+      box.innerHTML = '<div class="tld-b2-rcard">'
+        + '<div id="tld-b2-rhd" class="tld-b2-rhd">'
+        + '  <div>'
+        + '    <div class="tld-b2-rt">🏝️ 返岛 28 天 · 盲盒 & 清单</div>'
+        + '    <div class="tld-b2-rs">' + esc(subTxt) + '</div>'
+        + '  </div>'
+        + '  <button type="button" class="tld-mv-pill' + (todayUnopened ? ' on' : '') + '">'
+        + (box.classList.contains('open') ? '收起 ▴' : (todayUnopened ? '拆今日🎁' : '展开 ▾'))
+        + '  </button>'
+        + '</div>'
+        + '<div class="tld-b2-rbody">'
+        + '  <div class="tld-b2-rtabs">'
+        + '    <button type="button" data-rt="blind" class="tld-b2-rtab' + (activeTab === 'blind' ? ' active' : '') + '">🎁 每日盲盒</button>'
+        + '    <button type="button" data-rt="pack" class="tld-b2-rtab' + (activeTab === 'pack' ? ' active' : '') + '">🧳 行李清单 (' + pkDone + '/' + b2.packingItems.length + ')</button>'
+        + '  </div>'
+        + '  <div id="tld-b2-rcontent"></div>'
+        + '</div></div>';
+
+      var rhd = box.querySelector('#tld-b2-rhd');
+      rhd.addEventListener('click', function () {
+        box.classList.toggle('open');
+        render();
+      });
+      var tabs = box.querySelectorAll('[data-rt]');
+      for (var ti = 0; ti < tabs.length; ti++) {
+        tabs[ti].addEventListener('click', function () {
+          activeTab = this.getAttribute('data-rt');
+          render();
+        });
+      }
+
+      var body = box.querySelector('#tld-b2-rcontent');
+      if (activeTab === 'blind') {
+        var grid = document.createElement('div');
+        grid.className = 'tld-b2-bgrid';
+        for (var j = 0; j < 28; j++) {
+          (function (idx) {
+            var dk = shiftDate(start, idx);
+            var isOpen = !!b2.countdownOpened[dk];
+            var isToday = dk === td;
+            var isPast = dk < td;
+            var isFest = dk.slice(5) === '12-24' || dk.slice(5) === '12-25' || dk.slice(5) === '12-31' || dk.slice(5) === '01-01' || idx === 27;
+            var cell = document.createElement('div');
+            cell.className = 'tld-b2-box' + (isOpen ? ' opened' : (isToday ? ' today' : (isPast ? ' past' : ' locked'))) + (isFest ? ' fest' : '');
+            cell.innerHTML = '<span style="font-size:12px;">' + (isOpen ? '✓' : (isToday ? '🎁' : (isPast ? '📦' : (isFest ? '⭐' : '🔒')))) + '</span>'
+              + '<span style="font-size:9px;margin-top:1px;">' + dk.slice(5) + '</span>';
+            cell.addEventListener('click', function () {
+              if (isOpen) {
+                lastOpenedMsg = '【' + dk.slice(5) + '】' + b2.countdownOpened[dk].msg;
+                render();
+                return;
+              }
+              if (dk > td) {
+                toast('还没到 ' + dk.slice(5) + ' 哦，当天再来拆～');
+                return;
+              }
+              var reward = (isToday && isFest) ? 2 : 1;
+              var msg = BOX_MSGS[idx % BOX_MSGS.length];
+              b2.countdownOpened[dk] = { coin: reward, msg: msg };
+              saveB2();
+              addCoins(reward);
+              sfxWin();
+              lastOpenedMsg = '【' + dk.slice(5) + ' · +' + reward + '币】' + msg;
+              toast('拆开盲盒！获得 +' + reward + ' 胡萝卜币');
+              render();
+            });
+            grid.appendChild(cell);
+          })(j);
+        }
+        body.appendChild(grid);
+        var msgEl = document.createElement('div');
+        msgEl.className = 'tld-b2-msg';
+        msgEl.textContent = lastOpenedMsg || (todayUnopened ? '点一下高亮的「🎁 今天」盲盒拆开祝福和胡萝卜币吧（错过日期也可以补拆）！' : '已拆的格子点一下还能回看祝福哦～');
+        body.appendChild(msgEl);
+      } else {
+        b2.packingItems.forEach(function (pk, pIdx) {
+          var row = document.createElement('div');
+          row.className = 'tld-b2-pk-row' + (pk.done ? ' done' : '');
+          row.innerHTML = '<input type="checkbox" style="width:17px;height:17px;"' + (pk.done ? ' checked' : '') + ' />'
+            + '<span style="flex:1;min-width:0;word-break:break-word;">' + esc(pk.text) + '</span>'
+            + '<button type="button" class="tld-mv-pill warn" style="padding:2px 7px;font-size:10px;">删</button>';
+          row.querySelector('input').addEventListener('change', function () {
+            pk.done = this.checked; saveB2(); sfxClick(); render();
+          });
+          row.querySelector('button').addEventListener('click', function () {
+            b2.packingItems.splice(pIdx, 1); saveB2(); render();
+          });
+          body.appendChild(row);
+        });
+        var addRow = document.createElement('div');
+        addRow.className = 'tld-b2-pk-add';
+        addRow.innerHTML = '<input id="tld-b2-pk-in" class="tld-b2-pk-in" type="text" maxlength="40" placeholder="加一项待带行李…" />'
+          + '<button id="tld-b2-pk-btn" type="button" class="tld-mv-pill prim">添加</button>';
+        body.appendChild(addRow);
+        var pkIn = addRow.querySelector('#tld-b2-pk-in');
+        var pkBtn = addRow.querySelector('#tld-b2-pk-btn');
+        function addPack() {
+          var v = pkIn.value.trim();
+          if (!v) return;
+          b2.packingItems.push({ id: 'pk_' + Date.now(), text: v, done: false });
+          saveB2(); sfxClick(); render();
+        }
+        pkBtn.addEventListener('click', addPack);
+        pkIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') addPack(); });
+      }
+    }
+
+    deskBox.parentElement.insertBefore(box, deskBox);
+    render();
+  }
+
+  /* ===== G. 打卡页「最近日程」大字体位置修复 + 逾期 DDL 醒目提醒 ===== */
+  function findAssistantCardSmart() {
+    var els = document.querySelectorAll('h1,h2,h3,h4,div,span,p,strong,b');
+    var titleEl = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && (el.closest('#tld-home-next-sched') || el.closest('#tld-labs-page') || el.closest('#tld-labs-editor') || el.closest('#tld-cal-sched-box') || el.closest('#tld-drawer') || el.closest('#page-settings') || el.closest('#tld-b2-return-box'))) continue;
+      if ((el.textContent || '').trim() !== '每日打卡助手') continue;
+      var same = false;
+      for (var c = 0; c < el.children.length; c++) if ((el.children[c].textContent || '').trim() === '每日打卡助手') same = true;
+      if (same) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      titleEl = el; break;
+    }
+    if (!titleEl) return null;
+    var cur = titleEl;
+    var stopRe = /本月达标|平均工时|学院完成率|近\s*10\s*个|上班打卡|下班打卡|今日工时/;
+    while (cur && cur.parentElement) {
+      var p = cur.parentElement;
+      if (p === document.body || p === document.documentElement || p.tagName === 'MAIN') break;
+      if (p.id && /^page-/.test(p.id)) break;
+      if (stopRe.test(p.textContent || '') && !stopRe.test(cur.textContent || '')) break;
+      if (p.getBoundingClientRect().height > 780) break;
+      cur = p;
+    }
+    return cur;
+  }
+
+  function syncDdlAlertAndPos() {
+    var ns = document.getElementById('tld-home-next-sched');
+    if (!ns) return;
+    var card = findAssistantCardSmart();
+    if (card && card.parentElement && ns.previousElementSibling !== card && !card.contains(ns)) {
+      if (window.getComputedStyle(ns).display !== 'none') {
+        card.parentElement.insertBefore(ns, card.nextSibling);
+      }
+    }
+
+    var old = document.getElementById('tld-b2-ddl-alert');
+    var td = todayStr();
+    var scObj = readJson(SCHED_KEY, {}) || {};
+    var items = Array.isArray(scObj.items) ? scObj.items : [];
+    var overdue = items.filter(function (x) { return x && x.cat === 'ddl' && !x.done && x.date && x.date < td; });
+    overdue.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+
+    if (!overdue.length) {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      return;
+    }
+    var first = overdue[0];
+    var bar = old || document.createElement('div');
+    bar.id = 'tld-b2-ddl-alert';
+    bar.innerHTML = '<span>🚨 ' + overdue.length + ' 项 DDL 已逾期：' + esc(first.title || '截止事项') + '（' + first.date.slice(5) + '）</span>'
+      + '<span style="display:flex;gap:4px;">'
+      + '<button type="button" class="tld-b2-ddl-btn" data-da="tom">顺延今天</button>'
+      + '<button type="button" class="tld-b2-ddl-btn" data-da="done">✓ 完成</button>'
+      + '</span>';
+    bar.querySelector('[data-da="tom"]').onclick = function (e) {
+      e.stopPropagation();
+      first.date = td; first.updatedAt = Date.now();
+      writeJson(SCHED_KEY, { items: items });
+      try { if (typeof window.__tldReloadSched === 'function') window.__tldReloadSched(); } catch (err) {}
+      toast('已顺延到今天');
+      syncDdlAlertAndPos();
+    };
+    bar.querySelector('[data-da="done"]').onclick = function (e) {
+      e.stopPropagation();
+      first.done = true; first.updatedAt = Date.now();
+      writeJson(SCHED_KEY, { items: items });
+      try { if (typeof window.__tldReloadSched === 'function') window.__tldReloadSched(); } catch (err) {}
+      toast('已完成逾期 DDL ✓');
+      syncDdlAlertAndPos();
+    };
+    if (ns.firstChild !== bar) ns.insertBefore(bar, ns.firstChild);
+  }
+
+  /* ===== 启动调度（等前面补丁挂载完再依次增强） ===== */
+  function safeRun(fn) { try { fn(); } catch (e) {} }
+  function boot(attempt) {
+    safeRun(initWaterTipFix);
+    safeRun(initLabsIconAndNavSync);
+    safeRun(initDeskUpgrade);
+    safeRun(init2048Upgrade);
+    safeRun(initFlipUpgrade);
+    safeRun(initReturnBox);
+    safeRun(syncDdlAlertAndPos);
+
+    if ((attempt || 0) < 12) {
+      setTimeout(function () { boot((attempt || 0) + 1); }, 350);
+    }
+  }
+
+  document.addEventListener('click', function () {
+    setTimeout(function () {
+      safeRun(initReturnBox);
+      safeRun(syncDdlAlertAndPos);
+      safeRun(initLabsIconAndNavSync);
+    }, 120);
+  }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  } else {
+    boot(0);
+  }
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
