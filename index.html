@@ -4574,7 +4574,11 @@
   ].join('');
   document.body.appendChild(modal);
 
-  function $(id) { return document.getElementById(id); }
+function $(id) {
+  return document.getElementById(id)
+    || (schedBox && schedBox.querySelector('#' + id))
+    || (modal && modal.querySelector('#' + id));
+}
 
   function renderBox() {
     var bal = readCoinText();
@@ -14207,7 +14211,11 @@
     ].join('');
     document.body.appendChild(modal);
 
-    function $(id) { return document.getElementById(id); }
+   function $(id) {
+  return document.getElementById(id)
+    || (schedBox && schedBox.querySelector('#' + id))
+    || (modal && modal.querySelector('#' + id));
+}
 
     /* 渲染分类按钮 */
     var catWrap = $('tld-sc-cats');
