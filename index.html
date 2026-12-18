@@ -14,6 +14,60 @@
   <meta property="og:title" content="每日打卡助手 · 兔老大监工版" />
   <meta property="og:description" content="实验室与学院双板块打卡助手" />
   <meta property="og:image" content="https://soumium77-oss.github.io/kaa/cover.jpg" />
+  <script>
+    (function () {
+      function setPlaybackSession() {
+        try {
+          if (navigator.audioSession && 'type' in navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (e) {}
+      }
+      setPlaybackSession();
+
+      var ctxList = [];
+      ['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+        var Orig = window[name];
+        if (!Orig) return;
+        function Patched() {
+          setPlaybackSession();
+          var ctx = arguments.length ? new Orig(arguments[0]) : new Orig();
+          ctxList = ctxList.filter(function (c) { return c && c.state !== 'closed'; });
+          if (ctxList.length >= 4) ctxList.shift();
+          ctxList.push(ctx);
+          return ctx;
+        }
+        Patched.prototype = Orig.prototype;
+        try { Object.setPrototypeOf(Patched, Orig); } catch (e) {}
+        try { window[name] = Patched; } catch (e) {}
+      });
+
+      function wakeAll() {
+        setPlaybackSession();
+        ctxList.forEach(function (ctx) {
+          if (!ctx || ctx.state === 'closed' || ctx.state === 'running') return;
+          try {
+            var p = ctx.resume();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+          try {
+            var buf = ctx.createBuffer(1, 1, 22050);
+            var src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            if (src.start) src.start(0);
+          } catch (e) {}
+        });
+      }
+
+      ['touchstart', 'touchend', 'click'].forEach(function (evt) {
+        document.addEventListener(evt, wakeAll, { capture: true, passive: true });
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) wakeAll();
+      });
+    })();
+  </script>
   <title>每日打卡助手 · 兔老大监工版</title>
   <style>
     /* ============================================================
