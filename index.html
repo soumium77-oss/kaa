@@ -18472,5 +18472,1133 @@ function $(id) {
   applyTheme(cfg.th);startAmb();syncUI();
 })();
 </script>
+<!-- ===== 兔老大扩展：Labs DOI/arXiv 自动补全 + 导引用 V1 ===== -->
+<style>
+  #tld-ref-panel{flex-shrink:0;margin:10px 0 8px;padding:9px 10px;background:var(--soft,#f4f9fc);border:1px solid var(--line,#d4e4ee);border-radius:14px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442);box-sizing:border-box}
+  .tld-rf-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tld-rf-tw{display:flex;align-items:center;gap:5px;min-width:0}
+  .tld-rf-t{font-size:12.5px;font-weight:800;color:var(--blue-d,#2f7895);white-space:nowrap}
+  .tld-rf-badge{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--blue-l,#e3f2fa);color:var(--blue-d,#2f7895);white-space:nowrap}
+  .tld-rf-body{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+  #tld-ref-panel.collapsed .tld-rf-body{display:none}
+  .tld-rf-row{display:flex;align-items:center;gap:6px}
+  .tld-rf-in{flex:1;min-width:0;border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--text,#223442);border-radius:10px;padding:6px 9px;font-size:16px;line-height:1.25;box-sizing:border-box}
+  .tld-rf-in::placeholder{font-size:12.5px;color:var(--muted,#7a8f9f)}
+  .tld-rf-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.2;-webkit-tap-highlight-color:transparent}
+  .tld-rf-btn.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
+  .tld-rf-btn.warm{background:#fff2df;border-color:#eab97f;color:#a45112}
+  .tld-rf-btn:disabled{opacity:.55;cursor:default}
+  .tld-rf-msg{font-size:11px;font-weight:700;color:var(--muted,#5d707f);line-height:1.4;display:none}
+  .tld-rf-msg.ok{color:#1f7a5c;display:block}
+  .tld-rf-msg.warn{color:#b85a16;display:block}
+  .tld-rf-msg.info{color:var(--blue-d,#2f7895);display:block}
+  .tld-rf-prev{background:var(--card,#fff);border:1px dashed var(--line,#c8dce7);border-radius:10px;padding:7px 9px;font-size:11.5px;line-height:1.5;color:var(--text,#223442);word-break:break-word;white-space:pre-wrap;max-height:110px;overflow-y:auto}
+  .tld-rf-prev.mono{font-family:ui-monospace,Menlo,monospace;font-size:10.5px}
+  .tld-rf-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+  .tld-rf-tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tld-rf-tab{border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--muted,#5d707f);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;cursor:pointer}
+  .tld-rf-tab.on{background:var(--blue,#4f95b0);border-color:var(--blue,#4f95b0);color:#fff}
+  .tld-rf-edit{display:none;grid-template-columns:1fr 1fr;gap:6px;padding-top:6px;border-top:1px dashed var(--line,#d4e4ee)}
+  .tld-rf-edit.open{display:grid}
+  .tld-rf-edit .full{grid-column:1/-1}
+  .tld-rf-lbl{display:block;font-size:10px;font-weight:800;color:var(--muted,#5d707f);margin:0 0 2px 2px}
+  .tld-rf-sm{width:100%;border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--text,#223442);border-radius:8px;padding:5px 7px;font-size:16px;box-sizing:border-box}
+  #tld-rf-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 46px);transform:translateX(-50%);z-index:10054;background:rgba(20,42,58,.94);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;display:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+
+  body.tld-dark #tld-ref-panel{background:var(--soft,#243647)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-rf-in,body.tld-dark .tld-rf-sm,body.tld-dark .tld-rf-prev,body.tld-dark .tld-rf-btn:not(.prim):not(.warm),body.tld-dark .tld-rf-tab:not(.on){background:var(--card,#1b2a38)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-rf-badge{background:var(--blue-l,#233b50)!important;color:var(--blue-d,#92d0ea)!important}
+  body.tld-dark .tld-rf-btn.warm{background:#3d2c1b!important;border-color:#8d6033!important;color:#f4c68e!important}
+  body.tld-dark .tld-rf-msg.ok{color:#7ee0bc!important}
+  body.tld-dark .tld-rf-msg.warn{color:#f4b375!important}
+</style>
+
+<script>
+(function(){
+  if(window.__tldLabsRefV1) return;
+  window.__tldLabsRefV1 = true;
+
+  var STORE_KEY='tulaoda_labs_refs_v1';
+  var curRef=null,curFmt='gbt',curKey='',edOpen=false,busy=false,isLitCtx=false,lastClickLit=false,lastClickAt=0;
+
+  var toastEl=document.createElement('div');toastEl.id='tld-rf-toast';document.body.appendChild(toastEl);
+  var tmr=null;function toast(m){toastEl.textContent=m;toastEl.style.display='block';clearTimeout(tmr);tmr=setTimeout(function(){toastEl.style.display='none';},2400);}
+
+  function vis(el){if(!el||!el.getBoundingClientRect)return false;var c=getComputedStyle(el);if(c.display==='none'||c.visibility==='hidden')return false;var r=el.getBoundingClientRect();return r.width>0||r.height>0;}
+  function isEdOpen(ed){if(!ed)return false;if(document.body.classList.contains('tld-lb-editing')||ed.classList.contains('open'))return true;var c=getComputedStyle(ed);return c.display!=='none'&&c.visibility!=='hidden'&&ed.getBoundingClientRect().height>60;}
+  function loadStore(){try{var o=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');return (o&&typeof o==='object'&&o.items)?o:{items:{}};}catch(e){return{items:{}};}}
+  function saveStore(s){try{localStorage.setItem(STORE_KEY,JSON.stringify(s));}catch(e){}}
+  function normKey(s){return String(s||'').trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//,'').replace(/^doi\s*[:：]\s*/,'').replace(/\s+/g,'');}
+  function hasCjk(s){return /[\u4e00-\u9fff]/.test(String(s||''));}
+  function stripHtml(s){return String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();}
+
+  /* 识别 DOI / arXiv */
+  function parseIdentifier(raw){
+    var s=String(raw||'').trim();if(!s)return null;
+    var am=/(?:arxiv\s*[:：\/]\s*|arxiv\.org\/(?:abs|pdf|html)\/)(\d{4}\.\d{4,5}(?:v\d+)?)/i.exec(s);
+    if(!am)am=/^\s*(\d{4}\.\d{4,5}(?:v\d+)?)\s*$/i.exec(s);
+    if(!am)am=/(?:arxiv\s*[:：\/]\s*|arxiv\.org\/(?:abs|pdf|html)\/)([a-z-]+(?:\.[A-Z]{2})?\/\d{7}(?:v\d+)?)/i.exec(s);
+    if(!am)am=/^\s*([a-z-]+(?:\.[A-Z]{2})?\/\d{7}(?:v\d+)?)\s*$/i.exec(s);
+    if(am)return{type:'arxiv',id:am[1],baseId:am[1].replace(/v\d+$/i,'')};
+    var dm=/(10\.\d{4,9}\/[^\s"<>\]）),;]+)/i.exec(s);
+    if(dm){var d=dm[1].replace(/[.,;)\]}>]+$/,'');if(/^10\.48550\/arxiv\./i.test(d)){var aid=d.replace(/^10\.48550\/arxiv\./i,'');return{type:'arxiv',id:aid,baseId:aid.replace(/v\d+$/i,''),doi:d};}return{type:'doi',id:d};}
+    return null;
+  }
+
+  /* 作者解析与 3 种引用格式化 */
+  function parseAuthorName(name){
+    name=String(name||'').replace(/\s+/g,' ').trim();
+    if(!name)return null;
+    if(hasCjk(name))return{full:name,family:name,given:'',cjk:true};
+    if(name.indexOf(',')>=0){
+      var ps=name.split(',');
+      return{family:ps[0].trim(),given:ps.slice(1).join(' ').trim(),full:ps.slice(1).join(' ').trim()+' '+ps[0].trim(),cjk:false};
+    }
+    var tk=name.split(/\s+/);
+    if(tk.length===1)return{family:tk[0],given:'',full:tk[0],cjk:false};
+    return{family:tk[tk.length-1],given:tk.slice(0,-1).join(' '),full:name,cjk:false};
+  }
+  function parseAuthorsInput(str){
+    return String(str||'').split(/\s*(?:;|；|\band\b|\n|,，)\s*/i).map(function(s){return s.trim();}).filter(Boolean).map(parseAuthorName).filter(Boolean);
+  }
+  function authorsToStr(list){
+    if(!Array.isArray(list)||!list.length)return '';
+    return list.map(function(a){return typeof a==='string'?a:(a.full||(a.given?(a.given+' '+a.family):a.family));}).filter(Boolean).join('; ');
+  }
+  function initials(given,dots){
+    return String(given||'').split(/[\s.-]+/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+(dots?'.':'');}).join(dots?' ':'');
+  }
+  function cleanRef(r){
+    r=r||{};
+    var auth=Array.isArray(r.authors)?r.authors:parseAuthorsInput(r.authorsText||'');
+    return{
+      title:stripHtml(r.title||'').replace(/\.$/,''),
+      authors:auth,
+      authorsText:authorsToStr(auth)||String(r.authorsText||'').trim(),
+      journal:stripHtml(r.journal||''),
+      year:String(r.year||'').replace(/[^\d]/g,'').slice(0,4),
+      volume:String(r.volume||'').trim(),
+      issue:String(r.issue||'').trim(),
+      pages:String(r.pages||'').replace(/\s+/g,'').trim(),
+      doi:String(r.doi||'').replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').trim(),
+      arxiv:String(r.arxiv||'').replace(/^arxiv\s*[:：]\s*/i,'').trim(),
+      source:String(r.source||'').trim(),
+      updatedAt:Date.now()
+    };
+  }
+  function fmtGBT(r){
+    if(!r||(!r.title&&!r.doi&&!r.arxiv))return '';
+    var list=Array.isArray(r.authors)&&r.authors.length?r.authors:parseAuthorsInput(r.authorsText);
+    var cjkRef=hasCjk(r.title)||(list.length&&list[0].cjk);
+    var aStr=list.slice(0,3).map(function(a){
+      if(a.cjk)return a.full;
+      var ini=initials(a.given,false);
+      return a.family.toUpperCase()+(ini?(' '+ini):'');
+    }).join(', ');
+    if(list.length>3)aStr+=(cjkRef?', 等':', et al');
+    var out=aStr?(aStr+'. '):'';
+    var isPre=!r.journal&&!!r.arxiv;
+    out+=(r.title||'无题')+(isPre?'[EB/OL]':'[J]')+'. ';
+    if(isPre){
+      out+='arXiv:'+r.arxiv+(r.year?(', '+r.year):'')+'. https://arxiv.org/abs/'+r.arxiv+'.';
+    }else{
+      if(r.journal)out+=r.journal+', ';
+      if(r.year)out+=r.year;
+      if(r.volume)out+=', '+r.volume+(r.issue?('('+r.issue+')'):'');
+      else if(r.issue)out+='('+r.issue+')';
+      if(r.pages)out+=': '+r.pages;
+      out=out.replace(/[,:\s]+$/,'')+'.';
+      if(r.doi)out+=' DOI:'+r.doi+'.';
+    }
+    return out.replace(/\.{2,}/g,'.').trim();
+  }
+  function fmtAPA(r){
+    if(!r||(!r.title&&!r.doi&&!r.arxiv))return '';
+    var list=Array.isArray(r.authors)&&r.authors.length?r.authors:parseAuthorsInput(r.authorsText);
+    var parts=list.map(function(a){
+      if(a.cjk)return a.full;
+      var ini=initials(a.given,true);
+      return a.family+(ini?(', '+ini):'');
+    });
+    var aStr='';
+    if(parts.length===1)aStr=parts[0];
+    else if(parts.length===2)aStr=parts[0]+', & '+parts[1];
+    else if(parts.length>2&&parts.length<=20)aStr=parts.slice(0,-1).join(', ')+', & '+parts[parts.length-1];
+    else if(parts.length>20)aStr=parts.slice(0,19).join(', ')+', ... '+parts[parts.length-1];
+    var out=(aStr?(aStr+' '):'')+'('+(r.year||'n.d.')+'). '+(r.title||'Untitled')+'. ';
+    var isPre=!r.journal&&!!r.arxiv;
+    if(isPre){
+      out+='arXiv. '+(r.doi?('https://doi.org/'+r.doi):('https://arxiv.org/abs/'+r.arxiv));
+    }else{
+      if(r.journal){
+        out+=r.journal;
+        if(r.volume)out+=', '+r.volume+(r.issue?('('+r.issue+')'):'');
+        if(r.pages)out+=', '+r.pages;
+        out+='.';
+      }
+      if(r.doi)out+=' https://doi.org/'+r.doi;
+    }
+    return out.replace(/\.{2,}/g,'.').trim();
+  }
+  function bibEsc(s){return String(s||'').replace(/([&%])/g,'\\$1');}
+  function fmtBib(r){
+    if(!r||(!r.title&&!r.doi&&!r.arxiv))return '';
+    var list=Array.isArray(r.authors)&&r.authors.length?r.authors:parseAuthorsInput(r.authorsText);
+    var firstFam=list.length?(list[0].family||'ref'):'ref';
+    firstFam=firstFam.toLowerCase().replace(/[^a-z0-9]/g,'')||'ref';
+    var tw=(String(r.title||'').toLowerCase().match(/[a-z]{4,}/)||['paper'])[0];
+    var key=firstFam+(r.year||'')+tw;
+    var isPre=!r.journal&&!!r.arxiv;
+    var ln=['@'+(isPre?'misc':'article')+'{'+key+','];
+    if(r.title)ln.push('  title = {'+bibEsc(r.title)+'},');
+    if(list.length){
+      ln.push('  author = {'+list.map(function(a){return a.cjk?a.full:(a.given?(a.family+', '+a.given):a.family);}).join(' and ')+'},');
+    }
+    if(!isPre&&r.journal)ln.push('  journal = {'+bibEsc(r.journal)+'},');
+    if(r.year)ln.push('  year = {'+r.year+'},');
+    if(!isPre&&r.volume)ln.push('  volume = {'+r.volume+'},');
+    if(!isPre&&r.issue)ln.push('  number = {'+r.issue+'},');
+    if(!isPre&&r.pages)ln.push('  pages = {'+r.pages.replace(/[-–—]+/g,'--')+'},');
+    if(isPre&&r.arxiv){
+      ln.push('  eprint = {'+r.arxiv.replace(/v\d+$/i,'')+'},');
+      ln.push('  archivePrefix = {arXiv},');
+      ln.push('  url = {https://arxiv.org/abs/'+r.arxiv+'},');
+    }
+    if(r.doi)ln.push('  doi = {'+r.doi+'},');
+    ln[ln.length-1]=ln[ln.length-1].replace(/,$/,'');
+    ln.push('}');
+    return ln.join('\n');
+  }
+  function fmtCurrent(r){return curFmt==='apa'?fmtAPA(r):(curFmt==='bib'?fmtBib(r):fmtGBT(r));}
+
+  /* 多路跨域友好抓取 */
+  function fetchWithTimeout(url,ms,asText){
+    var ctrl=window.AbortController?new AbortController():null;
+    var td=setTimeout(function(){if(ctrl)ctrl.abort();},ms||7500);
+    return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(res){
+      clearTimeout(td);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      return asText?res.text():res.json();
+    },function(err){clearTimeout(td);throw err;});
+  }
+  function parseCrossref(m,doi){
+    if(!m)throw new Error('空数据');
+    var dp=(m.published&&m.published['date-parts']&&m.published['date-parts'][0])
+      ||(m['published-print']&&m['published-print']['date-parts']&&m['published-print']['date-parts'][0])
+      ||(m['published-online']&&m['published-online']['date-parts']&&m['published-online']['date-parts'][0])
+      ||(m.issued&&m.issued['date-parts']&&m.issued['date-parts'][0])
+      ||(m.created&&m.created['date-parts']&&m.created['date-parts'][0])||[];
+    var authors=(m.author||[]).map(function(a){
+      var f=a.family||'',g=a.given||'',n=a.name||(g?(g+' '+f):f);
+      return{family:f||n,given:g,full:n,cjk:hasCjk(n)};
+    }).filter(function(a){return a.full;});
+    return cleanRef({
+      title:(m.title&&m.title[0])||'',
+      authors:authors,
+      journal:(m['container-title']&&m['container-title'][0])||(m['short-container-title']&&m['short-container-title'][0])||'',
+      year:dp[0]||'',volume:m.volume||'',issue:m.issue||'',pages:m.page||'',doi:m.DOI||doi,source:'Crossref'
+    });
+  }
+  function parseOpenAlex(j,doi){
+    if(!j||(!j.display_name&&!j.title))throw new Error('空数据');
+    var authors=(j.authorships||[]).map(function(x){return parseAuthorName(x&&x.author&&x.author.display_name);}).filter(Boolean);
+    var src=j.primary_location&&j.primary_location.source;
+    var bib=j.biblio||{};
+    var pg=bib.first_page?(bib.first_page+(bib.last_page&&bib.last_page!==bib.first_page?('-'+bib.last_page):'')):'';
+    return cleanRef({
+      title:j.display_name||j.title||'',authors:authors,
+      journal:(src&&src.display_name)||'',year:j.publication_year||'',
+      volume:bib.volume||'',issue:bib.issue||'',pages:pg,
+      doi:(j.doi||doi||'').replace(/^https?:\/\/doi\.org\//i,''),source:'OpenAlex'
+    });
+  }
+  function parseDataCite(attr,doi,arxivId){
+    if(!attr)throw new Error('空数据');
+    var authors=(attr.creators||[]).map(function(c){
+      if(c.familyName)return{family:c.familyName,given:c.givenName||'',full:(c.givenName?(c.givenName+' '+c.familyName):c.familyName),cjk:hasCjk(c.familyName)};
+      return parseAuthorName(c.name);
+    }).filter(Boolean);
+    var pub=(attr.container&&attr.container.title)||attr.publisher||'';
+    if(/^arxiv$/i.test(pub))pub='';
+    return cleanRef({
+      title:(attr.titles&&attr.titles[0]&&attr.titles[0].title)||'',
+      authors:authors,journal:pub,year:attr.publicationYear||'',
+      doi:attr.doi||doi||'',arxiv:arxivId||'',source:'DataCite'
+    });
+  }
+  function parseS2(j,arxivId){
+    if(!j||!j.title)throw new Error('空数据');
+    var authors=(j.authors||[]).map(function(a){return parseAuthorName(a&&a.name);}).filter(Boolean);
+    var jn=(j.journal&&j.journal.name)||j.venue||'';
+    if(/^arxiv/i.test(jn))jn='';
+    var ext=j.externalIds||{};
+    return cleanRef({
+      title:j.title,authors:authors,journal:jn,year:j.year||'',
+      volume:(j.journal&&j.journal.volume)||'',pages:(j.journal&&j.journal.pages)||'',
+      doi:ext.DOI||('10.48550/arXiv.'+arxivId.replace(/v\d+$/i,'')),
+      arxiv:ext.ArXiv||arxivId,source:'SemanticScholar'
+    });
+  }
+  function parseArxivXml(xmlText,arxivId){
+    var doc=new DOMParser().parseFromString(xmlText,'text/xml');
+    var ent=doc.getElementsByTagName('entry')[0];
+    if(!ent)throw new Error('未找到条目');
+    var tEl=ent.getElementsByTagName('title')[0];
+    var title=tEl?tEl.textContent.replace(/\s+/g,' ').trim():'';
+    if(!title||/^error/i.test(title))throw new Error('条目无效');
+    var auEls=ent.getElementsByTagName('author'),authors=[];
+    for(var i=0;i<auEls.length;i++){var n=auEls[i].getElementsByTagName('name')[0];if(n){var pa=parseAuthorName(n.textContent);if(pa)authors.push(pa);}}
+    var pEl=ent.getElementsByTagName('published')[0];
+    var yr=pEl?String(pEl.textContent||'').slice(0,4):'';
+    var jEl=ent.getElementsByTagName('journal_ref')[0];
+    return cleanRef({title:title,authors:authors,journal:jEl?jEl.textContent.trim():'',year:yr,doi:'10.48550/arXiv.'+arxivId.replace(/v\d+$/i,''),arxiv:arxivId,source:'arXiv'});
+  }
+
+  function fetchMetadata(parsed){
+    if(navigator.onLine===false)return Promise.reject(new Error('当前处于离线状态'));
+    if(parsed.type==='doi'){
+      var d=encodeURIComponent(parsed.id);
+      return fetchWithTimeout('https://api.crossref.org/works/'+d,7500).then(function(j){return parseCrossref(j&&j.message,parsed.id);})
+        .catch(function(){return fetchWithTimeout('https://api.openalex.org/works/https://doi.org/'+d,7500).then(function(j){return parseOpenAlex(j,parsed.id);});})
+        .catch(function(){return fetchWithTimeout('https://api.datacite.org/dois/'+d,7500).then(function(j){return parseDataCite(j&&j.data&&j.data.attributes,parsed.id);});});
+    }
+    var aid=parsed.id,base=parsed.baseId,arxDoi='10.48550/arXiv.'+base;
+    return fetchWithTimeout('https://api.datacite.org/dois/'+encodeURIComponent(arxDoi),7500).then(function(j){return parseDataCite(j&&j.data&&j.data.attributes,arxDoi,aid);})
+      .catch(function(){return fetchWithTimeout('https://api.semanticscholar.org/graph/v1/paper/ARXIV:'+encodeURIComponent(base)+'?fields=title,authors,year,venue,journal,externalIds',7500).then(function(j){return parseS2(j,aid);});})
+      .catch(function(){return fetchWithTimeout('https://export.arxiv.org/api/query?id_list='+encodeURIComponent(base),7500,true).then(function(x){return parseArxivXml(x,aid);});});
+  }
+
+  /* 编辑器字段识别与回填 */
+  function setVal(el,val){
+    if(!el)return;
+    var pr=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+    var dc=Object.getOwnPropertyDescriptor(pr,'value');
+    if(dc&&dc.set)dc.set.call(el,val);else el.value=val;
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function findEdInputs(ed){
+    var out={title:null,journal:null,doi:null,year:null,author:null,body:null,allInputs:[]};
+    if(!ed)return out;
+    var ins=ed.querySelectorAll('input,textarea');
+    for(var i=0;i<ins.length;i++){
+      var el=ins[i];
+      if(el.closest('#tld-ref-panel,#tld-lp-panel')||!vis(el))continue;
+      if(el.type==='file'||el.type==='checkbox'||el.type==='radio'||el.type==='date')continue;
+      if(el.tagName==='TEXTAREA'){if(!out.body)out.body=el;continue;}
+      out.allInputs.push(el);
+      var lbl='';if(el.id){var lb=ed.querySelector('label[for="'+el.id+'"]');if(lb)lbl=lb.textContent||'';}
+      var mt=[el.id,el.name,el.placeholder,el.getAttribute('aria-label'),lbl].join(' ').toLowerCase();
+      if(!out.doi&&/doi|arxiv|链接|url|link/.test(mt))out.doi=el;
+      else if(!out.journal&&/journal|期刊|会议|venue|来源|刊名/.test(mt))out.journal=el;
+      else if(!out.year&&/year|年份|出版年/.test(mt))out.year=el;
+      else if(!out.author&&/author|作者/.test(mt))out.author=el;
+      else if(!out.title&&/title|标题|题目|名称|论文|课题/.test(mt)&&!/搜索|search|tag|标签/.test(mt))out.title=el;
+    }
+    return out;
+  }
+  function detectLitMode(ed){
+    if(lastClickLit&&Date.now()-lastClickAt<3000)return true;
+    var f=findEdInputs(ed);
+    if(f.doi||f.journal)return true;
+    var tx=(ed.textContent||'').slice(0,500);
+    return /期刊|DOI|arXiv|精读|待读|已读|文献/i.test(tx);
+  }
+  function autoFillEditor(ed,r,confirmOverwrite){
+    var f=findEdInputs(ed),filled=0;
+    if(f.title&&r.title){
+      var ov=String(f.title.value||'').trim();
+      if(!ov||ov===r.title||!confirmOverwrite||confirm('编辑器已有标题「'+ov.slice(0,24)+'」，是否替换为抓取到的标题？')){setVal(f.title,r.title);filled++;}
+    }
+    if(f.journal&&r.journal){setVal(f.journal,r.journal);filled++;}
+    if(f.doi){
+      var idTxt=r.doi?(r.doi):(r.arxiv?('arXiv:'+r.arxiv):'');
+      if(idTxt&&(!String(f.doi.value||'').trim()||String(f.doi.value||'').indexOf(idTxt)<0)){setVal(f.doi,idTxt);filled++;}
+    }
+    if(f.year&&r.year){setVal(f.year,r.year);filled++;}
+    if(f.author&&r.authorsText){setVal(f.author,r.authorsText);filled++;}
+    return filled;
+  }
+
+  /* 剪贴板复制（兼容 iOS Safari） */
+  function copyText(str,label){
+    if(!str){toast('还没有可复制的引用内容');return;}
+    function fallback(){
+      try{var ta=document.createElement('textarea');ta.value=str;ta.style.position='fixed';ta.style.left='-9999px';ta.setAttribute('readonly','');document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,str.length);var ok=document.execCommand('copy');ta.remove();toast(ok?('已复制 '+label+' 引用 ✓'):'请长按预览框手动复制');}
+      catch(e){toast('请长按预览框手动复制');}
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(str).then(function(){toast('已复制 '+label+' 引用 ✓');},fallback);
+    else fallback();
+  }
+
+  /* 构建面板 UI */
+  var panel=document.createElement('div');panel.id='tld-ref-panel';panel.className='collapsed';
+  panel.innerHTML=
+    '<div class="tld-rf-hd" id="tld-rf-tg">'+
+      '<div class="tld-rf-tw"><span class="tld-rf-t">📚 DOI / arXiv 补全 & 导引用</span><span id="tld-rf-bdg" class="tld-rf-badge" style="display:none"></span></div>'+
+      '<span id="tld-rf-ar" style="font-size:11px;color:var(--muted,#5d707f)">▾</span>'+
+    '</div>'+
+    '<div class="tld-rf-body">'+
+      '<div class="tld-rf-row">'+
+        '<input id="tld-rf-q" class="tld-rf-in" type="text" placeholder="贴 DOI / arXiv 编号或链接…" autocomplete="off"/>'+
+        '<button id="tld-rf-go" type="button" class="tld-rf-btn prim">抓取补全</button>'+
+      '</div>'+
+      '<div id="tld-rf-msg" class="tld-rf-msg"></div>'+
+      '<div class="tld-rf-actions">'+
+        '<div class="tld-rf-tabs">'+
+          '<button type="button" class="tld-rf-tab on" data-f="gbt">GB/T 7714</button>'+
+          '<button type="button" class="tld-rf-tab" data-f="apa">APA</button>'+
+          '<button type="button" class="tld-rf-tab" data-f="bib">BibTeX</button>'+
+        '</div>'+
+        '<button id="tld-rf-et" type="button" class="tld-rf-btn">微调字段 ▾</button>'+
+      '</div>'+
+      '<div id="tld-rf-prev" class="tld-rf-prev" style="display:none"></div>'+
+      '<div class="tld-rf-actions" id="tld-rf-cprow" style="display:none">'+
+        '<div style="display:flex;gap:5px;flex-wrap:wrap">'+
+          '<button id="tld-rf-cp" type="button" class="tld-rf-btn prim">复制当前格式</button>'+
+          '<button id="tld-rf-ins" type="button" class="tld-rf-btn">插入正文</button>'+
+        '</div>'+
+        '<button id="tld-rf-clr" type="button" class="tld-rf-btn">清空</button>'+
+      '</div>'+
+      '<div id="tld-rf-edit" class="tld-rf-edit">'+
+        '<div class="full"><label class="tld-rf-lbl">标题</label><input id="rf-title" class="tld-rf-sm" type="text" placeholder="论文标题"/></div>'+
+        '<div class="full"><label class="tld-rf-lbl">作者（多人用分号 ; 分隔）</label><input id="rf-auth" class="tld-rf-sm" type="text" placeholder="Zhang San; John Smith"/></div>'+
+        '<div class="full"><label class="tld-rf-lbl">期刊 / 会议（留空视为 arXiv 预印本）</label><input id="rf-jour" class="tld-rf-sm" type="text" placeholder="Nature / NeurIPS"/></div>'+
+        '<div><label class="tld-rf-lbl">年份</label><input id="rf-year" class="tld-rf-sm" type="text" placeholder="2026"/></div>'+
+        '<div><label class="tld-rf-lbl">卷 (Vol)</label><input id="rf-vol" class="tld-rf-sm" type="text" placeholder="12"/></div>'+
+        '<div><label class="tld-rf-lbl">期 (Issue)</label><input id="rf-iss" class="tld-rf-sm" type="text" placeholder="3"/></div>'+
+        '<div><label class="tld-rf-lbl">页码</label><input id="rf-pg" class="tld-rf-sm" type="text" placeholder="123-135"/></div>'+
+        '<div><label class="tld-rf-lbl">DOI</label><input id="rf-doi" class="tld-rf-sm" type="text" placeholder="10.1038/..."/></div>'+
+        '<div><label class="tld-rf-lbl">arXiv</label><input id="rf-arx" class="tld-rf-sm" type="text" placeholder="2401.12345"/></div>'+
+      '</div>'+
+    '</div>';
+
+  function setMsg(txt,cls){var m=panel.querySelector('#tld-rf-msg');m.className='tld-rf-msg'+(cls?(' '+cls):'');m.textContent=txt||'';if(!txt)m.style.display='none';}
+  function syncEditFields(r){
+    panel.querySelector('#rf-title').value=(r&&r.title)||'';
+    panel.querySelector('#rf-auth').value=(r&&r.authorsText)||'';
+    panel.querySelector('#rf-jour').value=(r&&r.journal)||'';
+    panel.querySelector('#rf-year').value=(r&&r.year)||'';
+    panel.querySelector('#rf-vol').value=(r&&r.volume)||'';
+    panel.querySelector('#rf-iss').value=(r&&r.issue)||'';
+    panel.querySelector('#rf-pg').value=(r&&r.pages)||'';
+    panel.querySelector('#rf-doi').value=(r&&r.doi)||'';
+    panel.querySelector('#rf-arx').value=(r&&r.arxiv)||'';
+  }
+  function readEditFields(){
+    return cleanRef({
+      title:panel.querySelector('#rf-title').value,
+      authorsText:panel.querySelector('#rf-auth').value,
+      journal:panel.querySelector('#rf-jour').value,
+      year:panel.querySelector('#rf-year').value,
+      volume:panel.querySelector('#rf-vol').value,
+      issue:panel.querySelector('#rf-iss').value,
+      pages:panel.querySelector('#rf-pg').value,
+      doi:panel.querySelector('#rf-doi').value,
+      arxiv:panel.querySelector('#rf-arx').value,
+      source:(curRef&&curRef.source)||'手填'
+    });
+  }
+  function persistCurrent(r){
+    var st=loadStore(),keys=[];
+    var ed=document.getElementById('tld-labs-editor'),f=findEdInputs(ed);
+    if(r.doi)keys.push('doi:'+normKey(r.doi));
+    if(r.arxiv)keys.push('arx:'+normKey(r.arxiv.replace(/v\d+$/i,'')));
+    if(r.title)keys.push('ttl:'+normKey(r.title).slice(0,48));
+    var et=f.title?normKey(f.title.value).slice(0,48):'';
+    if(et)keys.push('ttl:'+et);
+    keys.forEach(function(k){st.items[k]=r;});
+    saveStore(st);
+  }
+  function lookupSaved(ed){
+    var f=findEdInputs(ed),st=loadStore().items,cand=[];
+    var dVal=f.doi?String(f.doi.value||''):'',tVal=f.title?String(f.title.value||''):'';
+    var p=parseIdentifier(dVal);
+    if(p&&p.type==='doi')cand.push('doi:'+normKey(p.id));
+    if(p&&p.type==='arxiv')cand.push('arx:'+normKey(p.baseId));
+    if(tVal)cand.push('ttl:'+normKey(tVal).slice(0,48));
+    for(var i=0;i<cand.length;i++)if(st[cand[i]])return st[cand[i]];
+    return null;
+  }
+  function renderPreview(){
+    var pv=panel.querySelector('#tld-rf-prev'),cp=panel.querySelector('#tld-rf-cprow'),bdg=panel.querySelector('#tld-rf-bdg');
+    var has=curRef&&(curRef.title||curRef.doi||curRef.arxiv);
+    if(!has){pv.style.display='none';cp.style.display='none';bdg.style.display='none';return;}
+    var txt=fmtCurrent(curRef);
+    pv.className='tld-rf-prev'+(curFmt==='bib'?' mono':'');
+    pv.textContent=txt;
+    pv.style.display='block';
+    cp.style.display='flex';
+    bdg.style.display='inline-block';
+    bdg.textContent=curRef.year?(curRef.year+' · 已就绪'):'已就绪';
+    var fmtLbl=curFmt==='apa'?'APA':(curFmt==='bib'?'BibTeX':'GB/T 7714');
+    panel.querySelector('#tld-rf-cp').textContent='复制 '+fmtLbl;
+  }
+
+  panel.querySelector('#tld-rf-tg').onclick=function(){
+    var col=panel.classList.toggle('collapsed');
+    panel.querySelector('#tld-rf-ar').textContent=col?'▾':'▴';
+  };
+  panel.querySelector('#tld-rf-et').onclick=function(){
+    var op=panel.querySelector('#tld-rf-edit').classList.toggle('open');
+    this.textContent=op?'收起字段 ▴':'微调字段 ▾';
+  };
+  panel.querySelectorAll('.tld-rf-tab').forEach(function(b){
+    b.onclick=function(){
+      curFmt=b.dataset.f;
+      panel.querySelectorAll('.tld-rf-tab').forEach(function(x){x.classList.toggle('on',x===b);});
+      renderPreview();
+    };
+  });
+  ['rf-title','rf-auth','rf-jour','rf-year','rf-vol','rf-iss','rf-pg','rf-doi','rf-arx'].forEach(function(id){
+    panel.querySelector('#'+id).addEventListener('input',function(){
+      curRef=readEditFields();
+      if(curRef.title||curRef.doi||curRef.arxiv)persistCurrent(curRef);
+      renderPreview();
+    });
+  });
+  panel.querySelector('#tld-rf-cp').onclick=function(){
+    var lbl=curFmt==='apa'?'APA':(curFmt==='bib'?'BibTeX':'GB/T 7714');
+    copyText(fmtCurrent(curRef),lbl);
+  };
+  panel.querySelector('#tld-rf-ins').onclick=function(){
+    var ed=document.getElementById('tld-labs-editor'),f=findEdInputs(ed),txt=fmtCurrent(curRef);
+    if(!f.body||!txt){toast('未找到正文输入框');return;}
+    var cur=String(f.body.value||'');
+    setVal(f.body,cur+(!cur||/\n\s*$/.test(cur)?'':'\n')+txt);
+    toast('已插入引用到正文 ✓');
+  };
+  panel.querySelector('#tld-rf-clr').onclick=function(){
+    curRef=null;panel.querySelector('#tld-rf-q').value='';syncEditFields(null);setMsg('','');renderPreview();
+  };
+  panel.querySelector('#tld-rf-go').onclick=function(){
+    var qEl=panel.querySelector('#tld-rf-q'),go=this,raw=qEl.value.trim();
+    if(!raw){
+      var ed=document.getElementById('tld-labs-editor'),f=findEdInputs(ed);
+      if(f.doi&&f.doi.value.trim()){raw=f.doi.value.trim();qEl.value=raw;}
+    }
+    var parsed=parseIdentifier(raw);
+    if(!parsed){
+      setMsg('没认出 DOI 或 arXiv 编号哦，试试 10.1038/... 或 2401.12345，也可点「微调字段」手填。','warn');
+      return;
+    }
+    if(busy)return;
+    busy=true;go.disabled=true;go.textContent='抓取中…';
+    setMsg('正在联网抓取 '+(parsed.type==='arxiv'?'arXiv ':'DOI ')+parsed.id+' …','info');
+    fetchMetadata(parsed).then(function(ref){
+      curRef=ref;syncEditFields(ref);persistCurrent(ref);renderPreview();
+      var ed=document.getElementById('tld-labs-editor');
+      var n=autoFillEditor(ed,ref,true);
+      setMsg('已抓取成功（'+ref.source+'）'+(n?(' · 已自动补全 '+n+' 项字段'):' · 可直接复制下方引用')+' ✓','ok');
+    }).catch(function(err){
+      var ed=document.getElementById('tld-labs-editor');
+      panel.querySelector('#tld-rf-edit').classList.add('open');
+      panel.querySelector('#tld-rf-et').textContent='收起字段 ▴';
+      if(parsed.type==='doi')panel.querySelector('#rf-doi').value=parsed.id;
+      else panel.querySelector('#rf-arx').value=parsed.id;
+      var f=findEdInputs(ed);if(f.title&&f.title.value.trim()&&!panel.querySelector('#rf-title').value)panel.querySelector('#rf-title').value=f.title.value.trim();
+      curRef=readEditFields();renderPreview();
+      setMsg((err&&err.message==='当前处于离线状态'?'当前离线':'联网抓取未成功')+'，不影响手填：已在下方展开字段供手动补全。','warn');
+    }).then(function(){busy=false;go.disabled=false;go.textContent='抓取补全';});
+  };
+  panel.querySelector('#tld-rf-q').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();panel.querySelector('#tld-rf-go').click();}
+  });
+
+  function mountPanel(ed){
+    if(!ed)return;
+    var lp=document.getElementById('tld-lp-panel');
+    if(lp&&ed.contains(lp)){
+      if(panel.nextSibling!==lp)lp.parentElement.insertBefore(panel,lp);
+      return;
+    }
+    if(ed.contains(panel))return;
+    var f=findEdInputs(ed);
+    if(f.body&&f.body.parentElement&&ed.contains(f.body))f.body.parentElement.insertBefore(panel,f.body.nextSibling);
+    else ed.appendChild(panel);
+  }
+  function chkEd(){
+    var ed=document.getElementById('tld-labs-editor');if(!ed)return;
+    var op=isEdOpen(ed);
+    if(op&&!edOpen){
+      edOpen=true;curRef=null;panel.querySelector('#tld-rf-q').value='';syncEditFields(null);setMsg('','');
+      mountPanel(ed);
+      isLitCtx=detectLitMode(ed);
+      panel.classList.toggle('collapsed',!isLitCtx);
+      panel.querySelector('#tld-rf-ar').textContent=isLitCtx?'▴':'▾';
+      [60,220].forEach(function(ms){
+        setTimeout(function(){
+          if(!edOpen)return;
+          mountPanel(ed);
+          var lit=detectLitMode(ed);
+          if(lit&&!isLitCtx){isLitCtx=true;panel.classList.remove('collapsed');panel.querySelector('#tld-rf-ar').textContent='▴';}
+          var saved=lookupSaved(ed);
+          if(saved&&!curRef){curRef=saved;syncEditFields(saved);if(saved.doi||saved.arxiv)panel.querySelector('#tld-rf-q').value=saved.doi||saved.arxiv;setMsg('已加载本篇已存引用信息 ✓','ok');}
+          renderPreview();
+        },ms);
+      });
+    }else if(!op&&edOpen){
+      edOpen=false;curRef=null;isLitCtx=false;
+    }else if(op)mountPanel(ed);
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    var btn=t.closest('button,[role="button"]');
+    if(btn&&/文献/.test(btn.textContent||'')){lastClickLit=true;lastClickAt=Date.now();}
+    else if(btn&&/记实验/.test(btn.textContent||'')){lastClickLit=false;lastClickAt=Date.now();}
+    if(t.closest('#tld-labs-page,#tld-labs-editor')&&!t.closest('#tld-ref-panel')){setTimeout(chkEd,50);setTimeout(chkEd,240);}
+  },true);
+
+  function boot(n){
+    chkEd();
+    if(window.MutationObserver)new MutationObserver(chkEd).observe(document.body,{attributes:true,attributeFilter:['class']});
+    if(!document.getElementById('tld-labs-editor')&&(n||0)<20)setTimeout(function(){boot((n||0)+1);},300);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
+})();
+</script>
+<!-- ===== 兔老大扩展：连载小剧场（方案A · 徽章+横幅联动 · 第一季12话） ===== -->
+<style>
+  #tld-th-badge{display:inline-flex;align-items:center;gap:3px;border:1px solid #f0cba4;background:#fff3e6;color:#a85b1e;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;line-height:1.25;cursor:pointer;white-space:nowrap;position:relative;flex-shrink:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(168,91,30,.08)}
+  #tld-th-dot{position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#ff5d47;border:1.5px solid #fff;display:none;animation:tldThPulse 1.6s infinite}
+  #tld-th-badge.has-new #tld-th-dot{display:block}
+  @keyframes tldThPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.78}}
+
+  body.tld-th-lock{overflow:hidden!important}
+  body.tld-th-lock #tld-pill,body.tld-th-lock #tld-water-btn,body.tld-th-lock #tld-water-tip,body.tld-th-lock #tld-b2-water-dot,body.tld-th-lock #tld-vb-fab{display:none!important}
+
+  #tld-th-modal{position:fixed;inset:0;z-index:10030;background:var(--bg,#eef5fa);display:none;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442)}
+  #tld-th-modal.open{display:flex}
+  .tld-th-hd{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:var(--card,#fff);border-bottom:1px solid var(--line,#d8e6ee);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+  .tld-th-ht{font-size:15.5px;font-weight:900;color:var(--blue-d,#2f7895);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tld-th-pill{border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+  .tld-th-pill.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
+  .tld-th-scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box}
+
+  /* 书架总览 */
+  .tld-th-hero{background:linear-gradient(135deg,#fff6e8,#e9f5fc);border:1px solid #e6decb;border-radius:18px;padding:13px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tld-th-hero-t{font-size:14px;font-weight:900;color:#2c4a5e}
+  .tld-th-hero-s{font-size:11.5px;color:#5a7182;margin-top:3px;line-height:1.45}
+  .tld-th-pbar{height:7px;background:rgba(79,149,176,.16);border-radius:999px;overflow:hidden;margin-top:8px}
+  .tld-th-pbar>i{display:block;height:100%;background:linear-gradient(90deg,#f0a45e,#4f95b0);border-radius:999px;transition:width .4s ease}
+  .tld-th-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .tld-th-card{background:var(--card,#fff);border:1px solid var(--line,#d7e6ee);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s;box-shadow:0 2px 8px rgba(48,102,130,.05)}
+  .tld-th-card:active{transform:scale(.98)}
+  .tld-th-card.lock{opacity:.68;filter:grayscale(.35)}
+  .tld-th-cov{position:relative;aspect-ratio:16/10;background:#e8f3f9;overflow:hidden}
+  .tld-th-cov svg{width:100%;height:100%;display:block}
+  .tld-th-tag{position:absolute;left:7px;top:7px;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:#2b4a5e}
+  .tld-th-tag.new{background:#ff5d47;color:#fff}
+  .tld-th-tag.done{background:#dff5ec;color:#1d7455}
+  .tld-th-cm{padding:8px 9px 9px}
+  .tld-th-ct{font-size:12.5px;font-weight:900;line-height:1.3;color:var(--text,#223442)}
+  .tld-th-cs{font-size:10.5px;color:var(--muted,#637988);margin-top:3px;line-height:1.35}
+
+  /* 绘本阅读舞台 */
+  .tld-th-reader{display:none;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
+  .tld-th-reader.open{display:flex}
+  .tld-th-stage{background:var(--card,#fff);border:1px solid var(--line,#d4e4ee);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(42,88,116,.1);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tld-th-art{position:relative;aspect-ratio:16/10;width:100%;overflow:hidden}
+  .tld-th-art svg{width:100%;height:100%;display:block}
+  .tld-th-bob{animation:tldThBob 3.2s ease-in-out infinite;transform-origin:160px 150px}
+  @keyframes tldThBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+  .tld-th-dlg{padding:14px 16px 16px;min-height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+  .tld-th-spk{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:var(--blue-l,#e3f2fa);color:var(--blue-d,#2f7895);align-self:flex-start}
+  .tld-th-spk.nar{background:#f3ede2;color:#7a6345}
+  .tld-th-spk.you{background:#ffeede;color:#a85b1e}
+  .tld-th-txt{font-size:15px;font-weight:600;line-height:1.68;color:var(--text,#223442);letter-spacing:.2px;min-height:50px}
+  .tld-th-ch{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .tld-th-cbtn{flex:1;min-width:96px;border:1.5px solid #ecc69e;background:#fff8f0;color:#8c4d19;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;cursor:pointer;text-align:center}
+  .tld-th-cbtn.picked{background:#f2a65a;border-color:#e08e3d;color:#fff}
+  .tld-th-reply{font-size:12.5px;font-weight:700;color:var(--blue-d,#2f7895);background:var(--soft,#f2f8fc);border-radius:10px;padding:8px 11px;line-height:1.5}
+  .tld-th-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tld-th-dots{display:flex;align-items:center;gap:5px}
+  .tld-th-dots>i{width:6px;height:6px;border-radius:50%;background:var(--line,#c8dbe7);transition:all .2s}
+  .tld-th-dots>i.on{width:18px;border-radius:999px;background:var(--blue,#4f95b0)}
+  .tld-th-hint{text-align:center;font-size:11px;color:var(--muted,#738896)}
+  .tld-th-fin{background:linear-gradient(135deg,#fff7e6,#e6f4fb);border:1.5px dashed #e6b97d;border-radius:16px;padding:12px 14px;text-align:center;display:none}
+  .tld-th-fin.show{display:block}
+  .tld-th-fin b{color:#a45619;font-size:14px}
+  .tld-th-fin p{font-size:12px;color:#556b7b;margin:5px 0 0;line-height:1.5}
+
+  body.tld-dark #tld-th-badge{background:#3d2c1b!important;border-color:#8d6033!important;color:#f6c892!important}
+  body.tld-dark #tld-th-dot{border-color:#1f2f3f!important}
+  body.tld-dark #tld-th-modal{background:var(--bg,#14202c)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-th-hd,body.tld-dark .tld-th-card,body.tld-dark .tld-th-stage,body.tld-dark .tld-th-pill:not(.prim){background:var(--card,#1f2f3f)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-th-hero,body.tld-dark .tld-th-fin{background:linear-gradient(135deg,#2c2a24,#1d3142)!important;border-color:#4e5c6b!important}
+  body.tld-dark .tld-th-hero-t,body.tld-dark .tld-th-fin b{color:#f2d2a7!important}
+  body.tld-dark .tld-th-hero-s,body.tld-dark .tld-th-fin p{color:#b7c9d8!important}
+  body.tld-dark .tld-th-cbtn:not(.picked){background:#332a21!important;border-color:#7d5e3d!important;color:#f1c794!important}
+  body.tld-dark .tld-th-reply{background:#233749!important;color:#9cd4eb!important}
+  body.tld-dark .tld-th-spk.nar{background:#332d25!important;color:#e0c9a4!important}
+  body.tld-dark .tld-th-spk.you{background:#3f2d1e!important;color:#f3c48e!important}
+</style>
+
+<script>
+(function(){
+  if(window.__tldTheaterV1) return;
+  window.__tldTheaterV1 = true;
+
+  var STORE='tulaoda_theater_v1';
+  var CHECKIN_KEY='tulanda_ios_checkin_v4';
+  var WATER_KEY='tulaoda_water_v1';
+  var LABS_KEY='tulaoda_labs_v1';
+
+  /* 第一季：12 话连载绘本 */
+  var CHAPTERS=[
+    {id:1,need:0,title:'帽子里藏着小灯泡',bg:'desk',mood:'happy',prop:'lamp',summary:'第一晚开张，兔老大推了推圆眼镜',pages:[
+      {bg:'desk',mood:'happy',prop:'lamp',sp:'旁白',t:'台灯刚“咔哒”一声亮起来，书桌角就传来一阵轻轻的窸窣声。'},
+      {bg:'desk',mood:'wow',prop:'book',sp:'兔老大',t:'哎呀被发现啦！我刚刚把这本空白小绘本偷偷藏在杯垫下面。'},
+      {bg:'desk',mood:'proud',prop:'lamp',sp:'兔老大',t:'以后你每多坚持几天来打卡，我就会悄悄画完下一话，陪你看看日子演到哪啦！'}
+    ]},
+    {id:2,need:1,title:'今日特调能量杯',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大端来三杯神秘饮品等你挑',pages:[
+      {bg:'tea',mood:'think',prop:'cup',sp:'兔老大',t:'呼——先歇一分钟！做正事以前，补给杯子必须先装满才行。'},
+      {bg:'tea',mood:'shy',prop:'cup',sp:'兔老大',t:'快替今天选一杯吧，我也跟着你一起喝～',choice:{key:'c2',opts:[
+        {id:'water',l:'💧 温温白开水',reply:'“咕咚咕咚！兔老大也乖乖灌了一大口，耳朵立刻竖起来了！”'},
+        {id:'tea',l:'🍵 暖暖麦芽茶',reply:'“呼——热气扑在圆眼镜上起雾啦，兔老大擦着镜片眯眼笑个不停。”'},
+        {id:'coffee',l:'🧊 冰美式续航',reply:'“哇，猛灌一口瞬间精神百倍，兔老大激动得差点蹦上书架！”'}
+      ]}},
+      {bg:'tea',mood:'happy',prop:'cup',sp:'兔老大',t:'杯子满格，今天也稳稳启航吧！'}
+    ]},
+    {id:3,need:3,title:'眼镜滑下来的午后',bg:'sun',mood:'sleepy',prop:'book',summary:'纸堆旁边惊现一只“闭眼冥想”的兔',pages:[
+      {bg:'sun',mood:'sleepy',prop:'book',sp:'旁白',t:'下午三点半，阳光刚好斜斜铺在桌面上，安静得只听见空调轻微的呼噜声。'},
+      {bg:'sun',mood:'sleepy',prop:'book',sp:'兔老大',t:'呼……呼……我没睡着……我只是在用眼皮认真复习刚刚看过的字……'},
+      {bg:'sun',mood:'wow',prop:'cup',sp:'兔老大',t:'诶？你凑过来啦！那、那刚刚打盹那一小段不算数，现在立刻起身伸个懒腰！'}
+    ]},
+    {id:4,need:5,title:'失踪的那支黑水笔',bg:'desk',mood:'think',prop:'pen',summary:'名侦探兔老大破案只要三秒钟',pages:[
+      {bg:'desk',mood:'think',prop:'pen',sp:'兔老大',t:'怪事！明明刚才还在桌面上的黑水笔，怎么一眨眼就不见了？'},
+      {bg:'desk',mood:'wow',prop:'pen',sp:'旁白',t:'它一本正经翻遍笔记本、杯垫底和键盘缝，连空气都快被它问了一遍。'},
+      {bg:'desk',mood:'shy',prop:'pen',sp:'兔老大',t:'……等一下，为什么我耳朵后面沉甸甸的？啊！嘘，不许笑话本侦探！'}
+    ]},
+    {id:5,need:7,title:'窗台落进一颗流星',bg:'star',mood:'wow',prop:'jar',summary:'满一周啦！往玻璃罐里折进一个小愿望',pages:[
+      {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'不知不觉已经凑满七天啦，今晚的窗外特别清透，风里都带着星星的光。'},
+      {bg:'star',mood:'happy',prop:'jar',sp:'兔老大',t:'快把愿望装进玻璃罐里，我帮你锁在书桌最安全的小抽屉里。',choice:{key:'c5',opts:[
+        {id:'smooth',l:'✨ 事情一次顺',reply:'“兔老大咔咔盖上软木塞：‘收到！已经帮你的好运气点好赞啦！’”'},
+        {id:'sleep',l:'🌙 今晚睡超香',reply:'“兔老大抱着小枕头晃了晃：‘这个愿望最实在，今晚一起早点钻被窝！’”'},
+        {id:'yum',l:'🍰 吃顿超好吃',reply:'“兔老大擦了擦嘴角：‘那你吃好吃的的时候，记得在心里分我一小口！’”'}
+      ]}},
+      {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'七颗小星点已经点亮，我们第二周继续慢慢往前蹭～'}
+    ]},
+    {id:6,need:10,title:'波形像一只小海浪',bg:'lab',mood:'think',prop:'graph',summary:'看不懂曲线的时候，试试歪着头看',pages:[
+      {bg:'lab',mood:'think',prop:'graph',sp:'兔老大',t:'唔……这条弯弯曲曲的小线条，刚才一直皱着眉头好像不太听话。'},
+      {bg:'lab',mood:'happy',prop:'graph',sp:'旁白',t:'兔老大扶着眼镜歪了九十度脑袋，忽然拍了拍小肉垫笑起来。'},
+      {bg:'lab',mood:'proud',prop:'graph',sp:'兔老大',t:'你看，翻过来看像不像一片亮晶晶的小海浪？别急呀，答案就藏在下一波里。'}
+    ]},
+    {id:7,need:14,title:'雨夜台灯与脆脆点心',bg:'rain',mood:'happy',prop:'lamp',summary:'两周纪念日，窗外滴答，屋里暖暖的',pages:[
+      {bg:'rain',mood:'happy',prop:'lamp',sp:'旁白',t:'噼里啪啦，雨珠顺着玻璃窗慢慢滑下来，书桌上的小黄灯显得格外安心。'},
+      {bg:'rain',mood:'shy',prop:'cup',sp:'兔老大',t:'咔嚓、咔嚓——我吃胡萝卜干的声音有没有吵到你呀？分你一半最脆的！'},
+      {bg:'rain',mood:'happy',prop:'lamp',sp:'兔老大',t:'外面再湿哒哒，只要灯还亮着，我们这里永远是暖烘烘的小基地。'}
+    ]},
+    {id:8,need:18,title:'箱子里的秘密行李',bg:'sun',mood:'proud',prop:'suitcase',summary:'兔老大偷偷开始往小皮箱里塞东西了',pages:[
+      {bg:'sun',mood:'proud',prop:'suitcase',sp:'旁白',t:'今天你一打开首页，就撞见兔老大趴在一个小皮箱上用力往下压。'},
+      {bg:'sun',mood:'shy',prop:'suitcase',sp:'兔老大',t:'嘿嘿，提前准备点返岛要带的小宝贝嘛！再帮我挑一样塞进去好不好？',choice:{key:'c8',opts:[
+        {id:'blanket',l:'🧶 软乎乎毛毯',reply:'“塞进去刚好软绵绵一团！兔老大开心得顺手在上面滚了半圈。”'},
+        {id:'cam',l:'📷 迷你拍立得',reply:'“咔嚓试拍一张——‘哇，这张刚好拍到你超认真的样子！’”'},
+        {id:'snack',l:'🍪 藏宝小饼干',reply:'“兔老大郑重贴上封条：‘路上嘴馋再拆，绝对不偷吃！……大概！’”'}
+      ]}},
+      {bg:'sun',mood:'happy',prop:'suitcase',sp:'兔老大',t:'啪嗒，拉链合上啦，只等好日子一到就出发！'}
+    ]},
+    {id:9,need:22,title:'晒干的灵感小纸鹤',bg:'desk',mood:'happy',prop:'crane',summary:'以前踩过的小坑，折起来竟是漂亮翅膀',pages:[
+      {bg:'desk',mood:'think',prop:'crane',sp:'旁白',t:'桌边摊着一叠旧草稿，上面画满了以前打过叉叉的小符号和涂鸦。'},
+      {bg:'desk',mood:'happy',prop:'crane',sp:'兔老大',t:'以前觉得烦死啦，现在拿来折成纸鹤排成一排，居然亮闪闪的超好看！'},
+      {bg:'desk',mood:'proud',prop:'crane',sp:'兔老大',t:'每一条绕过的弯路都不是白走的，你看，它们已经长成带你起飞的小翅膀啦。'}
+    ]},
+    {id:10,need:26,title:'晚霞染红的书桌角',bg:'sunset',mood:'shy',prop:'cup',summary:'橙橘色的光线里，数一数一起走过的日子',pages:[
+      {bg:'sunset',mood:'happy',prop:'cup',sp:'旁白',t:'傍晚的天空忽然变成了蜜桃橘色，连圆眼镜的边沿都被镀上了一层金光。'},
+      {bg:'sunset',mood:'shy',prop:'jar',sp:'兔老大',t:'你有没有偷偷数过，自己已经喝掉多少杯水、写下多少个小脚印啦？'},
+      {bg:'sunset',mood:'proud',prop:'cup',sp:'兔老大',t:'就算哪天感觉进度慢了一点点，也别忘记：我每天都在书桌角为你鼓掌呢。'}
+    ]},
+    {id:11,need:30,title:'寄出前夜的明信片',bg:'star',mood:'proud',prop:'postcard',summary:'满一个月啦！盖一枚胡萝卜邮戳',pages:[
+      {bg:'star',mood:'happy',prop:'postcard',sp:'旁白',t:'砰——兔老大举起比脑袋还大的小印章，在明信片右上角印下一枚胡萝卜邮戳。'},
+      {bg:'star',mood:'shy',prop:'postcard',sp:'兔老大',t:'上面写着：“寄给未来的你——谢谢你一直没有放弃，好好吃饭、好好喝水、好好爱自己。”'},
+      {bg:'star',mood:'wow',prop:'postcard',sp:'兔老大',t:'下一话就是第一季大结局啦，明天的船票我已经悄悄压在茶杯底下咯！'}
+    ]},
+    {id:12,need:35,title:'第一季完结 · 登船啦！',bg:'island',mood:'proud',prop:'boat',summary:'带着玻璃罐和小皮箱，驶向暖暖的小岛',pages:[
+      {bg:'island',mood:'wow',prop:'boat',sp:'旁白',t:'海风轻轻吹动蓝色小帽边，远处的小岛正眨着亮晶晶的灯火向你们挥手。'},
+      {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'三十五天的小旅途终于攒满啦！上岛第一件事，你想和兔老大干嘛？',choice:{key:'c12',opts:[
+        {id:'sea',l:'🌊 一起看大海',reply:'“海浪哗啦啦拍过脚边，兔老大摘下眼镜眯着眼：‘呼——真的太舒服啦！’”'},
+        {id:'photo',l:'📸 合照留纪念',reply:'“咔嚓！这张海边合影已经稳稳挂在第一季纪念页最中间咯！”'},
+        {id:'nap',l:'☀️ 晒太阳打盹',reply:'“噗通躺进吊床里，兔老大满足地摇着短尾巴：‘下一季也请多多关照呀！’”'}
+      ]}},
+      {bg:'island',mood:'proud',prop:'boat',sp:'兔老大',t:'谢谢你陪我演完第一季！无论什么时候回来打开书桌，我都会戴着小帽子等你。'}
+    ]}
+  ];
+
+  function loadState(){try{var s=JSON.parse(localStorage.getItem(STORE)||'{}');return{read:(s&&s.read)||{},choices:(s&&s.choices)||{}};}catch(e){return{read:{},choices:{}};}}
+  function saveState(s){try{localStorage.setItem(STORE,JSON.stringify(s));}catch(e){}}
+
+  /* 统计累计坚持天数（打卡 + 喝水 + Labs） */
+  function calcDays(){
+    var set={};
+    function hasAnyTrue(v){
+      if(!v)return false;
+      if(v===true||typeof v==='number')return v>0;
+      if(typeof v==='string')return v.trim()!=='';
+      if(Array.isArray(v))return v.some(hasAnyTrue);
+      if(typeof v==='object'){var ks=Object.keys(v);for(var i=0;i<ks.length;i++)if(hasAnyTrue(v[ks[i]]))return true;}
+      return false;
+    }
+    try{
+      var ck=JSON.parse(localStorage.getItem(CHECKIN_KEY)||'{}');
+      if(ck&&ck.records&&typeof ck.records==='object'){
+        Object.keys(ck.records).forEach(function(d){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&hasAnyTrue(ck.records[d]))set[d]=1;});
+      }
+    }catch(e){}
+    try{
+      var wt=JSON.parse(localStorage.getItem(WATER_KEY)||'{}');
+      if(wt&&wt.date&&Number(wt.count)>0)set[String(wt.date).slice(0,10)]=1;
+    }catch(e){}
+    try{
+      var lb=JSON.parse(localStorage.getItem(LABS_KEY)||'{}');
+      var ent=lb&&lb.entries;
+      var arr=Array.isArray(ent)?ent:(ent&&typeof ent==='object'?Object.keys(ent).map(function(k){return ent[k];}):[]);
+      arr.forEach(function(e){
+        if(!e||typeof e!=='object')return;
+        var dt=e.date||e.day||e.entryDate||e.createdAt||'';
+        if(typeof dt==='string'){var m=/(\d{4}-\d{2}-\d{2})/.exec(dt);if(m)set[m[1]]=1;}
+        else if(typeof dt==='number'&&dt>1e9){var x=new Date(dt<1e11?dt*1000:dt);set[x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)]=1;}
+      });
+    }catch(e){}
+    return Object.keys(set).length;
+  }
+  function getStatus(){
+    var st=loadState(),days=calcDays(),unlocked=[],unread=[],nextLock=null;
+    CHAPTERS.forEach(function(ch){
+      if(days>=ch.need){unlocked.push(ch);if(!st.read[ch.id])unread.push(ch);}
+      else if(!nextLock)nextLock=ch;
+    });
+    return{state:st,days:days,unlocked:unlocked,unread:unread,nextLock:nextLock};
+  }
+
+  /* 无全局ID冲突的可爱矢量绘本插画生成器 */
+  function propSvg(prop){
+    if(prop==='lamp')return '<g transform="translate(226,90)"><path d="M18 46 L18 76 M6 76 L30 76" stroke="#b58657" stroke-width="5" stroke-linecap="round"/><path d="M2 44 L10 18 L26 18 L34 44 Z" fill="#ffe09e" stroke="#cf9951" stroke-width="2"/><circle cx="18" cy="36" r="24" fill="#ffe89e" opacity=".28"/></g>';
+    if(prop==='cup')return '<g transform="translate(228,118)"><rect x="0" y="10" width="28" height="28" rx="6" fill="#fff" stroke="#6aa0b8" stroke-width="2.5"/><path d="M28 16 C36 16 36 30 28 30" fill="none" stroke="#6aa0b8" stroke-width="2.5"/><path d="M7 4 Q10 -4 7 -10 M17 4 Q20 -4 17 -10" fill="none" stroke="#f0b68a" stroke-width="2.2" stroke-linecap="round"/></g>';
+    if(prop==='book')return '<g transform="translate(46,126)"><rect x="0" y="0" width="44" height="12" rx="3" fill="#88bdd1" stroke="#538ba2" stroke-width="1.8"/><rect x="4" y="12" width="44" height="12" rx="3" fill="#f3c694" stroke="#bd864e" stroke-width="1.8"/><rect x="-2" y="24" width="46" height="12" rx="3" fill="#fff" stroke="#7da3b5" stroke-width="1.8"/></g>';
+    if(prop==='pen')return '<g transform="translate(222,118) rotate(-25)"><rect x="0" y="0" width="44" height="8" rx="3" fill="#4f95b0"/><polygon points="44,0 54,4 44,8" fill="#ffe3be"/><polygon points="51,2.8 54,4 51,5.2" fill="#2c3e50"/></g>';
+    if(prop==='jar')return '<g transform="translate(228,108)"><rect x="4" y="10" width="32" height="38" rx="10" fill="#fff" fill-opacity=".68" stroke="#6ea5bc" stroke-width="2.2"/><rect x="9" y="2" width="22" height="9" rx="3" fill="#d9a675"/><circle cx="15" cy="30" r="3.5" fill="#ffd166"/><circle cx="25" cy="35" r="3" fill="#ff9f87"/><circle cx="22" cy="22" r="2.8" fill="#90e0ef"/></g>';
+    if(prop==='graph')return '<g transform="translate(216,94)"><rect x="0" y="0" width="60" height="44" rx="7" fill="#fff" stroke="#85b1c5" stroke-width="2"/><path d="M8 32 Q18 14 28 24 T48 12" fill="none" stroke="#4f95b0" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="24" r="3" fill="#ef8354"/><circle cx="48" cy="12" r="3" fill="#ef8354"/></g>';
+    if(prop==='suitcase')return '<g transform="translate(220,112)"><path d="M16 8 L16 2 Q16 0 20 0 L28 0 Q32 0 32 2 L32 8" fill="none" stroke="#a06d42" stroke-width="3"/><rect x="0" y="8" width="48" height="36" rx="8" fill="#e9a96d" stroke="#a86d39" stroke-width="2.4"/><rect x="10" y="8" width="6" height="36" fill="#f7d5a8"/><rect x="32" y="8" width="6" height="36" fill="#f7d5a8"/><circle cx="24" cy="26" r="4.5" fill="#fff" stroke="#4f95b0" stroke-width="1.5"/></g>';
+    if(prop==='crane')return '<g transform="translate(224,96)"><polygon points="24,18 6,6 16,28" fill="#ffe6f0" stroke="#c88fa8" stroke-width="1.6"/><polygon points="24,18 46,2 34,26" fill="#e0f4fc" stroke="#6aa0b8" stroke-width="1.6"/><polygon points="16,28 34,26 24,38" fill="#fff" stroke="#7da3b5" stroke-width="1.6"/></g>';
+    if(prop==='postcard')return '<g transform="translate(216,104) rotate(6)"><rect x="0" y="0" width="58" height="38" rx="5" fill="#fff9ef" stroke="#c9b498" stroke-width="2"/><rect x="40" y="6" width="12" height="14" rx="2" fill="#ffe1c4" stroke="#df995d" stroke-width="1.4"/><path d="M8 14 L30 14 M8 22 L28 22 M8 30 L22 30" stroke="#b5a38a" stroke-width="2" stroke-linecap="round"/><circle cx="46" cy="13" r="3" fill="#ff844b"/></g>';
+    if(prop==='boat')return '<g transform="translate(214,116)"><polygon points="26,0 26,28 46,28" fill="#fff" stroke="#73a1b8" stroke-width="1.8"/><polygon points="24,6 24,28 8,28" fill="#ffe6c7" stroke="#d3965b" stroke-width="1.8"/><path d="M0 30 L56 30 L46 44 L10 44 Z" fill="#d99a62" stroke="#996437" stroke-width="2"/></g>';
+    return '';
+  }
+  function sceneSvg(bg,mood,prop,animate){
+    var sky='#e5f3fa',ground='#d2e5f0',extra='';
+    if(bg==='star'){sky='#233652';ground='#334b6b';extra='<circle cx="52" cy="36" r="2.2" fill="#fff6c2"/><circle cx="96" cy="54" r="1.6" fill="#fff"/><circle cx="238" cy="32" r="2.5" fill="#ffe68c"/><circle cx="280" cy="64" r="1.8" fill="#fff"/><path d="M264 34 A14 14 0 1 1 250 18 A11 11 0 1 0 264 34 Z" fill="#ffeaa0"/>';}
+    else if(bg==='rain'){sky='#4c6882';ground='#668098';extra='<path d="M50 14 L42 38 M92 22 L84 46 M132 10 L124 34 M220 18 L212 42 M268 12 L260 36 M294 40 L286 64" stroke="#b9d7ea" stroke-width="2" stroke-linecap="round" opacity=".65"/>';}
+    else if(bg==='sunset'){sky='#ffd9b8';ground='#f0b999';extra='<circle cx="242" cy="78" r="30" fill="#ff9f6d" opacity=".65"/><path d="M0 116 Q90 98 180 118 T320 110 L320 190 L0 190 Z" fill="#e9a98b" opacity=".55"/>';}
+    else if(bg==='island'){sky='#cdeefa';ground='#7cc8df';extra='<circle cx="268" cy="36" r="20" fill="#ffe285"/><path d="M26 142 Q80 100 138 142 Z" fill="#f7e2b5"/><path d="M0 156 Q40 146 80 156 T160 156 T240 156 T320 156 L320 190 L0 190 Z" fill="#63b5d1"/><circle cx="72" cy="112" r="2" fill="#e87b56"/>';}
+    else if(bg==='tea'){sky='#f8efe4';ground='#e8d5c0';extra='<circle cx="64" cy="44" r="18" fill="#fff" opacity=".6"/><circle cx="260" cy="40" r="24" fill="#fff" opacity=".45"/>';}
+    else if(bg==='sun'){sky='#fff4da';ground='#e9dcb9';extra='<circle cx="68" cy="36" r="26" fill="#ffdf8a" opacity=".55"/>';}
+    else if(bg==='lab'){sky='#e8f4f7';ground='#cfe3ea';extra='<rect x="28" y="24" width="60" height="40" rx="6" fill="#fff" opacity=".55"/><circle cx="48" cy="44" r="6" fill="#89c5d9" opacity=".5"/>';}
+
+    /* 兔老大表情（呼应头像：蓝灰圆帽子 + 圆框眼镜） */
+    var eyes='<circle cx="144" cy="112" r="4.2" fill="#2d3c4a"/><circle cx="176" cy="112" r="4.2" fill="#2d3c4a"/><circle cx="145.4" cy="110.5" r="1.4" fill="#fff"/><circle cx="177.4" cy="110.5" r="1.4" fill="#fff"/>';
+    var mouth='<path d="M155 123 Q160 128 165 123" fill="none" stroke="#3b4d5d" stroke-width="2.4" stroke-linecap="round"/>';
+    var fx='';
+    if(mood==='happy'){eyes='<path d="M138 113 Q144 106 150 113" fill="none" stroke="#2d3c4a" stroke-width="2.8" stroke-linecap="round"/><path d="M170 113 Q176 106 182 113" fill="none" stroke="#2d3c4a" stroke-width="2.8" stroke-linecap="round"/>';mouth='<path d="M152 122 Q160 132 168 122" fill="#ff9e91" stroke="#3b4d5d" stroke-width="2" stroke-linecap="round"/>';}
+    else if(mood==='sleepy'){eyes='<path d="M138 113 L150 113 M170 113 L182 113" stroke="#2d3c4a" stroke-width="2.6" stroke-linecap="round"/>';mouth='<circle cx="160" cy="124" r="3" fill="#e98e82"/>';fx='<text x="196" y="74" font-size="14" font-weight="900" fill="#7aa6c2">Z</text><text x="208" y="60" font-size="11" font-weight="900" fill="#7aa6c2" opacity=".75">z</text>';}
+    else if(mood==='wow'){eyes='<circle cx="144" cy="111" r="5" fill="#2d3c4a"/><circle cx="176" cy="111" r="5" fill="#2d3c4a"/><circle cx="146" cy="109" r="1.8" fill="#fff"/><circle cx="178" cy="109" r="1.8" fill="#fff"/>';mouth='<ellipse cx="160" cy="125" rx="4.5" ry="5.5" fill="#ff9e91" stroke="#3b4d5d" stroke-width="2"/>';fx='<path d="M198 70 L204 62 M205 78 L214 75" stroke="#f0a85b" stroke-width="2.5" stroke-linecap="round"/>';}
+    else if(mood==='shy'){fx='<path d="M198 78 C194 72 200 68 204 73 C208 68 214 72 210 78 L204 84 Z" fill="#ff8fa3"/>';}
+    else if(mood==='think'){eyes='<circle cx="144" cy="111" r="3.8" fill="#2d3c4a"/><circle cx="176" cy="110" r="3.8" fill="#2d3c4a"/>';mouth='<path d="M155 125 L165 123" stroke="#3b4d5d" stroke-width="2.4" stroke-linecap="round"/>';fx='<text x="198" y="74" font-size="18" font-weight="900" fill="#e69148">?</text>';}
+    else if(mood==='proud'){eyes='<path d="M138 112 Q144 105 150 112 M170 112 Q176 105 182 112" fill="none" stroke="#2d3c4a" stroke-width="2.8" stroke-linecap="round"/>';fx='<path d="M112 72 L115 79 L122 81 L115 84 L112 91 L109 84 L102 81 L109 79 Z" fill="#ffd166"/><path d="M204 66 L206 71 L211 72 L206 74 L204 79 L202 74 L197 72 L202 71 Z" fill="#ffd166"/>';}
+
+    var bunny='<g'+(animate?' class="tld-th-bob"':'')+'>'+
+      /* 垂耳/立耳 */
+      '<ellipse cx="132" cy="64" rx="11" ry="25" transform="rotate(-18 132 64)" fill="#a5cbd9" stroke="#6293a8" stroke-width="2"/>'+
+      '<ellipse cx="188" cy="64" rx="11" ry="25" transform="rotate(18 188 64)" fill="#a5cbd9" stroke="#6293a8" stroke-width="2"/>'+
+      '<ellipse cx="133" cy="66" rx="5.5" ry="15" transform="rotate(-18 133 66)" fill="#ffd8d8"/>'+
+      '<ellipse cx="187" cy="66" rx="5.5" ry="15" transform="rotate(18 187 66)" fill="#ffd8d8"/>'+
+      /* 身体 & 领巾 */
+      '<ellipse cx="160" cy="154" rx="34" ry="24" fill="#fff8ef" stroke="#d5c6b3" stroke-width="2"/>'+
+      '<path d="M140 138 Q160 148 180 138" fill="none" stroke="#4f95b0" stroke-width="6" stroke-linecap="round"/>'+
+      /* 脑袋 & 帽子边 */
+      '<ellipse cx="160" cy="108" rx="44" ry="37" fill="#fff8ef" stroke="#d5c6b3" stroke-width="2"/>'+
+      '<path d="M117 98 Q160 66 203 98 Q192 78 160 74 Q128 78 117 98 Z" fill="#9cc6d6" stroke="#6293a8" stroke-width="2"/>'+
+      /* 腮红 */
+      '<ellipse cx="132" cy="120" rx="8" ry="5" fill="#ffb8b8" opacity=".68"/>'+
+      '<ellipse cx="188" cy="120" rx="8" ry="5" fill="#ffb8b8" opacity=".68"/>'+
+      eyes+
+      /* 圆框眼镜 */
+      '<circle cx="144" cy="112" r="11.5" fill="none" stroke="#7c5c43" stroke-width="2.4"/>'+
+      '<circle cx="176" cy="112" r="11.5" fill="none" stroke="#7c5c43" stroke-width="2.4"/>'+
+      '<line x1="155.5" y1="112" x2="164.5" y2="112" stroke="#7c5c43" stroke-width="2.4"/>'+
+      mouth+fx+
+    '</g>';
+    return '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="320" height="190" fill="'+sky+'"/>'+extra+
+      '<rect y="142" width="320" height="48" fill="'+ground+'"/>'+
+      '<ellipse cx="160" cy="168" rx="48" ry="9" fill="#000" opacity=".08"/>'+
+      bunny+propSvg(prop)+
+    '</svg>';
+  }
+
+  /* ===== 弹窗 UI ===== */
+  var modal=document.createElement('div');modal.id='tld-th-modal';
+  modal.innerHTML=
+    '<div class="tld-th-hd">'+
+      '<div class="tld-th-ht" id="tld-th-ht">📖 兔老大小剧场</div>'+
+      '<div style="display:flex;gap:6px">'+
+        '<button id="tld-th-back" type="button" class="tld-th-pill" style="display:none">‹ 目录</button>'+
+        '<button id="tld-th-close" type="button" class="tld-th-pill">关闭</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tld-th-scr">'+
+      '<div id="tld-th-shelf"></div>'+
+      '<div id="tld-th-reader" class="tld-th-reader">'+
+        '<div class="tld-th-stage" id="tld-th-stage">'+
+          '<div class="tld-th-art" id="tld-th-art"></div>'+
+          '<div class="tld-th-dlg">'+
+            '<span class="tld-th-spk" id="tld-th-spk">兔老大</span>'+
+            '<div class="tld-th-txt" id="tld-th-txt"></div>'+
+            '<div id="tld-th-ch" class="tld-th-ch" style="display:none"></div>'+
+            '<div id="tld-th-rep" class="tld-th-reply" style="display:none"></div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="tld-th-nav">'+
+          '<button id="tld-th-prev" type="button" class="tld-th-pill">‹ 上一幕</button>'+
+          '<div id="tld-th-dots" class="tld-th-dots"></div>'+
+          '<button id="tld-th-next" type="button" class="tld-th-pill prim">下一幕 ›</button>'+
+        '</div>'+
+        '<div class="tld-th-hint">轻点绘本画面也可以翻到下一幕～</div>'+
+        '<div id="tld-th-fin" class="tld-th-fin"></div>'+
+      '</div>'+
+    '</div>';
+  document.body.appendChild(modal);
+
+  var curCh=null,curPg=0,typeTmr=null,typingFull='',typingDone=true;
+  function stopType(){if(typeTmr){clearInterval(typeTmr);typeTmr=null;}}
+  function playType(el,text){
+    stopType();typingFull=text;typingDone=false;el.textContent='';var i=0;
+    typeTmr=setInterval(function(){
+      i+=2;if(i>=typingFull.length){el.textContent=typingFull;typingDone=true;stopType();return;}
+      el.textContent=typingFull.slice(0,i);
+    },26);
+  }
+  function finishTypeNow(){stopType();if(!typingDone){modal.querySelector('#tld-th-txt').textContent=typingFull;typingDone=true;return true;}return false;}
+
+  function renderShelf(){
+    var st=getStatus(),shelf=modal.querySelector('#tld-th-shelf'),reader=modal.querySelector('#tld-th-reader');
+    reader.classList.remove('open');shelf.style.display='block';
+    modal.querySelector('#tld-th-back').style.display='none';
+    modal.querySelector('#tld-th-ht').textContent='📖 兔老大小剧场 · 第一季';
+    var pct=Math.min(100,Math.round((st.unlocked.length/CHAPTERS.length)*100));
+    var nextMsg=st.nextLock?('再坚持 '+(st.nextLock.need-st.days)+' 天解锁第 '+st.nextLock.id+' 话《'+st.nextLock.title+'》'):'第一季 12 话已全部解锁，返岛快乐！';
+    var html='<div class="tld-th-hero"><div style="flex:1;min-width:0">'+
+      '<div class="tld-th-hero-t">已解锁 '+st.unlocked.length+' / '+CHAPTERS.length+' 话 · 累计 '+st.days+' 天</div>'+
+      '<div class="tld-th-hero-s">'+nextMsg+'</div>'+
+      '<div class="tld-th-pbar"><i style="width:'+pct+'%"></i></div>'+
+    '</div><span style="font-size:28px;flex-shrink:0">🎟️</span></div><div class="tld-th-grid">';
+    CHAPTERS.forEach(function(ch){
+      var ok=st.days>=ch.need,isNew=ok&&!st.state.read[ch.id],done=ok&&!!st.state.read[ch.id];
+      var tag=isNew?'<span class="tld-th-tag new">新解锁</span>':(done?'<span class="tld-th-tag done">已读</span>':('<span class="tld-th-tag">'+(ok?'未读':('🔒 '+ch.need+'天'))+'</span>'));
+      html+='<div class="tld-th-card'+(ok?'':' lock')+'" data-id="'+ch.id+'">'+
+        '<div class="tld-th-cov">'+sceneSvg(ch.bg,ok?ch.mood:'sleepy',ch.prop,false)+tag+'</div>'+
+        '<div class="tld-th-cm"><div class="tld-th-ct">第'+ch.id+'话 '+ch.title+'</div><div class="tld-th-cs">'+(ok?ch.summary:('累计坚持满 '+ch.need+' 天开启'))+'</div></div>'+
+      '</div>';
+    });
+    html+='</div>';
+    shelf.innerHTML=html;
+    shelf.querySelectorAll('.tld-th-card').forEach(function(card){
+      card.onclick=function(){
+        var id=Number(card.dataset.id),ch=CHAPTERS.filter(function(x){return x.id===id;})[0];
+        if(!ch)return;
+        if(st.days<ch.need){card.animate&&card.animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:180});return;}
+        openChapter(ch);
+      };
+    });
+  }
+
+  function renderPage(){
+    if(!curCh)return;
+    var pg=curCh.pages[curPg],st=loadState();
+    modal.querySelector('#tld-th-art').innerHTML=sceneSvg(pg.bg,pg.mood,pg.prop,true);
+    var spk=modal.querySelector('#tld-th-spk');
+    spk.className='tld-th-spk'+(pg.sp==='旁白'?' nar':(pg.sp==='你'?' you':''));
+    spk.textContent=pg.sp==='兔老大'?'🐰 兔老大':(pg.sp==='旁白'?'✨ 旁白':pg.sp);
+    playType(modal.querySelector('#tld-th-txt'),pg.t);
+
+    var chBox=modal.querySelector('#tld-th-ch'),rep=modal.querySelector('#tld-th-rep');
+    chBox.innerHTML='';rep.style.display='none';
+    if(pg.choice){
+      chBox.style.display='flex';
+      var picked=st.choices[pg.choice.key]||'';
+      pg.choice.opts.forEach(function(op){
+        var b=document.createElement('button');b.type='button';
+        b.className='tld-th-cbtn'+(picked===op.id?' picked':'');
+        b.textContent=op.l;
+        b.onclick=function(ev){
+          ev.stopPropagation();
+          var ns=loadState();ns.choices[pg.choice.key]=op.id;saveState(ns);
+          chBox.querySelectorAll('.tld-th-cbtn').forEach(function(x){x.classList.toggle('picked',x===b);});
+          rep.textContent=op.reply;rep.style.display='block';
+        };
+        chBox.appendChild(b);
+        if(picked===op.id){rep.textContent=op.reply;rep.style.display='block';}
+      });
+    }else chBox.style.display='none';
+
+    var dots=modal.querySelector('#tld-th-dots');dots.innerHTML='';
+    curCh.pages.forEach(function(_,i){var d=document.createElement('i');if(i===curPg)d.className='on';dots.appendChild(d);});
+    modal.querySelector('#tld-th-prev').style.opacity=curPg===0?'.4':'1';
+    var isLast=curPg===curCh.pages.length-1;
+    modal.querySelector('#tld-th-next').textContent=isLast?'看完啦 ✓':'下一幕 ›';
+    var fin=modal.querySelector('#tld-th-fin');
+    if(isLast){
+      var s=getStatus();
+      s.state.read[curCh.id]=true;saveState(s.state);
+      syncBadgeAndBanner();
+      var nx=CHAPTERS.filter(function(x){return x.id===curCh.id+1;})[0];
+      fin.classList.add('show');
+      if(curCh.id===CHAPTERS.length)fin.innerHTML='<b>🎟️ 第一季典藏票根 · 001</b><p>你已经读完《兔老大的工位奇遇与返岛票根》全部 12 话！谢谢每一天的坚持～</p>';
+      else if(nx&&s.days>=nx.need)fin.innerHTML='<b>本话已读 ✓</b><p>第 '+nx.id+' 话《'+nx.title+'》也解锁好啦，点「目录」就能继续追更～</p>';
+      else if(nx)fin.innerHTML='<b>本话已读 ✓</b><p>再坚持 '+(nx.need-s.days)+' 天，就能解锁第 '+nx.id+' 话《'+nx.title+'》啦～</p>';
+    }else fin.classList.remove('show');
+  }
+
+  function openChapter(ch){
+    curCh=ch;curPg=0;
+    modal.querySelector('#tld-th-shelf').style.display='none';
+    modal.querySelector('#tld-th-reader').classList.add('open');
+    modal.querySelector('#tld-th-back').style.display='inline-block';
+    modal.querySelector('#tld-th-ht').textContent='第'+ch.id+'话 · '+ch.title;
+    renderPage();
+  }
+  function openTheater(directCh){
+    modal.classList.add('open');
+    document.body.classList.add('tld-th-lock');
+    if(directCh)openChapter(directCh);
+    else renderShelf();
+  }
+  function closeTheater(){
+    stopType();
+    modal.classList.remove('open');
+    document.body.classList.remove('tld-th-lock');
+    syncBadgeAndBanner();
+  }
+
+  modal.querySelector('#tld-th-close').onclick=closeTheater;
+  modal.querySelector('#tld-th-back').onclick=function(){stopType();renderShelf();};
+  modal.querySelector('#tld-th-prev').onclick=function(){if(curPg>0){curPg--;renderPage();}};
+  function goNext(){
+    if(!curCh)return;
+    if(finishTypeNow())return;
+    if(curPg<curCh.pages.length-1){curPg++;renderPage();}
+    else renderShelf();
+  }
+  modal.querySelector('#tld-th-next').onclick=goNext;
+  modal.querySelector('#tld-th-stage').onclick=function(e){if(e.target.closest('.tld-th-cbtn'))return;goNext();};
+
+  /* ===== 方案 A：挂载在「彩蛋 1/8」旁边的徽章 + 顶部横幅联动 ===== */
+  var badge=document.createElement('button');
+  badge.id='tld-th-badge';badge.type='button';
+  badge.innerHTML='<span>📖 剧场 1/12</span><i id="tld-th-dot"></i>';
+  badge.onclick=function(ev){
+    ev.stopPropagation();
+    var s=getStatus();
+    openTheater(s.unread.length?s.unread[0]:null);
+  };
+
+  function findEggEl(){
+    var els=document.querySelectorAll('span,button,div,a');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.closest('#tld-th-modal,#tld-labs-page,#tld-labs-editor,#tld-lp-gal,#tld-lp-lb,#tld-vb-mask'))continue;
+      if(el.id==='tld-th-badge'||el.children.length>1)continue;
+      var tx=(el.textContent||'').trim();
+      if(/^彩蛋\s*\d+\s*\/\s*\d+$/.test(tx))return el;
+    }
+    return null;
+  }
+  function findBannerEl(eggEl){
+    if(!eggEl)return null;
+    var node=eggEl;
+    for(var i=0;i<6&&node&&node!==document.body;i++){
+      var prev=node.previousElementSibling;
+      while(prev){
+        if(prev.id!=='tld-th-badge'&&!prev.querySelector('input,textarea,button')){
+          var r=prev.getBoundingClientRect(),tx=(prev.textContent||'').trim();
+          if(r.height>=22&&r.height<=84&&tx.length>=4&&tx.length<=80)return prev;
+        }
+        prev=prev.previousElementSibling;
+      }
+      node=node.parentElement;
+    }
+    return null;
+  }
+  var bannerWired=null;
+  function mountBadge(){
+    var egg=findEggEl();
+    if(!egg||!egg.parentElement)return;
+    if(!document.getElementById('tld-th-badge')){
+      var cs=getComputedStyle(egg),pcs=getComputedStyle(egg.parentElement);
+      if(cs.position==='absolute'){
+        egg.parentElement.appendChild(badge);
+        badge.style.position='absolute';
+        badge.style.top=(egg.offsetTop+egg.offsetHeight+5)+'px';
+        badge.style.right=(cs.right&&cs.right!=='auto')?cs.right:'12px';
+      }else if(pcs.display==='flex'&&pcs.flexDirection==='column'){
+        badge.style.marginTop='4px';badge.style.alignSelf=cs.alignSelf||'flex-end';
+        egg.parentElement.insertBefore(badge,egg.nextSibling);
+      }else{
+        badge.style.marginLeft='6px';
+        egg.parentElement.insertBefore(badge,egg.nextSibling);
+      }
+    }
+  }
+  var bannerOrig='';
+  function syncBadgeAndBanner(){
+    var s=getStatus();
+    var sp=badge.querySelector('span');
+    if(sp)sp.textContent='📖 剧场 '+s.unlocked.length+'/'+CHAPTERS.length;
+    badge.classList.toggle('has-new',s.unread.length>0);
+    badge.title=s.unread.length?('有 '+s.unread.length+' 话新剧情待看'):('累计 '+s.days+' 天');
+
+    var egg=findEggEl(),banner=findBannerEl(egg);
+    if(!banner)return;
+    if(bannerWired!==banner){
+      bannerWired=banner;
+      banner.addEventListener('click',function(ev){
+        if(banner.dataset.tldThActive==='1'){
+          ev.preventDefault();ev.stopPropagation();
+          var st=getStatus();openTheater(st.unread[0]||null);
+        }
+      },true);
+    }
+    if(s.unread.length>0){
+      if(banner.dataset.tldThActive!=='1'){
+        bannerOrig=banner.innerHTML;
+        banner.dataset.tldThActive='1';
+        banner.style.cursor='pointer';
+      }
+      var ch=s.unread[0];
+      var want='📖 兔老大小剧场更新啦 · 第'+ch.id+'话《'+ch.title+'》→ 点开追更';
+      if(banner.textContent!==want)banner.textContent=want;
+    }else if(banner.dataset.tldThActive==='1'){
+      banner.innerHTML=bannerOrig;
+      banner.dataset.tldThActive='';
+      banner.style.cursor='';
+    }
+  }
+
+  window.__tldTheater={open:openTheater,progress:getStatus};
+
+  function boot(n){
+    mountBadge();syncBadgeAndBanner();
+    if((!document.getElementById('tld-th-badge'))&&(n||0)<25)setTimeout(function(){boot((n||0)+1);},300);
+    if(n===0&&window.MutationObserver){
+      new MutationObserver(function(ms){
+        var skip=ms.every(function(m){var t=m.target;return t&&t.closest&&t.closest('#tld-th-modal,#tld-th-badge');});
+        if(!skip){mountBadge();syncBadgeAndBanner();}
+      }).observe(document.body,{childList:true,subtree:true});
+    }
+    setInterval(syncBadgeAndBanner,6000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
