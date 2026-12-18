@@ -4687,5 +4687,169 @@
   });
 })();
 </script>
+<!-- ===== 兔老大扩展：一键检查更新（只清网页缓存，不碰本地数据） ===== -->
+<style>
+  #tld-upd-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #d7e6ee;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.06);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  #tld-upd-bar.floating {
+    position: fixed;
+    left: 12px;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    z-index: 9991;
+    margin-bottom: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+  #tld-upd-info {
+    min-width: 0;
+    flex: 1;
+  }
+  #tld-upd-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #214559;
+  }
+  #tld-upd-status {
+    font-size: 11.5px;
+    color: #5d7c8e;
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  #tld-upd-btn {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 13px;
+    background: #3d7d99;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #tld-upd-btn:active { transform: scale(0.95); }
+  #tld-upd-btn:disabled { opacity: 0.6; cursor: default; }
+</style>
+
+<script>
+(function () {
+  if (document.getElementById('tld-upd-bar')) return;
+
+  var bar = document.createElement('div');
+  bar.id = 'tld-upd-bar';
+  bar.innerHTML = [
+    '<div id="tld-upd-info">',
+    '  <div id="tld-upd-title">🔄 应用更新</div>',
+    '  <div id="tld-upd-status">只刷新网页缓存，不丢打卡、便签和胡萝卜币</div>',
+    '</div>',
+    '<button id="tld-upd-btn" type="button">检查更新</button>'
+  ].join('');
+
+  var settingsPage = document.getElementById('page-settings');
+  if (settingsPage) {
+    settingsPage.insertBefore(bar, settingsPage.firstChild);
+  } else {
+    bar.classList.add('floating');
+    var info = bar.querySelector('#tld-upd-info');
+    if (info) info.style.display = 'none';
+    document.body.appendChild(bar);
+  }
+
+  var btn = document.getElementById('tld-upd-btn');
+  var statusEl = document.getElementById('tld-upd-status');
+
+  function setStatus(msg) {
+    if (statusEl) statusEl.textContent = msg;
+  }
+
+  function pingOnline() {
+    var opts = { method: 'GET', cache: 'no-store' };
+    var ctrl = null;
+    var timer = null;
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () {
+        try { ctrl.abort(); } catch (e) {}
+      }, 6000);
+    }
+    var sep = location.pathname.indexOf('?') >= 0 ? '&' : '?';
+    return fetch(location.pathname + sep + '__upd_ping=' + Date.now(), opts)
+      .then(function (res) {
+        if (timer) clearTimeout(timer);
+        return !!(res && res.ok);
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        return false;
+      });
+  }
+
+  function clearCachesOnly() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }).catch(function () {});
+  }
+
+  function unregisterSW() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve();
+    return navigator.serviceWorker.getRegistrations().then(function (regs) {
+      return Promise.all(regs.map(function (r) { return r.unregister(); }));
+    }).catch(function () {});
+  }
+
+  function warmHttpCache() {
+    return Promise.all([
+      fetch('./index.html', { cache: 'reload' }).catch(function () {}),
+      fetch('./sw.js', { cache: 'reload' }).catch(function () {})
+    ]);
+  }
+
+  btn.addEventListener('click', function () {
+    if (!location.protocol || location.protocol.indexOf('http') !== 0) {
+      setStatus('当前不是网页部署环境，无需检查更新');
+      return;
+    }
+    if (navigator.onLine === false) {
+      setStatus('当前未联网，连上 Wi-Fi 或流量后再点哦');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '更新中…';
+    setStatus('正在检查网络并准备拉取新版…');
+
+    pingOnline().then(function (ok) {
+      if (!ok) {
+        btn.disabled = false;
+        btn.textContent = '检查更新';
+        setStatus('网络有点卡或无法连接服务器，已保留当前离线版');
+        return;
+      }
+      setStatus('正在清理旧缓存并拉取新版…');
+      return clearCachesOnly()
+        .then(unregisterSW)
+        .then(warmHttpCache)
+        .then(function () {
+          setStatus('拉取完成，正在重新加载…');
+          setTimeout(function () {
+            window.location.reload();
+          }, 250);
+        });
+    });
+  });
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
