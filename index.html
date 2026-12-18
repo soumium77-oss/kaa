@@ -17403,7 +17403,7 @@ function $(id) {
   }
 })();
 </script>
-<!-- ===== 兔老大扩展：Labs 图片上传 V4（无痕隐藏编号 + 同记录绑定 + 缩略图 + 全量备份 + 诊断） ===== -->
+<!-- ===== 兔老大扩展：Labs 图片上传 V5（原生直绑 tulaoda_labs_v1.entries + 零编号 + 自动迁移 + 缩略图 + 备份 + 诊断） ===== -->
 <style>
   #tld-lp-panel{flex-shrink:0;margin:10px 0 12px;padding:9px 10px;background:var(--soft,#f4f9fc);border:1px solid var(--line,#d4e4ee);border-radius:14px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442);box-sizing:border-box}
   .tld-lp-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -17488,14 +17488,15 @@ function $(id) {
 
 <script>
 (function(){
-  if(window.__tldLabsPhotoV4) return;
-  window.__tldLabsPhotoV4 = true;
+  if(window.__tldLabsPhotoV5) return;
+  window.__tldLabsPhotoV5 = true;
 
+  var LABS_KEY='tulaoda_labs_v1';
   var DB='tulaoda_labs_media_v1',ST='photos',CK='tulaoda_labs_photo_cfg_v1';
-  var SKIP={tulaoda_labs_photo_cfg_v1:1,tulaoda_vb_cfg_v1:1,tulaoda_desk_ui_v1:1,tulaoda_desk_games_v1:1,tulaoda_travel_game_v1:1};
   var IMG_RE=/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i;
   var TAGS=[{id:'status',i:'🧫',l:'状态'},{id:'data',i:'📊',l:'数据'},{id:'screen',i:'🖥️',l:'截图'},{id:'issue',i:'⚠️',l:'异常'}];
   var QUAL=[{id:'eco',l:'省空间',e:960,q:.74},{id:'std',l:'标准',e:1280,q:.8},{id:'hd',l:'超清',e:1800,q:.86}];
+
   function tMeta(id){return TAGS.filter(function(x){return x.id===id})[0]||TAGS[0];}
   function qMeta(id){return QUAL.filter(function(x){return x.id===id})[0]||QUAL[1];}
   function esc(s){return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');}
@@ -17503,6 +17504,7 @@ function $(id) {
   function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
   function fTime(ts){var d=new Date(ts||Date.now());return p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes());}
   function fBytes(n){n=Number(n)||0;return n<1024?n+'B':(n<1048576?(n/1024).toFixed(0)+'KB':(n/1048576).toFixed(2)+'MB');}
+  function uniq(arr){var o=[],sn={};(arr||[]).forEach(function(x){if(typeof x==='string'){x=x.trim();if(x&&!sn[x]){sn[x]=1;o.push(x);}}});return o;}
   function tokRe(){return /\[\[\s*(?:图|img)\s*[:：]\s*([A-Za-z0-9_,\s-]+)\s*\]\]/gi;}
   function getIds(s){var r=tokRe(),m,out=[],seen={};s=String(s||'');while((m=r.exec(s))){m[1].split(/[,\s]+/).forEach(function(x){x=x.trim();if(x&&!seen[x]){seen[x]=1;out.push(x);}});}return out;}
   function stripTok(s){
@@ -17512,22 +17514,22 @@ function $(id) {
     s=s.replace(/[ \t]*\[\[\s*(?:图|img)\s*[:：]\s*[A-Za-z0-9_,\s-]+\s*\]\][ \t]*/gi,function(m,off,str){return(off>0&&off+m.length<str.length)?' ':'';});
     return s;
   }
-  function syncTokInStr(str,ids){
-    var clean=stripTok(str);
-    if(!ids||!ids.length)return clean;
-    var tok='[[图:'+ids.join(',')+']]';
-    return clean?(clean+(/\n\s*$/.test(clean)?'':'\n')+tok):tok;
-  }
   function vis(el){if(!el||!el.getBoundingClientRect)return false;var c=getComputedStyle(el);if(c.display==='none'||c.visibility==='hidden')return false;var r=el.getBoundingClientRect();return r.width>0||r.height>0;}
   function rCfg(){try{var c=JSON.parse(localStorage.getItem(CK)||'{}');return{q:c.q||'std',col:!!c.col};}catch(e){return{q:'std',col:false};}}
   function sCfg(c){try{localStorage.setItem(CK,JSON.stringify(c));}catch(e){}}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
+  var origSetItem=Storage.prototype.setItem;
+  var origGetItem=Storage.prototype.getItem;
+  var writingSelf=false,deletedIds={};
+
   var cfg=rCfg(),all=[],byId={},db=null,dbErr='',upTxt='',dirty=false,edOpen=false,pickMode=false,gTag='all',gQ='',lbList=[],lbIdx=0,lbZ=1;
-  var activeIds=[],boundRec=null,injecting=false,savingNow=false,origSetItem=null;
+  var activeIds=[],activeEntryId=null,isNewMode=false,preSnap=null,lastSession=null,pendingIntent=null,cleaningTok=false;
+
   var toastEl=document.createElement('div');toastEl.id='tld-lp-toast';document.body.appendChild(toastEl);
   var tmr=null;function toast(m){toastEl.textContent=m;toastEl.style.display='block';clearTimeout(tmr);tmr=setTimeout(function(){toastEl.style.display='none';},2400);}
 
+  /* ===== IndexedDB 图库 ===== */
   function openDB(){return new Promise(function(res,rej){if(db)return res(db);if(!window.indexedDB)return rej(new Error('不支持本地图库'));var q;try{q=indexedDB.open(DB,1);}catch(e){return rej(e);}q.onupgradeneeded=function(e){var d=e.target.result;if(!d.objectStoreNames.contains(ST)){var s=d.createObjectStore(ST,{keyPath:'id'});s.createIndex('entryKey','entryKey',{unique:false});s.createIndex('createdAt','createdAt',{unique:false});}};q.onsuccess=function(e){db=e.target.result;db.onversionchange=function(){try{db.close();}catch(x){}db=null;};res(db);};q.onerror=function(){rej(q.error||new Error('打开图库失败'));};});}
   function dbAll(){return openDB().then(function(d){return new Promise(function(res,rej){var r=d.transaction(ST,'readonly').objectStore(ST).getAll();r.onsuccess=function(){res(Array.isArray(r.result)?r.result:[]);};r.onerror=function(){rej(r.error);};});});}
   function dbPut(arr){return !arr.length?Promise.resolve():openDB().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(ST,'readwrite'),st=tx.objectStore(ST);arr.forEach(function(x){st.put(x);});tx.oncomplete=res;tx.onerror=function(){rej(tx.error);};});});}
@@ -17545,74 +17547,251 @@ function $(id) {
   function dlBlob(b,fn){try{var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);return true;}catch(e){return false;}}
   function toBlob(du){var p=du.split(','),m=(/^data:([^;]+);base64/.exec(p[0]||'')||[])[1]||'image/jpeg',b=atob((p[1]||'').replace(/\s+/g,'')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:m});}
 
-  /* 暴露只读接口给年度热力图 */
+  /* ===== tulaoda_labs_v1.entries 原生读写与迁移 ===== */
+  function readLabsRaw(){
+    try{var v=origGetItem.call(window.localStorage,LABS_KEY);return v?JSON.parse(v):null;}catch(e){return null;}
+  }
+  function extractEntries(obj){
+    if(!obj||typeof obj!=='object')return{list:[],isArr:true,keys:[]};
+    var ent=obj.entries;
+    if(Array.isArray(ent))return{list:ent,isArr:true,keys:ent.map(function(_,i){return i;})};
+    if(ent&&typeof ent==='object'){var ks=Object.keys(ent);return{list:ks.map(function(k){return ent[k];}),isArr:false,keys:ks};}
+    return{list:[],isArr:true,keys:[]};
+  }
+  function entryKey(e,fallback){
+    if(!e||typeof e!=='object')return fallback||'';
+    var ks=['id','uid','key','_id','entryId'];
+    for(var i=0;i<ks.length;i++){
+      if(e[ks[i]]!==undefined&&e[ks[i]]!==null&&String(e[ks[i]]).trim()!=='')return String(e[ks[i]]);
+    }
+    return fallback||'';
+  }
+  function entryTitle(e){return !e?'':String(e.title||e.name||e.subject||e.heading||'').trim();}
+  function entryDate(e){
+    if(!e||typeof e!=='object')return '';
+    var c=[e.date,e.day,e.entryDate,e.createdAt,e.updatedAt,e.time,e.ts];
+    for(var i=0;i<c.length;i++){
+      var v=c[i];if(!v)continue;
+      if(typeof v==='string'){var m=/(\d{4}-\d{2}-\d{2})/.exec(v);if(m)return m[1];}
+      if(typeof v==='number'&&v>1e9){var d=new Date(v<1e11?v*1000:v);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+    }
+    return '';
+  }
+  function entryBodyStr(e){
+    if(!e||typeof e!=='object')return '';
+    var ks=['body','content','text','note','notes','detail','details','markdown','md','desc','summary'];
+    for(var i=0;i<ks.length;i++)if(typeof e[ks[i]]==='string'&&e[ks[i]].trim())return stripTok(e[ks[i]]);
+    var best='';
+    Object.keys(e).forEach(function(k){
+      if(/id|key|date|day|time|type|kind|tag|title|name|doi|url|link|photo/i.test(k))return;
+      if(typeof e[k]==='string'&&e[k].length>best.length)best=e[k];
+    });
+    return stripTok(best);
+  }
+  function entryPhotos(e){
+    var ids=Array.isArray(e&&e.photos)?e.photos.slice():[];
+    if(e&&typeof e==='object'){
+      Object.keys(e).forEach(function(k){
+        if(typeof e[k]==='string'&&tokRe().test(e[k]))ids=ids.concat(getIds(e[k]));
+      });
+    }
+    return uniq(ids).filter(function(id){return !deletedIds[id];});
+  }
+  function entrySnap(e){
+    var c={};
+    Object.keys(e||{}).forEach(function(k){
+      if(k==='photos'||k==='updatedAt'||k==='updateTime'||k==='mtime')return;
+      var v=e[k];
+      c[k]=typeof v==='string'?stripTok(v):v;
+    });
+    return JSON.stringify(c);
+  }
+  function stripEntryTokensToPhotos(e){
+    var ch=false,ids=Array.isArray(e.photos)?e.photos.slice():[];
+    Object.keys(e||{}).forEach(function(k){
+      if(typeof e[k]==='string'&&tokRe().test(e[k])){
+        ids=ids.concat(getIds(e[k]));
+        e[k]=stripTok(e[k]);
+        ch=true;
+      }
+    });
+    var cleaned=uniq(ids).filter(function(id){return !deletedIds[id];});
+    if(cleaned.length){
+      if(!Array.isArray(e.photos)||JSON.stringify(e.photos)!==JSON.stringify(cleaned)){e.photos=cleaned;ch=true;}
+    }else if('photos' in e){delete e.photos;ch=true;}
+    return ch;
+  }
+  function writeLabsDirect(obj){
+    writingSelf=true;
+    try{origSetItem.call(window.localStorage,LABS_KEY,JSON.stringify(obj));}
+    finally{writingSelf=false;}
+  }
+  function migrateLegacyTokens(){
+    var obj=readLabsRaw();if(!obj)return false;
+    var ex=extractEntries(obj),changed=false;
+    ex.list.forEach(function(e){if(e&&typeof e==='object'&&stripEntryTokensToPhotos(e))changed=true;});
+    if(changed)writeLabsDirect(obj);
+    return changed;
+  }
+  function makePreSnap(){
+    var obj=readLabsRaw(),ex=extractEntries(obj);
+    var keys={},snapByKey={},photosByKey={};
+    ex.list.forEach(function(e,i){
+      if(!e||typeof e!=='object')return;
+      var k=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));
+      keys[k]=1;snapByKey[k]=entrySnap(e);
+      var ps=entryPhotos(e);if(ps.length)photosByKey[k]=ps;
+    });
+    return{keys:keys,snapByKey:snapByKey,photosByKey:photosByKey,len:ex.list.length};
+  }
+  function tagPhotosEntry(ids,e,ek){
+    if(!ids||!ids.length)return;
+    var ttl=entryTitle(e),dt=entryDate(e),upd=[];
+    ids.forEach(function(id){
+      var p=byId[id];if(!p)return;
+      var ch=false;
+      if(ek&&p.entryId!==ek){p.entryId=ek;ch=true;}
+      if(ttl&&p.entryTitle!==ttl){p.entryTitle=ttl;ch=true;}
+      if(dt&&p.entryDate!==dt){p.entryDate=dt;ch=true;}
+      if(ch)upd.push(p);
+    });
+    if(upd.length)dbPut(upd).catch(function(){});
+  }
+  function syncEntryPhotosDirect(targetId,ids){
+    var obj=readLabsRaw();if(!obj||!targetId)return false;
+    var ex=extractEntries(obj),clean=uniq(ids),found=null,foundKey='';
+    ex.list.forEach(function(e,i){
+      if(found||!e||typeof e!=='object')return;
+      var k=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));
+      if(k===targetId){found=e;foundKey=k;}
+    });
+    if(!found)return false;
+    if(clean.length)found.photos=clean;else delete found.photos;
+    stripEntryTokensToPhotos(found);
+    writeLabsDirect(obj);
+    if(preSnap){
+      if(clean.length)preSnap.photosByKey[foundKey]=clean.slice();
+      else delete preSnap.photosByKey[foundKey];
+    }
+    tagPhotosEntry(clean,found,foundKey);
+    return true;
+  }
+  function removePhotoFromAllEntries(pid){
+    var obj=readLabsRaw();if(!obj)return;
+    var ex=extractEntries(obj),changed=false;
+    ex.list.forEach(function(e,i){
+      if(!e||typeof e!=='object')return;
+      var before=entryPhotos(e);
+      if(before.indexOf(pid)<0)return;
+      var after=before.filter(function(x){return x!==pid;});
+      if(after.length)e.photos=after;else delete e.photos;
+      stripEntryTokensToPhotos(e);
+      changed=true;
+      var k=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));
+      if(preSnap){if(after.length)preSnap.photosByKey[k]=after;else delete preSnap.photosByKey[k];}
+    });
+    if(changed)writeLabsDirect(obj);
+  }
+
+  /* ===== 拦截 tulaoda_labs_v1 写入：保住原生 photos 并自动绑到新建/编辑记录 ===== */
+  try{
+    Storage.prototype.setItem=function(k,v){
+      if(!writingSelf&&this===window.localStorage&&k===LABS_KEY&&typeof v==='string'&&v[0]==='{'){
+        try{
+          var obj=JSON.parse(v),ex=extractEntries(obj),changed=false;
+          var sess=edOpen?{activeEntryId:activeEntryId,activeIds:activeIds,isNewMode:isNewMode,pre:preSnap,live:true}:((lastSession&&Date.now()<lastSession.exp&&!lastSession.used)?lastSession:null);
+          var boundEk='';
+
+          /* 1. 绑定当前编辑/刚点保存的记录 */
+          if(sess&&ex.list.length){
+            var targetIdx=-1;
+            if(sess.activeEntryId){
+              for(var i=0;i<ex.list.length;i++){
+                var ek=entryKey(ex.list[i],ex.isArr?('__idx_'+i):String(ex.keys[i]));
+                if(ek===sess.activeEntryId){targetIdx=i;break;}
+              }
+            }
+            if(targetIdx<0&&sess.pre){
+              var added=[],modded=[];
+              ex.list.forEach(function(e,i){
+                if(!e||typeof e!=='object')return;
+                var ek=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));
+                if(!sess.pre.keys[ek])added.push(i);
+                else if(sess.pre.snapByKey[ek]!==entrySnap(e))modded.push(i);
+              });
+              if(added.length===1)targetIdx=added[0];
+              else if(added.length===0&&modded.length===1)targetIdx=modded[0];
+              else if(sess.isNewMode&&ex.list.length>sess.pre.len&&added.length)targetIdx=added[0];
+            }
+            if(targetIdx>=0){
+              var te=ex.list[targetIdx];
+              boundEk=entryKey(te,ex.isArr?('__idx_'+targetIdx):String(ex.keys[targetIdx]));
+              var desired=uniq(sess.activeIds).filter(function(id){return !deletedIds[id];});
+              if(sess.live){
+                activeEntryId=boundEk;
+                isNewMode=false;
+              }
+              if(desired.length){
+                te.photos=desired;changed=true;
+                if(sess.pre)sess.pre.photosByKey[boundEk]=desired.slice();
+                if(!sess.live)sess.used=true;
+                var copyIds=desired.slice(),copyEnt=te,copyKey=boundEk;
+                setTimeout(function(){tagPhotosEntry(copyIds,copyEnt,copyKey);},0);
+              }else if(sess.activeEntryId&&'photos' in te){
+                delete te.photos;changed=true;
+                if(sess.pre)delete sess.pre.photosByKey[boundEk];
+              }
+            }
+          }
+
+          /* 2. 保护其他记录已绑定的 photos 不被原生全量重写冲掉 + 清掉历史 [[图:...]] */
+          ex.list.forEach(function(e,i){
+            if(!e||typeof e!=='object')return;
+            var ek=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));
+            if(stripEntryTokensToPhotos(e))changed=true;
+            if(ek!==boundEk&&sess&&sess.pre&&sess.pre.photosByKey[ek]&&!Array.isArray(e.photos)){
+              var keep=sess.pre.photosByKey[ek].filter(function(id){return !deletedIds[id];});
+              if(keep.length){e.photos=keep;changed=true;}
+            }
+          });
+
+          if(changed)v=JSON.stringify(obj);
+        }catch(err){}
+      }
+      return origSetItem.call(this,k,v);
+    };
+  }catch(e){}
+
+  /* ===== 暴露只读接口给年度热力图 ===== */
   window.__tldLabsPhotos={
     getAll:function(){return all.slice();},
-    getByDate:function(ds){return all.filter(function(p){var d=p.entryDate||((p.createdAt)?(function(ts){var x=new Date(ts);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());})(p.createdAt):'');return d===ds;});},
+    getByDate:function(ds){return all.filter(function(p){var d=p.entryDate||(p.createdAt?(function(ts){var x=new Date(ts);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());})(p.createdAt):'');return d===ds;});},
     openPreview:function(list,i){openLB(list,i);}
   };
 
-  /* 扫描本地记录中的隐藏绑定关系 */
   function scanBound(){
-    var b={},recs=[];
-    function walk(node){
-      if(!node||typeof node!=='object')return;
-      if(Array.isArray(node)){node.forEach(walk);return;}
-      var txt='',ids=[];
-      Object.keys(node).forEach(function(k){if(typeof node[k]==='string')txt+='\n'+node[k];});
-      if(txt.indexOf('[[图:')>=0||txt.indexOf('[[img:')>=0||txt.indexOf('[[图：')>=0){
-        ids=getIds(txt);ids.forEach(function(id){b[id]=1;});
-        var ttl=String(node.title||node.name||node.subject||'').trim();
-        var dt=String(node.date||node.day||'').slice(0,10);
-        if(ids.length)recs.push({id:node.id!=null?String(node.id):'',title:ttl,date:/^\d{4}-\d{2}-\d{2}$/.test(dt)?dt:'',ids:ids});
-      }
-      Object.keys(node).forEach(function(k){if(node[k]&&typeof node[k]==='object')walk(node[k]);});
-    }
-    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(!k||SKIP[k])continue;var v=localStorage.getItem(k)||'';if(v.indexOf('[[图:')<0&&v.indexOf('[[img:')<0&&v.indexOf('[[图：')<0)continue;getIds(v).forEach(function(id){b[id]=1;});if(v[0]==='{'||v[0]==='['){try{walk(JSON.parse(v));}catch(e){}}}}catch(e){}
+    var b={},recs=[],obj=readLabsRaw(),ex=extractEntries(obj);
+    ex.list.forEach(function(e,i){
+      if(!e||typeof e!=='object')return;
+      var ids=entryPhotos(e);
+      if(!ids.length)return;
+      ids.forEach(function(id){b[id]=1;});
+      var body=entryBodyStr(e).replace(/\s+/g,' ').trim();
+      recs.push({id:entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i])),title:entryTitle(e),date:entryDate(e),bodyHead:body.slice(0,14),ids:ids});
+    });
     return{map:b,recs:recs};
   }
-  function matchBoundRecord(ids){
-    if(!ids||!ids.length)return null;
-    var want={},best=null;ids.forEach(function(id){want[id]=1;});
-    try{
-      for(var i=0;i<localStorage.length;i++){
-        var k=localStorage.key(i)||'';if(!k||SKIP[k])continue;
-        var v=localStorage.getItem(k)||'';if(v[0]!=='{'&&v[0]!=='[')continue;
-        if(v.indexOf('[[图:')<0&&v.indexOf('[[img:')<0&&v.indexOf('[[图：')<0)continue;
-        if(!ids.some(function(id){return v.indexOf(id)>=0;}))continue;
-        try{
-          var obj=JSON.parse(v);
-          (function walk(node){
-            if(!node||typeof node!=='object')return;
-            if(Array.isArray(node)){node.forEach(walk);return;}
-            var bKey='',found=false;
-            Object.keys(node).forEach(function(pk){
-              if(!found&&typeof node[pk]==='string'&&tokRe().test(node[pk])){
-                if(getIds(node[pk]).some(function(x){return want[x];})){bKey=pk;found=true;}
-              }
-            });
-            if(found){
-              var cand={lsKey:k,recId:node.id!=null?String(node.id):'',bodyKey:bKey,title:String(node.title||node.name||node.subject||'').trim(),date:String(node.date||node.day||'').slice(0,10)};
-              if(!best||(!best.recId&&cand.recId))best=cand;
-            }
-            Object.keys(node).forEach(function(pk){if(node[pk]&&typeof node[pk]==='object')walk(node[pk]);});
-          })(obj);
-        }catch(e){}
-      }
-    }catch(e){}
-    return best;
-  }
 
-  /* 编辑器字段识别与读写 */
+  /* ===== 编辑器识别与匹配 ===== */
   function edFields(ed){
     if(!ed)return{body:null,title:null,date:null,bodies:[]};
     var dEl=null,ds=ed.querySelectorAll('input[type="date"]');
     for(var i=0;i<ds.length;i++)if(!ds[i].closest('#tld-lp-panel')&&vis(ds[i])){dEl=ds[i];break;}
-    var bs=ed.querySelectorAll('textarea,[contenteditable="true"]'),bodies=[],tokB=null,bigB=null,ba=-1;
-    for(i=0;i<bs.length;i++){var b=bs[i];if(b.closest('#tld-lp-panel')||!vis(b))continue;bodies.push(b);var tx=b.tagName==='TEXTAREA'?b.value:b.textContent;if(!tokB&&getIds(tx).length)tokB=b;var r=b.getBoundingClientRect();if(r.width*r.height>ba){ba=r.width*r.height;bigB=b;}}
+    var bs=ed.querySelectorAll('textarea,[contenteditable="true"]'),bodies=[],bigB=null,ba=-1;
+    for(i=0;i<bs.length;i++){var b=bs[i];if(b.closest('#tld-lp-panel')||!vis(b))continue;bodies.push(b);var r=b.getBoundingClientRect();if(r.width*r.height>ba){ba=r.width*r.height;bigB=b;}}
     var tEl=null,ins=ed.querySelectorAll('input[type="text"],input:not([type])'),sc=-1;
     for(i=0;i<ins.length;i++){var ip=ins[i];if(ip.closest('#tld-lp-panel')||!vis(ip))continue;var mt=[ip.id,ip.name,ip.placeholder,ip.getAttribute('aria-label')].join(' ').toLowerCase();if(/搜|search|doi|url|链接|tag|标签/.test(mt))continue;var s=/title|标题|名称|主题|题目|课题|name/.test(mt)?10:(ip.value&&ip.value.trim()?3:1);if(s>sc){sc=s;tEl=ip;}}
-    return{body:tokB||bigB,title:tEl,date:dEl,bodies:bodies};
+    return{body:bigB,title:tEl,date:dEl,bodies:bodies};
   }
   function rTxt(el){return !el?'':(el.tagName==='TEXTAREA'||el.tagName==='INPUT'?el.value||'':el.textContent||'');}
   function wTxt(el,v){
@@ -17626,118 +17805,97 @@ function $(id) {
   function edMeta(ed){var f=edFields(ed);return{title:f.title?String(f.title.value||'').trim():'',date:f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date.value||'')?f.date.value:today()};}
   function isEdOpen(ed){if(!ed)return false;if(document.body.classList.contains('tld-lb-editing')||ed.classList.contains('open'))return true;var c=getComputedStyle(ed);return c.display!=='none'&&c.visibility!=='hidden'&&ed.getBoundingClientRect().height>60;}
 
-  function addActiveIds(ids,markDirty){
-    var sn={};activeIds.forEach(function(x){sn[x]=1;});
-    var chg=false;
-    (ids||[]).forEach(function(x){if(x&&!sn[x]){sn[x]=1;activeIds.push(x);chg=true;}});
-    if(chg&&markDirty&&edOpen)dirty=true;
-    return chg;
-  }
-  /* 把正文框里裸露的 [[图:...]] 吸收进隐藏状态并立刻清空显示 */
   function absorbEditorTokens(ed){
-    if(!ed||!isEdOpen(ed)||injecting||savingNow)return false;
-    var f=edFields(ed),found=[],cleaned=false;
-    f.bodies.forEach(function(b){
-      var cur=rTxt(b);if(!tokRe().test(cur))return;
-      getIds(cur).forEach(function(x){found.push(x);});
-    });
+    if(!ed||!isEdOpen(ed)||cleaningTok)return false;
+    var f=edFields(ed),found=[];
+    f.bodies.forEach(function(b){var c=rTxt(b);if(tokRe().test(c))getIds(c).forEach(function(x){found.push(x);});});
     if(!found.length)return false;
-    addActiveIds(found,false);
-    if(!boundRec)boundRec=matchBoundRecord(activeIds);
-    injecting=true;
+    found.forEach(function(id){if(!deletedIds[id]&&activeIds.indexOf(id)<0)activeIds.push(id);});
+    cleaningTok=true;
     try{
       f.bodies.forEach(function(b){
-        var cur=rTxt(b);if(!tokRe().test(cur))return;
-        if(b.tagName==='TEXTAREA'||b.tagName==='INPUT'){wTxt(b,stripTok(cur));cleaned=true;}
+        var c=rTxt(b);if(!tokRe().test(c))return;
+        if(b.tagName==='TEXTAREA'||b.tagName==='INPUT')wTxt(b,stripTok(c));
         else{
           var tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),n,hits=[];
           while((n=tw.nextNode())){if(n.nodeValue&&tokRe().test(n.nodeValue))hits.push(n);}
-          if(hits.length){
-            hits.forEach(function(nd){
-              nd.nodeValue=stripTok(nd.nodeValue);
-              if(nd.nodeValue===''&&nd.parentElement&&nd.parentElement!==b&&nd.parentElement.tagName==='DIV'&&nd.parentElement.childNodes.length===1)nd.parentElement.remove();
-            });
-            b.dispatchEvent(new Event('input',{bubbles:true}));
-            b.dispatchEvent(new Event('change',{bubbles:true}));
-            cleaned=true;
-          }
+          hits.forEach(function(nd){
+            nd.nodeValue=stripTok(nd.nodeValue);
+            if(nd.nodeValue===''&&nd.parentElement&&nd.parentElement!==b&&nd.parentElement.tagName==='DIV'&&nd.parentElement.childNodes.length===1)nd.parentElement.remove();
+          });
+          b.dispatchEvent(new Event('input',{bubbles:true}));
+          b.dispatchEvent(new Event('change',{bubbles:true}));
         }
       });
-    }finally{injecting=false;}
-    if(cleaned)rPanel();
-    return cleaned;
+    }finally{cleaningTok=false;}
+    rPanel();return true;
   }
-  /* 点击「保存」瞬间暗中注入编号，供原生保存逻辑读取，保存完立刻再隐藏 */
-  function writeTokToEl(tg,ids){
-    var cur=rTxt(tg),next=syncTokInStr(cur,ids);
-    if(next===cur)return;
-    if(tg.tagName==='TEXTAREA'||tg.tagName==='INPUT'){wTxt(tg,next);}
-    else{
-      var tw=document.createTreeWalker(tg,NodeFilter.SHOW_TEXT),n,hits=[];
-      while((n=tw.nextNode())){if(n.nodeValue&&tokRe().test(n.nodeValue))hits.push(n);}
-      hits.forEach(function(nd){nd.nodeValue=stripTok(nd.nodeValue);});
-      if(ids.length){var dv=document.createElement('div');dv.textContent='[[图:'+ids.join(',')+']]';tg.appendChild(dv);}
-      tg.dispatchEvent(new Event('input',{bubbles:true}));
-      tg.dispatchEvent(new Event('change',{bubbles:true}));
+
+  function matchCardToEntry(target){
+    var lp=document.getElementById('tld-labs-page');if(!lp||!target)return '';
+    var obj=readLabsRaw(),ex=extractEntries(obj);if(!ex.list.length)return '';
+    var el=target;
+    for(var step=0;step<7&&el&&el!==lp;step++){
+      var did=(el.dataset&&(el.dataset.id||el.dataset.entryId||el.dataset.key||el.dataset.eid))||'';
+      if(did){
+        for(var i=0;i<ex.list.length;i++){
+          var ek=entryKey(ex.list[i],ex.isArr?('__idx_'+i):String(ex.keys[i]));
+          if(ek===did)return ek;
+        }
+      }
+      var r=el.getBoundingClientRect();
+      if(r.height>=36&&r.height<=420&&r.width>=140){
+        var tx=(el.textContent||'').replace(/\s+/g,' ').trim(),best='',bestSc=0;
+        ex.list.forEach(function(e,i){
+          if(!e||typeof e!=='object')return;
+          var tt=entryTitle(e),dt=entryDate(e),bd=entryBodyStr(e).replace(/\s+/g,' ').trim().slice(0,14),sc=0;
+          if(tt&&tx.indexOf(tt)>=0)sc+=10+Math.min(10,tt.length);
+          if(dt&&(tx.indexOf(dt)>=0||tx.indexOf(dt.slice(5))>=0))sc+=6;
+          if(bd.length>=4&&tx.indexOf(bd)>=0)sc+=14;
+          if(sc>bestSc){bestSc=sc;best=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));}
+        });
+        if(bestSc>=14)return best;
+      }
+      el=el.parentElement;
+    }
+    return '';
+  }
+  function matchEditorToEntry(ed){
+    var obj=readLabsRaw(),ex=extractEntries(obj);if(!ex.list.length)return '';
+    var f=edFields(ed),tt=f.title?String(f.title.value||'').trim():'',dt=f.date?String(f.date.value||'').slice(0,10):'',bd=stripTok(rTxt(f.body)).trim();
+    if(!tt&&bd.length<2)return '';
+    var best='',bestSc=0,ties=0;
+    ex.list.forEach(function(e,i){
+      if(!e||typeof e!=='object')return;
+      var et=entryTitle(e),edate=entryDate(e),eb=entryBodyStr(e).trim(),sc=0;
+      if(tt&&et&&tt===et)sc+=22;
+      if(dt&&edate&&dt===edate)sc+=8;
+      if(bd.length>=2&&eb){
+        if(bd===eb)sc+=35;
+        else if(eb.indexOf(bd.slice(0,16))===0||bd.indexOf(eb.slice(0,16))===0)sc+=18;
+      }
+      if(sc>bestSc){bestSc=sc;best=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));ties=1;}
+      else if(sc===bestSc&&sc>0)ties++;
+    });
+    return(bestSc>=22&&ties===1)?best:(bestSc>=30?best:'');
+  }
+  function loadActiveFromEntry(ek){
+    if(!ek)return;
+    var obj=readLabsRaw(),ex=extractEntries(obj);
+    for(var i=0;i<ex.list.length;i++){
+      var e=ex.list[i];if(!e||typeof e!=='object')continue;
+      var k=entryKey(e,ex.isArr?('__idx_'+i):String(ex.keys[i]));
+      if(k===ek){
+        activeEntryId=ek;
+        activeIds=uniq(activeIds.concat(entryPhotos(e))).filter(function(id){return !deletedIds[id];});
+        return;
+      }
     }
   }
-  function prepareSave(ed){
-    if(!ed||!isEdOpen(ed)||savingNow)return;
-    if(!activeIds.length&&!boundRec)return;
-    var f=edFields(ed),tg=f.body;if(!tg)return;
-    savingNow=true;injecting=true;
-    try{writeTokToEl(tg,activeIds);}finally{injecting=false;}
-    setTimeout(function(){
-      savingNow=false;
-      var e2=document.getElementById('tld-labs-editor');
-      if(e2&&isEdOpen(e2)){
-        if(activeIds.length&&!boundRec)boundRec=matchBoundRecord(activeIds);
-        absorbEditorTokens(e2);
-      }else{
-        edOpen=false;dirty=false;activeIds=[];boundRec=null;schedCards();rBar();
-      }
-    },20);
-  }
-  function isSaveBtn(btn){
-    if(!btn||btn.closest('#tld-lp-panel,#tld-lp-gal,#tld-lp-lb,#tld-lp-diag,#tld-vb-mask,#tld-vb-fab'))return false;
-    var tx=((btn.textContent||'')+' '+(btn.getAttribute('aria-label')||'')+' '+(btn.title||'')).trim();
-    if(/删除|取消|放弃|返回|清空|重置|模板|排查|时间戳|组会|灵感|常规实验|精读|关闭|拍照|选图|挂入|备份|导出|导入|诊断/i.test(tx))return false;
-    return btn.type==='submit'||/保存|存好|存稿|确定|确认|完成|提交|更新|save|done|submit|confirm/i.test(tx);
-  }
 
-  /* 静默拦截自动保存：即使编辑框隐藏了编号，自动保存也不会把绑定冲掉 */
-  try{
-    origSetItem=Storage.prototype.setItem;
-    Storage.prototype.setItem=function(k,v){
-      if(this===window.localStorage&&edOpen&&!savingNow&&boundRec&&k===boundRec.lsKey&&typeof v==='string'&&(v[0]==='{'||v[0]==='[')){
-        try{
-          var obj=JSON.parse(v),changed=false;
-          (function patch(node){
-            if(!node||typeof node!=='object')return;
-            if(Array.isArray(node)){node.forEach(patch);return;}
-            var hit=false;
-            if(boundRec.recId&&node.id!=null&&String(node.id)===boundRec.recId)hit=true;
-            else if(!boundRec.recId&&boundRec.title&&typeof node[boundRec.bodyKey]==='string'){
-              var ttl=String(node.title||node.name||node.subject||'').trim();
-              var dt=String(node.date||node.day||'').slice(0,10);
-              if(ttl===boundRec.title&&(!boundRec.date||dt===boundRec.date))hit=true;
-            }
-            if(hit&&typeof node[boundRec.bodyKey]==='string'){
-              var next=syncTokInStr(node[boundRec.bodyKey],activeIds);
-              if(next!==node[boundRec.bodyKey]){node[boundRec.bodyKey]=next;changed=true;}
-            }
-            Object.keys(node).forEach(function(pk){if(node[pk]&&typeof node[pk]==='object')patch(node[pk]);});
-          })(obj);
-          if(changed)v=JSON.stringify(obj);
-        }catch(err){}
-      }
-      return origSetItem.call(this,k,v);
-    };
-  }catch(e){}
-
-  /* 编辑器内图片条 */
+  /* ===== 编辑器内图片条 ===== */
   var panel=document.createElement('div');panel.id='tld-lp-panel';if(cfg.col)panel.className='collapsed';
-  panel.innerHTML='<div class="tld-lp-hd"><div class="tld-lp-tw" id="tld-lp-tg"><span class="tld-lp-t">📷 本记录图片</span><span id="tld-lp-cnt" class="tld-lp-cnt">0</span><span id="tld-lp-ar" style="font-size:11px;color:var(--muted,#5d707f)">'+(cfg.col?'▾':'▴')+'</span></div><div class="tld-lp-btns"><button id="tld-lp-orph" type="button" class="tld-lp-pill orphan" style="display:none">挂入旧图</button><label class="tld-lp-pill">拍照<input id="tld-lp-cam" type="file" accept="image/*" capture="environment" class="tld-lp-file"/></label><label class="tld-lp-pill prim">＋ 选图<input id="tld-lp-pk" type="file" accept="image/*" multiple class="tld-lp-file"/></label></div></div><div class="tld-lp-body"><div id="tld-lp-st" class="tld-lp-st"></div><div class="tld-lp-qrow"><span class="tld-lp-qlbl">清晰度（曲线/读数选超清）</span><div id="tld-lp-qb" class="tld-lp-qbtns"></div></div><div id="tld-lp-str" class="tld-lp-strip"></div><div id="tld-lp-tip" class="tld-lp-tip">已绑定到本记录（正文不显示编号），点「保存」就和文字一起存住啦 ✓</div></div>';
+  panel.innerHTML='<div class="tld-lp-hd"><div class="tld-lp-tw" id="tld-lp-tg"><span class="tld-lp-t">📷 本记录图片</span><span id="tld-lp-cnt" class="tld-lp-cnt">0</span><span id="tld-lp-ar" style="font-size:11px;color:var(--muted,#5d707f)">'+(cfg.col?'▾':'▴')+'</span></div><div class="tld-lp-btns"><button id="tld-lp-orph" type="button" class="tld-lp-pill orphan" style="display:none">挂入旧图</button><label class="tld-lp-pill">拍照<input id="tld-lp-cam" type="file" accept="image/*" capture="environment" class="tld-lp-file"/></label><label class="tld-lp-pill prim">＋ 选图<input id="tld-lp-pk" type="file" accept="image/*" multiple class="tld-lp-file"/></label></div></div><div class="tld-lp-body"><div id="tld-lp-st" class="tld-lp-st"></div><div class="tld-lp-qrow"><span class="tld-lp-qlbl">清晰度（曲线/读数选超清）</span><div id="tld-lp-qb" class="tld-lp-qbtns"></div></div><div id="tld-lp-str" class="tld-lp-strip"></div><div id="tld-lp-tip" class="tld-lp-tip">已关联到本记录（正文零编号），点「保存」就和文字一起存进同一条记录 ✓</div></div>';
   var qb=panel.querySelector('#tld-lp-qb');
   QUAL.forEach(function(q){var b=document.createElement('button');b.type='button';b.className='tld-lp-qbtn'+(cfg.q===q.id?' active':'');b.textContent=q.l;b.onclick=function(){cfg.q=q.id;sCfg(cfg);qb.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});toast('已切到「'+q.l+'」'+q.e+'px');};qb.appendChild(b);});
   panel.querySelector('#tld-lp-tg').onclick=function(){cfg.col=!cfg.col;sCfg(cfg);panel.classList.toggle('collapsed',cfg.col);panel.querySelector('#tld-lp-ar').textContent=cfg.col?'▾':'▴';};
@@ -17752,50 +17910,51 @@ function $(id) {
     var un=all.filter(function(p){return!b[p.id];}).length;
     panel.querySelector('#tld-lp-cnt').textContent=list.length;
     var ob=panel.querySelector('#tld-lp-orph');ob.style.display=un?'inline-flex':'none';ob.textContent='挂入旧图('+un+')';
-    panel.querySelector('#tld-lp-tip').style.display=dirty?'block':'none';
+    panel.querySelector('#tld-lp-tip').style.display=(dirty&&!activeEntryId)?'block':'none';
     var st=panel.querySelector('#tld-lp-st');st.style.display=(dbErr||upTxt)?'block':'none';st.textContent=dbErr?('⚠️ '+dbErr):upTxt;
     var str=panel.querySelector('#tld-lp-str');str.innerHTML='';
-    if(!list.length){str.innerHTML='<div class="tld-lp-empty">'+(activeIds.length?'本记录关联了 '+activeIds.length+' 张图，但本机图库没找到对应图片（可到实验图库导入备份）。':'点「拍照 / ＋选图」会直接无痕绑定到本记录，正文不显示编号！删图请点开缩略图点「删除」。以前传过的图点「挂入旧图」即可找回。')+'</div>';return;}
+    if(!list.length){str.innerHTML='<div class="tld-lp-empty">'+(activeIds.length?'本记录关联了 '+activeIds.length+' 张图，但当前设备图库没找到对应图（跨设备需通过「实验图库 → 打包全量备份」导入）。':'点击「拍照 / ＋选图」会直接写进本条记录数据里，正文不会出现任何编号！删图请点开缩略图点「删除」。')+'</div>';return;}
     list.forEach(function(p,i){var tm=tMeta(p.tag),d=document.createElement('div');d.className='tld-lp-thumb';d.innerHTML='<img src="'+(IMG_RE.test(p.dataUrl)?p.dataUrl:'')+'" alt=""/><span class="tld-lp-tb">'+tm.i+tm.l+'</span><span class="tld-lp-tc">'+esc(p.caption||fTime(p.createdAt).slice(6))+'</span>';d.onclick=function(){openLB(list,i);};str.appendChild(d);});
   }
 
-  /* Labs 主页图库入口条 */
+  /* ===== Labs 主页图库入口条 ===== */
   var bar=document.createElement('div');bar.id='tld-lp-bar';
   bar.innerHTML='<div><div class="tld-lp-bt">🖼️ 实验图库 & 全量备份</div><div id="tld-lp-bs" class="tld-lp-bs">正在读取本机图库…</div></div><button type="button" class="tld-lp-pill">打开 ›</button>';
   bar.onclick=function(){pickMode=false;gTag='all';syncGF();openGal();};
   function rBar(){
     var s=bar.querySelector('#tld-lp-bs');if(!s)return;if(dbErr){s.textContent='图库暂不可用：'+dbErr;return;}
     var b=scanBound().map,sz=0,un=0;all.forEach(function(p){sz+=Number(p.size)||0;if(!b[p.id])un++;});
-    s.textContent=all.length?('共 '+all.length+' 张 · 约 '+fBytes(sz)+(un?' · '+un+' 张未挂入记录':' · 已全部同存')):'暂无图片 · 打开任意记录拍照或上传';
+    s.textContent=all.length?('共 '+all.length+' 张 · 约 '+fBytes(sz)+(un?' · '+un+' 张未关联记录':' · 已全部同存')):'暂无图片 · 打开任意记录拍照或上传';
   }
 
-  /* 总图库 & 诊断弹窗 */
+  /* ===== 总图库 & 诊断 ===== */
   var gal=document.createElement('div');gal.id='tld-lp-gal';
   gal.innerHTML='<div class="tld-lp-ghd"><div id="tld-lp-gt" class="tld-lp-gt">🖼️ 实验图库</div><button id="tld-lp-gc" type="button" class="tld-lp-pill">关闭</button></div><div class="tld-lp-gtools"><input id="tld-lp-gs" class="tld-lp-gs" type="search" placeholder="搜备注、标题、日期…"/><div id="tld-lp-gf" class="tld-lp-grow"></div><div class="tld-lp-grow" style="justify-content:space-between"><span id="tld-lp-gst" style="font-size:11px;font-weight:700;color:var(--muted,#5d707f)"></span><div style="display:flex;gap:5px;flex-wrap:wrap"><button id="tld-lp-dg" type="button" class="tld-lp-pill">诊断</button><button id="tld-lp-ex" type="button" class="tld-lp-pill prim">打包全量备份</button><label class="tld-lp-pill">导入备份<input id="tld-lp-im" type="file" accept=".json,application/json" class="tld-lp-file"/></label></div></div></div><div class="tld-lp-gscr"><div id="tld-lp-gr" class="tld-lp-grid"></div></div>';
   document.body.appendChild(gal);
   var diag=document.createElement('div');diag.id='tld-lp-diag';
-  diag.innerHTML='<div class="tld-lp-ghd"><div class="tld-lp-gt">🩺 存储诊断</div><div style="display:flex;gap:6px"><button id="tld-lp-dc" type="button" class="tld-lp-pill prim">复制</button><button id="tld-lp-dx" type="button" class="tld-lp-pill">关闭</button></div></div><div class="tld-lp-gscr" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:11.5px;color:var(--muted,#5d707f)">如果还要深度合并到 Labs 原生存储，把下面文字复制发我就行：</div><pre id="tld-lp-dp" class="tld-lp-pre"></pre></div>';
+  diag.innerHTML='<div class="tld-lp-ghd"><div class="tld-lp-gt">🩺 存储诊断 (V5)</div><div style="display:flex;gap:6px"><button id="tld-lp-dc" type="button" class="tld-lp-pill prim">复制</button><button id="tld-lp-dx" type="button" class="tld-lp-pill">关闭</button></div></div><div class="tld-lp-gscr" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:11.5px;color:var(--muted,#5d707f)">仅含字段结构（不含记录隐私正文），如有异常可复制发我：</div><pre id="tld-lp-dp" class="tld-lp-pre"></pre></div>';
   document.body.appendChild(diag);
   var gf=gal.querySelector('#tld-lp-gf');
-  [{id:'all',i:'🗂️',l:'全部'},{id:'un',i:'🧩',l:'未挂入'}].concat(TAGS).forEach(function(t){var b=document.createElement('button');b.type='button';b.className='tld-lp-pill'+(t.id==='all'?' active':'');b.dataset.t=t.id;b.textContent=t.i+' '+t.l;b.onclick=function(){gTag=t.id;syncGF();rGal();};gf.appendChild(b);});
+  [{id:'all',i:'🗂️',l:'全部'},{id:'un',i:'🧩',l:'未关联'}].concat(TAGS).forEach(function(t){var b=document.createElement('button');b.type='button';b.className='tld-lp-pill'+(t.id==='all'?' active':'');b.dataset.t=t.id;b.textContent=t.i+' '+t.l;b.onclick=function(){gTag=t.id;syncGF();rGal();};gf.appendChild(b);});
   function syncGF(){gf.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('active',b.dataset.t===gTag);});}
   function syncLock(){document.body.classList.toggle('tld-lp-lock',gal.classList.contains('open')||lb.classList.contains('open')||diag.classList.contains('open'));}
-  function openGal(){gal.querySelector('#tld-lp-gt').textContent=pickMode?'🧩 点选旧图挂入当前记录':'🖼️ 实验图库';gal.classList.add('open');syncLock();rGal();}
+  function openGal(){gal.querySelector('#tld-lp-gt').textContent=pickMode?'🧩 点选旧图关联当前记录':'🖼️ 实验图库';gal.classList.add('open');syncLock();rGal();}
   function closeGal(){gal.classList.remove('open');pickMode=false;syncLock();}
   gal.querySelector('#tld-lp-gc').onclick=closeGal;
   gal.querySelector('#tld-lp-gs').oninput=function(){gQ=(this.value||'').trim().toLowerCase();rGal();};
   gal.querySelector('#tld-lp-ex').onclick=function(){
-    try{var ls={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)ls[k]=localStorage.getItem(k);}var ok=dlBlob(new Blob([JSON.stringify({format:'tulaoda_full_v1',at:Date.now(),localStorage:ls,photos:all})],{type:'application/json'}),'tulaoda-full-'+today()+'.json');toast(ok?'已导出全量备份（含 '+all.length+' 张图）':'当前环境无法直接下载');}catch(e){toast('导出失败：图片过多请清理旧图');}
+    try{var ls={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)ls[k]=origGetItem.call(window.localStorage,k);}var ok=dlBlob(new Blob([JSON.stringify({format:'tulaoda_full_v1',at:Date.now(),localStorage:ls,photos:all})],{type:'application/json'}),'tulaoda-full-'+today()+'.json');toast(ok?'已导出全量备份（含 '+all.length+' 张图）':'当前环境无法直接下载');}catch(e){toast('导出失败：图片过多请清理旧图');}
   };
   gal.querySelector('#tld-lp-im').onchange=function(){
     var f=this.files&&this.files[0];this.value='';if(!f)return;
-    var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(String(rd.result||'')),ls=o&&o.localStorage;if(ls&&typeof ls==='object'&&confirm('备份包含文字记录，是否一并恢复？（点“取消”仅导图）'))Object.keys(ls).forEach(function(k){if(typeof ls[k]==='string')try{localStorage.setItem(k,ls[k]);}catch(e){}});var arr=Array.isArray(o)?o:(o&&Array.isArray(o.photos)?o.photos:[]),ex={};all.forEach(function(p){ex[p.id]=1;});var add=arr.filter(function(p){return p&&p.id&&!ex[p.id]&&IMG_RE.test(p.dataUrl||'');});dbPut(add).then(function(){toast('导入完成（新增 '+add.length+' 张）'+(ls?'，刷新生效':''));refresh();}).catch(function(){toast('写入图库失败');});}catch(e){toast('备份文件格式错误');}};rd.readAsText(f);
+    var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(String(rd.result||'')),ls=o&&o.localStorage;if(ls&&typeof ls==='object'&&confirm('备份包含文字记录，是否一并恢复？（点“取消”仅导图）')){writingSelf=true;try{Object.keys(ls).forEach(function(k){if(typeof ls[k]==='string')try{origSetItem.call(window.localStorage,k,ls[k]);}catch(e){}});}finally{writingSelf=false;}migrateLegacyTokens();}var arr=Array.isArray(o)?o:(o&&Array.isArray(o.photos)?o.photos:[]),ex={};all.forEach(function(p){ex[p.id]=1;});var add=arr.filter(function(p){return p&&p.id&&!ex[p.id]&&IMG_RE.test(p.dataUrl||'');});dbPut(add).then(function(){toast('导入完成（新增 '+add.length+' 张）'+(ls?'，刷新生效':''));refresh();}).catch(function(){toast('写入图库失败');});}catch(e){toast('备份文件格式错误');}};rd.readAsText(f);
   };
   gal.querySelector('#tld-lp-dg').onclick=function(){
-    var ed=document.getElementById('tld-labs-editor'),ln=['=== Labs 诊断 '+today()+' (V4) ===','IndexedDB 图片: '+all.length+(dbErr?' Err:'+dbErr:''),'已绑定ID总数: '+Object.keys(scanBound().map).length,'当前编辑隐藏ID: '+activeIds.length+(boundRec?' rec='+boundRec.lsKey+'/'+boundRec.bodyKey:''),'编辑器: '+(ed?'存在 open='+isEdOpen(ed):'未找到')];
-    if(ed){var f=edFields(ed);ln.push('正文框数: '+f.bodies.length+(f.body?' 主框='+f.body.tagName:''));}
-    ln.push('\n--- localStorage ---');
-    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k)||'',sh=v[0]==='{'?'Obj':(v[0]==='['?'Arr':'Txt'),ky='';if(sh==='Obj')try{ky=' keys=['+Object.keys(JSON.parse(v)).slice(0,10).join(',')+']';}catch(e){}ln.push('• '+k+' ('+v.length+'B '+sh+')'+ky);}}catch(e){}
+    var ed=document.getElementById('tld-labs-editor'),obj=readLabsRaw(),ex=extractEntries(obj),withPh=0;
+    ex.list.forEach(function(e){if(e&&entryPhotos(e).length)withPh++;});
+    var ln=['=== Labs 诊断 '+today()+' (V5) ===','IndexedDB 图片: '+all.length+(dbErr?' Err:'+dbErr:''),'tulaoda_labs_v1 记录数: '+ex.list.length+' (array='+ex.isArr+')','已关联图片的记录数: '+withPh,'当前编辑 entryId: '+(activeEntryId||'新建/未锁'),'当前编辑 photos: '+activeIds.length,'编辑器: '+(ed?'存在 open='+isEdOpen(ed):'未找到')];
+    if(ex.list.length&&ex.list[0]&&typeof ex.list[0]==='object')ln.push('entries[0] 字段: ['+Object.keys(ex.list[0]).join(', ')+']');
+    if(ed&&isEdOpen(ed)){var f=edFields(ed);ln.push('正文框数: '+f.bodies.length+(f.body?' 主框='+f.body.tagName:''));}
     diag.querySelector('#tld-lp-dp').textContent=ln.join('\n');diag.classList.add('open');syncLock();
   };
   diag.querySelector('#tld-lp-dx').onclick=function(){diag.classList.remove('open');syncLock();};
@@ -17811,16 +17970,24 @@ function $(id) {
     var sz=0;list.forEach(function(p){sz+=Number(p.size)||0;});
     gal.querySelector('#tld-lp-gst').textContent=list.length+' / '+all.length+' 张 · 约 '+fBytes(sz);
     var gr=gal.querySelector('#tld-lp-gr');gr.innerHTML='';
-    if(!list.length){gr.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;font-size:12.5px;color:var(--muted,#627b8a)">'+(gTag==='un'?'所有图片都已经挂入记录啦～':'没有匹配的图片～')+'</div>';return;}
+    if(!list.length){gr.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px 12px;font-size:12.5px;color:var(--muted,#627b8a)">'+(gTag==='un'?'所有图片都已经关联记录啦～':'没有匹配的图片～')+'</div>';return;}
     list.forEach(function(p,i){
       var tm=tMeta(p.tag),un=!b[p.id],c=document.createElement('div');c.className='tld-lp-gc';
-      c.innerHTML='<div class="tld-lp-gw"><img src="'+(IMG_RE.test(p.dataUrl)?p.dataUrl:'')+'" alt=""/><span class="tld-lp-tb'+(un?' un':'')+'">'+(un?'🧩未挂入':(tm.i+tm.l))+'</span></div><div class="tld-lp-gm"><div class="tld-lp-gc1">'+esc(p.caption||p.entryTitle||fTime(p.createdAt))+'</div><div class="tld-lp-gc2">'+esc((p.entryDate||fTime(p.createdAt).slice(0,5))+' · '+(pickMode?'点此挂入':'已'+(un?'存未挂':'绑定')))+'</div></div>';
-      c.onclick=function(){if(pickMode&&ed&&isEdOpen(ed)){addActiveIds([p.id],true);toast('已挂入本记录（正文无编号），记得点保存 ✓');closeGal();rPanel();schedCards();return;}openLB(list,i);};
+      c.innerHTML='<div class="tld-lp-gw"><img src="'+(IMG_RE.test(p.dataUrl)?p.dataUrl:'')+'" alt=""/><span class="tld-lp-tb'+(un?' un':'')+'">'+(un?'🧩未关联':(tm.i+tm.l))+'</span></div><div class="tld-lp-gm"><div class="tld-lp-gc1">'+esc(p.caption||p.entryTitle||fTime(p.createdAt))+'</div><div class="tld-lp-gc2">'+esc((p.entryDate||fTime(p.createdAt).slice(0,5))+' · '+(pickMode?'点此关联':(un?'未绑定':'已同存')))+'</div></div>';
+      c.onclick=function(){
+        if(pickMode&&ed&&isEdOpen(ed)){
+          if(activeIds.indexOf(p.id)<0)activeIds.push(p.id);
+          if(activeEntryId){syncEntryPhotosDirect(activeEntryId,activeIds);dirty=false;toast('已直接绑定到本记录 ✓');}
+          else{dirty=true;toast('已关联本记录，点「保存」就一起存住 ✓');}
+          closeGal();rPanel();rBar();schedCards();return;
+        }
+        openLB(list,i);
+      };
       gr.appendChild(c);
     });
   }
 
-  /* 全屏放大查看器 Lightbox */
+  /* ===== 全屏放大查看器 Lightbox ===== */
   var lb=document.createElement('div');lb.id='tld-lp-lb';
   lb.innerHTML='<div class="tld-lp-lbt"><span id="tld-lp-lbi" style="font-size:12.5px;font-weight:800">1/1</span><div style="display:flex;gap:6px"><button id="tld-lp-lbz" type="button" class="tld-lp-btn">🔍 1×</button><button id="tld-lp-lbx" type="button" class="tld-lp-btn">关闭</button></div></div><div id="tld-lp-lbs" class="tld-lp-stage"><img id="tld-lp-lb-img" alt=""/></div><div class="tld-lp-lbb"><div id="tld-lp-lbm" class="tld-lp-lbm"></div><div id="tld-lp-lbtg" style="display:flex;gap:5px;flex-wrap:wrap"></div><div class="tld-lp-lbc"><input id="tld-lp-lb-cap" type="text" maxlength="100" placeholder="写点状态说明或数值，如 532nm 峰高…"/><button id="tld-lp-lbsc" type="button" class="tld-lp-btn on">存备注</button></div><div class="tld-lp-lba"><div style="display:flex;gap:6px"><button id="tld-lp-lbp" type="button" class="tld-lp-btn">‹ 上一张</button><button id="tld-lp-lbn" type="button" class="tld-lp-btn">下一张 ›</button></div><div style="display:flex;gap:6px"><button id="tld-lp-lbdl" type="button" class="tld-lp-btn">存图</button><button id="tld-lp-lbdel" type="button" class="tld-lp-btn del">删除</button></div></div></div>';
   document.body.appendChild(lb);
@@ -17842,8 +18009,10 @@ function $(id) {
   lb.querySelector('#tld-lp-lbdel').onclick=function(){
     var p=lbList[lbIdx];if(!p||!confirm('确定删除这张图片？'))return;
     dbDel(p.id).then(function(){
+      deletedIds[p.id]=1;
       all=all.filter(function(x){return x.id!==p.id;});reidx();
-      if(edOpen&&activeIds.indexOf(p.id)>=0){activeIds=activeIds.filter(function(x){return x!==p.id;});dirty=true;}
+      activeIds=activeIds.filter(function(x){return x!==p.id;});
+      removePhotoFromAllEntries(p.id);
       lbList.splice(lbIdx,1);
       rPanel();rBar();if(gal.classList.contains('open'))rGal();schedCards();toast('已删除');
       if(!lbList.length)return closeLB();if(lbIdx>=lbList.length)lbIdx=lbList.length-1;
@@ -17851,19 +18020,31 @@ function $(id) {
     });
   };
 
-  /* 上传：存入 IndexedDB 并只保存在隐藏绑定列表，不污染正文 */
+  /* ===== 上传：存入 IndexedDB 并直绑到 entry.photos ===== */
   function upload(fl,defTag){
     if(!fl||!fl.length)return;if(dbErr){toast('图库不可用：'+dbErr);return;}
     var files=Array.prototype.slice.call(fl),pr=qMeta(cfg.q),ed=document.getElementById('tld-labs-editor'),mt=edMeta(ed),added=[],idx=0;
     cfg.col=false;panel.classList.remove('collapsed');panel.querySelector('#tld-lp-ar').textContent='▴';
+    if(ed&&isEdOpen(ed)&&!activeEntryId&&!isNewMode){
+      var hit=matchEditorToEntry(ed);if(hit)loadActiveFromEntry(hit);
+    }
     (function next(){
       if(idx>=files.length){
         upTxt='';if(!added.length){rPanel();return;}
         dbPut(added).then(function(){
           all=all.concat(added);reidx();
           var newIds=added.map(function(a){return a.id;});
-          if(ed&&isEdOpen(ed)){addActiveIds(newIds,true);toast('已无痕绑定 '+added.length+' 张，记得点保存 ✓');}
-          else toast('已存入图库 '+added.length+' 张（可在「挂入旧图」插入）');
+          if(ed&&isEdOpen(ed)){
+            activeIds=uniq(activeIds.concat(newIds));
+            if(activeEntryId){
+              syncEntryPhotosDirect(activeEntryId,activeIds);
+              dirty=false;
+              toast('已直接存进本记录 '+added.length+' 张 ✓');
+            }else{
+              dirty=true;
+              toast('已关联 '+added.length+' 张，点「保存」就和文字一起存住 ✓');
+            }
+          }else toast('已存入图库 '+added.length+' 张（可在「挂入旧图」插入）');
           window.dispatchEvent(new CustomEvent('tld-photo-saved',{detail:{count:added.length}}));
           rBar();rPanel();if(gal.classList.contains('open'))rGal();schedCards();
         }).catch(function(){toast('写入图库失败');rPanel();});
@@ -17871,12 +18052,12 @@ function $(id) {
       }
       var f=files[idx++];upTxt='压缩上传 '+idx+'/'+files.length+'…';rPanel();
       compress(f,pr).then(function(r){
-        added.push({id:'p_'+Date.now().toString(36)+idx+Math.floor(Math.random()*999).toString(36),entryDate:mt.date,entryTitle:mt.title,createdAt:Date.now()+idx,caption:'',tag:defTag||'data',size:r.sz,width:r.w,height:r.h,dataUrl:r.dataUrl});next();
+        added.push({id:'p_'+Date.now().toString(36)+idx+Math.floor(Math.random()*999).toString(36),entryId:activeEntryId||'',entryDate:mt.date,entryTitle:mt.title,createdAt:Date.now()+idx,caption:'',tag:defTag||'data',size:r.sz,width:r.w,height:r.h,dataUrl:r.dataUrl});next();
       }).catch(function(e){toast(e.message||'跳过一张无效图');next();});
     })();
   }
 
-  /* 在 Labs 列表卡片里隐藏裸编号并嵌入缩略图 */
+  /* ===== Labs 列表卡片自动嵌入缩略图 ===== */
   var cTmr=null,cLock=false;
   function schedCards(){clearTimeout(cTmr);cTmr=setTimeout(decorateCards,140);}
   function appendMiniThumbs(card,ids){
@@ -17896,28 +18077,33 @@ function $(id) {
     cLock=true;
     try{
       lp.querySelectorAll('.tld-lp-cthumbs').forEach(function(x){x.remove();});
-      if(!all.length)return;
       var tw=document.createTreeWalker(lp,NodeFilter.SHOW_TEXT),n,hits=[];
       while((n=tw.nextNode())){
         var pe=n.parentElement;if(!pe||pe.closest('#tld-lp-bar,#tld-labs-editor,textarea,input,[contenteditable="true"]'))continue;
         if(n.nodeValue&&/\[\[\s*(?:图|img)\s*[:：]/i.test(n.nodeValue))hits.push(n);
       }
-      hits.forEach(function(node){
-        var ids=getIds(node.nodeValue);node.nodeValue=stripTok(node.nodeValue);
-        var card=node.parentElement.closest('article,li,[data-id],[data-entry-id]')||node.parentElement.parentElement||node.parentElement;
-        if(card&&card!==lp)appendMiniThumbs(card,ids);
-      });
+      hits.forEach(function(nd){nd.nodeValue=stripTok(nd.nodeValue);});
+      if(!all.length)return;
       scanBound().recs.forEach(function(rc){
         if(!rc.ids.length)return;
         var card=null;
-        if(rc.id){var a=lp.querySelectorAll('[data-id],[data-entry-id],[data-key]');for(var i=0;i<a.length;i++)if((a[i].dataset.id||a[i].dataset.entryId||a[i].dataset.key)===rc.id){card=a[i];break;}}
-        if(!card&&rc.title){
+        if(rc.id){
+          var a=lp.querySelectorAll('[data-id],[data-entry-id],[data-key],[data-eid]');
+          for(var i=0;i<a.length;i++)if((a[i].dataset.id||a[i].dataset.entryId||a[i].dataset.key||a[i].dataset.eid)===rc.id){card=a[i];break;}
+        }
+        if(!card){
           var best=null,ba=1e12;
           lp.querySelectorAll('article,li,div').forEach(function(el){
-            if(el.id==='tld-lp-bar'||el.closest('#tld-lp-bar,#tld-labs-editor'))return;
-            var tx=el.textContent||'';if(tx.indexOf(rc.title)<0)return;if(rc.date&&tx.indexOf(rc.date)<0)return;
-            var r=el.getBoundingClientRect();if(r.height===0||r.height>280)return;if(r.width*r.height<ba){ba=r.width*r.height;best=el;}
-          });card=best;
+            if(el.id==='tld-lp-bar'||el.closest('#tld-lp-bar,#tld-labs-editor,header,.tld-lp-cthumbs'))return;
+            var tx=(el.textContent||'').replace(/\s+/g,' ').trim();
+            var ok=false;
+            if(rc.title&&tx.indexOf(rc.title)>=0&&(!rc.date||tx.indexOf(rc.date)>=0||tx.indexOf(rc.date.slice(5))>=0))ok=true;
+            else if(!rc.title&&rc.bodyHead.length>=4&&tx.indexOf(rc.bodyHead)>=0)ok=true;
+            if(!ok)return;
+            var r=el.getBoundingClientRect();if(r.height<36||r.height>380||r.width<140)return;
+            if(r.width*r.height<ba){ba=r.width*r.height;best=el;}
+          });
+          card=best;
         }
         if(card)appendMiniThumbs(card,rc.ids);
       });
@@ -17930,51 +18116,64 @@ function $(id) {
     var ed=document.getElementById('tld-labs-editor');if(!ed)return;
     var op=isEdOpen(ed);
     if(op&&!edOpen){
-      edOpen=true;dirty=false;activeIds=[];boundRec=null;
-      mountPanel(ed);absorbEditorTokens(ed);rPanel();
-      setTimeout(function(){absorbEditorTokens(ed);rPanel();},60);
-      setTimeout(function(){absorbEditorTokens(ed);rPanel();},180);
-      setTimeout(function(){absorbEditorTokens(ed);rPanel();},420);
+      edOpen=true;dirty=false;activeIds=[];activeEntryId=null;isNewMode=false;preSnap=makePreSnap();lastSession=null;
+      if(pendingIntent&&Date.now()-pendingIntent.at<2000){
+        if(pendingIntent.type==='new')isNewMode=true;
+        else if(pendingIntent.type==='edit'&&pendingIntent.entryId)loadActiveFromEntry(pendingIntent.entryId);
+      }
+      pendingIntent=null;
+      mountPanel(ed);absorbEditorTokens(ed);
+      if(!isNewMode&&!activeEntryId){var h=matchEditorToEntry(ed);if(h)loadActiveFromEntry(h);}
+      rPanel();
+      [60,180,400].forEach(function(ms){
+        setTimeout(function(){
+          if(!edOpen)return;
+          absorbEditorTokens(ed);
+          if(!dirty&&!isNewMode&&!activeEntryId){var h2=matchEditorToEntry(ed);if(h2)loadActiveFromEntry(h2);}
+          rPanel();
+        },ms);
+      });
     }else if(!op&&edOpen){
-      edOpen=false;dirty=false;activeIds=[];boundRec=null;schedCards();rBar();
+      if(activeIds.length||activeEntryId){
+        lastSession={activeEntryId:activeEntryId,activeIds:activeIds.slice(),isNewMode:isNewMode,pre:preSnap,exp:Date.now()+2500,used:false};
+      }
+      edOpen=false;dirty=false;activeIds=[];activeEntryId=null;isNewMode=false;preSnap=null;
+      schedCards();rBar();
     }else if(op){mountPanel(ed);absorbEditorTokens(ed);}
   }
   function refresh(){
+    migrateLegacyTokens();
     return dbAll().then(function(rows){
       rows.sort(function(a,b){return(a.createdAt||0)-(b.createdAt||0);});
       all=rows;reidx();dbErr='';rBar();rPanel();if(gal.classList.contains('open'))rGal();schedCards();
     }).catch(function(e){dbErr=(e&&e.message)||'无法读取本地图库';rBar();rPanel();});
   }
 
-  /* 监听点击保存与表单提交，以及定时清理延迟填入的裸编号 */
   document.addEventListener('click',function(e){
     var t=e.target;if(!t||!t.closest)return;
-    var ed=t.closest('#tld-labs-editor');
-    if(ed){
+    var lp=t.closest('#tld-labs-page');
+    if(lp&&!t.closest('#tld-labs-editor,#tld-lp-bar,.tld-lp-cthumbs')){
       var btn=t.closest('button,[role="button"]');
-      if(btn&&isSaveBtn(btn))prepareSave(ed);
-      else if(!t.closest('#tld-lp-panel')){setTimeout(chkEd,60);setTimeout(chkEd,280);}
+      var tx=btn?(btn.textContent||'').trim():'';
+      if(btn&&/记实验|记文献|新建|新增|添加|^\+/.test(tx))pendingIntent={type:'new',at:Date.now()};
+      else{var mk=matchCardToEntry(t);if(mk)pendingIntent={type:'edit',entryId:mk,at:Date.now()};}
+      setTimeout(chkEd,40);setTimeout(chkEd,200);
     }
-    if(t.closest('#tld-labs-page')&&!t.closest('#tld-lp-bar,.tld-lp-cthumbs')){setTimeout(chkEd,40);setTimeout(chkEd,200);}
+    if(t.closest('#tld-labs-editor')&&!t.closest('#tld-lp-panel')){setTimeout(chkEd,60);setTimeout(chkEd,280);}
     if(t.closest('#tld-tab-labs')||/Labs/.test(t.textContent||''))setTimeout(function(){mountBar();schedCards();},100);
-  },true);
-  document.addEventListener('submit',function(e){
-    var ed=e.target&&e.target.closest?e.target.closest('#tld-labs-editor'):null;
-    if(ed)prepareSave(ed);
   },true);
   document.addEventListener('paste',function(e){
     var ed=document.getElementById('tld-labs-editor');if(!ed||!isEdOpen(ed)||gal.classList.contains('open')||lb.classList.contains('open'))return;
     var it=(e.clipboardData&&e.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++)if(it[i].type&&it[i].type.indexOf('image/')===0){var f=it[i].getAsFile&&it[i].getAsFile();if(f)fs.push(f);}
     if(fs.length)upload(fs,'screen');
   });
-  setInterval(function(){if(edOpen&&!injecting&&!savingNow){var ed=document.getElementById('tld-labs-editor');if(ed&&isEdOpen(ed))absorbEditorTokens(ed);}},350);
 
   function boot(n){
-    mountBar();chkEd();
+    migrateLegacyTokens();mountBar();chkEd();
     if(window.MutationObserver){
       new MutationObserver(chkEd).observe(document.body,{attributes:true,attributeFilter:['class']});
       var lp=document.getElementById('tld-labs-page');
-      if(lp&&!lp.dataset.lpV4){lp.dataset.lpV4='1';new MutationObserver(function(ms){var mine=ms.every(function(m){if(m.type==='attributes')return true;var ns=Array.prototype.slice.call(m.addedNodes).concat(Array.prototype.slice.call(m.removedNodes));return ns.length&&ns.every(function(x){return x.id==='tld-lp-bar'||(x.classList&&(x.classList.contains('tld-lp-cthumbs')||x.classList.contains('tld-lp-cmini')));});});mountBar();if(!mine)schedCards();}).observe(lp,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+      if(lp&&!lp.dataset.lpV5){lp.dataset.lpV5='1';new MutationObserver(function(ms){var mine=ms.every(function(m){if(m.type==='attributes')return true;var ns=Array.prototype.slice.call(m.addedNodes).concat(Array.prototype.slice.call(m.removedNodes));return ns.length&&ns.every(function(x){return x.id==='tld-lp-bar'||(x.classList&&(x.classList.contains('tld-lp-cthumbs')||x.classList.contains('tld-lp-cmini')||x.classList.contains('tld-lp-cmore')));});});mountBar();if(!mine)schedCards();}).observe(lp,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
     }
     refresh();
     if((!document.getElementById('tld-labs-page')||!document.getElementById('tld-labs-editor'))&&(n||0)<20)setTimeout(function(){boot((n||0)+1);},300);
