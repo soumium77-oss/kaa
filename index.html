@@ -11468,5 +11468,1712 @@
   }
 })();
 </script>
+<!-- ===== 兔老大扩展：小书桌 + 合成大萝卜 + 贴纸翻牌消消乐 ===== -->
+<style>
+  /* 游乐场 9 个子标签排成整齐的 3×3 九宫格 */
+  #tld-pane-play .tld-pl-subtabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5px !important;
+  }
+  #tld-pane-play .tld-pl-subtabs .tld-pl-sub {
+    flex: none !important;
+    width: 100% !important;
+    padding: 7px 2px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  /* ===== 小书桌 ===== */
+  .tld-dk-stage {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid var(--line, #d1e3ee);
+    box-shadow: 0 6px 18px rgba(42, 92, 118, 0.14);
+    background: #eef6fa;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #tld-dk-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: manipulation;
+  }
+  .tld-dk-click { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tld-dk-speech {
+    margin-top: 8px;
+    background: #fff7ee;
+    border: 1.5px dashed #efbe94;
+    color: #9e4f19;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tld-dk-skys {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    margin: 8px 0 2px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tld-dk-skys::-webkit-scrollbar { display: none; }
+  .tld-dk-skybtn {
+    flex-shrink: 0;
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f5fafd);
+    color: var(--muted, #4f7082);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-dk-skybtn.active {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #ffffff;
+  }
+  .tld-dk-shop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .tld-dk-item {
+    border: 1.5px solid var(--line, #d7e6ee);
+    background: var(--soft, #f5fafd);
+    border-radius: 13px;
+    padding: 8px 7px;
+    text-align: center;
+    color: var(--text, #223442);
+  }
+  .tld-dk-item.placed {
+    border-color: #f0a875;
+    background: #fff8f0;
+  }
+  .tld-dk-i-ico { font-size: 22px; line-height: 1.15; }
+  .tld-dk-i-name { font-size: 12px; font-weight: 800; margin-top: 2px; }
+  .tld-dk-i-desc { font-size: 10px; color: var(--muted, #627e8f); margin: 2px 0 6px; min-height: 14px; }
+  .tld-dk-i-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #3d7d99;
+    color: #fff;
+    cursor: pointer;
+  }
+  .tld-dk-i-btn.buy { background: linear-gradient(135deg, #ff9950 0%, #e76c21 100%); }
+  .tld-dk-i-btn.off { background: #e2edf3; color: #365e73; }
+  .tld-dk-i-btn.lack { background: #e2e8ec; color: #7e929e; cursor: default; }
+
+  /* SVG 内部小动画 */
+  .tld-dk-steam-path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.72);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    animation: tld-dk-rise 2.4s ease-in-out infinite;
+  }
+  .tld-dk-steam-path.s2 { animation-delay: 0.8s; }
+  .tld-dk-steam-path.s3 { animation-delay: 1.5s; }
+  .tld-dk-steam-burst .tld-dk-steam-path {
+    stroke: rgba(255, 255, 255, 0.96);
+    stroke-width: 3;
+    animation-duration: 1.05s;
+  }
+  @keyframes tld-dk-rise {
+    0% { transform: translateY(4px); opacity: 0; }
+    35% { opacity: 0.9; }
+    100% { transform: translateY(-18px); opacity: 0; }
+  }
+  .tld-dk-twk {
+    animation: tld-dk-twk 2.2s ease-in-out infinite;
+  }
+  .tld-dk-twk.t2 { animation-delay: 0.9s; }
+  .tld-dk-twk.t3 { animation-delay: 1.6s; }
+  @keyframes tld-dk-twk {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  .tld-dk-snow {
+    animation: tld-dk-fall 3.8s linear infinite;
+  }
+  .tld-dk-snow.sn2 { animation-delay: 1.3s; animation-duration: 4.4s; }
+  .tld-dk-snow.sn3 { animation-delay: 2.5s; animation-duration: 3.4s; }
+  @keyframes tld-dk-fall {
+    0% { transform: translate(0, -10px); opacity: 0.2; }
+    20% { opacity: 0.9; }
+    100% { transform: translate(-8px, 95px); opacity: 0; }
+  }
+  .tld-dk-cloud {
+    animation: tld-dk-drift 12s ease-in-out infinite alternate;
+  }
+  @keyframes tld-dk-drift {
+    0% { transform: translateX(-6px); }
+    100% { transform: translateX(10px); }
+  }
+  .tld-dk-wiggle {
+    animation: tld-dk-wig 0.42s ease-in-out;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  @keyframes tld-dk-wig {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    28% { transform: rotate(-7deg) scale(1.06); }
+    62% { transform: rotate(6deg) scale(1.04); }
+  }
+  .tld-dk-squish {
+    animation: tld-dk-sq 0.38s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes tld-dk-sq {
+    0%, 100% { transform: scale(1, 1); }
+    40% { transform: scale(1.14, 0.86); }
+    70% { transform: scale(0.95, 1.07); }
+  }
+  .tld-dk-popfx {
+    position: absolute;
+    pointer-events: none;
+    font-size: 18px;
+    animation: tld-dk-fxup 0.95s ease-out forwards;
+  }
+  @keyframes tld-dk-fxup {
+    0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -36px) scale(1.15); opacity: 0; }
+  }
+
+  /* ===== 合成大萝卜 & 贴纸翻牌 ===== */
+  .tld-mn-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tld-mn-swbtn {
+    border: 1.5px solid var(--line, #cfe2ec);
+    background: var(--soft, #f4f9fc);
+    color: var(--muted, #4f7082);
+    border-radius: 11px;
+    padding: 7px 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-mn-swbtn.active {
+    background: #f0823e;
+    border-color: #f0823e;
+    color: #ffffff;
+    box-shadow: 0 3px 9px rgba(240, 130, 62, 0.25);
+  }
+  .tld-mn-hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tld-mn-stat {
+    background: var(--soft, #f2f7fa);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 11px;
+    padding: 5px 4px;
+    text-align: center;
+  }
+  .tld-mn-sk { font-size: 10px; color: var(--muted, #5d707f); font-weight: 700; }
+  .tld-mn-sv {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--blue-d, #2f7895);
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 2048 合成大萝卜棋盘 */
+  .tld-m-wrap {
+    position: relative;
+    max-width: 312px;
+    margin: 0 auto;
+    border-radius: 16px;
+    padding: 8px;
+    background: #cfe3ee;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #tld-m2048-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .tld-m-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.56);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 2px;
+    box-sizing: border-box;
+  }
+  .tld-m-cell.pop { animation: tld-m-pop 0.2s ease-out; }
+  @keyframes tld-m-pop {
+    0% { transform: scale(0.76); }
+    65% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .tld-m-ico { font-size: 25px; line-height: 1.05; }
+  .tld-m-lbl { font-size: 9.5px; font-weight: 800; line-height: 1.15; margin-top: 2px; text-align: center; }
+  .tld-m-num {
+    position: absolute;
+    right: 4px;
+    top: 2px;
+    font-size: 8.5px;
+    font-weight: 800;
+    opacity: 0.62;
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-m-dpad {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .tld-m-arrow {
+    width: 40px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--line, #c6dde8);
+    background: var(--soft, #f3f9fc);
+    color: var(--blue-d, #2f7895);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-m-arrow:active { transform: scale(0.92); background: var(--blue-l, #e0f1f8); }
+
+  /* 翻牌消消乐 */
+  #tld-fm-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    max-width: 312px;
+    margin: 0 auto;
+    perspective: 700px;
+  }
+  .tld-fm-card {
+    aspect-ratio: 3 / 4;
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-fm-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-transform-style: preserve-3d;
+    transform-style: preserve-3d;
+  }
+  .tld-fm-card.flip .tld-fm-inner,
+  .tld-fm-card.matched .tld-fm-inner {
+    transform: rotateY(180deg);
+  }
+  .tld-fm-card.shake { animation: tld-fm-shk 0.34s ease; }
+  @keyframes tld-fm-shk {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .tld-fm-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .tld-fm-back {
+    background: linear-gradient(145deg, #6baac4 0%, #4484a1 100%);
+    border: 2px solid #ffffff;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 22px;
+    box-shadow: 0 3px 8px rgba(42, 92, 118, 0.16);
+  }
+  .tld-fm-front {
+    transform: rotateY(180deg);
+    background: #fffdf8;
+    border: 2px solid #d5e5ee;
+    color: #214559;
+    box-shadow: 0 3px 8px rgba(42, 92, 118, 0.1);
+  }
+  .tld-fm-card.matched .tld-fm-front {
+    border-color: #f0a875;
+    background: #fff6ec;
+  }
+  .tld-fm-ico { font-size: 26px; line-height: 1.1; }
+  .tld-fm-nm { font-size: 10px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
+  .tld-fm-own {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 9px;
+    color: #e67c2e;
+  }
+  .tld-mn-ov {
+    position: absolute;
+    inset: 0;
+    background: rgba(235, 246, 252, 0.92);
+    border-radius: 14px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    text-align: center;
+    z-index: 4;
+    color: #204b63;
+  }
+  .tld-mn-ov.show { display: flex; }
+
+  /* 深夜星空暗色模式适配 */
+  body.tld-dark .tld-dk-item,
+  body.tld-dark .tld-mn-stat,
+  body.tld-dark .tld-m-arrow,
+  body.tld-dark .tld-dk-skybtn:not(.active),
+  body.tld-dark .tld-mn-swbtn:not(.active) {
+    background: var(--soft, #27394b) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e8f1f7) !important;
+  }
+  body.tld-dark .tld-dk-item.placed {
+    background: linear-gradient(180deg, #342921 0%, #242e38 100%) !important;
+    border-color: #c98653 !important;
+  }
+  body.tld-dark .tld-dk-i-btn.off {
+    background: #2f4559 !important;
+    color: #cfe3f2 !important;
+  }
+  body.tld-dark .tld-dk-speech {
+    background: #2a3a4a !important;
+    border-color: #546e87 !important;
+    color: #f3d2b3 !important;
+  }
+  body.tld-dark .tld-m-wrap { background: #26394b !important; }
+  body.tld-dark .tld-m-cell:not(.filled) { background: rgba(255, 255, 255, 0.08) !important; }
+  body.tld-dark .tld-fm-front {
+    background: #243647 !important;
+    border-color: #3d5770 !important;
+    color: #e8f1f7 !important;
+  }
+  body.tld-dark .tld-fm-card.matched .tld-fm-front {
+    background: #332920 !important;
+    border-color: #c98653 !important;
+  }
+  body.tld-dark .tld-fm-back { border-color: #39556e !important; }
+  body.tld-dark .tld-mn-ov {
+    background: rgba(21, 32, 43, 0.92) !important;
+    color: #e8f1f7 !important;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__tldDeskGamesBooted) return;
+  window.__tldDeskGamesBooted = true;
+
+  var DESK_KEY = 'tulaoda_desk_v1';
+  var GAMES_KEY = 'tulaoda_desk_games_v1';
+  var CHECKIN_KEY = 'tulanda_ios_checkin_v4';
+  var EXTRAS_KEY = 'tulaoda_extras_v1';
+  var PLUS_KEY = 'tulaoda_wardrobe_plus_v1';
+  var TRAVEL_KEY = 'tulaoda_travel_game_v1';
+  var THEME_KEY = 'tulaoda_theme_v1';
+  var LABS_KEY = 'tulaoda_labs_v1';
+  var MINI_DAILY_CAP = 4;
+
+  /* 家具清单（热茶杯免费赠送，其余可花胡萝卜币购买摆放） */
+  var FURNITURE = [
+    { id: 'mug',       ico: '🍵', name: '热茶杯',     price: 0,  desc: '点杯子冒热气换茶' },
+    { id: 'succulent', ico: '🪴', name: '胖多肉盆栽', price: 6,  desc: '点一下摇晃冒爱心' },
+    { id: 'pillow',    ico: '🥕', name: '胡萝卜抱枕', price: 7,  desc: '软乎乎靠在椅背旁' },
+    { id: 'lamp',      ico: '💡', name: '暖光台灯',   price: 8,  desc: '点一下真能开关灯' },
+    { id: 'clock',     ico: '⏰', name: '小闹钟',     price: 9,  desc: '走真实时间可报时' },
+    { id: 'frame',     ico: '🖼️', name: '旅行相框',   price: 12, desc: '轮播已解锁明信片' },
+    { id: 'bookshelf', ico: '📚', name: '迷你书架',   price: 14, desc: '联动你的文献数量' },
+    { id: 'fairy',     ico: '✨', name: '暖黄串灯',   price: 16, desc: '晚上氛围感拉满' }
+  ];
+
+  var TEA_FLAVORS = [
+    { name: '红茶拿铁', color: '#c47b47', line: '咕噜～喝口暖暖红茶，下午实验不犯困！' },
+    { name: '清爽抹茶', color: '#78ad65', line: '淡香抹茶上线，眼睛和脑子都清醒啦～' },
+    { name: '热可可',   color: '#6b4431', line: '甜丝丝的热可可！辛苦的时候必须补点甜～' }
+  ];
+
+  /* 2048 合成大萝卜等级 */
+  var CARROT_TIERS = {
+    2:    { ico: '🌰', lbl: '小种子',   bg: '#f7f1e6', fg: '#6b533b' },
+    4:    { ico: '🌱', lbl: '小嫩芽',   bg: '#e5f5e0', fg: '#396e35' },
+    8:    { ico: '🥬', lbl: '萝卜苗',   bg: '#d2f0d4', fg: '#266134' },
+    16:   { ico: '🥕', lbl: '萝卜丁',   bg: '#ffe8cf', fg: '#9c4c18' },
+    32:   { ico: '🧡', lbl: '小胡萝卜', bg: '#ffd2ab', fg: '#8f3a0e' },
+    64:   { ico: '🥕', lbl: '大萝卜',   bg: '#ffb87d', fg: '#782b06' },
+    128:  { ico: '🧺', lbl: '满筐萝卜', bg: '#ffe38c', fg: '#7c5308' },
+    256:  { ico: '✨', lbl: '闪光萝卜', bg: '#ffd257', fg: '#6e4200' },
+    512:  { ico: '🎁', lbl: '珍藏萝卜', bg: '#ffc2d1', fg: '#8c2848' },
+    1024: { ico: '💎', lbl: '琉璃萝卜', bg: '#bceaff', fg: '#1a5a7a' },
+    2048: { ico: '👑', lbl: '金萝卜皇冠', bg: 'linear-gradient(135deg,#ffe26e,#ff9b42)', fg: '#632900' }
+  };
+
+  /* 贴纸翻牌基础池（图标完全不重复） */
+  var STICKER_CATALOG = [
+    { id: 'ginkgo',      ico: '🍂', name: '银杏书签', src: 'sticker' },
+    { id: 'shell',       ico: '🐚', name: '海盐贝壳', src: 'sticker' },
+    { id: 'coffee',      ico: '🫘', name: '咖啡豆',   src: 'sticker' },
+    { id: 'stamp',       ico: '📮', name: '限定邮票', src: 'sticker' },
+    { id: 'beaker',      ico: '🧪', name: '迷你烧杯', src: 'sticker' },
+    { id: 'daifuku',     ico: '🍓', name: '草莓大福', src: 'sticker' },
+    { id: 'pebble',      ico: '🪨', name: '幸运小石', src: 'sticker' },
+    { id: 'starjar',     ico: '✨', name: '星光瓶',   src: 'sticker' },
+    { id: 'onigiri',     ico: '🍙', name: '小熊饭团', src: 'sticker' },
+    { id: 'snow',        ico: '❄️', name: '雪花挂饰', src: 'sticker' },
+    { id: 'library',     ico: '📚', name: '图书馆',   src: 'album' },
+    { id: 'rooftop',     ico: '🌇', name: '天台晚霞', src: 'album' },
+    { id: 'cafe',        ico: '☕', name: '转角猫咖', src: 'album' },
+    { id: 'bookstore',   ico: '📖', name: '旧书店',   src: 'album' },
+    { id: 'nightmarket', ico: '🏮', name: '烟火夜市', src: 'album' },
+    { id: 'island',      ico: '🏝️', name: '海岛栈桥', src: 'album' },
+    { id: 'onsen',       ico: '♨️', name: '雪山暖汤', src: 'album' },
+    { id: 'ferris',      ico: '🎡', name: '摩天轮',   src: 'album' }
+  ];
+
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function readJson(k, fb) {
+    try {
+      var r = localStorage.getItem(k);
+      return r ? JSON.parse(r) : fb;
+    } catch (e) { return fb; }
+  }
+  function writeJson(k, obj) {
+    try { localStorage.setItem(k, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  /* 读写胡萝卜币（同步 get -> set，兼容游乐场存储保护） */
+  function parsePunchSec(v) {
+    if (typeof v === 'number' && isFinite(v)) return (v >= 0 && v < 172800) ? v : null;
+    if (typeof v === 'string') {
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v.trim());
+      if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+    }
+    return null;
+  }
+  function isValidPunch(v) {
+    if (parsePunchSec(v) !== null) return true;
+    if (typeof v === 'number' && isFinite(v)) {
+      return (v > 1577836800000 && v < 4102444800000) || (v > 1577836800 && v < 4102444800);
+    }
+    return false;
+  }
+  function calcEarnedFromLog() {
+    var parsed = readJson(CHECKIN_KEY, {}) || {};
+    var records = parsed.records && typeof parsed.records === 'object' ? parsed.records : {};
+    var punches = 0, goals = 0;
+    Object.keys(records).forEach(function (dk) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
+      var dv = records[dk];
+      if (!dv || typeof dv !== 'object') return;
+      var p = 0, labSec = 0, colSec = 0;
+      if (Array.isArray(dv.lab)) {
+        for (var i = 0; i < dv.lab.length; i++) if (isValidPunch(dv.lab[i])) p++;
+        var l0 = parsePunchSec(dv.lab[0]), l1 = parsePunchSec(dv.lab[1]);
+        var l2 = parsePunchSec(dv.lab[2]), l3 = parsePunchSec(dv.lab[3]);
+        if (l0 !== null && l1 !== null && l1 >= l0) labSec += l1 - l0;
+        if (l2 !== null && l3 !== null && l3 >= l2) labSec += l3 - l2;
+      }
+      if (dv.col && typeof dv.col === 'object') {
+        if (isValidPunch(dv.col.am)) p++;
+        if (isValidPunch(dv.col.pm)) p++;
+        var c0 = parsePunchSec(dv.col.am), c1 = parsePunchSec(dv.col.pm);
+        if (c0 !== null && c1 !== null && c1 >= c0) colSec = c1 - c0;
+      }
+      if (p > 0) {
+        punches += p;
+        if (p >= 4 || Math.max(labSec, colSec) >= 28800) goals++;
+      }
+    });
+    return punches + goals * 4;
+  }
+  function getBalance() {
+    var ex = readJson(EXTRAS_KEY, {});
+    var plus = readJson(PLUS_KEY, {});
+    return Math.max(0, calcEarnedFromLog() + (Number(ex.bonusCoins) || 0) - (Number(ex.spentCoins) || 0) - (Number(plus.spentCoins) || 0));
+  }
+  function addCoins(n) {
+    if (!n) return;
+    var ex = readJson(EXTRAS_KEY, {});
+    ex.bonusCoins = (Number(ex.bonusCoins) || 0) + n;
+    writeJson(EXTRAS_KEY, ex);
+    syncCoinUI();
+  }
+  function spendCoins(n) {
+    if (!n) return;
+    var ex = readJson(EXTRAS_KEY, {});
+    ex.spentCoins = (Number(ex.spentCoins) || 0) + n;
+    writeJson(EXTRAS_KEY, ex);
+    syncCoinUI();
+  }
+  function syncCoinUI() {
+    var bal = getBalance();
+    var p = document.getElementById('tld-pill-coin');
+    if (p) p.textContent = '🥕 ' + bal + '币';
+    var cn = document.getElementById('tld-coin-num');
+    if (cn) cn.textContent = '🥕 ' + bal + ' 币';
+    var pc = document.getElementById('tld-pl-coin');
+    if (pc) pc.textContent = '🥕 ' + bal + ' 币';
+    var gb = document.getElementById('tld-pl-gacha-btn');
+    if (gb) gb.disabled = bal < 5;
+  }
+
+  /* 轻音效 */
+  var aCtx = null;
+  function soundOn() {
+    var d = readJson(CHECKIN_KEY, { settings: {} }) || { settings: {} };
+    return !(d.settings && d.settings.sound === false);
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn()) return;
+    try {
+      if (navigator.audioSession && 'type' in navigator.audioSession) {
+        navigator.audioSession.type = 'playback';
+      }
+      if (!aCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) aCtx = new AC();
+      }
+      if (!aCtx) return;
+      if (aCtx.state === 'suspended') aCtx.resume();
+      var t = aCtx.currentTime + (delay || 0);
+      var o = aCtx.createOscillator();
+      var g = aCtx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.07, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(aCtx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfxClick() { tone(520, 0.04, 'triangle', 0.06, 0); }
+  function sfxPop()   { tone(620, 0.07, 'sine', 0.07, 0); tone(820, 0.07, 'sine', 0.05, 0.04); }
+  function sfxMerge() { tone(540, 0.07, 'triangle', 0.07, 0); tone(760, 0.09, 'sine', 0.07, 0.05); }
+  function sfxWin()   { tone(523, 0.12, 'sine', 0.08, 0); tone(659, 0.12, 'sine', 0.08, 0.08); tone(784, 0.18, 'sine', 0.09, 0.16); tone(1046, 0.25, 'sine', 0.07, 0.24); }
+  function sfxErr()   { tone(240, 0.09, 'triangle', 0.06, 0); tone(190, 0.1, 'triangle', 0.05, 0.06); }
+
+  /* 小书桌存档 */
+  function loadDesk() {
+    var obj = readJson(DESK_KEY, {}) || {};
+    var owned = Array.isArray(obj.owned) ? obj.owned.slice() : [];
+    if (owned.indexOf('mug') < 0) owned.push('mug');
+    var placed = Array.isArray(obj.placed) ? obj.placed.slice() : ['mug'];
+    return {
+      owned: owned,
+      placed: placed,
+      lampOn: obj.lampOn !== false,
+      fairyBlink: !!obj.fairyBlink,
+      teaIdx: Number(obj.teaIdx) || 0,
+      frameIdx: Number(obj.frameIdx) || 0,
+      skyMode: (obj.skyMode && ['auto', 'day', 'dusk', 'night', 'snow'].indexOf(obj.skyMode) >= 0) ? obj.skyMode : 'auto'
+    };
+  }
+  var desk = loadDesk();
+  function saveDesk() { writeJson(DESK_KEY, desk); }
+
+  /* 合成/翻牌存档 */
+  function emptyBoard() {
+    return [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0];
+  }
+  function loadGames() {
+    var obj = readJson(GAMES_KEY, {}) || {};
+    var b = Array.isArray(obj.board) && obj.board.length === 16 ? obj.board.map(function (n) { return Number(n) || 0; }) : null;
+    return {
+      date: obj.date || todayStr(),
+      earnedToday: Number(obj.earnedToday) || 0,
+      mBest: Number(obj.mBest) || 0,
+      mMaxEver: Number(obj.mMaxEver) || 0,
+      score: Number(obj.score) || 0,
+      board: b,
+      prevBoard: Array.isArray(obj.prevBoard) && obj.prevBoard.length === 16 ? obj.prevBoard : null,
+      prevScore: Number(obj.prevScore) || 0,
+      runMilestones: Array.isArray(obj.runMilestones) ? obj.runMilestones : [],
+      fmBestEasy: Number(obj.fmBestEasy) || 0,
+      fmBestHard: Number(obj.fmBestHard) || 0
+    };
+  }
+  var games = loadGames();
+  function saveGames() { writeJson(GAMES_KEY, games); }
+  function syncGameDay() {
+    var td = todayStr();
+    if (games.date !== td) {
+      games.date = td;
+      games.earnedToday = 0;
+      saveGames();
+    }
+  }
+  function grantMiniCoins(want) {
+    syncGameDay();
+    var can = Math.max(0, MINI_DAILY_CAP - games.earnedToday);
+    var got = Math.min(want, can);
+    if (got > 0) {
+      games.earnedToday += got;
+      saveGames();
+      addCoins(got);
+    }
+    return got;
+  }
+
+  /* 读取兔老大穿戴 */
+  function getLook() {
+    var ex = readJson(EXTRAS_KEY, {}) || {};
+    var plus = readJson(PLUS_KEY, {}) || {};
+    var map = {};
+    function mark(x) {
+      if (Array.isArray(x)) x.forEach(function (id) { map[id] = true; });
+      else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { if (x[k]) map[k] = true; });
+    }
+    mark(ex.equipped);
+    mark(plus.equipped);
+    return map;
+  }
+
+  /* 计算窗外天色 */
+  function resolveSky() {
+    if (desk.skyMode !== 'auto') return desk.skyMode;
+    var th = readJson(THEME_KEY, {}) || {};
+    var d = new Date();
+    var h = d.getHours();
+    var isDarkBody = document.body.classList.contains('tld-dark');
+    if (th.theme === 'xmas' || th.fx === 'snow' || (d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26)) return 'snow';
+    if (isDarkBody || h >= 19 || h < 6) return 'night';
+    if (h >= 16 || th.theme === 'strawberry') return 'dusk';
+    return 'day';
+  }
+
+  /* 构建兔老大趴桌 SVG */
+  function buildDeskRabbitInner(look) {
+    var s = '';
+    if (look.cape) s += '<path d="M-24 22 Q0 30 24 22 L30 40 L-30 40 Z" fill="#5e99bd" stroke="#3c6782" stroke-width="2"/>';
+    /* 耳朵 */
+    s += '<ellipse cx="-14" cy="-29" rx="7.8" ry="18.5" transform="rotate(-12 -14 -29)" fill="#fffdf9" stroke="#755a47" stroke-width="2.6"/>'
+       + '<ellipse cx="14" cy="-29" rx="7.8" ry="18.5" transform="rotate(12 14 -29)" fill="#fffdf9" stroke="#755a47" stroke-width="2.6"/>'
+       + '<ellipse cx="-14" cy="-28" rx="3.8" ry="11" transform="rotate(-12 -14 -28)" fill="#f8cfd5"/>'
+       + '<ellipse cx="14" cy="-28" rx="3.8" ry="11" transform="rotate(12 14 -28)" fill="#f8cfd5"/>';
+    /* 脑袋 & 腮红 */
+    s += '<ellipse cx="0" cy="0" rx="26.5" ry="21.5" fill="#fffdf9" stroke="#755a47" stroke-width="2.6"/>'
+       + '<ellipse cx="-15.5" cy="7.5" rx="5.2" ry="3" fill="rgba(255,155,170,0.45)"/>'
+       + '<ellipse cx="15.5" cy="7.5" rx="5.2" ry="3" fill="rgba(255,155,170,0.45)"/>';
+    /* 眼镜 + 眼睛 */
+    s += '<circle cx="-9.5" cy="0" r="8.8" fill="' + (look.sunglass ? 'rgba(26,38,48,0.88)' : 'rgba(255,255,255,0.28)') + '" stroke="#7a4c28" stroke-width="2.7"/>'
+       + '<circle cx="9.5" cy="0" r="8.8" fill="' + (look.sunglass ? 'rgba(26,38,48,0.88)' : 'rgba(255,255,255,0.28)') + '" stroke="#7a4c28" stroke-width="2.7"/>'
+       + '<path d="M-0.7 0 L0.7 0" stroke="#7a4c28" stroke-width="2.7"/>';
+    if (!look.sunglass) {
+      s += '<circle cx="-9.5" cy="0" r="2.7" fill="#463125"/><circle cx="9.5" cy="0" r="2.7" fill="#463125"/>'
+         + '<circle cx="-10.4" cy="-1" r="1" fill="#fff"/><circle cx="8.6" cy="-1" r="1" fill="#fff"/>';
+    }
+    /* 鼻子 & 嘴 */
+    s += '<ellipse cx="0" cy="5.5" rx="2.4" ry="1.6" fill="#f29aa2"/>'
+       + '<path d="M-4.2 9.5 Q-2.1 12.6 0 9.5 Q2.1 12.6 4.2 9.5" fill="none" stroke="#6c4d3a" stroke-width="1.8" stroke-linecap="round"/>';
+    /* 身子 & 围巾/领结 */
+    s += '<path d="M-21 19 Q0 24 21 19 L23 30 L-23 30 Z" fill="#fffdf9" stroke="#755a47" stroke-width="2.4"/>';
+    if (look.scarf) s += '<rect x="-18" y="16" width="36" height="8" rx="4" fill="#f0823e" stroke="#9e4c1a" stroke-width="1.6"/><rect x="4" y="21" width="7" height="12" rx="3" fill="#f0823e" stroke="#9e4c1a" stroke-width="1.5"/>';
+    if (look.bowtie) s += '<path d="M0 21 L-10 16 L-10 26 Z M0 21 L10 16 L10 26 Z" fill="#355c82" stroke="#1e3852" stroke-width="1.4"/><circle cx="0" cy="21" r="2.8" fill="#f5cb64"/>';
+    /* 趴桌小肉爪 */
+    s += '<ellipse cx="-16" cy="28" rx="7.2" ry="5" fill="#fffdf9" stroke="#755a47" stroke-width="2.3"/>'
+       + '<ellipse cx="16" cy="28" rx="7.2" ry="5" fill="#fffdf9" stroke="#755a47" stroke-width="2.3"/>';
+    /* 头饰叠加 */
+    if (look.headset) s += '<path d="M-27 0 A27 25 0 0 1 27 0" fill="none" stroke="#5e93ae" stroke-width="4"/><rect x="-32" y="-8" width="8" height="17" rx="4" fill="#5e93ae"/><rect x="24" y="-8" width="8" height="17" rx="4" fill="#5e93ae"/>';
+    if (look.sprout) s += '<path d="M0 -21 L0 -32" stroke="#539e4c" stroke-width="2.4"/><ellipse cx="-6" cy="-32" rx="6" ry="3.2" transform="rotate(-22 -6 -32)" fill="#76c45e"/><ellipse cx="6" cy="-33" rx="6" ry="3.2" transform="rotate(22 6 -33)" fill="#8ad46e"/>';
+    if (look.crown) s += '<path d="M-12 -19 L-14 -32 L-5 -25 L0 -35 L5 -25 L14 -32 L12 -19 Z" fill="#ffd04d" stroke="#a66d18" stroke-width="1.8" stroke-linejoin="round"/>';
+    if (look.santahat) s += '<path d="M-22 -16 Q0 -48 26 -24 L20 -15 Z" fill="#df4840" stroke="#8c2520" stroke-width="1.8"/><rect x="-23" y="-20" width="46" height="7" rx="3.5" fill="#fff"/><circle cx="28" cy="-22" r="5" fill="#fff"/>';
+    if (look.beret) s += '<ellipse cx="-2" cy="-20" rx="24" ry="9" transform="rotate(-10 -2 -20)" fill="#c78a5d" stroke="#6e4426" stroke-width="2"/>';
+    if (look.bow) s += '<g transform="translate(17,-18) rotate(18)"><ellipse cx="-6" cy="0" rx="7" ry="4.5" fill="#ff859f" stroke="#9e3d52" stroke-width="1.5"/><ellipse cx="6" cy="0" rx="7" ry="4.5" fill="#ff859f" stroke="#9e3d52" stroke-width="1.5"/><circle cx="0" cy="0" r="2.8" fill="#ff6685"/></g>';
+    return s;
+  }
+
+  /* 收集翻牌卡片池（优先使用旅行已收集的贴纸和明信片） */
+  function getFlipPool() {
+    var tr = readJson(TRAVEL_KEY, {}) || {};
+    var ownedStickers = tr.stickers && typeof tr.stickers === 'object' ? tr.stickers : {};
+    var ownedAlbum = tr.album && typeof tr.album === 'object' ? tr.album : {};
+    var owned = [], fallback = [];
+    STICKER_CATALOG.forEach(function (it) {
+      var isOwned = (it.src === 'sticker' && (ownedStickers[it.id] || 0) > 0)
+                 || (it.src === 'album' && (ownedAlbum[it.id] || 0) > 0);
+      var item = { id: it.id, ico: it.ico, name: it.name, owned: isOwned };
+      if (isOwned) owned.push(item); else fallback.push(item);
+    });
+    return { owned: owned, list: owned.concat(fallback) };
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  /* ===== 挂载到游乐场 ===== */
+  function init(attempt) {
+    var playPane = document.getElementById('tld-pane-play');
+    var subBar = playPane ? playPane.querySelector('.tld-pl-subtabs') : null;
+    if (!playPane || !subBar) {
+      if ((attempt || 0) < 20) setTimeout(function () { init((attempt || 0) + 1); }, 300);
+      return;
+    }
+    if (document.getElementById('tld-ps-desk')) return;
+
+    var deskBtn = document.createElement('button');
+    deskBtn.type = 'button';
+    deskBtn.className = 'tld-pl-sub';
+    deskBtn.setAttribute('data-sub', 'desk');
+    deskBtn.textContent = '🛋️ 小书桌';
+
+    var miniBtn = document.createElement('button');
+    miniBtn.type = 'button';
+    miniBtn.className = 'tld-pl-sub';
+    miniBtn.setAttribute('data-sub', 'mini');
+    miniBtn.textContent = '🧩 合成/翻牌';
+
+    subBar.appendChild(deskBtn);
+    subBar.appendChild(miniBtn);
+
+    /* ---- 1. 小书桌面板 ---- */
+    var deskPane = document.createElement('div');
+    deskPane.id = 'tld-ps-desk';
+    deskPane.className = 'tld-pl-pane';
+    deskPane.innerHTML = [
+      '<div class="tld-card">',
+      '  <div class="tld-tg-sec-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
+      '    <span style="font-size:13.5px;font-weight:800;color:var(--blue-d,#2f7895);">🛋️ 兔老大的小书桌</span>',
+      '    <span id="tld-dk-sky-tag" style="font-size:11px;color:var(--muted,#5d707f);font-weight:700;"></span>',
+      '  </div>',
+      '  <div id="tld-dk-stage" class="tld-dk-stage">',
+      '    <svg id="tld-dk-svg" viewBox="0 0 340 226" xmlns="http://www.w3.org/2000/svg">',
+      '      <defs>',
+      '        <linearGradient id="tld-dk-skygrad" x1="0" y1="0" x2="0" y2="1">',
+      '          <stop id="tld-dk-sky-top" offset="0%" stop-color="#87cdee"/>',
+      '          <stop id="tld-dk-sky-bot" offset="100%" stop-color="#dff4fc"/>',
+      '        </linearGradient>',
+      '        <clipPath id="tld-dk-winclip"><rect x="110" y="18" width="120" height="88" rx="7"/></clipPath>',
+      '        <radialGradient id="tld-dk-lampgrad" cx="50%" cy="18%" r="65%">',
+      '          <stop offset="0%" stop-color="rgba(255,232,145,0.72)"/>',
+      '          <stop offset="55%" stop-color="rgba(255,216,120,0.28)"/>',
+      '          <stop offset="100%" stop-color="rgba(255,216,120,0)"/>',
+      '        </radialGradient>',
+      '        <mask id="tld-dk-shademask">',
+      '          <rect x="0" y="0" width="340" height="226" fill="white"/>',
+      '          <rect x="110" y="18" width="120" height="88" rx="7" fill="black"/>',
+      '        </mask>',
+      '      </defs>',
+      '      <!-- 墙面与踢脚线 -->',
+      '      <rect id="tld-dk-wall" x="0" y="0" width="340" height="162" fill="#f7efe3"/>',
+      '      <rect x="0" y="154" width="340" height="8" fill="#e6d7c3"/>',
+      '      <!-- 窗户 -->',
+      '      <g id="tld-dk-win" class="tld-dk-click">',
+      '        <rect x="104" y="12" width="132" height="100" rx="10" fill="#c9a57e" stroke="#8f6d4a" stroke-width="2"/>',
+      '        <g clip-path="url(#tld-dk-winclip)">',
+      '          <rect x="110" y="18" width="120" height="88" fill="url(#tld-dk-skygrad)"/>',
+      '          <circle id="tld-dk-sun" cx="196" cy="44" r="14" fill="#ffe072"/>',
+      '          <g id="tld-dk-moon" style="display:none;">',
+      '            <circle cx="196" cy="42" r="12" fill="#fff2b8"/>',
+      '            <circle cx="201" cy="39" r="10" fill="#182742"/>',
+      '          </g>',
+      '          <g id="tld-dk-stars" style="display:none;">',
+      '            <circle class="tld-dk-twk" cx="128" cy="34" r="1.8" fill="#fff5cc"/>',
+      '            <circle class="tld-dk-twk t2" cx="152" cy="48" r="1.4" fill="#fff5cc"/>',
+      '            <circle class="tld-dk-twk t3" cx="174" cy="30" r="1.9" fill="#fff5cc"/>',
+      '            <circle class="tld-dk-twk" cx="215" cy="56" r="1.5" fill="#fff5cc"/>',
+      '            <circle class="tld-dk-twk t2" cx="136" cy="68" r="1.3" fill="#fff5cc"/>',
+      '            <circle class="tld-dk-twk t3" cx="182" cy="70" r="1.5" fill="#fff5cc"/>',
+      '          </g>',
+      '          <g id="tld-dk-clouds" class="tld-dk-cloud">',
+      '            <g fill="rgba(255,255,255,0.82)"><circle cx="136" cy="50" r="9"/><circle cx="147" cy="46" r="11"/><circle cx="158" cy="51" r="8"/></g>',
+      '            <g fill="rgba(255,255,255,0.68)"><circle cx="182" cy="74" r="7"/><circle cx="191" cy="71" r="9"/><circle cx="200" cy="75" r="7"/></g>',
+      '          </g>',
+      '          <g id="tld-dk-snow" style="display:none;">',
+      '            <circle class="tld-dk-snow" cx="126" cy="18" r="2.2" fill="#fff"/>',
+      '            <circle class="tld-dk-snow sn2" cx="150" cy="14" r="1.8" fill="#fff"/>',
+      '            <circle class="tld-dk-snow sn3" cx="178" cy="18" r="2.4" fill="#fff"/>',
+      '            <circle class="tld-dk-snow sn2" cx="206" cy="12" r="2" fill="#fff"/>',
+      '            <circle class="tld-dk-snow" cx="218" cy="20" r="1.7" fill="#fff"/>',
+      '            <circle class="tld-dk-snow sn3" cx="138" cy="16" r="1.6" fill="#fff"/>',
+      '          </g>',
+      '        </g>',
+      '        <path d="M170 18 V106 M110 62 H230" stroke="#c9a57e" stroke-width="4"/>',
+      '        <rect x="98" y="109" width="144" height="7" rx="3" fill="#b89268" stroke="#8f6d4a" stroke-width="1.5"/>',
+      '      </g>',
+      '      <!-- 左墙迷你书架 -->',
+      '      <g id="tld-dk-bookshelf" class="tld-dk-click" style="display:none;">',
+      '        <path d="M24 89 L24 98 M82 89 L82 98" stroke="#8a6342" stroke-width="3" stroke-linecap="round"/>',
+      '        <rect x="14" y="82" width="78" height="7" rx="2.5" fill="#bd8f64" stroke="#805b3b" stroke-width="1.6"/>',
+      '        <rect x="20" y="59" width="10" height="23" rx="1.5" fill="#d97b66"/>',
+      '        <rect x="31" y="54" width="11" height="28" rx="1.5" fill="#6da1b8"/>',
+      '        <rect x="43" y="61" width="9" height="21" rx="1.5" fill="#e8c468"/>',
+      '        <rect x="53" y="57" width="10" height="25" rx="1.5" fill="#82b37f"/>',
+      '        <rect x="64" y="63" width="8" height="19" rx="1.5" transform="rotate(-10 64 82)" fill="#a88cb8"/>',
+      '        <rect x="78" y="68" width="7" height="14" rx="2" fill="#e8f5fa" stroke="#5c8499" stroke-width="1.4"/>',
+      '      </g>',
+      '      <!-- 右墙旅行相框 -->',
+      '      <g id="tld-dk-frame" class="tld-dk-click" style="display:none;">',
+      '        <rect x="250" y="42" width="66" height="52" rx="5" fill="#b8895c" stroke="#7d5836" stroke-width="2"/>',
+      '        <rect id="tld-dk-frame-bg" x="256" y="48" width="54" height="40" rx="3" fill="#daf2fb"/>',
+      '        <text id="tld-dk-frame-ico" x="283" y="70" text-anchor="middle" font-size="22">🏝️</text>',
+      '        <text id="tld-dk-frame-lbl" x="283" y="84" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2c5368">旅行回忆</text>',
+      '      </g>',
+      '      <!-- 椅子靠背与抱枕 -->',
+      '      <rect x="130" y="122" width="80" height="44" rx="16" fill="#d9c6b0" stroke="#967a5c" stroke-width="2"/>',
+      '      <g id="tld-dk-pillow" class="tld-dk-click" style="display:none;">',
+      '        <g transform="translate(128,144) rotate(-14)">',
+      '          <rect x="-15" y="-15" width="30" height="28" rx="9" fill="#ffb37a" stroke="#ad5f2c" stroke-width="2"/>',
+      '          <path d="M-4 -4 Q0 -7 4 -4 Q2 4 0 9 Q-2 4 -4 -4 Z" fill="#fff6eb"/>',
+      '          <path d="M0 -6 L-3 -10 M0 -6 L3 -10" stroke="#539e4c" stroke-width="1.6" stroke-linecap="round"/>',
+      '        </g>',
+      '      </g>',
+      '      <!-- 兔老大 -->',
+      '      <g id="tld-dk-rabbit" class="tld-dk-click" transform="translate(170,136)"></g>',
+      '      <!-- 木质书桌 -->',
+      '      <rect x="0" y="162" width="340" height="32" fill="#deb88b"/>',
+      '      <rect x="0" y="194" width="340" height="8" fill="#c79e6e"/>',
+      '      <rect x="0" y="202" width="340" height="24" fill="#a87e52"/>',
+      '      <path d="M0 162 H340" stroke="#9c754c" stroke-width="2"/>',
+      '      <!-- 桌上的台灯（实体） -->',
+      '      <g id="tld-dk-lamp" class="tld-dk-click" style="display:none;">',
+      '        <ellipse cx="48" cy="182" rx="19" ry="6" fill="#5e9378" stroke="#39614d" stroke-width="1.8"/>',
+      '        <path d="M44 179 L37 140 L57 122" fill="none" stroke="#8a7254" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+      '        <path d="M42 128 L59 114 L79 124 L62 138 Z" fill="#639e7e" stroke="#39614d" stroke-width="2" stroke-linejoin="round"/>',
+      '      </g>',
+      '      <!-- 桌上的小闹钟 -->',
+      '      <g id="tld-dk-clock" class="tld-dk-click" style="display:none;">',
+      '        <path d="M90 164 L87 159 M110 164 L113 159" stroke="#538f8c" stroke-width="3" stroke-linecap="round"/>',
+      '        <circle cx="100" cy="174" r="12.5" fill="#82c4c0" stroke="#3e6f6c" stroke-width="2"/>',
+      '        <circle cx="100" cy="174" r="9.5" fill="#ffffff"/>',
+      '        <line id="tld-dk-clock-h" x1="100" y1="174" x2="100" y2="169" stroke="#355250" stroke-width="2" stroke-linecap="round"/>',
+      '        <line id="tld-dk-clock-m" x1="100" y1="174" x2="105" y2="174" stroke="#e07234" stroke-width="1.5" stroke-linecap="round"/>',
+      '        <circle cx="100" cy="174" r="1.4" fill="#355250"/>',
+      '      </g>',
+      '      <!-- 桌上的热茶杯（免费赠送） -->',
+      '      <g id="tld-dk-mug" class="tld-dk-click">',
+      '        <path d="M250 163 Q261 163 261 171 Q261 178 250 178" fill="none" stroke="#a68368" stroke-width="3.2"/>',
+      '        <rect x="223" y="157" width="28" height="26" rx="5" fill="#fffaf2" stroke="#a68368" stroke-width="2"/>',
+      '        <ellipse cx="237" cy="158" rx="12" ry="3.2" fill="#efe2d2" stroke="#a68368" stroke-width="1.4"/>',
+      '        <ellipse id="tld-dk-tea-fill" cx="237" cy="158" rx="9.5" ry="2.2" fill="#c47b47"/>',
+      '        <circle cx="237" cy="171" r="3" fill="#ff9e5c"/>',
+      '      </g>',
+      '      <!-- 桌上的胖多肉 -->',
+      '      <g id="tld-dk-succulent" class="tld-dk-click" style="display:none;">',
+      '        <path d="M279 167 L283 184 H303 L307 167 Z" fill="#d97b59" stroke="#8f4930" stroke-width="1.8" stroke-linejoin="round"/>',
+      '        <rect x="276" y="162" width="34" height="6" rx="2.5" fill="#e68d6c" stroke="#8f4930" stroke-width="1.6"/>',
+      '        <path d="M293 162 C278 160 274 148 286 150 C282 138 296 138 293 151 C298 139 310 144 301 154 C312 152 308 162 293 162 Z" fill="#6ab572" stroke="#3c7342" stroke-width="1.5" stroke-linejoin="round"/>',
+      '        <circle cx="293" cy="154" r="3.5" fill="#92d494"/>',
+      '      </g>',
+      '      <!-- 串灯电线 -->',
+      '      <g id="tld-dk-fairy-wire" class="tld-dk-click" style="display:none;">',
+      '        <path d="M0 10 Q85 32 170 12 Q255 32 340 10" fill="none" stroke="#635342" stroke-width="1.6"/>',
+      '      </g>',
+      '      <!-- 室内天色暗角（挖空窗户，保持窗外星星/月亮明亮） -->',
+      '      <rect id="tld-dk-shade" x="0" y="0" width="340" height="226" fill="#0d1b30" opacity="0" mask="url(#tld-dk-shademask)" pointer-events="none"/>',
+      '      <!-- 台灯暖光锥（穿透暗色） -->',
+      '      <g id="tld-dk-lamp-glow" pointer-events="none" style="display:none;">',
+      '        <ellipse cx="64" cy="130" rx="10" ry="7" fill="#fff3b8"/>',
+      '        <polygon points="58,131 82,124 218,194 12,194" fill="url(#tld-dk-lampgrad)"/>',
+      '      </g>',
+      '      <!-- 串灯发光灯泡 -->',
+      '      <g id="tld-dk-fairy-bulbs" pointer-events="none" style="display:none;"></g>',
+      '      <!-- 茶杯热气 -->',
+      '      <g id="tld-dk-steam" pointer-events="none">',
+      '        <path class="tld-dk-steam-path" d="M231 151 Q227 144 233 137"/>',
+      '        <path class="tld-dk-steam-path s2" d="M238 150 Q243 142 237 134"/>',
+      '        <path class="tld-dk-steam-path s3" d="M244 152 Q248 145 243 138"/>',
+      '      </g>',
+      '    </svg>',
+      '  </div>',
+      '  <div id="tld-dk-speech" class="tld-dk-speech">点一点桌上的热茶杯、台灯或兔老大互动吧～</div>',
+      '  <div id="tld-dk-sky-btns" class="tld-dk-skys"></div>',
+      '</div>',
+      '<div class="tld-card">',
+      '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
+      '    <span style="font-size:13px;font-weight:800;color:var(--blue-d,#2f7895);">🛍️ 家具小铺（买来自由摆放）</span>',
+      '    <span id="tld-dk-owned-cnt" style="font-size:11px;color:var(--muted,#5d707f);font-weight:700;"></span>',
+      '  </div>',
+      '  <div id="tld-dk-shop" class="tld-dk-shop"></div>',
+      '</div>'
+    ].join('');
+    playPane.appendChild(deskPane);
+
+    /* ---- 2. 合成大萝卜 & 贴纸翻牌面板 ---- */
+    var miniPane = document.createElement('div');
+    miniPane.id = 'tld-ps-mini';
+    miniPane.className = 'tld-pl-pane';
+    miniPane.innerHTML = [
+      '<div class="tld-card">',
+      '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
+      '    <span style="font-size:13.5px;font-weight:800;color:var(--blue-d,#2f7895);">🧩 解压小游戏</span>',
+      '    <span id="tld-mn-daily" style="font-size:11px;color:var(--muted,#5d707f);font-weight:700;">今日奖励 0/' + MINI_DAILY_CAP + ' 币</span>',
+      '  </div>',
+      '  <div class="tld-mn-switch">',
+      '    <button id="tld-mn-sw-merge" class="tld-mn-swbtn active" type="button">🥕 合成大萝卜</button>',
+      '    <button id="tld-mn-sw-flip" class="tld-mn-swbtn" type="button">🃏 贴纸翻牌</button>',
+      '  </div>',
+
+      /* 合成大萝卜 */
+      '  <div id="tld-mn-pane-merge">',
+      '    <div class="tld-mn-hud">',
+      '      <div class="tld-mn-stat"><div class="tld-mn-sk">当前分</div><div id="tld-m2048-score" class="tld-mn-sv">0</div></div>',
+      '      <div class="tld-mn-stat"><div class="tld-mn-sk">最高分</div><div id="tld-m2048-best" class="tld-mn-sv">0</div></div>',
+      '      <div class="tld-mn-stat"><div class="tld-mn-sk">最高品级</div><div id="tld-m2048-max" class="tld-mn-sv">小种子</div></div>',
+      '    </div>',
+      '    <div id="tld-m2048-wrap" class="tld-m-wrap">',
+      '      <div id="tld-m2048-board"></div>',
+      '      <div id="tld-m2048-ov" class="tld-mn-ov">',
+      '        <div style="font-size:32px;margin-bottom:4px;">🥕</div>',
+      '        <div id="tld-m2048-ov-title" style="font-size:16px;font-weight:900;">没有可移动的格子啦</div>',
+      '        <div id="tld-m2048-ov-desc" style="font-size:12px;margin:6px 0 12px;line-height:1.5;"></div>',
+      '        <button id="tld-m2048-ov-btn" class="tld-pl-act" type="button">再来一局</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="tld-m-dpad">',
+      '      <button id="tld-m2048-undo" class="tld-pl-ghost" type="button">↩ 悔棋</button>',
+      '      <button class="tld-m-arrow" data-dir="left" type="button">←</button>',
+      '      <button class="tld-m-arrow" data-dir="up" type="button">↑</button>',
+      '      <button class="tld-m-arrow" data-dir="down" type="button">↓</button>',
+      '      <button class="tld-m-arrow" data-dir="right" type="button">→</button>',
+      '      <button id="tld-m2048-reset" class="tld-pl-ghost" type="button">新开</button>',
+      '    </div>',
+      '    <div style="text-align:center;font-size:11px;color:var(--muted,#658191);margin-top:7px;">直接滑动棋盘或点箭头 · 合出大萝卜(64)/闪光(256)/金皇冠(2048)可领币</div>',
+      '  </div>',
+
+      /* 贴纸翻牌消消乐 */
+      '  <div id="tld-mn-pane-flip" style="display:none;">',
+      '    <div class="tld-mn-hud">',
+      '      <div class="tld-mn-stat"><div class="tld-mn-sk">步数</div><div id="tld-fm-moves" class="tld-mn-sv">0</div></div>',
+      '      <div class="tld-mn-stat"><div class="tld-mn-sk">用时</div><div id="tld-fm-time" class="tld-mn-sv">0s</div></div>',
+      '      <div class="tld-mn-stat"><div class="tld-mn-sk">最少步</div><div id="tld-fm-best" class="tld-mn-sv">--</div></div>',
+      '    </div>',
+      '    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">',
+      '      <div style="display:flex;gap:5px;">',
+      '        <button id="tld-fm-easy" class="tld-pl-ghost active" type="button">轻松 4×3 (+1币)</button>',
+      '        <button id="tld-fm-hard" class="tld-pl-ghost" type="button">挑战 4×4 (+2币)</button>',
+      '      </div>',
+      '      <button id="tld-fm-reset" class="tld-pl-ghost" type="button">洗牌重开</button>',
+      '    </div>',
+      '    <div id="tld-fm-note" style="font-size:11px;color:var(--muted,#658191);margin-bottom:7px;text-align:center;"></div>',
+      '    <div style="position:relative;">',
+      '      <div id="tld-fm-grid"></div>',
+      '      <div id="tld-fm-ov" class="tld-mn-ov">',
+      '        <div style="font-size:34px;margin-bottom:4px;">🎉</div>',
+      '        <div style="font-size:16px;font-weight:900;">全部配对成功！</div>',
+      '        <div id="tld-fm-ov-desc" style="font-size:12px;margin:6px 0 12px;line-height:1.5;"></div>',
+      '        <button id="tld-fm-ov-btn" class="tld-pl-act" type="button">再玩一局</button>',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    playPane.appendChild(miniPane);
+
+    function $(id) { return document.getElementById(id); }
+
+    /* ---- Tab 协同切换（事件委托，兼容所有已有子标签） ---- */
+    subBar.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.tld-pl-sub') : null;
+      if (!btn) return;
+      if (btn === deskBtn || btn === miniBtn) {
+        var allBtns = subBar.querySelectorAll('.tld-pl-sub');
+        for (var i = 0; i < allBtns.length; i++) allBtns[i].classList.remove('active');
+        var allPanes = playPane.querySelectorAll('.tld-pl-pane');
+        for (var j = 0; j < allPanes.length; j++) allPanes[j].classList.remove('active');
+        btn.classList.add('active');
+        if (btn === deskBtn) { deskPane.classList.add('active'); renderDesk(); }
+        else { miniPane.classList.add('active'); renderMiniDaily(); render2048(); }
+      } else {
+        deskBtn.classList.remove('active');
+        miniBtn.classList.remove('active');
+        deskPane.classList.remove('active');
+        miniPane.classList.remove('active');
+      }
+    });
+
+    /* ===== 小书桌逻辑 ===== */
+    function deskSay(txt) { $('tld-dk-speech').textContent = txt; }
+    function popDeskFx(emoji, xPct, yPct) {
+      var stg = $('tld-dk-stage');
+      var el = document.createElement('div');
+      el.className = 'tld-dk-popfx';
+      el.textContent = emoji;
+      el.style.left = xPct + '%';
+      el.style.top = yPct + '%';
+      stg.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+    }
+    function animSvg(id, cls) {
+      var el = $(id);
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.getBoundingClientRect();
+      el.classList.add(cls);
+    }
+
+    /* 绘制串灯灯泡 */
+    var fairyWrap = $('tld-dk-fairy-bulbs');
+    var bulbPts = [[24,18],[58,23],[92,25],[126,21],[170,13],[214,21],[248,25],[282,23],[316,18]];
+    var bulbCols = ['#ffd966','#ffb3ba','#fff3b8','#ffd966','#ffe38f','#ffb3ba','#fff3b8','#ffd966','#ffb3ba'];
+    fairyWrap.innerHTML = bulbPts.map(function (pt, idx) {
+      var cls = desk.fairyBlink ? ('tld-dk-twk' + (idx % 3 === 1 ? ' t2' : (idx % 3 === 2 ? ' t3' : ''))) : '';
+      return '<circle class="' + cls + '" cx="' + pt[0] + '" cy="' + pt[1] + '" r="8" fill="' + bulbCols[idx] + '" opacity="0.28"/>'
+           + '<circle class="' + cls + '" cx="' + pt[0] + '" cy="' + pt[1] + '" r="3.4" fill="' + bulbCols[idx] + '"/>';
+    }).join('');
+
+    /* 天色模式按钮 */
+    var SKY_LIST = [
+      { id: 'auto', label: '自动' },
+      { id: 'day',  label: '☀️ 蓝天' },
+      { id: 'dusk', label: '🌇 晚霞' },
+      { id: 'night',label: '🌙 星空' },
+      { id: 'snow', label: '❄️ 飘雪' }
+    ];
+    var skyBar = $('tld-dk-sky-btns');
+    SKY_LIST.forEach(function (sk) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tld-dk-skybtn' + (desk.skyMode === sk.id ? ' active' : '');
+      b.setAttribute('data-sky', sk.id);
+      b.textContent = sk.label;
+      b.addEventListener('click', function () {
+        desk.skyMode = sk.id;
+        saveDesk();
+        renderDesk();
+        sfxClick();
+      });
+      skyBar.appendChild(b);
+    });
+
+    function getFrameChoices() {
+      var tr = readJson(TRAVEL_KEY, {}) || {};
+      var alb = tr.album && typeof tr.album === 'object' ? tr.album : {};
+      var map = {
+        library:     { ico: '📚', lbl: '图书馆', bg: '#daf2fb' },
+        park:        { ico: '🍂', lbl: '银杏道', bg: '#fff1d4' },
+        rooftop:     { ico: '🌇', lbl: '天台霞', bg: '#ffe0db' },
+        cafe:        { ico: '☕', lbl: '猫咖',   bg: '#f5e6d8' },
+        bookstore:   { ico: '📖', lbl: '旧书店', bg: '#e3ecf5' },
+        nightmarket: { ico: '🏮', lbl: '夜市',   bg: '#2b2d52' },
+        island:      { ico: '🏝️', lbl: '海岛',   bg: '#d2f5f5' },
+        onsen:       { ico: '♨️', lbl: '暖汤',   bg: '#2a3d63' },
+        ferris:      { ico: '🎡', lbl: '摩天轮', bg: '#21294f' }
+      };
+      var list = Object.keys(alb).filter(function (k) { return alb[k] > 0 && map[k]; }).map(function (k) { return map[k]; });
+      if (!list.length) list.push({ ico: '🏝️', lbl: '待出发', bg: '#daf2fb' });
+      return list;
+    }
+
+    function updateClockHands() {
+      var d = new Date();
+      var hh = d.getHours() % 12, mm = d.getMinutes();
+      var hAng = (hh + mm / 60) * 30 * Math.PI / 180;
+      var mAng = mm * 6 * Math.PI / 180;
+      $('tld-dk-clock-h').setAttribute('x2', (100 + Math.sin(hAng) * 5.2).toFixed(1));
+      $('tld-dk-clock-h').setAttribute('y2', (174 - Math.cos(hAng) * 5.2).toFixed(1));
+      $('tld-dk-clock-m').setAttribute('x2', (100 + Math.sin(mAng) * 7.5).toFixed(1));
+      $('tld-dk-clock-m').setAttribute('y2', (174 - Math.cos(mAng) * 7.5).toFixed(1));
+    }
+
+    function renderDesk() {
+      syncCoinUI();
+      $('tld-dk-rabbit').innerHTML = buildDeskRabbitInner(getLook());
+
+      var sky = resolveSky();
+      var skyNames = { day: '窗外 · 蓝天白云', dusk: '窗外 · 傍晚晚霞', night: '窗外 · 静谧星空', snow: '窗外 · 冬日飘雪' };
+      $('tld-dk-sky-tag').textContent = skyNames[sky] || '';
+
+      var skyButtons = skyBar.querySelectorAll('.tld-dk-skybtn');
+      for (var si = 0; si < skyButtons.length; si++) {
+        skyButtons[si].classList.toggle('active', skyButtons[si].getAttribute('data-sky') === desk.skyMode);
+      }
+
+      if (sky === 'day') {
+        $('tld-dk-sky-top').setAttribute('stop-color', '#7ec7eb');
+        $('tld-dk-sky-bot').setAttribute('stop-color', '#e1f5fd');
+        $('tld-dk-sun').style.display = ''; $('tld-dk-sun').setAttribute('cy', '44'); $('tld-dk-sun').setAttribute('fill', '#ffe072');
+        $('tld-dk-moon').style.display = 'none'; $('tld-dk-stars').style.display = 'none';
+        $('tld-dk-clouds').style.display = ''; $('tld-dk-snow').style.display = 'none';
+        $('tld-dk-wall').setAttribute('fill', '#f7efe3');
+        $('tld-dk-shade').setAttribute('opacity', '0');
+      } else if (sky === 'dusk') {
+        $('tld-dk-sky-top').setAttribute('stop-color', '#7b7db8');
+        $('tld-dk-sky-bot').setAttribute('stop-color', '#ffbd8a');
+        $('tld-dk-sun').style.display = ''; $('tld-dk-sun').setAttribute('cy', '88'); $('tld-dk-sun').setAttribute('fill', '#ffd894');
+        $('tld-dk-moon').style.display = 'none'; $('tld-dk-stars').style.display = 'none';
+        $('tld-dk-clouds').style.display = ''; $('tld-dk-snow').style.display = 'none';
+        $('tld-dk-wall').setAttribute('fill', '#f0e2d5');
+        $('tld-dk-shade').setAttribute('opacity', '0.18');
+      } else if (sky === 'snow') {
+        $('tld-dk-sky-top').setAttribute('stop-color', '#4c6d91');
+        $('tld-dk-sky-bot').setAttribute('stop-color', '#a5c4de');
+        $('tld-dk-sun').style.display = 'none';
+        $('tld-dk-moon').style.display = 'none'; $('tld-dk-stars').style.display = 'none';
+        $('tld-dk-clouds').style.display = ''; $('tld-dk-snow').style.display = '';
+        $('tld-dk-wall').setAttribute('fill', '#efe7dc');
+        $('tld-dk-shade').setAttribute('opacity', '0.24');
+      } else {
+        $('tld-dk-sky-top').setAttribute('stop-color', '#142038');
+        $('tld-dk-sky-bot').setAttribute('stop-color', '#2d456b');
+        $('tld-dk-sun').style.display = 'none';
+        $('tld-dk-moon').style.display = ''; $('tld-dk-stars').style.display = '';
+        $('tld-dk-clouds').style.display = 'none'; $('tld-dk-snow').style.display = 'none';
+        $('tld-dk-wall').setAttribute('fill', '#e6dcd0');
+        $('tld-dk-shade').setAttribute('opacity', '0.46');
+      }
+
+      /* 显示已摆放家具 */
+      var placedMap = {};
+      desk.placed.forEach(function (id) { placedMap[id] = true; });
+      ['bookshelf', 'frame', 'pillow', 'lamp', 'clock', 'mug', 'succulent'].forEach(function (id) {
+        $('tld-dk-' + id).style.display = placedMap[id] ? '' : 'none';
+      });
+      $('tld-dk-lamp-glow').style.display = (placedMap.lamp && desk.lampOn) ? '' : 'none';
+      $('tld-dk-fairy-wire').style.display = placedMap.fairy ? '' : 'none';
+      $('tld-dk-fairy-bulbs').style.display = placedMap.fairy ? '' : 'none';
+      $('tld-dk-steam').style.display = placedMap.mug ? '' : 'none';
+
+      /* 串灯闪烁 */
+      var bulbs = $('tld-dk-fairy-bulbs').querySelectorAll('circle');
+      for (var bi = 0; bi < bulbs.length; bi++) {
+        bulbs[bi].classList.toggle('tld-dk-twk', desk.fairyBlink);
+      }
+
+      /* 茶饮颜色 */
+      var tea = TEA_FLAVORS[desk.teaIdx % TEA_FLAVORS.length];
+      $('tld-dk-tea-fill').setAttribute('fill', tea.color);
+
+      /* 相框回忆 */
+      var fChoices = getFrameChoices();
+      var fc = fChoices[desk.frameIdx % fChoices.length];
+      $('tld-dk-frame-bg').setAttribute('fill', fc.bg);
+      $('tld-dk-frame-ico').textContent = fc.ico;
+      $('tld-dk-frame-lbl').textContent = fc.lbl;
+      $('tld-dk-frame-lbl').setAttribute('fill', (fc.bg === '#2b2d52' || fc.bg === '#2a3d63' || fc.bg === '#21294f') ? '#eef5fb' : '#2c5368');
+
+      updateClockHands();
+
+      /* 家具小铺 */
+      $('tld-dk-owned-cnt').textContent = '已拥有 ' + desk.owned.length + '/' + FURNITURE.length;
+      var shop = $('tld-dk-shop');
+      shop.innerHTML = '';
+      var bal = getBalance();
+      FURNITURE.forEach(function (it) {
+        var owned = desk.owned.indexOf(it.id) >= 0;
+        var on = desk.placed.indexOf(it.id) >= 0;
+        var card = document.createElement('div');
+        card.className = 'tld-dk-item' + (on ? ' placed' : '');
+        card.innerHTML = '<div class="tld-dk-i-ico">' + it.ico + '</div>'
+          + '<div class="tld-dk-i-name">' + it.name + '</div>'
+          + '<div class="tld-dk-i-desc">' + it.desc + '</div>';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        if (owned) {
+          btn.className = 'tld-dk-i-btn' + (on ? ' off' : '');
+          btn.textContent = on ? '摆放中 · 收起' : '摆上书桌';
+          btn.addEventListener('click', function () {
+            var idx = desk.placed.indexOf(it.id);
+            if (idx >= 0) { desk.placed.splice(idx, 1); deskSay('先把「' + it.name + '」收进小储物箱啦～'); }
+            else { desk.placed.push(it.id); deskSay('摆好「' + it.name + '」啦，点它试试互动！'); popDeskFx(it.ico, 50, 62); }
+            saveDesk(); sfxClick(); renderDesk();
+          });
+        } else if (bal >= it.price) {
+          btn.className = 'tld-dk-i-btn buy';
+          btn.textContent = '购买 ' + it.price + ' 币';
+          btn.addEventListener('click', function () {
+            if (getBalance() < it.price) return;
+            spendCoins(it.price);
+            desk.owned.push(it.id);
+            if (desk.placed.indexOf(it.id) < 0) desk.placed.push(it.id);
+            saveDesk(); sfxWin(); popDeskFx('✨', 50, 52);
+            deskSay('新添置「' + it.name + '」摆上书桌咯，快点点看！');
+            renderDesk();
+          });
+        } else {
+          btn.className = 'tld-dk-i-btn lack';
+          btn.textContent = it.price + '币（差' + (it.price - bal) + '）';
+        }
+        card.appendChild(btn);
+        shop.appendChild(card);
+      });
+    }
+
+    /* 桌面点击互动 */
+    $('tld-dk-lamp').addEventListener('click', function () {
+      desk.lampOn = !desk.lampOn;
+      saveDesk(); sfxClick(); renderDesk();
+      deskSay(desk.lampOn ? '咔嗒，暖黄台灯亮起来啦，伏案也不费眼～' : '啪嗒，关掉台灯歇一会儿眼睛吧！');
+      popDeskFx(desk.lampOn ? '💡' : '🌙', 20, 54);
+    });
+    $('tld-dk-mug').addEventListener('click', function () {
+      desk.teaIdx = (desk.teaIdx + 1) % TEA_FLAVORS.length;
+      saveDesk(); sfxPop(); renderDesk();
+      var stg = $('tld-dk-steam');
+      stg.classList.remove('tld-dk-steam-burst');
+      void stg.getBoundingClientRect();
+      stg.classList.add('tld-dk-steam-burst');
+      setTimeout(function () { stg.classList.remove('tld-dk-steam-burst'); }, 1100);
+      var fl = TEA_FLAVORS[desk.teaIdx];
+      deskSay('换了一杯【' + fl.name + '】！' + fl.line);
+      popDeskFx('♨️', 70, 62);
+    });
+    $('tld-dk-succulent').addEventListener('click', function () {
+      sfxPop(); animSvg('tld-dk-succulent', 'tld-dk-wiggle');
+      popDeskFx('💚', 86, 62);
+      deskSay('胖多肉晃了晃叶子，谢谢你今天也陪它晒窗台～');
+    });
+    $('tld-dk-pillow').addEventListener('click', function () {
+      sfxPop(); animSvg('tld-dk-pillow', 'tld-dk-squish');
+      popDeskFx('🥕', 38, 60);
+      deskSay('捏了捏软乎乎的小抱枕，肩膀有没有放松一点？');
+    });
+    $('tld-dk-bookshelf').addEventListener('click', function () {
+      sfxClick(); animSvg('tld-dk-bookshelf', 'tld-dk-wiggle');
+      var labs = readJson(LABS_KEY, {}) || {};
+      var litCnt = Array.isArray(labs.entries) ? labs.entries.filter(function (e) { return e && e.kind === 'lit'; }).length : 0;
+      deskSay(litCnt > 0 ? ('小书架整整齐齐收着你在 Labs 里的 ' + litCnt + ' 篇文献笔记呢！') : '小书架还空着几格，去 Labs 记文献就会越填越满哦～');
+      popDeskFx('📚', 16, 30);
+    });
+    $('tld-dk-clock').addEventListener('click', function () {
+      var d = new Date();
+      var ex = readJson(EXTRAS_KEY, {}) || {};
+      var td = (ex.targetDate || '2027-01-15').split('-');
+      var left = Math.round((new Date(+td[0], +td[1] - 1, +td[2]).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+      sfxClick(); animSvg('tld-dk-clock', 'tld-dk-wiggle');
+      deskSay('叮咚～现在是 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + (left > 0 ? ('，距返岛还有 ' + left + ' 天！') : '，返岛快乐！'));
+      popDeskFx('⏰', 30, 68);
+    });
+    $('tld-dk-frame').addEventListener('click', function () {
+      desk.frameIdx++; saveDesk(); sfxClick(); renderDesk();
+      var choices = getFrameChoices();
+      var fc = choices[desk.frameIdx % choices.length];
+      deskSay(fc.lbl === '待出发' ? '相框还在等你派兔老大去旅行寄明信片回来哦～' : ('相框换成了「' + fc.lbl + '」的明信片回忆！'));
+      popDeskFx(fc.ico, 83, 24);
+    });
+    $('tld-dk-fairy-wire').addEventListener('click', function () {
+      desk.fairyBlink = !desk.fairyBlink; saveDesk(); sfxClick(); renderDesk();
+      deskSay(desk.fairyBlink ? '串灯切到温柔一闪一闪模式啦✨' : '串灯切到安心常亮模式～');
+    });
+    $('tld-dk-rabbit').addEventListener('click', function () {
+      sfxPop(); animSvg('tld-dk-rabbit', 'tld-dk-squish');
+      var lines = ['我在书桌后面陪着你呢，不着急慢慢来～', '实验做累了就抬头看看窗外歇 2 分钟吧！', '点一下茶杯可以换热饮，点台灯能开关灯光哦～'];
+      deskSay(lines[Math.floor(Math.random() * lines.length)]);
+      popDeskFx('🤍', 50, 46);
+    });
+    $('tld-dk-win').addEventListener('click', function () {
+      var sky = resolveSky();
+      var msg = { day: '窗外是大晴天，心情也亮晶晶！', dusk: '晚霞把云朵染成橘粉色啦，准备收工了吗？', night: '星星都出来值班咯，今晚别熬太晚呀～', snow: '窗外下雪啦，记得穿暖和点！' };
+      deskSay(msg[sky] || '窗外风景真不错～');
+    });
+
+    setInterval(function () {
+      if (deskPane.classList.contains('active')) updateClockHands();
+    }, 30000);
+
+    /* ===== 合成大萝卜（2048） ===== */
+    function renderMiniDaily() {
+      syncGameDay();
+      $('tld-mn-daily').textContent = '今日奖励 ' + games.earnedToday + '/' + MINI_DAILY_CAP + ' 币';
+    }
+    function initBoardIfNeeded() {
+      if (!games.board) {
+        games.board = emptyBoard();
+        games.score = 0;
+        games.prevBoard = null;
+        games.runMilestones = [];
+        spawnTile(games.board);
+        spawnTile(games.board);
+        saveGames();
+      }
+    }
+    function spawnTile(b) {
+      var empties = [];
+      for (var i = 0; i < 16; i++) if (!b[i]) empties.push(i);
+      if (!empties.length) return -1;
+      var idx = empties[Math.floor(Math.random() * empties.length)];
+      b[idx] = Math.random() < 0.9 ? 2 : 4;
+      return idx;
+    }
+    function getMaxVal(b) {
+      var m = 0;
+      for (var i = 0; i < 16; i++) if (b[i] > m) m = b[i];
+      return m;
+    }
+    function tierInfo(v) {
+      if (CARROT_TIERS[v]) return CARROT_TIERS[v];
+      return { ico: '🌈', lbl: '传说萝卜', bg: 'linear-gradient(135deg,#ffd166,#ff8fab,#72d1f0)', fg: '#3b2042' };
+    }
+    function canMove(b) {
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          var v = b[r * 4 + c];
+          if (!v) return true;
+          if (c < 3 && v === b[r * 4 + c + 1]) return true;
+          if (r < 3 && v === b[(r + 1) * 4 + c]) return true;
+        }
+      }
+      return false;
+    }
+    function slideLine(arr) {
+      var nums = arr.filter(function (x) { return x > 0; });
+      var out = [], gain = 0, mergedIdx = [];
+      for (var i = 0; i < nums.length; i++) {
+        if (i + 1 < nums.length && nums[i] === nums[i + 1]) {
+          var nv = nums[i] * 2;
+          out.push(nv);
+          mergedIdx.push(out.length - 1);
+          gain += nv;
+          i++;
+        } else {
+          out.push(nums[i]);
+        }
+      }
+      while (out.length < 4) out.push(0);
+      return { line: out, gain: gain, mergedIdx: mergedIdx };
+    }
+
+    var popMarks = {};
+    function move2048(dir) {
+      initBoardIfNeeded();
+      var b = games.board.slice();
+      var nb = emptyBoard();
+      var gain = 0, changed = false;
+      popMarks = {};
+
+      for (var i = 0; i < 4; i++) {
+        var line = [], idxs = [];
+        for (var j = 0; j < 4; j++) {
+          var r, c;
+          if (dir === 'left')  { r = i; c = j; }
+          if (dir === 'right') { r = i; c = 3 - j; }
+          if (dir === 'up')    { r = j; c = i; }
+          if (dir === 'down')  { r = 3 - j; c = i; }
+          var pos = r * 4 + c;
+          line.push(b[pos]);
+          idxs.push(pos);
+        }
+        var res = slideLine(line);
+        gain += res.gain;
+        for (var k = 0; k < 4; k++) {
+          if (res.line[k] !== line[k]) changed = true;
+          nb[idxs[k]] = res.line[k];
+          if (res.mergedIdx.indexOf(k) >= 0) popMarks[idxs[k]] = true;
+        }
+      }
+      if (!changed) return;
+
+      games.prevBoard = b;
+      games.prevScore = games.score;
+      games.board = nb;
+      games.score += gain;
+      if (games.score > games.mBest) games.mBest = games.score;
+      var spawned = spawnTile(games.board);
+      if (spawned >= 0) popMarks[spawned] = true;
+
+      var maxV = getMaxVal(games.board);
+      if (maxV > games.mMaxEver) games.mMaxEver = maxV;
+
+      /* 里程碑掉币 */
+      var mileBonus = 0;
+      [[64, 1], [256, 1], [2048, 2]].forEach(function (pair) {
+        if (maxV >= pair[0] && games.runMilestones.indexOf(pair[0]) < 0) {
+          games.runMilestones.push(pair[0]);
+          mileBonus += grantMiniCoins(pair[1]);
+        }
+      });
+      saveGames();
+      if (mileBonus > 0) sfxWin();
+      else if (gain > 0) sfxMerge();
+      else sfxClick();
+      renderMiniDaily();
+      render2048();
+    }
+
+    function render2048() {
+      initBoardIfNeeded();
+      var board = $('tld-m2048-board');
+      board.innerHTML = '';
+      for (var i = 0; i < 16; i++) {
+        var v = games.board[i];
+        var cell = document.createElement('div');
+        cell.className = 'tld-m-cell' + (v ? ' filled' : '') + (popMarks[i] ? ' pop' : '');
+        if (v) {
+          var ti = tierInfo(v);
+          cell.style.background = ti.bg;
+          cell.style.color = ti.fg;
+          cell.innerHTML = '<span class="tld-m-num">' + v + '</span>'
+            + '<span class="tld-m-ico">' + ti.ico + '</span>'
+            + '<span class="tld-m-lbl">' + ti.lbl + '</span>';
+        }
+        board.appendChild(cell);
+      }
+      var maxV = getMaxVal(games.board);
+      $('tld-m2048-score').textContent = String(games.score);
+      $('tld-m2048-best').textContent = String(games.mBest);
+      $('tld-m2048-max').textContent = maxV ? tierInfo(maxV).lbl : '小种子';
+      $('tld-m2048-undo').disabled = !games.prevBoard;
+
+      var ov = $('tld-m2048-ov');
+      if (!canMove(games.board)) {
+        $('tld-m2048-ov-desc').textContent = '本局得分 ' + games.score + ' · 最高合出「' + tierInfo(maxV).lbl + '」';
+        ov.classList.add('show');
+      } else {
+        ov.classList.remove('show');
+      }
+    }
+
+    function reset2048() {
+      games.board = emptyBoard();
+      games.score = 0;
+      games.prevBoard = null;
+      games.runMilestones = [];
+      spawnTile(games.board);
+      spawnTile(games.board);
+      popMarks = {};
+      saveGames();
+      render2048();
+    }
+
+    $('tld-m2048-undo').addEventListener('click', function () {
+      if (!games.prevBoard) return;
+      games.board = games.prevBoard.slice();
+      games.score = games.prevScore;
+      games.prevBoard = null;
+      popMarks = {};
+      saveGames(); sfxClick(); render2048();
+    });
+    $('tld-m2048-reset').addEventListener('click', function () {
+      if (games.score > 0 && !confirm('确定重新开始一局合成大萝卜吗？')) return;
+      sfxClick(); reset2048();
+    });
+    $('tld-m2048-ov-btn').addEventListener('click', function () { sfxClick(); reset2048(); });
+
+    var arrows = miniPane.querySelectorAll('.tld-m-arrow');
+    for (var ai = 0; ai < arrows.length; ai++) {
+      arrows[ai].addEventListener('click', function () {
+        move2048(this.getAttribute('data-dir'));
+      });
+    }
+
+    /* 棋盘滑动手势 */
+    var mWrap = $('tld-m2048-wrap'), sx = 0, sy = 0;
+    mWrap.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches[0]) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    mWrap.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+    }, { passive: false });
+    mWrap.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      var dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
+      else move2048(dy > 0 ? 'down' : 'up');
+    }, { passive: true });
+
+    window.addEventListener('keydown', function (e) {
+      if (!miniPane.classList.contains('active') || $('tld-mn-pane-merge').style.display === 'none') return;
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); move2048('left'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move2048('right'); }
+      if (e.key === 'ArrowUp')    { e.preventDefault(); move2048('up'); }
+      if (e.key === 'ArrowDown')  { e.preventDefault(); move2048('down'); }
+    });
+
+    /* ===== 贴纸翻牌消消乐 ===== */
+    var fmMode = 'easy'; // easy=6对, hard=8对
+    var fmCards = [], fmOpen = [], fmLocked = false, fmMatched = 0, fmMoves = 0;
+    var fmTimer = null, fmSec = 0, fmStarted = false;
+
+    function stopFmTimer() {
+      if (fmTimer) { clearInterval(fmTimer); fmTimer = null; }
+    }
+    function startFm() {
+      stopFmTimer();
+      var pairs = fmMode === 'hard' ? 8 : 6;
+      var pool = getFlipPool();
+      var chosen = pool.list.slice(0, pairs);
+      var ownedUsed = Math.min(pool.owned.length, pairs);
+      $('tld-fm-note').textContent = ownedUsed > 0
+        ? ('已放入你旅行带回的 ' + ownedUsed + ' 种自产收藏（右上角标有 ★）')
+        : '暂时还没集到旅行贴纸，已用基础贴纸开局～去旅行就能换上自产款！';
+
+      var deck = [];
+      chosen.forEach(function (it) {
+        deck.push({ key: it.id, ico: it.ico, name: it.name, owned: it.owned });
+        deck.push({ key: it.id, ico: it.ico, name: it.name, owned: it.owned });
+      });
+      fmCards = shuffle(deck);
+      fmOpen = []; fmLocked = false; fmMatched = 0; fmMoves = 0; fmSec = 0; fmStarted = false;
+      $('tld-fm-ov').classList.remove('show');
+      updateFmHud();
+      renderFmGrid();
+    }
+    function updateFmHud() {
+      $('tld-fm-moves').textContent = String(fmMoves);
+      $('tld-fm-time').textContent = fmSec + 's';
+      var b = fmMode === 'hard' ? games.fmBestHard : games.fmBestEasy;
+      $('tld-fm-best').textContent = b ? (b + '步') : '--';
+    }
+    function renderFmGrid() {
+      var grid = $('tld-fm-grid');
+      grid.innerHTML = '';
+      fmCards.forEach(function (c, idx) {
+        var card = document.createElement('div');
+        card.className = 'tld-fm-card';
+        card.innerHTML = '<div class="tld-fm-inner">'
+          + '<div class="tld-fm-face tld-fm-back">🥕</div>'
+          + '<div class="tld-fm-face tld-fm-front">'
+          + (c.owned ? '<span class="tld-fm-own">★</span>' : '')
+          + '<div class="tld-fm-ico">' + c.ico + '</div>'
+          + '<div class="tld-fm-nm">' + c.name + '</div>'
+          + '</div></div>';
+        card.addEventListener('click', function () {
+          if (fmLocked || card.classList.contains('flip') || card.classList.contains('matched')) return;
+          if (!fmStarted) {
+            fmStarted = true;
+            fmTimer = setInterval(function () {
+              if (!miniPane.classList.contains('active') || $('tld-mn-pane-flip').style.display === 'none') return;
+              fmSec++; updateFmHud();
+            }, 1000);
+          }
+          card.classList.add('flip');
+          sfxClick();
+          fmOpen.push({ idx: idx, el: card, key: c.key });
+          if (fmOpen.length === 2) {
+            fmMoves++;
+            updateFmHud();
+            var a = fmOpen[0], b = fmOpen[1];
+            if (a.key === b.key) {
+              a.el.classList.add('matched');
+              b.el.classList.add('matched');
+              fmOpen = [];
+              fmMatched += 2;
+              sfxMerge();
+              if (fmMatched >= fmCards.length) {
+                stopFmTimer();
+                var bKey = fmMode === 'hard' ? 'fmBestHard' : 'fmBestEasy';
+                if (!games[bKey] || fmMoves < games[bKey]) games[bKey] = fmMoves;
+                var got = grantMiniCoins(fmMode === 'hard' ? 2 : 1);
+                saveGames();
+                updateFmHud();
+                renderMiniDaily();
+                sfxWin();
+                $('tld-fm-ov-desc').textContent = '用了 ' + fmMoves + ' 步 · ' + fmSec + ' 秒'
+                  + (got > 0 ? (' · 奖励 +' + got + ' 胡萝卜币！') : ' · 今日游戏奖励已拿满～');
+                $('tld-fm-ov').classList.add('show');
+              }
+            } else {
+              fmLocked = true;
+              sfxErr();
+              setTimeout(function () {
+                a.el.classList.add('shake');
+                b.el.classList.add('shake');
+              }, 220);
+              setTimeout(function () {
+                a.el.classList.remove('flip', 'shake');
+                b.el.classList.remove('flip', 'shake');
+                fmOpen = [];
+                fmLocked = false;
+              }, 680);
+            }
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    $('tld-fm-easy').addEventListener('click', function () {
+      fmMode = 'easy';
+      this.classList.add('active');
+      $('tld-fm-hard').classList.remove('active');
+      startFm();
+    });
+    $('tld-fm-hard').addEventListener('click', function () {
+      fmMode = 'hard';
+      this.classList.add('active');
+      $('tld-fm-easy').classList.remove('active');
+      startFm();
+    });
+    $('tld-fm-reset').addEventListener('click', function () { sfxClick(); startFm(); });
+    $('tld-fm-ov-btn').addEventListener('click', function () { sfxClick(); startFm(); });
+
+    /* 合成 / 翻牌 切换 */
+    $('tld-mn-sw-merge').addEventListener('click', function () {
+      this.classList.add('active');
+      $('tld-mn-sw-flip').classList.remove('active');
+      $('tld-mn-pane-merge').style.display = '';
+      $('tld-mn-pane-flip').style.display = 'none';
+      render2048();
+    });
+    $('tld-mn-sw-flip').addEventListener('click', function () {
+      this.classList.add('active');
+      $('tld-mn-sw-merge').classList.remove('active');
+      $('tld-mn-pane-merge').style.display = 'none';
+      $('tld-mn-pane-flip').style.display = '';
+      if (!fmCards.length) startFm();
+    });
+
+    /* 首次预渲染 */
+    renderDesk();
+    renderMiniDaily();
+    render2048();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(0); });
+  } else {
+    init(0);
+  }
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
