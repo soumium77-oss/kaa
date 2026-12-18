@@ -13175,5 +13175,1529 @@
   }
 })();
 </script>
+<!-- ===== 兔老大扩展：小书桌移至打卡 + 月历可编辑日程 + 合成/翻牌折叠 ===== -->
+<style>
+  /* 游乐场恢复宽松的双排自适应布局 */
+  body #tld-pane-play .tld-pl-subtabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  body #tld-pane-play .tld-pl-subtabs .tld-pl-sub {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 66px !important;
+    padding: 7px 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* 移出抽屉与日程模块公共卡片样式 */
+  #tld-home-desk-box,
+  #tld-cal-sched-box,
+  #tld-cal-games-box {
+    margin: 12px 0 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--text, #223442);
+    box-sizing: border-box;
+  }
+  #tld-cal-games-box { margin-bottom: 24px; }
+  #tld-home-desk-box #tld-ps-desk,
+  #tld-cal-games-box #tld-ps-mini {
+    display: block !important;
+  }
+  #tld-home-desk-box .tld-card,
+  #tld-cal-sched-box .tld-sc-card,
+  #tld-cal-games-box .tld-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.07);
+    box-sizing: border-box;
+  }
+
+  /* 通用小胶囊按钮 */
+  .tld-mv-pill {
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f2f7fa);
+    color: var(--blue-d, #2f7895);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-mv-pill.on {
+    background: #f0823e;
+    border-color: #f0823e;
+    color: #ffffff;
+  }
+  .tld-mv-pill.prim {
+    background: linear-gradient(135deg, #4f95b0 0%, #2f7895 100%);
+    border-color: transparent;
+    color: #ffffff;
+  }
+  .tld-mv-pill.warn {
+    color: #b83d32;
+    border-color: #ecc5c1;
+    background: #fdf3f2;
+  }
+  .tld-mv-hd-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .tld-mv-hd-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  /* ===== 月历：可编辑日程安排 ===== */
+  .tld-sc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tld-sc-title {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--blue-d, #2f7895);
+  }
+  .tld-sc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .tld-sc-stat {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue-d, #2f7895);
+    background: var(--blue-l, #e7f4f9);
+    border-radius: 999px;
+    padding: 3px 9px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tld-sc-stat.ddl {
+    background: #fdebe8;
+    color: #b63d32;
+  }
+  .tld-sc-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+  .tld-sc-tabs button {
+    border: 1px solid var(--line, #d7e6ee);
+    background: var(--soft, #f2f7fa);
+    color: var(--muted, #5d707f);
+    border-radius: 10px;
+    padding: 6px 2px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-sc-tabs button.active {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #ffffff;
+  }
+
+  /* 翻周 / 翻月控制栏 */
+  .tld-sc-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tld-sc-nav-lbl {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text, #223442);
+    text-align: center;
+  }
+  .tld-sc-nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* 本周 7 天横条 */
+  .tld-sc-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .tld-sc-wday {
+    border: 1px solid var(--line, #e2edf3);
+    background: var(--soft, #f5f9fc);
+    border-radius: 11px;
+    padding: 6px 2px 5px;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-sc-wday.today {
+    border-color: #4f95b0;
+    box-shadow: inset 0 0 0 1px #4f95b0;
+  }
+  .tld-sc-wday.sel {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #ffffff;
+  }
+  .tld-sc-wnm {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.78;
+  }
+  .tld-sc-wnum {
+    font-size: 13.5px;
+    font-weight: 900;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-sc-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5px;
+    min-height: 7px;
+    margin-top: 2px;
+  }
+  .tld-sc-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .tld-sc-wday.sel .tld-sc-dot {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+
+  /* 迷你月览网格 */
+  .tld-sc-mhd {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted, #5d707f);
+    margin-bottom: 4px;
+  }
+  .tld-sc-mgrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .tld-sc-mcell {
+    min-height: 39px;
+    border-radius: 9px;
+    border: 1px solid var(--line, #e3edf3);
+    background: var(--soft, #f6fafc);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 1px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-sc-mcell.blank {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+  .tld-sc-mcell.today {
+    border-color: #4f95b0;
+    box-shadow: inset 0 0 0 1px #4f95b0;
+  }
+  .tld-sc-mcell.sel {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #ffffff;
+  }
+  .tld-sc-mcell.sel .tld-sc-dot {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+
+  /* 分组标题 & 日程条目 */
+  .tld-sc-day-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--blue-d, #2f7895);
+    margin: 9px 2px 5px;
+  }
+  .tld-sc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: var(--soft, #f6fafc);
+    border: 1px solid var(--line, #dbe8ef);
+    border-left: 4px solid #4f95b0;
+    border-radius: 13px;
+    padding: 9px 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-sc-item.cat-lab { border-left-color: #3f8db0; }
+  .tld-sc-item.cat-meeting { border-left-color: #7b5bc4; }
+  .tld-sc-item.cat-ddl { border-left-color: #d14c40; }
+  .tld-sc-item.cat-life { border-left-color: #d97a29; }
+  .tld-sc-item.cat-other { border-left-color: #3e8f66; }
+  .tld-sc-item.done { opacity: 0.6; }
+
+  .tld-sc-chk {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    border: 2px solid #9ab3c2;
+    background: #ffffff;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-sc-chk.done {
+    background: #47a372;
+    border-color: #47a372;
+  }
+  .tld-sc-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .tld-sc-line1 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+  .tld-sc-catbadge {
+    font-size: 10.5px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+  .tld-sc-catbadge.cat-lab { background: #e3f2fa; color: #24688a; }
+  .tld-sc-catbadge.cat-meeting { background: #efeafa; color: #5b3d9e; }
+  .tld-sc-catbadge.cat-ddl { background: #fde9e6; color: #b53a30; }
+  .tld-sc-catbadge.cat-life { background: #fff1dc; color: #9c5914; }
+  .tld-sc-catbadge.cat-other { background: #e3f5e8; color: #276e47; }
+  .tld-sc-time {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted, #5d707f);
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-sc-ititle {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text, #223442);
+    line-height: 1.38;
+    word-break: break-word;
+  }
+  .tld-sc-item.done .tld-sc-ititle {
+    text-decoration: line-through;
+    color: var(--muted, #6d8190);
+  }
+  .tld-sc-note {
+    font-size: 11.5px;
+    color: var(--muted, #5d707f);
+    margin-top: 2px;
+    line-height: 1.42;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .tld-sc-edit-ico {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--muted, #7f97a6);
+    padding-top: 2px;
+  }
+  .tld-sc-empty {
+    text-align: center;
+    padding: 18px 10px;
+    font-size: 12px;
+    color: var(--muted, #627b8a);
+    background: var(--soft, #f6fafc);
+    border: 1px dashed var(--line, #cddfe9);
+    border-radius: 12px;
+    line-height: 1.6;
+  }
+
+  /* ===== 新增 / 编辑日程弹窗 ===== */
+  body.tld-sc-editing { overflow: hidden !important; }
+  body.tld-sc-editing #tld-pill,
+  body.tld-sc-editing #tld-water-btn,
+  body.tld-sc-editing #tld-water-tip,
+  body.tld-sc-editing #tld-water-undo,
+  body.tld-sc-editing #tld-box-entry {
+    display: none !important;
+  }
+  #tld-sc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10016;
+    background: rgba(16, 32, 46, 0.5);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  #tld-sc-modal.open { display: flex; }
+  #tld-sc-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card, #ffffff);
+    color: var(--text, #223442);
+    border-radius: 22px 22px 0 0;
+    padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    box-shadow: 0 -10px 30px rgba(10, 24, 38, 0.22);
+    box-sizing: border-box;
+  }
+  .tld-sc-fld { margin-bottom: 10px; }
+  .tld-sc-lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--muted, #5d707f);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tld-sc-inp,
+  .tld-sc-ta {
+    width: 100%;
+    border: 1px solid var(--line, #cfe2ec);
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 16px;
+    color: var(--text, #223442);
+    background: var(--soft, #f4f9fc);
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  .tld-sc-ta { min-height: 76px; resize: vertical; line-height: 1.5; }
+  .tld-sc-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tld-sc-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tld-sc-catbtn {
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f4f9fc);
+    color: var(--muted, #5d707f);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-sc-catbtn.active {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #ffffff;
+  }
+  .tld-sc-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line, #e1ecf2);
+  }
+  #tld-sc-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 38px);
+    transform: translateX(-50%);
+    z-index: 10030;
+    background: rgba(24, 48, 64, 0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* ===== 月历页：碎片小游戏折叠条 ===== */
+  #tld-cal-games-hd {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-radius: 16px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.06);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-cg-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--blue-d, #2f7895);
+  }
+  .tld-cg-sub {
+    font-size: 11px;
+    color: var(--muted, #5d707f);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  #tld-cal-games-body { display: none; margin-top: 8px; }
+  #tld-cal-games-box.open #tld-cal-games-body { display: block; }
+
+  #tld-cal-games-box .tld-pl-ghost {
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f2f7fa);
+    color: var(--blue-d, #2f7895);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #tld-cal-games-box .tld-pl-ghost.active {
+    background: var(--blue, #4f95b0);
+    border-color: var(--blue, #4f95b0);
+    color: #ffffff;
+  }
+  #tld-cal-games-box .tld-pl-ghost:disabled { opacity: 0.45; }
+  #tld-cal-games-box .tld-pl-act {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff9950 0%, #e76c21 100%);
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  /* 深夜星空暗色模式适配 */
+  body.tld-dark #tld-home-desk-box .tld-card,
+  body.tld-dark #tld-cal-sched-box .tld-sc-card,
+  body.tld-dark #tld-cal-games-box .tld-card,
+  body.tld-dark #tld-cal-games-hd,
+  body.tld-dark #tld-sc-sheet {
+    background: var(--card, #1f2f3f) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e8f1f7) !important;
+  }
+  body.tld-dark .tld-mv-pill:not(.on):not(.prim):not(.warn),
+  body.tld-dark .tld-sc-tabs button:not(.active),
+  body.tld-dark .tld-sc-wday:not(.sel),
+  body.tld-dark .tld-sc-mcell:not(.sel):not(.blank),
+  body.tld-dark .tld-sc-item,
+  body.tld-dark .tld-sc-empty,
+  body.tld-dark .tld-sc-inp,
+  body.tld-dark .tld-sc-ta,
+  body.tld-dark .tld-sc-catbtn:not(.active),
+  body.tld-dark #tld-cal-games-box .tld-pl-ghost:not(.active) {
+    background: var(--soft, #27394b) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e0ecf5) !important;
+  }
+  body.tld-dark .tld-sc-chk:not(.done) {
+    background: #1a2735 !important;
+    border-color: #607991 !important;
+  }
+  body.tld-dark .tld-sc-stat:not(.ddl) {
+    background: #233b50 !important;
+    color: #92d0ea !important;
+  }
+  body.tld-dark .tld-sc-stat.ddl {
+    background: #3d2424 !important;
+    color: #f4a49b !important;
+  }
+  body.tld-dark .tld-mv-pill.warn {
+    background: #3b2323 !important;
+    border-color: #824440 !important;
+    color: #f4a49b !important;
+  }
+  body.tld-dark #tld-cal-games-box .tld-pl-ghost.active {
+    background: #3d7d99 !important;
+    border-color: #3d7d99 !important;
+    color: #ffffff !important;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__tldCalSchedAndRelocBooted) return;
+  window.__tldCalSchedAndRelocBooted = true;
+
+  var UI_KEY = 'tulaoda_desk_ui_v1';
+  var GAMES_KEY = 'tulaoda_desk_games_v1';
+  var SCHED_KEY = 'tulaoda_schedule_v1';
+  var MINI_CAP = 4;
+
+  var CATS = [
+    { id: 'lab',     ico: '🧪', lbl: '实验', color: '#3f8db0' },
+    { id: 'meeting', ico: '👥', lbl: '组会', color: '#7b5bc4' },
+    { id: 'ddl',     ico: '⏰', lbl: '截止', color: '#d14c40' },
+    { id: 'life',    ico: '☕', lbl: '生活', color: '#d97a29' },
+    { id: 'other',   ico: '📌', lbl: '其他', color: '#3e8f66' }
+  ];
+  var WK_NAMES = ['一', '二', '三', '四', '五', '六', '日'];
+
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function fmtDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function todayStr() { return fmtDate(new Date()); }
+  function parseLocalDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0) : null;
+  }
+  function shiftDate(str, delta) {
+    var d = parseLocalDate(str) || new Date();
+    d.setDate(d.getDate() + delta);
+    return fmtDate(d);
+  }
+  function diffDays(aStr, bStr) {
+    var a = parseLocalDate(aStr), b = parseLocalDate(bStr);
+    if (!a || !b) return 0;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  function getWeekStart(str) {
+    var d = parseLocalDate(str) || new Date();
+    var idx = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - idx);
+    return fmtDate(d);
+  }
+  function getWkChar(str) {
+    var d = parseLocalDate(str);
+    return d ? ['日', '一', '二', '三', '四', '五', '六'][d.getDay()] : '';
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  }
+  function readJson(k, fb) {
+    try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+  }
+  function writeJson(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  function catMeta(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i];
+    return CATS[0];
+  }
+  function copyText(txt, okMsg) {
+    function ok() { showToast(okMsg || '已复制'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(function () { fbCopy(txt, ok); });
+    } else fbCopy(txt, ok);
+  }
+  function fbCopy(txt, done) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (done) done();
+  }
+
+  /* Toast 提示 */
+  var toastEl = document.getElementById('tld-sc-toast');
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 'tld-sc-toast';
+    document.body.appendChild(toastEl);
+  }
+  var toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, 1900);
+  }
+
+  /* 导航与页面识别 */
+  function cleanLabel(el) {
+    return (el.textContent || '').replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '');
+  }
+  function findNavStructure() {
+    var keys = { checkin: '打卡', labs: 'Labs', cal: '月历', egg: '彩蛋', settings: '设置' };
+    var candidates = [];
+    var els = document.querySelectorAll('button, a, li, div[role="tab"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && (el.closest('#page-settings') || el.closest('#tld-drawer') || el.closest('#tld-labs-page') || el.closest('#tld-labs-editor'))) continue;
+      var cl = cleanLabel(el);
+      if (!cl || cl.length > 8) continue;
+      var p = el.parentElement;
+      if (!p || p.tagName === 'SELECT' || p.tagName === 'OPTGROUP' || candidates.indexOf(p) >= 0) continue;
+      if (cl === '打卡' || cl === '月历' || cl === '设置' || cl === '彩蛋' || cl === 'Labs') candidates.push(p);
+    }
+    var best = null, bestScore = 0;
+    candidates.forEach(function (p) {
+      var map = {}, score = 0;
+      for (var j = 0; j < p.children.length; j++) {
+        var c = p.children[j];
+        var cl = cleanLabel(c);
+        if (!cl || cl.length > 8) continue;
+        Object.keys(keys).forEach(function (k) {
+          if (!map[k] && cl === keys[k]) { map[k] = c; score++; }
+        });
+      }
+      if (score >= 3 && score > bestScore) { bestScore = score; best = { nav: p, map: map }; }
+    });
+    return best;
+  }
+  function getPeerPages(container, nav) {
+    var sPage = document.getElementById('page-settings');
+    var baseCls = '';
+    if (sPage && sPage.classList) {
+      for (var ci = 0; ci < sPage.classList.length; ci++) {
+        var c = sPage.classList[ci];
+        if (!/^(active|on|show|current|selected|is-active|tld-lb-hidden-peer)$/.test(c)) {
+          baseCls = c; break;
+        }
+      }
+    }
+    var peers = [];
+    for (var i = 0; i < container.children.length; i++) {
+      var el = container.children[i];
+      if (el === nav || el.contains(nav) || el.id === 'tld-labs-page') continue;
+      if (/^(SCRIPT|STYLE|HEADER|NAV|FOOTER)$/.test(el.tagName)) continue;
+      if ((el.id && el.id.indexOf('page-') === 0) || (baseCls && el.classList.contains(baseCls))) {
+        peers.push(el);
+      }
+    }
+    return peers;
+  }
+  function isVisiblePeer(el) {
+    if (!el || el.id === 'page-settings' || el.id === 'tld-labs-page') return false;
+    if (el.classList && el.classList.contains('tld-lb-hidden-peer')) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return el.getBoundingClientRect().height > 0 || el.children.length > 0;
+  }
+  function matchPeerByBtn(btn, kind, peers) {
+    if (btn) {
+      var attr = btn.getAttribute('data-page') || btn.getAttribute('data-tab') || btn.getAttribute('data-target') || btn.getAttribute('aria-controls') || '';
+      var href = btn.getAttribute('href') || '';
+      if (!attr && href.indexOf('#') === 0) attr = href.slice(1);
+      if (!attr) {
+        var oc = btn.getAttribute('onclick') || '';
+        var m = /['"]([a-zA-Z0-9_-]+)['"]/.exec(oc);
+        if (m) attr = m[1];
+      }
+      if (attr) {
+        for (var i = 0; i < peers.length; i++) {
+          if (peers[i].id === attr || peers[i].id === 'page-' + attr) return peers[i];
+        }
+      }
+    }
+    var rx = kind === 'checkin' ? /checkin|punch|clock|home|today|main/i : /cal|calendar|month|yueli|rl/i;
+    for (var j = 0; j < peers.length; j++) {
+      var p = peers[j];
+      if (p.id === 'page-settings' || /egg|easter|caidan/i.test(p.id || '')) continue;
+      if (rx.test((p.id || '') + ' ' + (p.className || ''))) return p;
+    }
+    return null;
+  }
+
+  /* ===== 主启动 ===== */
+  function init(attempt) {
+    var settingsPage = document.getElementById('page-settings');
+    var navInfo = findNavStructure();
+    if (!settingsPage || !navInfo) {
+      if ((attempt || 0) < 25) setTimeout(function () { init((attempt || 0) + 1); }, 250);
+      return;
+    }
+    var deskPane = document.getElementById('tld-ps-desk');
+    var miniPane = document.getElementById('tld-ps-mini');
+    var playPane = document.getElementById('tld-pane-play');
+    var hasDeskBox = !!document.getElementById('tld-home-desk-box');
+    var hasGamesBox = !!document.getElementById('tld-cal-games-box');
+    if ((!deskPane && !hasDeskBox) || (!miniPane && !hasGamesBox)) {
+      if ((attempt || 0) < 20) setTimeout(function () { init((attempt || 0) + 1); }, 250);
+    }
+
+    var nav = navInfo.nav;
+    var map = navInfo.map;
+    var container = settingsPage.parentElement;
+    var peers = getPeerPages(container, nav);
+    var gamesOpen = false;
+
+    /* 1. 处理游乐场迁移（若旧迁移补丁已建好则直接复用） */
+    var deskBox = document.getElementById('tld-home-desk-box');
+    if (!deskBox && deskPane) {
+      var ui = readJson(UI_KEY, {}) || {};
+      var deskFolded = !!ui.deskFolded;
+      var shopOpen = false;
+
+      if (playPane) {
+        var subBar1 = playPane.querySelector('.tld-pl-subtabs');
+        if (subBar1) {
+          var oldDeskBtn = subBar1.querySelector('[data-sub="desk"]');
+          if (oldDeskBtn && oldDeskBtn.parentNode) oldDeskBtn.parentNode.removeChild(oldDeskBtn);
+        }
+      }
+
+      deskBox = document.createElement('div');
+      deskBox.id = 'tld-home-desk-box';
+
+      var deskCards = [];
+      for (var di = 0; di < deskPane.children.length; di++) {
+        if (deskPane.children[di].classList && deskPane.children[di].classList.contains('tld-card')) {
+          deskCards.push(deskPane.children[di]);
+        }
+      }
+      var roomCard = deskCards[0] || null;
+      var shopCard = deskCards[1] || null;
+      if (roomCard) {
+        var oldHd = roomCard.querySelector('.tld-tg-sec-title');
+        var skyTag = document.getElementById('tld-dk-sky-tag');
+        if (oldHd) {
+          var titleSpan = oldHd.querySelector('span');
+          oldHd.innerHTML = '';
+          oldHd.style.alignItems = 'center';
+
+          var leftWrap = document.createElement('div');
+          leftWrap.className = 'tld-mv-hd-left';
+          if (titleSpan) leftWrap.appendChild(titleSpan);
+          if (skyTag) {
+            skyTag.style.fontSize = '10.5px';
+            leftWrap.appendChild(skyTag);
+          }
+          var rightWrap = document.createElement('div');
+          rightWrap.className = 'tld-mv-hd-btns';
+
+          var shopBtn = document.createElement('button');
+          shopBtn.type = 'button';
+          shopBtn.className = 'tld-mv-pill';
+          shopBtn.textContent = '🛍️ 布置';
+
+          var foldBtn = document.createElement('button');
+          foldBtn.type = 'button';
+          foldBtn.className = 'tld-mv-pill';
+          foldBtn.textContent = deskFolded ? '展开' : '收起';
+
+          rightWrap.appendChild(shopBtn);
+          rightWrap.appendChild(foldBtn);
+          oldHd.appendChild(leftWrap);
+          oldHd.appendChild(rightWrap);
+
+          function applyDeskView() {
+            for (var ci = 1; ci < roomCard.children.length; ci++) {
+              roomCard.children[ci].style.display = deskFolded ? 'none' : '';
+            }
+            if (shopCard) shopCard.style.display = (!deskFolded && shopOpen) ? '' : 'none';
+            foldBtn.textContent = deskFolded ? '展开' : '收起';
+            shopBtn.classList.toggle('on', !deskFolded && shopOpen);
+            shopBtn.textContent = (!deskFolded && shopOpen) ? '收起铺子' : '🛍️ 布置';
+            oldHd.style.marginBottom = deskFolded ? '0' : '8px';
+          }
+          shopBtn.addEventListener('click', function () {
+            if (deskFolded) deskFolded = false;
+            shopOpen = !shopOpen;
+            writeJson(UI_KEY, { deskFolded: deskFolded });
+            applyDeskView();
+          });
+          foldBtn.addEventListener('click', function () {
+            deskFolded = !deskFolded;
+            if (deskFolded) shopOpen = false;
+            writeJson(UI_KEY, { deskFolded: deskFolded });
+            applyDeskView();
+          });
+          applyDeskView();
+        }
+      }
+      deskPane.classList.add('active');
+      deskBox.appendChild(deskPane);
+    }
+
+    var gamesBox = document.getElementById('tld-cal-games-box');
+    var gamesSub = document.getElementById('tld-cg-sub');
+    if (!gamesBox && miniPane) {
+      if (playPane) {
+        var subBar2 = playPane.querySelector('.tld-pl-subtabs');
+        if (subBar2) {
+          var oldMiniBtn = subBar2.querySelector('[data-sub="mini"]');
+          var needReset = oldMiniBtn && oldMiniBtn.classList.contains('active');
+          if (oldMiniBtn && oldMiniBtn.parentNode) oldMiniBtn.parentNode.removeChild(oldMiniBtn);
+          if (needReset) {
+            var firstLeft = subBar2.querySelector('.tld-pl-sub');
+            if (firstLeft) firstLeft.click();
+          }
+          subBar2.addEventListener('click', function () {
+            setTimeout(function () {
+              if (deskPane) deskPane.classList.add('active');
+              if (gamesOpen) miniPane.classList.add('active');
+            }, 0);
+          });
+        }
+      }
+
+      gamesBox = document.createElement('div');
+      gamesBox.id = 'tld-cal-games-box';
+      gamesBox.innerHTML = [
+        '<div id="tld-cal-games-hd">',
+        '  <div>',
+        '    <div class="tld-cg-title">🎮 碎片时间 · 合成 & 翻牌</div>',
+        '    <div id="tld-cg-sub" class="tld-cg-sub">合成大萝卜 / 贴纸翻牌</div>',
+        '  </div>',
+        '  <button id="tld-cg-toggle" type="button" class="tld-mv-pill">玩一把 ▾</button>',
+        '</div>',
+        '<div id="tld-cal-games-body"></div>'
+      ].join('');
+      var gamesBody = gamesBox.querySelector('#tld-cal-games-body');
+      var gamesHd = gamesBox.querySelector('#tld-cal-games-hd');
+      var gamesToggle = gamesBox.querySelector('#tld-cg-toggle');
+      gamesSub = gamesBox.querySelector('#tld-cg-sub');
+
+      miniPane.classList.remove('active');
+      gamesBody.appendChild(miniPane);
+
+      gamesHd.addEventListener('click', function () {
+        gamesOpen = !gamesOpen;
+        gamesBox.classList.toggle('open', gamesOpen);
+        miniPane.classList.toggle('active', gamesOpen);
+        gamesToggle.textContent = gamesOpen ? '收起 ▴' : '玩一把 ▾';
+        gamesToggle.classList.toggle('on', gamesOpen);
+        refreshGamesSub();
+      });
+    }
+
+    function refreshGamesSub() {
+      if (!gamesSub) return;
+      var g = readJson(GAMES_KEY, {}) || {};
+      var earned = g.date === todayStr() ? (Number(g.earnedToday) || 0) : 0;
+      gamesSub.textContent = '合成大萝卜 · 贴纸翻牌 · 今日奖励 ' + earned + '/' + MINI_CAP + ' 币';
+    }
+    refreshGamesSub();
+
+    /* 2. 构建「月历页 · 可编辑日程安排」 */
+    var schedBox = document.getElementById('tld-cal-sched-box');
+    if (schedBox) return;
+
+    function loadSched() {
+      var obj = readJson(SCHED_KEY, {}) || {};
+      return Array.isArray(obj.items) ? obj.items : [];
+    }
+    var items = loadSched();
+    function saveSched() { writeJson(SCHED_KEY, { items: items }); }
+
+    var viewMode = 'day'; // day | week | all | month
+    var selectedDate = todayStr();
+    var nowD = new Date();
+    var calY = nowD.getFullYear();
+    var calM = nowD.getMonth();
+    var showDoneInAll = false;
+    var editingId = null;
+    var modalCat = 'lab';
+
+    schedBox = document.createElement('div');
+    schedBox.id = 'tld-cal-sched-box';
+    schedBox.innerHTML = [
+      '<div class="tld-sc-card">',
+      '  <div class="tld-sc-top">',
+      '    <div class="tld-sc-title">📅 日程安排</div>',
+      '    <div class="tld-mv-hd-btns">',
+      '      <button id="tld-sc-copy" type="button" class="tld-mv-pill">复制</button>',
+      '      <button id="tld-sc-add" type="button" class="tld-mv-pill prim">＋ 新日程</button>',
+      '    </div>',
+      '  </div>',
+      '  <div id="tld-sc-meta" class="tld-sc-meta"></div>',
+      '  <div class="tld-sc-tabs">',
+      '    <button type="button" data-vm="day" class="active">本日</button>',
+      '    <button type="button" data-vm="week">本周</button>',
+      '    <button type="button" data-vm="all">全部</button>',
+      '    <button type="button" data-vm="month">月览</button>',
+      '  </div>',
+      '  <div id="tld-sc-calwrap"></div>',
+      '  <div id="tld-sc-list"></div>',
+      '</div>'
+    ].join('');
+
+    /* 新增/编辑弹窗 */
+    var modal = document.createElement('div');
+    modal.id = 'tld-sc-modal';
+    modal.innerHTML = [
+      '<div id="tld-sc-sheet">',
+      '  <div class="tld-sc-top">',
+      '    <div id="tld-sc-mtitle" class="tld-sc-title">新增日程</div>',
+      '    <button id="tld-sc-close" type="button" class="tld-mv-pill">关闭</button>',
+      '  </div>',
+      '  <div class="tld-sc-fld">',
+      '    <div class="tld-sc-lbl"><span>标题 *</span></div>',
+      '    <input id="tld-sc-f-title" class="tld-sc-inp" type="text" maxlength="60" placeholder="例如：测样品光谱 / 组会汇报 / 买牛奶" />',
+      '  </div>',
+      '  <div class="tld-sc-fld">',
+      '    <div class="tld-sc-lbl"><span>日期</span><label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;cursor:pointer;"><input id="tld-sc-f-allday" type="checkbox" style="width:16px;height:16px;" /> 全天</label></div>',
+      '    <input id="tld-sc-f-date" class="tld-sc-inp" type="date" />',
+      '  </div>',
+      '  <div id="tld-sc-time-row" class="tld-sc-fld tld-sc-row2">',
+      '    <div><div class="tld-sc-lbl"><span>开始时间（可选）</span></div><input id="tld-sc-f-start" class="tld-sc-inp" type="time" /></div>',
+      '    <div><div class="tld-sc-lbl"><span>结束时间（可选）</span></div><input id="tld-sc-f-end" class="tld-sc-inp" type="time" /></div>',
+      '  </div>',
+      '  <div class="tld-sc-fld">',
+      '    <div class="tld-sc-lbl"><span>分类</span></div>',
+      '    <div id="tld-sc-cats" class="tld-sc-cats"></div>',
+      '  </div>',
+      '  <div class="tld-sc-fld">',
+      '    <div class="tld-sc-lbl"><span>备注 / 地点（可选）</span></div>',
+      '    <textarea id="tld-sc-f-note" class="tld-sc-ta" maxlength="300" placeholder="教室门牌、要带的东西或补充提醒…"></textarea>',
+      '  </div>',
+      '  <div class="tld-sc-actions">',
+      '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+      '      <button id="tld-sc-del" type="button" class="tld-mv-pill warn" style="display:none;">删除</button>',
+      '      <button id="tld-sc-tom" type="button" class="tld-mv-pill" style="display:none;">移到明天</button>',
+      '    </div>',
+      '    <div style="display:flex;gap:6px;">',
+      '      <button id="tld-sc-cancel" type="button" class="tld-mv-pill">取消</button>',
+      '      <button id="tld-sc-save" type="button" class="tld-mv-pill prim" style="padding:7px 18px;">保存日程</button>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(modal);
+
+    function $(id) { return document.getElementById(id); }
+
+    /* 渲染分类按钮 */
+    var catWrap = $('tld-sc-cats');
+    CATS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tld-sc-catbtn';
+      b.setAttribute('data-cat', c.id);
+      b.textContent = c.ico + ' ' + c.lbl;
+      b.addEventListener('click', function () {
+        modalCat = c.id;
+        syncCatBtns();
+      });
+      catWrap.appendChild(b);
+    });
+    function syncCatBtns() {
+      var bs = catWrap.querySelectorAll('.tld-sc-catbtn');
+      for (var i = 0; i < bs.length; i++) {
+        bs[i].classList.toggle('active', bs[i].getAttribute('data-cat') === modalCat);
+      }
+    }
+
+    function sortItems(arr) {
+      return arr.slice().sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+        if (!!a.allDay !== !!b.allDay) return a.allDay ? -1 : 1;
+        var ta = a.start || '99:99', tb = b.start || '99:99';
+        if (ta !== tb) return ta < tb ? -1 : 1;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+    }
+
+    function timeLabel(it) {
+      if (it.allDay) return '全天';
+      if (it.start && it.end) return it.start + '–' + it.end;
+      if (it.start) return it.start;
+      return '不限时';
+    }
+
+    function dayTitle(dk) {
+      var td = todayStr();
+      var base = dk.slice(5) + ' · 周' + getWkChar(dk);
+      if (dk === td) return base + '（今天）';
+      if (dk === shiftDate(td, 1)) return base + '（明天）';
+      if (dk === shiftDate(td, -1)) return base + '（昨天）';
+      return base;
+    }
+
+    function dotsHtml(dk) {
+      var dayItems = items.filter(function (x) { return x.date === dk; });
+      if (!dayItems.length) return '';
+      var active = dayItems.filter(function (x) { return !x.done; });
+      var src = active.length ? active : dayItems;
+      var seen = {}, dots = [];
+      for (var i = 0; i < src.length && dots.length < 3; i++) {
+        var cid = src[i].cat || 'lab';
+        if (!seen[cid]) {
+          seen[cid] = true;
+          dots.push('<span class="tld-sc-dot" style="background:' + (active.length ? catMeta(cid).color : '#9eb1bd') + ';"></span>');
+        }
+      }
+      return dots.join('');
+    }
+
+    function buildItemEl(it) {
+      var cm = catMeta(it.cat);
+      var row = document.createElement('div');
+      row.className = 'tld-sc-item cat-' + esc(cm.id) + (it.done ? ' done' : '');
+      row.innerHTML = '<button type="button" class="tld-sc-chk' + (it.done ? ' done' : '') + '" data-chk="1" aria-label="完成">' + (it.done ? '✓' : '') + '</button>'
+        + '<div class="tld-sc-body">'
+        + '  <div class="tld-sc-line1">'
+        + '    <span class="tld-sc-catbadge cat-' + esc(cm.id) + '">' + cm.ico + ' ' + cm.lbl + '</span>'
+        + '    <span class="tld-sc-time">' + esc(timeLabel(it)) + '</span>'
+        + '  </div>'
+        + '  <div class="tld-sc-ititle">' + esc(it.title) + '</div>'
+        + (it.note ? '<div class="tld-sc-note">' + esc(it.note) + '</div>' : '')
+        + '</div>'
+        + '<span class="tld-sc-edit-ico">编辑›</span>';
+
+      row.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-chk')) {
+          ev.stopPropagation();
+          it.done = !it.done;
+          it.updatedAt = Date.now();
+          saveSched();
+          renderSchedule();
+          showToast(it.done ? '已完成 ✓' : '已重新设为待办');
+          return;
+        }
+        openModal(it);
+      });
+      return row;
+    }
+
+    function renderSchedule() {
+      var td = todayStr();
+      var meta = $('tld-sc-meta');
+      var todayTodo = items.filter(function (x) { return x.date === td && !x.done; }).length;
+      var futureDdl = sortItems(items.filter(function (x) { return x.cat === 'ddl' && !x.done && x.date >= td; }));
+      var metaHtml = '<span class="tld-sc-stat">今日待办 ' + todayTodo + ' 项</span>';
+      if (futureDdl.length) {
+        var d0 = futureDdl[0];
+        var dd = diffDays(td, d0.date);
+        var dtTxt = dd === 0 ? '今天！' : (dd === 1 ? '明天' : (dd + '天后'));
+        metaHtml += '<span class="tld-sc-stat ddl">⏰ 最近截止：' + esc(d0.title) + '（' + dtTxt + '）</span>';
+      }
+      meta.innerHTML = metaHtml;
+
+      /* 切换 tab 高亮 */
+      var tabs = schedBox.querySelectorAll('.tld-sc-tabs button');
+      for (var ti = 0; ti < tabs.length; ti++) {
+        tabs[ti].classList.toggle('active', tabs[ti].getAttribute('data-vm') === viewMode);
+      }
+
+      var calWrap = $('tld-sc-calwrap');
+      var listWrap = $('tld-sc-list');
+      calWrap.innerHTML = '';
+      listWrap.innerHTML = '';
+
+      if (viewMode === 'day' || viewMode === 'week') {
+        var ws = getWeekStart(selectedDate);
+        var we = shiftDate(ws, 6);
+        var navEl = document.createElement('div');
+        navEl.className = 'tld-sc-nav';
+        navEl.innerHTML = '<div class="tld-sc-nav-lbl">' + ws.slice(5) + ' ～ ' + we.slice(5) + '</div>'
+          + '<div class="tld-sc-nav-btns">'
+          + '  <button id="tld-sc-prev" type="button" class="tld-mv-pill">‹</button>'
+          + '  <button id="tld-sc-today" type="button" class="tld-mv-pill">今天</button>'
+          + '  <button id="tld-sc-next" type="button" class="tld-mv-pill">›</button>'
+          + '</div>';
+        calWrap.appendChild(navEl);
+
+        var wkStrip = document.createElement('div');
+        wkStrip.className = 'tld-sc-week';
+        for (var wi = 0; wi < 7; wi++) {
+          (function (dk, idx) {
+            var cell = document.createElement('div');
+            cell.className = 'tld-sc-wday' + (dk === td ? ' today' : '') + (dk === selectedDate ? ' sel' : '');
+            cell.innerHTML = '<div class="tld-sc-wnm">' + WK_NAMES[idx] + '</div>'
+              + '<div class="tld-sc-wnum">' + parseInt(dk.slice(8), 10) + '</div>'
+              + '<div class="tld-sc-dots">' + dotsHtml(dk) + '</div>';
+            cell.addEventListener('click', function () {
+              selectedDate = dk;
+              var sd = parseLocalDate(dk);
+              if (sd) { calY = sd.getFullYear(); calM = sd.getMonth(); }
+              renderSchedule();
+            });
+            wkStrip.appendChild(cell);
+          })(shiftDate(ws, wi), wi);
+        }
+        calWrap.appendChild(wkStrip);
+
+        $('tld-sc-prev').addEventListener('click', function () { selectedDate = shiftDate(selectedDate, -7); renderSchedule(); });
+        $('tld-sc-next').addEventListener('click', function () { selectedDate = shiftDate(selectedDate, 7); renderSchedule(); });
+        $('tld-sc-today').addEventListener('click', function () {
+          selectedDate = todayStr();
+          var d = new Date(); calY = d.getFullYear(); calM = d.getMonth();
+          renderSchedule();
+        });
+      } else if (viewMode === 'month') {
+        var mNav = document.createElement('div');
+        mNav.className = 'tld-sc-nav';
+        mNav.innerHTML = '<div class="tld-sc-nav-lbl">' + calY + ' 年 ' + (calM + 1) + ' 月</div>'
+          + '<div class="tld-sc-nav-btns">'
+          + '  <button id="tld-sc-mprev" type="button" class="tld-mv-pill">‹</button>'
+          + '  <button id="tld-sc-mtoday" type="button" class="tld-mv-pill">本月</button>'
+          + '  <button id="tld-sc-mnext" type="button" class="tld-mv-pill">›</button>'
+          + '</div>';
+        calWrap.appendChild(mNav);
+
+        var mhd = document.createElement('div');
+        mhd.className = 'tld-sc-mhd';
+        mhd.innerHTML = WK_NAMES.map(function (w) { return '<span>' + w + '</span>'; }).join('');
+        calWrap.appendChild(mhd);
+
+        var mg = document.createElement('div');
+        mg.className = 'tld-sc-mgrid';
+        var first = new Date(calY, calM, 1, 0, 0, 0, 0);
+        var lead = (first.getDay() + 6) % 7;
+        var daysInM = new Date(calY, calM + 1, 0).getDate();
+        for (var b = 0; b < lead; b++) {
+          var bl = document.createElement('div');
+          bl.className = 'tld-sc-mcell blank';
+          mg.appendChild(bl);
+        }
+        for (var day = 1; day <= daysInM; day++) {
+          (function (dk, dayNum) {
+            var c = document.createElement('div');
+            c.className = 'tld-sc-mcell' + (dk === td ? ' today' : '') + (dk === selectedDate ? ' sel' : '');
+            c.innerHTML = '<span>' + dayNum + '</span><div class="tld-sc-dots">' + dotsHtml(dk) + '</div>';
+            c.addEventListener('click', function () {
+              selectedDate = dk;
+              renderSchedule();
+            });
+            mg.appendChild(c);
+          })(calY + '-' + pad2(calM + 1) + '-' + pad2(day), day);
+        }
+        calWrap.appendChild(mg);
+
+        $('tld-sc-mprev').addEventListener('click', function () {
+          calM--; if (calM < 0) { calM = 11; calY--; } renderSchedule();
+        });
+        $('tld-sc-mnext').addEventListener('click', function () {
+          calM++; if (calM > 11) { calM = 0; calY++; } renderSchedule();
+        });
+        $('tld-sc-mtoday').addEventListener('click', function () {
+          var d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); selectedDate = todayStr(); renderSchedule();
+        });
+      }
+
+      /* 渲染列表内容 */
+      if (viewMode === 'day' || viewMode === 'month') {
+        var dayArr = sortItems(items.filter(function (x) { return x.date === selectedDate; }));
+        var hd = document.createElement('div');
+        hd.className = 'tld-sc-day-hd';
+        hd.innerHTML = '<span>' + esc(dayTitle(selectedDate)) + '</span><span>' + dayArr.length + ' 项</span>';
+        listWrap.appendChild(hd);
+        if (!dayArr.length) {
+          listWrap.innerHTML += '<div class="tld-sc-empty">这一天还没有安排日程～<br>点右上角「<b>＋ 新日程</b>」记一条吧</div>';
+        } else {
+          dayArr.forEach(function (it) { listWrap.appendChild(buildItemEl(it)); });
+        }
+      } else if (viewMode === 'week') {
+        var wStart = getWeekStart(selectedDate);
+        var wEnd = shiftDate(wStart, 6);
+        var wkArr = sortItems(items.filter(function (x) { return x.date >= wStart && x.date <= wEnd; }));
+        if (!wkArr.length) {
+          listWrap.innerHTML = '<div class="tld-sc-empty">这一周还没有安排日程～<br>点右上角「<b>＋ 新日程</b>」开始规划吧</div>';
+        } else {
+          var curD = '';
+          wkArr.forEach(function (it) {
+            if (it.date !== curD) {
+              curD = it.date;
+              var dhd = document.createElement('div');
+              dhd.className = 'tld-sc-day-hd';
+              dhd.textContent = dayTitle(curD);
+              listWrap.appendChild(dhd);
+            }
+            listWrap.appendChild(buildItemEl(it));
+          });
+        }
+      } else {
+        var topRow = document.createElement('div');
+        topRow.className = 'tld-sc-day-hd';
+        topRow.innerHTML = '<span>' + (showDoneInAll ? '全部日程' : '未完成待办') + '</span>';
+        var tgBtn = document.createElement('button');
+        tgBtn.type = 'button';
+        tgBtn.className = 'tld-mv-pill' + (showDoneInAll ? ' on' : '');
+        tgBtn.textContent = showDoneInAll ? '隐藏已完成' : '显示已完成';
+        tgBtn.addEventListener('click', function () { showDoneInAll = !showDoneInAll; renderSchedule(); });
+        topRow.appendChild(tgBtn);
+        listWrap.appendChild(topRow);
+
+        var allArr = sortItems(items.filter(function (x) { return showDoneInAll || !x.done; }));
+        if (!allArr.length) {
+          listWrap.innerHTML += '<div class="tld-sc-empty">' + (showDoneInAll ? '还没有任何日程记录～' : '所有待办都清空啦 🎉') + '</div>';
+        } else {
+          var cDate = '';
+          allArr.forEach(function (it) {
+            if (it.date !== cDate) {
+              cDate = it.date;
+              var ghd = document.createElement('div');
+              ghd.className = 'tld-sc-day-hd';
+              ghd.textContent = dayTitle(cDate);
+              listWrap.appendChild(ghd);
+            }
+            listWrap.appendChild(buildItemEl(it));
+          });
+        }
+      }
+    }
+
+    function openModal(item) {
+      editingId = item ? item.id : null;
+      $('tld-sc-mtitle').textContent = item ? '编辑日程' : '新增日程';
+      $('tld-sc-f-title').value = item ? (item.title || '') : '';
+      $('tld-sc-f-date').value = item ? (item.date || selectedDate) : selectedDate;
+      $('tld-sc-f-allday').checked = item ? !!item.allDay : false;
+      $('tld-sc-f-start').value = item ? (item.start || '') : '';
+      $('tld-sc-f-end').value = item ? (item.end || '') : '';
+      $('tld-sc-f-note').value = item ? (item.note || '') : '';
+      modalCat = item ? (item.cat || 'lab') : 'lab';
+      syncCatBtns();
+      syncAllDayUI();
+      $('tld-sc-del').style.display = item ? '' : 'none';
+      $('tld-sc-tom').style.display = item ? '' : 'none';
+      document.body.classList.add('tld-sc-editing');
+      modal.classList.add('open');
+      if (!item) setTimeout(function () { try { $('tld-sc-f-title').focus(); } catch (e) {} }, 120);
+    }
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.classList.remove('tld-sc-editing');
+      editingId = null;
+    }
+    function syncAllDayUI() {
+      $('tld-sc-time-row').style.display = $('tld-sc-f-allday').checked ? 'none' : 'grid';
+    }
+
+    $('tld-sc-f-allday').addEventListener('change', syncAllDayUI);
+    $('tld-sc-add').addEventListener('click', function () { openModal(null); });
+    $('tld-sc-close').addEventListener('click', closeModal);
+    $('tld-sc-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) closeModal(); });
+
+    $('tld-sc-save').addEventListener('click', function () {
+      var title = $('tld-sc-f-title').value.trim();
+      var date = $('tld-sc-f-date').value || selectedDate;
+      var allDay = $('tld-sc-f-allday').checked;
+      var start = allDay ? '' : $('tld-sc-f-start').value;
+      var end = allDay ? '' : $('tld-sc-f-end').value;
+      var note = $('tld-sc-f-note').value.trim();
+      if (!title) { showToast('先写个日程标题吧～'); return; }
+      if (!allDay && start && end && end < start) { showToast('结束时间早于开始时间啦'); return; }
+
+      if (editingId) {
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].id === editingId) {
+            items[i].title = title;
+            items[i].date = date;
+            items[i].allDay = allDay;
+            items[i].start = start;
+            items[i].end = end;
+            items[i].cat = modalCat;
+            items[i].note = note;
+            items[i].updatedAt = Date.now();
+            break;
+          }
+        }
+        showToast('日程已更新 ✓');
+      } else {
+        items.push({
+          id: 'sc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          title: title,
+          date: date,
+          allDay: allDay,
+          start: start,
+          end: end,
+          cat: modalCat,
+          note: note,
+          done: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        showToast('已添加日程 ✓');
+      }
+      selectedDate = date;
+      var dObj = parseLocalDate(date);
+      if (dObj) { calY = dObj.getFullYear(); calM = dObj.getMonth(); }
+      saveSched();
+      closeModal();
+      renderSchedule();
+    });
+
+    $('tld-sc-del').addEventListener('click', function () {
+      if (!editingId) return;
+      if (!confirm('确定删除这条日程吗？')) return;
+      items = items.filter(function (x) { return x.id !== editingId; });
+      saveSched();
+      closeModal();
+      renderSchedule();
+      showToast('已删除日程');
+    });
+
+    $('tld-sc-tom').addEventListener('click', function () {
+      if (!editingId) return;
+      var nextD = shiftDate($('tld-sc-f-date').value || selectedDate, 1);
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id === editingId) {
+          items[i].date = nextD;
+          items[i].updatedAt = Date.now();
+          break;
+        }
+      }
+      saveSched();
+      closeModal();
+      renderSchedule();
+      showToast('已顺延到 ' + nextD.slice(5));
+    });
+
+    $('tld-sc-copy').addEventListener('click', function () {
+      var target = [];
+      var head = '';
+      if (viewMode === 'week') {
+        var ws = getWeekStart(selectedDate), we = shiftDate(ws, 6);
+        target = sortItems(items.filter(function (x) { return x.date >= ws && x.date <= we; }));
+        head = '本周日程（' + ws.slice(5) + '～' + we.slice(5) + '）';
+      } else {
+        target = sortItems(items.filter(function (x) { return x.date === selectedDate; }));
+        head = '日程 · ' + dayTitle(selectedDate);
+      }
+      if (!target.length) { showToast('当前没有可复制的日程'); return; }
+      var lines = [head];
+      target.forEach(function (it) {
+        var mark = it.done ? '☑' : '☐';
+        var dateTag = viewMode === 'week' ? (it.date.slice(5) + ' ') : '';
+        lines.push(mark + ' ' + dateTag + '[' + timeLabel(it) + '] ' + it.title + (it.note ? '（' + it.note + '）' : ''));
+      });
+      copyText(lines.join('\n'), '已复制日程文本');
+    });
+
+    var vmBtns = schedBox.querySelectorAll('.tld-sc-tabs button');
+    for (var vi = 0; vi < vmBtns.length; vi++) {
+      vmBtns[vi].addEventListener('click', function () {
+        viewMode = this.getAttribute('data-vm');
+        renderSchedule();
+      });
+    }
+
+    /* 3. 挂载到「打卡」和「月历」页（日程在上，游戏折叠条在下） */
+    function mountCalBoxes(targetPage) {
+      if (!targetPage) return;
+      if (gamesBox) {
+        if (gamesBox.parentElement !== targetPage) targetPage.appendChild(gamesBox);
+        if (schedBox.parentElement !== targetPage) targetPage.insertBefore(schedBox, gamesBox);
+      } else if (schedBox.parentElement !== targetPage) {
+        targetPage.appendChild(schedBox);
+      }
+    }
+
+    var checkinPage = matchPeerByBtn(map.checkin, 'checkin', peers);
+    if (!checkinPage) {
+      for (var pi = 0; pi < peers.length; pi++) {
+        if (isVisiblePeer(peers[pi]) && !/egg|easter|caidan/i.test(peers[pi].id || '')) {
+          checkinPage = peers[pi]; break;
+        }
+      }
+    }
+    var calPage = matchPeerByBtn(map.cal, 'cal', peers);
+    if (calPage && calPage === checkinPage) calPage = null;
+
+    if (checkinPage && deskBox && deskBox.parentElement !== checkinPage) {
+      checkinPage.appendChild(deskBox);
+    }
+    if (calPage) mountCalBoxes(calPage);
+
+    function ensureMountedOnClick(kind) {
+      setTimeout(function () {
+        var curPeers = getPeerPages(container, nav);
+        for (var i = 0; i < curPeers.length; i++) {
+          if (isVisiblePeer(curPeers[i]) && !/egg|easter|caidan/i.test(curPeers[i].id || '')) {
+            if (kind === 'checkin' && deskBox && deskBox.parentElement !== curPeers[i]) {
+              curPeers[i].appendChild(deskBox);
+              if (deskPane) deskPane.classList.add('active');
+            }
+            if (kind === 'cal') {
+              mountCalBoxes(curPeers[i]);
+              refreshGamesSub();
+              renderSchedule();
+              if (miniPane && gamesOpen) miniPane.classList.add('active');
+            }
+            return;
+          }
+        }
+      }, 45);
+    }
+
+    if (map.checkin) {
+      map.checkin.addEventListener('click', function () {
+        if (miniPane) miniPane.classList.remove('active');
+        ensureMountedOnClick('checkin');
+      });
+    }
+    if (map.cal) {
+      map.cal.addEventListener('click', function () {
+        ensureMountedOnClick('cal');
+      });
+    }
+    if (map.settings) {
+      map.settings.addEventListener('click', function () {
+        if (miniPane) miniPane.classList.remove('active');
+      });
+    }
+    var labsBtn = document.getElementById('tld-tab-labs') || map.labs;
+    if (labsBtn) {
+      labsBtn.addEventListener('click', function () {
+        if (miniPane) miniPane.classList.remove('active');
+      });
+    }
+
+    renderSchedule();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(0); });
+  } else {
+    init(0);
+  }
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
