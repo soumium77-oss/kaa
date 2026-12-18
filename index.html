@@ -14135,6 +14135,7 @@ function $(id) {
     }
     var items = loadSched();
     function saveSched() { writeJson(SCHED_KEY, { items: items }); }
+    window.__tldReloadSched = function () { items = loadSched(); renderSchedule(); };
 
     var viewMode = 'day'; // day | week | all | month
     var selectedDate = todayStr();
@@ -14704,6 +14705,651 @@ function $(id) {
     document.addEventListener('DOMContentLoaded', function () { init(0); });
   } else {
     init(0);
+  }
+})();
+</script>
+<!-- ===== 兔老大扩展：打卡页「每日打卡助手」下方最近日程卡片 ===== -->
+<style>
+  #tld-home-next-sched {
+    width: 100%;
+    grid-column: 1 / -1;
+    margin: 10px 0 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    color: var(--text, #223442);
+    box-sizing: border-box;
+    display: none;
+  }
+  .tld-hn-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #d7e6ee);
+    border-left: 4px solid #4f95b0;
+    border-radius: 16px;
+    padding: 10px 12px;
+    box-shadow: 0 3px 10px rgba(48, 102, 130, 0.06);
+    box-sizing: border-box;
+  }
+  .tld-hn-card.cat-lab { border-left-color: #3f8db0; }
+  .tld-hn-card.cat-meeting { border-left-color: #7b5bc4; }
+  .tld-hn-card.cat-ddl { border-left-color: #d14c40; }
+  .tld-hn-card.cat-life { border-left-color: #d97a29; }
+  .tld-hn-card.cat-other { border-left-color: #3e8f66; }
+  .tld-hn-card.is-empty {
+    border-left-color: var(--line, #c6dbe7);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    padding: 9px 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-hn-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-hn-left {
+    flex: 1;
+    min-width: 0;
+  }
+  .tld-hn-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+  .tld-hn-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--blue-d, #2f7895);
+  }
+  .tld-hn-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 1.5px 7px;
+    background: var(--blue-l, #e7f4f9);
+    color: var(--blue-d, #2f7895);
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-hn-pill.live {
+    background: #e3f5e8;
+    color: #276e47;
+  }
+  .tld-hn-pill.urgent {
+    background: #fdebe8;
+    color: #b63d32;
+  }
+  .tld-hn-pill.warn {
+    background: #fff2dc;
+    color: #9e5b14;
+  }
+  .tld-hn-more {
+    border: 1px solid var(--line, #cfe2ec);
+    background: var(--soft, #f2f7fa);
+    color: var(--muted, #5d707f);
+    border-radius: 999px;
+    padding: 1.5px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-hn-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text, #223442);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .tld-hn-sub {
+    font-size: 11.5px;
+    color: var(--muted, #5d707f);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tld-hn-chk {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #9ab3c2;
+    background: #ffffff;
+    color: #276e47;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tld-hn-chk:active {
+    transform: scale(0.92);
+    background: #e3f5e8;
+    border-color: #47a372;
+  }
+  .tld-hn-drawer {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line, #dbe8ef);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tld-hn-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--soft, #f6fafc);
+    border: 1px solid var(--line, #e2edf3);
+    border-radius: 10px;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  .tld-hn-mini-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .tld-hn-mini-t {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text, #223442);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tld-hn-mini-d {
+    font-size: 10.5px;
+    color: var(--muted, #5d707f);
+    font-variant-numeric: tabular-nums;
+  }
+  .tld-hn-chk.sm {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+  .tld-hn-empty-txt {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted, #5d707f);
+  }
+  .tld-hn-empty-act {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--blue-d, #2f7895);
+    white-space: nowrap;
+  }
+  #tld-hn-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 38px);
+    transform: translateX(-50%);
+    z-index: 10032;
+    background: rgba(24, 48, 64, 0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* 深夜星空暗色模式适配 */
+  body.tld-dark .tld-hn-card {
+    background: var(--card, #1f2f3f) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #e8f1f7) !important;
+  }
+  body.tld-dark .tld-hn-mini,
+  body.tld-dark .tld-hn-more {
+    background: var(--soft, #27394b) !important;
+    border-color: var(--line, #344a5f) !important;
+    color: var(--text, #dce8f2) !important;
+  }
+  body.tld-dark .tld-hn-pill:not(.live):not(.urgent):not(.warn) {
+    background: #233b50 !important;
+    color: #92d0ea !important;
+  }
+  body.tld-dark .tld-hn-pill.live {
+    background: #1f3c2d !important;
+    color: #8ee0b0 !important;
+  }
+  body.tld-dark .tld-hn-pill.urgent {
+    background: #3d2424 !important;
+    color: #f4a49b !important;
+  }
+  body.tld-dark .tld-hn-pill.warn {
+    background: #3a2e1f !important;
+    color: #f3ca8c !important;
+  }
+  body.tld-dark .tld-hn-chk {
+    background: #1a2735 !important;
+    border-color: #607991 !important;
+    color: #8ee0b0 !important;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__tldHomeNextSchedBooted) return;
+  window.__tldHomeNextSchedBooted = true;
+
+  var SCHED_KEY = 'tulaoda_schedule_v1';
+  var CATS = {
+    lab:     { ico: '🧪', lbl: '实验' },
+    meeting: { ico: '👥', lbl: '组会' },
+    ddl:     { ico: '⏰', lbl: '截止' },
+    life:    { ico: '☕', lbl: '生活' },
+    other:   { ico: '📌', lbl: '其他' }
+  };
+
+  var expanded = false;
+  var lastSig = '';
+  var toastTimer = null;
+
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function fmtDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseLocalDate(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0) : null;
+  }
+  function diffDays(aStr, bStr) {
+    var a = parseLocalDate(aStr), b = parseLocalDate(bStr);
+    if (!a || !b) return 0;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  function toMin(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+    return m ? ((+m[1]) * 60 + (+m[2])) : null;
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  }
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(SCHED_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return Array.isArray(obj.items) ? obj.items : [];
+    } catch (e) { return []; }
+  }
+  function writeStore(list) {
+    try {
+      localStorage.setItem(SCHED_KEY, JSON.stringify({ items: list }));
+    } catch (e) {}
+  }
+  function catMeta(id) { return CATS[id] || CATS.lab; }
+  function cleanLabel(el) {
+    return (el.textContent || '').replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '');
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('tld-hn-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'tld-hn-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 1800);
+  }
+
+  function findNavStructure() {
+    var keys = { checkin: '打卡', labs: 'Labs', cal: '月历', egg: '彩蛋', settings: '设置' };
+    var candidates = [];
+    var els = document.querySelectorAll('button, a, li, div[role="tab"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && (el.closest('#page-settings') || el.closest('#tld-drawer') || el.closest('#tld-labs-page') || el.closest('#tld-labs-editor') || el.closest('#tld-home-next-sched'))) continue;
+      var cl = cleanLabel(el);
+      if (!cl || cl.length > 8) continue;
+      var p = el.parentElement;
+      if (!p || p.tagName === 'SELECT' || p.tagName === 'OPTGROUP' || candidates.indexOf(p) >= 0) continue;
+      if (cl === '打卡' || cl === '月历' || cl === '设置' || cl === '彩蛋' || cl === 'Labs') candidates.push(p);
+    }
+    var best = null, bestScore = 0;
+    candidates.forEach(function (p) {
+      var map = {}, score = 0;
+      for (var j = 0; j < p.children.length; j++) {
+        var c = p.children[j];
+        var cl = cleanLabel(c);
+        if (!cl || cl.length > 8) continue;
+        Object.keys(keys).forEach(function (k) {
+          if (!map[k] && cl === keys[k]) { map[k] = c; score++; }
+        });
+      }
+      if (score >= 3 && score > bestScore) { bestScore = score; best = { nav: p, map: map }; }
+    });
+    return best;
+  }
+
+  function isOnCheckinTab(navInfo) {
+    var labsPage = document.getElementById('tld-labs-page');
+    if (labsPage && labsPage.classList.contains('open')) return false;
+    if (!navInfo || !navInfo.map) return true;
+    var m = navInfo.map;
+    var cls = ['active', 'on', 'selected', 'current', 'is-active'];
+    function isActive(el) {
+      if (!el) return false;
+      if (el.getAttribute && el.getAttribute('aria-selected') === 'true') return true;
+      if (el.classList) {
+        for (var i = 0; i < cls.length; i++) if (el.classList.contains(cls[i])) return true;
+      }
+      return false;
+    }
+    if (isActive(m.cal) || isActive(m.settings) || isActive(m.labs) || isActive(m.egg)) return false;
+    return true;
+  }
+
+  function findAssistantCard() {
+    var els = document.querySelectorAll('h1,h2,h3,h4,div,span,p,strong,b');
+    var titleEl = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && (el.closest('#tld-home-next-sched') || el.closest('#tld-labs-page') || el.closest('#tld-labs-editor') || el.closest('#tld-cal-sched-box') || el.closest('#tld-drawer') || el.closest('#page-settings'))) continue;
+      if ((el.textContent || '').trim() !== '每日打卡助手') continue;
+      var sameChild = false;
+      for (var c = 0; c < el.children.length; c++) {
+        if ((el.children[c].textContent || '').trim() === '每日打卡助手') { sameChild = true; break; }
+      }
+      if (sameChild) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      titleEl = el;
+      break;
+    }
+    if (!titleEl) return null;
+
+    var cur = titleEl;
+    var stopRe = /本月达标|平均工时|学院完成率|近\s*10\s*个|上班打卡|下班打卡|今日工时/;
+    while (cur && cur.parentElement) {
+      var p = cur.parentElement;
+      if (p === document.body || p === document.documentElement || p.tagName === 'MAIN') break;
+      if (p.id && /^page-/.test(p.id)) break;
+      var pTxt = p.textContent || '';
+      var cTxt = cur.textContent || '';
+      if (stopRe.test(pTxt) && !stopRe.test(cTxt)) break;
+      var pr = p.getBoundingClientRect();
+      if (pr.height > 440) break;
+      cur = p;
+    }
+    return cur;
+  }
+
+  /* 计算每条未完成日程的优先级和倒计时文案 */
+  function classifyItem(it, now) {
+    var td = fmtDate(now);
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var sMin = toMin(it.start);
+    var eMin = toMin(it.end);
+    var bucket = 3, key = 0;
+
+    if (it.date === td) {
+      if (it.allDay) {
+        bucket = 2; key = 0;
+      } else if (sMin !== null && eMin !== null && nowMin >= sMin && nowMin <= eMin) {
+        bucket = 0; key = sMin;
+      } else if (sMin !== null && sMin > nowMin) {
+        bucket = 1; key = sMin;
+      } else if (sMin === null) {
+        bucket = 2; key = 9999;
+      } else {
+        bucket = 4; key = sMin;
+      }
+    } else if (it.date > td) {
+      var dd = diffDays(td, it.date);
+      bucket = 3;
+      key = dd * 10000 + (it.allDay ? 0 : (sMin !== null ? sMin : 5000));
+    } else {
+      bucket = 5;
+      key = Math.abs(diffDays(it.date, td));
+    }
+    return { item: it, bucket: bucket, key: key };
+  }
+
+  function countdownInfo(entry, now) {
+    var it = entry.item;
+    var td = fmtDate(now);
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var sMin = toMin(it.start);
+
+    if (entry.bucket === 0) return { text: '进行中' + (it.end ? ' · 至 ' + it.end : ''), cls: 'live' };
+    if (entry.bucket === 1) {
+      var dm = sMin - nowMin;
+      var dur = dm < 60 ? (dm + '分钟') : (Math.floor(dm / 60) + '小时' + (dm % 60 ? (dm % 60 + '分') : ''));
+      return { text: '还有 ' + dur, cls: (dm <= 60 || it.cat === 'ddl') ? 'urgent' : '' };
+    }
+    if (entry.bucket === 2) return { text: it.allDay ? '今天 · 全天' : '今天 · 待办', cls: it.cat === 'ddl' ? 'urgent' : '' };
+    if (entry.bucket === 4) return { text: '今天 ' + it.start + ' · 待勾选', cls: 'warn' };
+    if (entry.bucket === 5) return { text: '逾期 ' + Math.abs(diffDays(it.date, td)) + '天 · ' + it.date.slice(5), cls: 'urgent' };
+
+    var dd = diffDays(td, it.date);
+    var tStr = it.allDay ? '全天' : (it.start || '');
+    if (dd === 1) return { text: '明天' + (tStr ? ' ' + tStr : ''), cls: it.cat === 'ddl' ? 'urgent' : '' };
+    if (dd === 2) return { text: '后天' + (tStr ? ' ' + tStr : ''), cls: '' };
+    return { text: dd + '天后 · ' + it.date.slice(5) + (it.start ? ' ' + it.start : ''), cls: '' };
+  }
+
+  function sublineText(it) {
+    var parts = [];
+    var cm = catMeta(it.cat);
+    parts.push(cm.ico + ' ' + cm.lbl);
+    if (!it.allDay && it.start && it.end) parts.push(it.start + '–' + it.end);
+    else if (!it.allDay && it.start) parts.push(it.start);
+    if (it.note && String(it.note).trim()) parts.push(String(it.note).trim());
+    return parts.join(' · ');
+  }
+
+  /* 创建容器与统一事件委托 */
+  var box = document.getElementById('tld-home-next-sched');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tld-home-next-sched';
+  }
+
+  function markDone(id) {
+    var list = readStore();
+    var targetTitle = '';
+    var found = false;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) {
+        list[i].done = true;
+        list[i].updatedAt = Date.now();
+        targetTitle = list[i].title || '日程';
+        found = true;
+        break;
+      }
+    }
+    if (!found) return;
+    writeStore(list);
+    try {
+      if (typeof window.__tldReloadSched === 'function') window.__tldReloadSched();
+    } catch (e) {}
+    showToast('已完成「' + targetTitle.slice(0, 12) + '」✓');
+    render(true);
+  }
+
+  function jumpToSchedule(openAdd) {
+    var navInfo = findNavStructure();
+    if (navInfo && navInfo.map && navInfo.map.cal) {
+      navInfo.map.cal.click();
+    }
+    setTimeout(function () {
+      var sc = document.getElementById('tld-cal-sched-box');
+      if (sc && sc.scrollIntoView) {
+        try { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { sc.scrollIntoView(); }
+      }
+      if (openAdd) {
+        setTimeout(function () {
+          var addBtn = document.getElementById('tld-sc-add');
+          if (addBtn) addBtn.click();
+        }, 120);
+      }
+    }, 100);
+  }
+
+  box.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var chk = t && t.closest ? t.closest('[data-hn-chk]') : null;
+    if (chk) {
+      ev.stopPropagation();
+      markDone(chk.getAttribute('data-hn-chk'));
+      return;
+    }
+    var tog = t && t.closest ? t.closest('[data-hn-tog]') : null;
+    if (tog) {
+      ev.stopPropagation();
+      expanded = !expanded;
+      render(true);
+      return;
+    }
+    var go = t && t.closest ? t.closest('[data-hn-go]') : null;
+    if (go) {
+      jumpToSchedule(go.getAttribute('data-hn-go') === 'add');
+    }
+  });
+
+  function render(force) {
+    var now = new Date();
+    var all = readStore().filter(function (x) { return x && !x.done && x.date; });
+    var classified = all.map(function (it) { return classifyItem(it, now); });
+    classified.sort(function (a, b) {
+      if (a.bucket !== b.bucket) return a.bucket - b.bucket;
+      if (a.key !== b.key) return a.key - b.key;
+      return (a.item.createdAt || 0) - (b.item.createdAt || 0);
+    });
+
+    var primary = classified.length ? classified[0] : null;
+    var rest = classified.slice(1);
+    var todayPastCnt = classified.filter(function (x) { return x.bucket === 4; }).length;
+    var sig = JSON.stringify({
+      m: now.getHours() * 60 + now.getMinutes(),
+      d: fmtDate(now),
+      ex: expanded,
+      ids: classified.slice(0, 4).map(function (x) { return x.item.id + ':' + x.item.title + ':' + x.item.date + ':' + (x.item.start || '') + ':' + (x.item.end || '') + ':' + (x.item.cat || '') + ':' + (x.item.note || ''); }),
+      n: rest.length,
+      p: todayPastCnt
+    });
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+
+    if (!primary) {
+      box.innerHTML = '<div class="tld-hn-card is-empty" data-hn-go="add">'
+        + '<span class="tld-hn-empty-txt">📅 近期暂无待办日程</span>'
+        + '<span class="tld-hn-empty-act">＋ 去月历添加 ›</span>'
+        + '</div>';
+      return;
+    }
+
+    var it = primary.item;
+    var cd = countdownInfo(primary, now);
+    var catId = CATS[it.cat] ? it.cat : 'lab';
+    var warnChip = (primary.bucket <= 3 && todayPastCnt > 0)
+      ? '<span class="tld-hn-pill warn">另 ' + todayPastCnt + ' 项待勾</span>'
+      : '';
+    var moreBtn = rest.length
+      ? '<button type="button" class="tld-hn-more" data-hn-tog="1">' + (expanded ? '收起 ▴' : ('还有 ' + rest.length + ' 项 ▾')) + '</button>'
+      : '';
+
+    var drawerHtml = '';
+    if (expanded && rest.length) {
+      drawerHtml = '<div class="tld-hn-drawer">' + rest.slice(0, 3).map(function (en) {
+        var rCd = countdownInfo(en, now);
+        var rCm = catMeta(en.item.cat);
+        return '<div class="tld-hn-mini" data-hn-go="view">'
+          + '<div class="tld-hn-mini-info">'
+          + '  <div class="tld-hn-mini-t">' + rCm.ico + ' ' + esc(en.item.title) + '</div>'
+          + '  <div class="tld-hn-mini-d">' + esc(rCd.text) + (en.item.note ? ' · ' + esc(en.item.note) : '') + '</div>'
+          + '</div>'
+          + '<button type="button" class="tld-hn-chk sm" data-hn-chk="' + esc(en.item.id) + '" aria-label="完成">✓</button>'
+          + '</div>';
+      }).join('') + '</div>';
+    }
+
+    box.innerHTML = '<div class="tld-hn-card cat-' + esc(catId) + '">'
+      + '  <div class="tld-hn-main" data-hn-go="view">'
+      + '    <div class="tld-hn-left">'
+      + '      <div class="tld-hn-top">'
+      + '        <span class="tld-hn-label">📅 最近日程</span>'
+      + '        <span class="tld-hn-pill' + (cd.cls ? ' ' + cd.cls : '') + '">' + esc(cd.text) + '</span>'
+      +          warnChip + moreBtn
+      + '      </div>'
+      + '      <div class="tld-hn-title">' + esc(it.title || '未命名日程') + '</div>'
+      + '      <div class="tld-hn-sub">' + esc(sublineText(it)) + '</div>'
+      + '    </div>'
+      + '    <button type="button" class="tld-hn-chk" data-hn-chk="' + esc(it.id) + '" aria-label="标记完成">✓</button>'
+      + '  </div>'
+      +    drawerHtml
+      + '</div>';
+  }
+
+  function sync() {
+    var navInfo = findNavStructure();
+    if (!isOnCheckinTab(navInfo)) {
+      box.style.display = 'none';
+      return;
+    }
+    var card = findAssistantCard();
+    if (!card || !card.parentElement) {
+      box.style.display = 'none';
+      return;
+    }
+    if (box.previousElementSibling !== card) {
+      card.parentElement.insertBefore(box, card.nextSibling);
+    }
+    box.style.display = 'block';
+    render(false);
+  }
+
+  function boot(attempt) {
+    var card = findAssistantCard();
+    var navInfo = findNavStructure();
+    if (!card && (attempt || 0) < 25) {
+      setTimeout(function () { boot((attempt || 0) + 1); }, 250);
+      return;
+    }
+    sync();
+
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var inNav = navInfo && navInfo.nav && navInfo.nav.contains(t);
+      if (inNav || t.closest('#tld-cal-sched-box') || t.closest('#tld-sc-modal') || t.closest('#tld-tab-labs')) {
+        setTimeout(function () {
+          lastSig = '';
+          sync();
+        }, 70);
+      }
+    }, true);
+
+    window.addEventListener('storage', function (e) {
+      if (!e || e.key === SCHED_KEY) { lastSig = ''; sync(); }
+    });
+    window.addEventListener('focus', function () { lastSig = ''; sync(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { lastSig = ''; sync(); }
+    });
+    setInterval(function () {
+      if (!document.hidden) sync();
+    }, 30000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  } else {
+    boot(0);
   }
 })();
 </script>
