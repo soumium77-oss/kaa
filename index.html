@@ -25221,7 +25221,7 @@ function fixWaterDock(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
 })();
 </script>
-<!-- ===== 兔老大独立外挂补丁 V4：Labs 内嵌「科研补给站」（每日卡片 + 实验工具 + 术语本，免改原代码，放 </body> 上方） ===== -->
+<!-- ===== 兔老大独立外挂补丁 V4.2：Labs 内嵌「科研补给站」（DeepSeek 现生成新卡 + 18张精校卡 + 防呆实验工具 + 可编辑术语本，放 </body> 上方） ===== -->
 <style>
   #ldlab-card{
     width:100%!important;box-sizing:border-box!important;
@@ -25232,6 +25232,7 @@ function fixWaterDock(){
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;
     color:#223442!important
   }
+  #ldlab-card *{box-sizing:border-box!important}
   .ldlab-hd{
     display:flex!important;align-items:center!important;justify-content:space-between!important;
     gap:10px!important;padding:12px 14px!important;cursor:pointer!important;
@@ -25252,101 +25253,138 @@ function fixWaterDock(){
     padding:0 13px!important;margin:0!important;border-radius:999px!important;
     border:1px solid #cfe2ec!important;background:#f4f9fc!important;color:#2f6c8a!important;
     font-size:11.5px!important;font-weight:900!important;cursor:pointer!important;
-    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important
+    white-space:nowrap!important;filter:none!important;opacity:1!important
   }
   .ldlab-body{
     display:none;border-top:1px solid #e6f0f5;padding:10px 12px 14px;
-    flex-direction:column;gap:10px;background:#fafdff
+    flex-direction:column;gap:9px;background:#fafdff
   }
   #ldlab-card.open .ldlab-body{display:flex!important}
 
   .ldlab-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
   .ldlab-tabs button{
-    height:31px!important;min-height:31px!important;max-height:31px!important;line-height:1!important;
+    height:32px!important;min-height:32px!important;max-height:32px!important;line-height:1!important;
     padding:0 6px!important;margin:0!important;border-radius:10px!important;
     border:1px solid #d0e2ec!important;background:#fff!important;color:#516d7f!important;
     font-size:11.5px!important;font-weight:900!important;cursor:pointer!important;
-    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important
+    white-space:nowrap!important;filter:none!important;opacity:1!important
   }
   .ldlab-tabs button.on{
     background:linear-gradient(135deg,#4f95b0,#3b7892)!important;
     border-color:transparent!important;color:#fff!important
   }
 
-  .ldlab-pills{display:flex!important;gap:5px!important;flex-wrap:wrap!important}
+  .ldlab-pills{display:flex!important;gap:5px!important;flex-wrap:wrap!important;align-items:center!important}
   .ldlab-pill{
-    height:24px!important;min-height:24px!important;max-height:24px!important;line-height:1!important;
+    height:25px!important;min-height:25px!important;max-height:25px!important;line-height:1!important;
     padding:0 9px!important;margin:0!important;border-radius:999px!important;
     border:1px solid #d2e3ed!important;background:#fff!important;color:#526e80!important;
     font-size:10.5px!important;font-weight:800!important;cursor:pointer!important;
-    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important
+    white-space:nowrap!important;filter:none!important;opacity:1!important
   }
   .ldlab-pill.on{background:#e6f4fa!important;border-color:#74b3ce!important;color:#216480!important}
+  .ldlab-pill.preset{background:#fff8eb!important;border-color:#ecd29f!important;color:#8f5a18!important}
+
+  .ldlab-status{
+    font-size:10.5px!important;color:#627c8c!important;display:flex!important;
+    align-items:center!important;justify-content:space-between!important;gap:6px!important;
+    flex-wrap:wrap!important;padding:0 2px!important;line-height:1.3!important
+  }
+  .ldlab-dot{display:inline-block!important;width:6px!important;height:6px!important;border-radius:50%!important;margin-right:4px!important;vertical-align:middle!important}
+  .ldlab-dot.ok{background:#3bb382!important}
+  .ldlab-dot.off{background:#b8c7d1!important}
 
   .ldlab-kcard{
     background:#fff!important;border:1px solid #d7e6ef!important;border-radius:14px!important;
-    padding:12px!important;display:flex!important;flex-direction:column!important;gap:6px!important
+    padding:12px!important;display:flex!important;flex-direction:column!important;gap:7px!important
   }
   .ldlab-ktag{
-    display:inline-flex!important;align-self:flex-start!important;
+    display:inline-flex!important;align-items:center!important;
     font-size:10px!important;font-weight:900!important;padding:2px 8px!important;border-radius:999px!important;
-    background:#eef7fb!important;color:#2a7190!important
+    background:#eef7fb!important;color:#2a7190!important;line-height:1.2!important
   }
   .ldlab-ktag.np{background:#eef9f3!important;color:#1f7553!important}
   .ldlab-ktag.en{background:#fff3e3!important;color:#a86016!important}
   .ldlab-ktag.bio{background:#f1f0ff!important;color:#514ca6!important}
+  .ldlab-ktag.ai{background:#fff0f6!important;color:#b03d6e!important;margin-left:4px!important}
   .ldlab-ktitle{font-size:14px!important;font-weight:900!important;color:#1e3848!important;line-height:1.35!important}
-  .ldlab-ktext{font-size:12px!important;color:#3d5768!important;line-height:1.55!important;white-space:pre-line!important}
+  .ldlab-ktext{font-size:12px!important;color:#3d5768!important;line-height:1.58!important;white-space:pre-line!important;word-break:break-word!important}
   .ldlab-kex{
-    font-size:11.5px!important;color:#4a6170!important;background:#f5f9fc!important;
-    border-left:3px solid #68a7c2!important;padding:7px 9px!important;border-radius:6px!important;line-height:1.45!important
+    font-size:11.5px!important;color:#465f6e!important;background:#f5f9fc!important;
+    border-left:3px solid #68a7c2!important;padding:7px 9px!important;border-radius:6px!important;
+    line-height:1.48!important;white-space:pre-line!important;word-break:break-word!important
   }
   .ldlab-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;flex-wrap:wrap!important}
+  .ldlab-btngrp{display:flex!important;gap:4px!important;flex-wrap:wrap!important;align-items:center!important}
   .ldlab-btn{
     display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
     height:29px!important;min-height:29px!important;max-height:29px!important;line-height:1!important;
-    padding:0 11px!important;margin:0!important;border-radius:999px!important;
+    padding:0 10px!important;margin:0!important;border-radius:999px!important;
     border:1px solid #cce0eb!important;background:#fff!important;color:#2d6e8d!important;
     font-size:11px!important;font-weight:900!important;cursor:pointer!important;
-    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important
+    white-space:nowrap!important;filter:none!important;opacity:1!important
   }
   .ldlab-btn.gold{background:linear-gradient(135deg,#f5a24e,#e07834)!important;border-color:transparent!important;color:#fff!important}
   .ldlab-btn.green{background:linear-gradient(135deg,#4fa88d,#2f8069)!important;border-color:transparent!important;color:#fff!important}
+  .ldlab-btn.ai{background:linear-gradient(135deg,#7f83e0,#5d61c4)!important;border-color:transparent!important;color:#fff!important}
+  .ldlab-btn.warn{background:#fff1ef!important;border-color:#ebb0a9!important;color:#c24438!important}
   .ldlab-btn.done{background:#eaf2f6!important;border-color:#d2e0e8!important;color:#748b99!important}
+  .ldlab-btn:disabled{opacity:.72!important;cursor:wait!important}
 
-  /* 计算器表单 */
-  .ldlab-fgrid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:7px!important}
-  .ldlab-field{display:flex!important;flex-direction:column!important;gap:3px!important}
-  .ldlab-field label{font-size:10.5px!important;font-weight:800!important;color:#547082!important}
-  .ldlab-inp-row{display:flex!important;gap:4px!important}
+  /* 表单（统一 16px 字号防止 iOS 点按自动放大页面） */
+  .ldlab-fgrid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+  .ldlab-span2{grid-column:1 / -1!important}
+  .ldlab-field{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+  .ldlab-field label{font-size:10.5px!important;font-weight:800!important;color:#547082!important;line-height:1.2!important}
+  .ldlab-inp-row{display:flex!important;gap:5px!important;align-items:stretch!important;width:100%!important}
   .ldlab-inp,.ldlab-sel,.ldlab-ta{
-    width:100%!important;box-sizing:border-box!important;border:1px solid #cde0eb!important;
-    border-radius:9px!important;padding:6px 8px!important;font-size:12px!important;
-    background:#fff!important;color:#223442!important;outline:none!important
+    width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid #cde0eb!important;border-radius:9px!important;
+    padding:5px 8px!important;font-size:16px!important;line-height:1.25!important;
+    font-family:inherit!important;background:#fff!important;color:#223442!important;outline:none!important
   }
-  .ldlab-sel{width:auto!important;min-width:62px!important;padding:5px 4px!important;font-size:11px!important}
+  .ldlab-inp,.ldlab-sel{height:34px!important;min-height:34px!important;max-height:34px!important}
+  .ldlab-ta{height:auto!important;min-height:56px!important;max-height:none!important;resize:vertical!important}
+  .ldlab-sel{flex:0 0 auto!important;width:auto!important;min-width:86px!important;max-width:128px!important;padding:4px 6px!important}
+  .ldlab-sel.full{flex:1 1 auto!important;width:100%!important;max-width:none!important}
   .ldlab-res{
     background:linear-gradient(135deg,#eef8f4,#f4fafd)!important;border:1px solid #b9dfd0!important;
     border-radius:11px!important;padding:9px 11px!important;font-size:12px!important;
-    font-weight:800!important;color:#1d684f!important;line-height:1.5!important
+    font-weight:800!important;color:#1d684f!important;line-height:1.55!important;white-space:pre-line!important
   }
+  .ldlab-res.warn{
+    background:linear-gradient(135deg,#fff5ee,#ffebe6)!important;border-color:#ebb2a2!important;color:#a83f2b!important
+  }
+  .ldlab-tip{font-size:10.5px!important;color:#607a8a!important;line-height:1.45!important;padding-top:2px!important}
+  .ldlab-sec-t{font-size:11.5px!important;font-weight:900!important;color:#28556e!important;margin:4px 0 2px!important}
   .ldlab-tbl{width:100%!important;border-collapse:collapse!important;font-size:11px!important}
-  .ldlab-tbl th,.ldlab-tbl td{border-bottom:1px solid #e4eef4!important;padding:5px 4px!important;text-align:left!important;line-height:1.35!important}
-  .ldlab-tbl th{color:#496b80!important;font-weight:900!important}
+  .ldlab-tbl th,.ldlab-tbl td{border-bottom:1px solid #e4eef4!important;padding:5px 4px!important;text-align:left!important;line-height:1.38!important;vertical-align:top!important}
+  .ldlab-tbl th{color:#496b80!important;font-weight:900!important;background:#f5f9fc!important}
 
   /* 术语本闪卡 */
   .ldlab-note-card{
     background:#fff!important;border:1px solid #d7e6ef!important;border-radius:12px!important;
     padding:9px 11px!important;cursor:pointer!important;position:relative!important
   }
-  .ldlab-note-q{font-size:12.5px!important;font-weight:900!important;color:#1e3a4b!important;padding-right:38px!important}
-  .ldlab-note-a{font-size:11.5px!important;color:#415b6d!important;margin-top:5px!important;padding-top:5px!important;border-top:1px dashed #d6e6ef!important;line-height:1.45!important;display:none}
-  .ldlab-note-card.flip .ldlab-note-a{display:block!important}
-  .ldlab-del{
-    position:absolute!important;top:8px!important;right:8px!important;
-    font-size:10px!important;color:#99aab6!important;background:none!important;
-    border:none!important;padding:2px 5px!important;cursor:pointer!important;min-height:0!important;height:auto!important
+  .ldlab-note-hd{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important}
+  .ldlab-note-q{font-size:12.5px!important;font-weight:900!important;color:#1e3a4b!important;line-height:1.38!important;flex:1!important;min-width:0!important;word-break:break-word!important}
+  .ldlab-note-a{
+    font-size:11.5px!important;color:#415b6d!important;margin-top:6px!important;padding-top:6px!important;
+    border-top:1px dashed #d6e6ef!important;line-height:1.5!important;display:none;
+    white-space:pre-line!important;word-break:break-word!important
   }
+  .ldlab-note-card.flip .ldlab-note-a{display:block!important}
+  .ldlab-note-acts{display:flex!important;gap:4px!important;margin-top:7px!important;justify-content:flex-end!important;flex-wrap:wrap!important}
+  .ldlab-mini{
+    height:23px!important;min-height:23px!important;max-height:23px!important;line-height:1!important;
+    padding:0 8px!important;margin:0!important;border-radius:999px!important;
+    font-size:10px!important;font-weight:800!important;cursor:pointer!important;
+    border:1px solid #d4e3ec!important;background:#f6fafc!important;color:#4d6c7f!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    white-space:nowrap!important;filter:none!important;opacity:1!important
+  }
+  .ldlab-mini.del{color:#b05249!important;border-color:#ebd0cd!important;background:#fff7f6!important}
+  .ldlab-mini.confirm{background:#d9534f!important;border-color:#d9534f!important;color:#fff!important}
 
   #ldlab-toast{
     position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(10px);
@@ -25354,120 +25392,483 @@ function fixWaterDock(){
     font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;
     box-shadow:0 8px 22px rgba(15,28,40,.32);border:1px solid rgba(255,214,133,.4);
     pointer-events:none;z-index:10080;opacity:0;transition:opacity .2s,transform .2s;
-    max-width:90vw;text-align:center
+    max-width:90vw;text-align:center;line-height:1.35
   }
   #ldlab-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   /* 夜间模式适配 */
   body.tld-dark #ldlab-card{background:#1d2c3b!important;border-color:#344a5f!important;color:#e8f1f7!important}
   body.tld-dark .ldlab-title{color:#dff0fa!important}
-  body.tld-dark .ldlab-sub{color:#9ab6c7!important}
+  body.tld-dark .ldlab-sub,body.tld-dark .ldlab-status,body.tld-dark .ldlab-tip,body.tld-dark .ldlab-field label{color:#9ab6c7!important}
+  body.tld-dark .ldlab-sec-t{color:#9ed0e6!important}
   body.tld-dark .ldlab-tog{background:#263849!important;border-color:#3c5670!important;color:#9cd4eb!important}
   body.tld-dark .ldlab-body{background:#182532!important;border-top-color:#2f4458!important}
-  body.tld-dark .ldlab-tabs button:not(.on),body.tld-dark .ldlab-pill:not(.on),body.tld-dark .ldlab-btn:not(.gold):not(.green):not(.done){background:#253647!important;border-color:#384f66!important;color:#a7c8dc!important}
+  body.tld-dark .ldlab-tabs button:not(.on),body.tld-dark .ldlab-pill:not(.on):not(.preset),body.tld-dark .ldlab-btn:not(.gold):not(.green):not(.ai):not(.warn):not(.done){background:#253647!important;border-color:#384f66!important;color:#a7c8dc!important}
+  body.tld-dark .ldlab-pill.on{background:#1f3d4d!important;border-color:#4f95b0!important;color:#a9def2!important}
+  body.tld-dark .ldlab-pill.preset{background:#3c311f!important;border-color:#7c6131!important;color:#ffd899!important}
   body.tld-dark .ldlab-kcard,body.tld-dark .ldlab-note-card{background:#233444!important;border-color:#344a5f!important}
+  body.tld-dark .ldlab-ktag.np{background:#1d3b32!important;color:#91dfc0!important}
+  body.tld-dark .ldlab-ktag.en{background:#3f311d!important;color:#ffd394!important}
+  body.tld-dark .ldlab-ktag.bio{background:#2c2d4f!important;color:#c2c5ff!important}
+  body.tld-dark .ldlab-ktag.ai{background:#422335!important;color:#ffa6cb!important}
   body.tld-dark .ldlab-ktitle,body.tld-dark .ldlab-note-q{color:#edf5fa!important}
   body.tld-dark .ldlab-ktext,body.tld-dark .ldlab-note-a{color:#bfd3e0!important}
-  body.tld-dark .ldlab-kex{background:#1c2b38!important;color:#b4cddc!important}
+  body.tld-dark .ldlab-note-a{border-top-color:#365066!important}
+  body.tld-dark .ldlab-kex{background:#1c2b38!important;color:#b4cddc!important;border-left-color:#5392ad!important}
   body.tld-dark .ldlab-inp,body.tld-dark .ldlab-sel,body.tld-dark .ldlab-ta{background:#1e2d3b!important;border-color:#3a5268!important;color:#e8f1f7!important}
+  body.tld-dark .ldlab-inp::placeholder,body.tld-dark .ldlab-ta::placeholder{color:#7892a4!important}
   body.tld-dark .ldlab-res{background:#1d3630!important;border-color:#3a7060!important;color:#9de3c2!important}
+  body.tld-dark .ldlab-res.warn{background:#3e2722!important;border-color:#8a4f42!important;color:#ffb9ab!important}
+  body.tld-dark .ldlab-tbl th{background:#1d2e3d!important;color:#9fd0e6!important;border-bottom-color:#354d63!important}
+  body.tld-dark .ldlab-tbl td{border-bottom-color:#2d4357!important;color:#c9dde9!important}
+  body.tld-dark .ldlab-mini:not(.confirm):not(.del){background:#263849!important;border-color:#3c5670!important;color:#a7c8dc!important}
+  body.tld-dark .ldlab-mini.del{background:#3d2424!important;border-color:#78423f!important;color:#f5aba4!important}
 </style>
 
 <script>
 (function(){
-  if(window.__tldLabsPatchV4) return;
-  window.__tldLabsPatchV4 = true;
+  if(window.__tldLabsPatchV42) return;
+  window.__tldLabsPatchV42 = true;
 
   var KEY_V4='tulaoda_lab_decor_v4';
   var KEY_KB='tulaoda_labs_kb_v1';
+  var DAILY_COIN_CAP=3;
 
-  /* 内置知识微卡片库（天然药化 / 科研英语 / 生信分析） */
-  var CARDS=[
-    {cat:'np',tag:'天然药化',title:'三萜皂苷（Triterpene Saponins）速记',text:'• 母核：多为齐墩果烷型、乌苏烷型、达玛烷型（C30 骨架）\n• 显色：Liebermann-Burchard 反应（紫红→蓝绿）、泡沫试验（振摇产生持久蜂窝状泡沫）\n• 溶血性：多数具溶血作用（与胆固醇结合破坏红细胞膜）',ex:'读文献提示：遇到 saponin biosynthesis，通常重点关注 OSC（氧化鲨烯环化酶）→ CYP450 修饰 → UGT 糖基转移酶 这三步。'},
-    {cat:'np',tag:'天然药化',title:'黄酮类化合物（Flavonoids）显色反应',text:'• 盐酸-镁粉反应：黄酮/黄酮醇/二氢黄酮多显红～紫红色；异黄酮、查耳酮一般不显色\n• 三氯化铝（AlCl₃）：在紫外灯下荧光增强，常用于薄层显色和鉴别\n• 硼酸显色：区分 5-OH 黄酮',ex:'提取小贴士：游离黄酮多溶乙酸乙酯/乙醚；黄酮苷极性更大，常用乙醇/甲醇或正丁醇萃取。'},
-    {cat:'np',tag:'天然药化',title:'生物碱（Alkaloids）检识与酸碱提取',text:'• 沉淀反应：Dragendorff（碘化铋钾）→ 橘红色沉淀；Mayer（碘化汞钾）→ 白色/淡黄色沉淀\n• 经典分离：酸水提取（转为盐）→ 碱化（游离）→ 二氯甲烷/氯仿萃取',ex:'避坑：TLC 跑生物碱斑点易拖尾，常在展开剂里加 0.1%～0.5% 三乙胺（TEA）或氨水压制拖尾。'},
-    {cat:'np',tag:'天然药化',title:'经典溶剂极性顺序（由弱到强）',text:'石油醚 / 正己烷 < 甲苯 < 二氯甲烷 / 氯仿 < 乙酸乙酯 < 丙酮 < 乙醇 < 甲醇 < 水',ex:'经验值：TLC 点板时尽量把目标点 Rf 值调到 0.25～0.40 之间，后续过硅胶柱分离效果最稳。'},
-    {cat:'en',tag:'科研英语',title:'高频动词：elucidate / attenuate / orchestrate',text:'• elucidate /ɪˈluːsɪdeɪt/：阐明（机制、结构）\n• attenuate /əˈtenjueɪt/：减弱、缓解（表型或炎症）\n• orchestrate /ˈɔːrkɪstreɪt/：协同调控（常用于转录因子）',ex:'可直接套用：These findings elucidate the molecular mechanism by which transcription factors orchestrate saponin biosynthesis.'},
-    {cat:'en',tag:'科研英语',title:'高频术语：dereplication / metabolite / pathway',text:'• dereplication：去重复（LC-MS/MS 鉴定已知天然产物）\n• differentially expressed genes (DEGs)：差异表达基因\n• seed-specific regulator：种子特异性调控因子',ex:'可直接套用：To prioritize novel scaffolds, untargeted LC-MS/MS dereplication was performed using GNPS.'},
-    {cat:'en',tag:'科研英语',title:'Results 常用过渡句型（表达因果与验证）',text:'• Consistent with our hypothesis, ...（与假设一致）\n• Intriguingly, ...（有趣的是，引出意外结果）\n• Taken together, these data demonstrate that ...（综合上述数据表明）',ex:'点“复制”即可带走：Taken together, our results reveal a crucial regulatory node controlling secondary metabolism.'},
-    {cat:'bio',tag:'生物信息',title:'RNA-seq 下游分析主流程速查',text:'1. 质控与去接头：FastQC → fastp / Trimmomatic\n2. 比对/定量：HISAT2 + featureCounts（或 Salmon）\n3. 差异分析：DESeq2 / edgeR（常看 |log₂FC| ≥ 1 且 padj < 0.05）\n4. 富集与可视化：GO / KEGG 富集 + 火山图 / 热图',ex:'找调控因子思路：把转录因子（TF）与目标合成途径基因做共表达相关性分析（WGCNA 或 Pearson r）。'},
-    {cat:'bio',tag:'生物信息',title:'常用生信 & 天然药化数据库分工',text:'• NCBI / Ensembl：基因、基因组、SRA 测序数据\n• PubChem / MassBank / GNPS：化合物结构与质谱库\n• STRING：蛋白互作网络（PPI）\n• PDB / AlphaFold：蛋白三维结构（分子对接前准备）',ex:'提示：植物天然产物代谢研究经常把转录组（RNA-seq）和代谢组（LC-MS）联合分析找关键酶基因。'},
-    {cat:'bio',tag:'生物信息',title:'分子对接（Docking）结果怎么读',text:'• Binding Energy（结合能）：通常越负结合越稳（常见参考 < -5 kcal/mol 具有一定亲和力）\n• 关键作用力：氢键（Hydrogen bond）、疏水作用、π-π 堆积',ex:'避坑：对接只能做“预测与优先级排序”，写文章时通常需要搭配酶活或结合实验验证。'}
+  /* ===== 1. 精选内置微知识卡片（18 张：6 天药 + 6 科研英语 + 6 生物信息） ===== */
+  var BASE_CARDS=[
+    {cat:'np',tag:'天然药化',title:'三萜皂苷（Triterpene Saponins）速记',text:'• 母核：多为齐墩果烷型、乌苏烷型、达玛烷型（C30 骨架）\n• 显色：Liebermann-Burchard（醋酐-浓硫酸）多显紫红/红紫；泡沫试验产生持久蜂窝状泡沫\n• 溶血性：多数具溶血作用（与细胞膜胆固醇结合），但部分中性/达玛烷皂苷极弱或无',ex:'读文献提示：saponin biosynthesis 常见核心三步是 OSC（氧化鲨烯环化酶）→ CYP450（氧化修饰）→ UGT（糖基转移酶）。'},
+    {cat:'np',tag:'天然药化',title:'黄酮类化合物显色鉴别要点',text:'• 盐酸-镁粉：黄酮/黄酮醇/二氢黄酮（醇）多显红～紫红；查耳酮、橙酮、异黄酮一般不显色或极浅\n• AlCl₃（UV 365 nm）：荧光显著增强，常用于薄层定位\n• 硼酸-柠檬酸（Wilson 反应）：5-OH 黄酮显亮黄色（络合物加酸仍稳定）',ex:'提取提示：游离黄酮苷元多溶乙酸乙酯/二氯甲烷；黄酮苷极性更大，常用乙醇/甲醇提取或正丁醇萃取。'},
+    {cat:'np',tag:'天然药化',title:'生物碱检识与经典酸碱提取',text:'• 沉淀反应：Dragendorff（改良碘化铋钾）→ 橘红色；Mayer（碘化汞钾）→ 白/淡黄色\n• 经典提取：酸水提取（成盐）→ 碱化（游离）→ 二氯甲烷/氯仿萃取（季铵碱与两性碱除外）',ex:'TLC 避坑：生物碱硅胶跑板易拖尾，常在展开剂中加 0.1%～0.5% 三乙胺（TEA）或氨水压制拖尾。'},
+    {cat:'np',tag:'天然药化',title:'硅胶正相洗脱能力与点板 Rf 经验',text:'• 弱→强：石油醚/正己烷 < 甲苯 < 二氯甲烷/氯仿 < 乙酸乙酯 < 丙酮 < 乙醇 < 甲醇 < 水\n• 过柱经验：将目标点 Rf 调至 0.20～0.35（难分离体系偏下限），柱层析分辨率最稳',ex:'注意：虽然乙醇在 Snyder P\' 极性指数上低于丙酮，但它能作强氢键供体，在硅胶正相上的实际洗脱力强于丙酮。'},
+    {cat:'np',tag:'天然药化',title:'¹H / ¹³C-NMR 常见特征信号速查',text:'• 三萜/甾体角甲基单峰：¹H δ 0.6～1.5；双键质子（如 H-12）多在 δ 5.1～5.5\n• 糖端基信号：¹H δ 4.2～5.5（β-Glc 常见 J≈7～8 Hz），¹³C δ 95～110\n• 羰基碳：酯/酸/内酯/酰胺 δ 165～185；酮/醛 δ 190～220',ex:'拿到皂苷核磁时，先数 δ 4.2～5.5 区间有几个清晰的端基质子/碳信号，基本能快速判断挂了几个糖。'},
+    {cat:'np',tag:'天然药化',title:'大孔树脂与反相 ODS / HPLC 分离思路',text:'• 大孔树脂（如 D101、AB-8）：水洗除糖和盐 → 梯度乙醇洗脱富集皂苷/黄酮苷\n• 反相 C18/ODS：常采用甲醇-水或乙腈-水梯度洗脱（极性大先出峰）',ex:'含羧基的酸性三萜皂苷或酚酸跑 HPLC 易拖尾，通常在水相中加 0.05%～0.1% 甲酸（或三氟乙酸）抑制电离。'},
+
+    {cat:'en',tag:'科研英语',title:'机制高频动词：elucidate / attenuate / orchestrate',text:'• elucidate /ɪˈluːsɪdeɪt/：阐明（机制、结构）\n• attenuate /əˈtenjueɪt/：减弱、缓解（表型或炎症）\n• orchestrate /ˈɔːrkɪstreɪt/：协同调控（常用于转录因子）',ex:'例句：These findings elucidate the molecular mechanism by which transcription factors orchestrate saponin biosynthesis.'},
+    {cat:'en',tag:'科研英语',title:'天然产物与组学高频术语',text:'• dereplication：去重复（用 LC-MS/MS 快速识别已知物）\n• differentially expressed genes (DEGs)：差异表达基因\n• seed-specific regulator：种子特异性调控因子',ex:'例句：To prioritize novel scaffolds, untargeted LC-MS/MS dereplication was performed via GNPS molecular networking.'},
+    {cat:'en',tag:'科研英语',title:'实验分离与表征常用动词',text:'• elute /ɪˈluːt/：洗脱 | fractionate /ˈfrækʃəneɪt/：分段分离\n• lyophilize /laɪˈɑːfɪlaɪz/：冷冻干燥\n• characterize /ˈkærəktəraɪz/：结构或性质表征',ex:'例句：The crude extract was fractionated over silica gel and eluted with a gradient of petroleum ether–ethyl acetate.'},
+    {cat:'en',tag:'科研英语',title:'Results 常用过渡句型（自然引出结论）',text:'• Consistent with our hypothesis, ...（与假设一致）\n• Intriguingly, ...（有趣的是，引出新发现）\n• Taken together, these data demonstrate that ...（综合表明）',ex:'例句：Taken together, our results reveal a crucial regulatory node controlling secondary metabolism.'},
+    {cat:'en',tag:'科研英语',title:'Discussion 审慎表达（Hedging 避雷）',text:'• 少用绝对化的 prove，多用 suggest / indicate / support\n• be attributed to（归因于）| raise the possibility that（提示可能）\n• warrant further investigation（值得进一步研究）',ex:'例句：This enhanced accumulation may be attributed to the transcriptional activation of CYP450 genes.'},
+    {cat:'en',tag:'科研英语',title:'图注（Figure Legend）与统计高频句式',text:'• mean ± SD（均值 ± 标准差）| n = 3 biological replicates\n• unpaired two-tailed Student\'s t-test（非配对双尾 t 检验）\n• representative of three independent experiments',ex:'例句：Data are presented as mean ± SD from three independent biological replicates (*P < 0.05, **P < 0.01).'},
+
+    {cat:'bio',tag:'生物信息',title:'RNA-seq 下游分析主流程速查',text:'• 质控去接头：FastQC → fastp / Trimmomatic\n• 比对/定量：HISAT2 + featureCounts（或 Salmon / STAR）\n• 差异与富集：DESeq2 / edgeR（常看 |log₂FC| ≥ 1 且 padj < 0.05）→ GO / KEGG',ex:'避坑：后续做 WGCNA 共表达网络时，应输入 VST 或 rlog 标准化后的矩阵，不要直接喂原始 counts。'},
+    {cat:'bio',tag:'生物信息',title:'常用生信 & 天然药化数据库分工',text:'• NCBI / Ensembl：基因、基因组与 SRA 原始测序数据\n• PubChem / MassBank / GNPS：化合物结构与二级质谱库\n• STRING：蛋白互作网络（PPI）| PDB / AlphaFold：三维结构',ex:'植物次生代谢研究中，常把转录组（RNA-seq）与代谢组（LC-MS）联合做相关性分析锁定候选酶基因。'},
+    {cat:'bio',tag:'生物信息',title:'分子对接（Docking）结果判读与边界',text:'• 结合能（Binding Energy）：越负通常预测亲和越强（常见经验参考 < -5 kcal/mol，不同软件标尺不可混比）\n• 重点看结合口袋几何匹配、氢键、疏水作用与 π-π 堆积',ex:'避坑：对接属于计算预测与候选排序，不能单独作为结合实锤，文章中通常需配合酶活或 SPR/BLI/MST 等实验。'},
+    {cat:'bio',tag:'生物信息',title:'LC-MS/MS 分子网络（GNPS / FBMN）概念',text:'• 原理：相似骨架的化合物二级质谱碎片相似，按余弦相似度聚成簇\n• 常用前处理：MZmine / MS-DIAL 提取峰表和 mgf 碎片文件\n• 优势：顺着已知节点快速挖出同系列新衍生物/皂苷异构体',ex:'提示：注意同分异构体仅靠 MS/MS 网络难以定绝对构型，仍需分离后结合 NMR（或 CD/X-ray）确认。'},
+    {cat:'bio',tag:'生物信息',title:'植物转录因子（TF）与顺式作用元件',text:'• 常见调控次生代谢家族：MYB、bHLH、WRKY、AP2/ERF、NAC\n• 启动子预测：PlantCARE / MEME（关注 E-box、W-box、MBS 等）\n• 湿实验闭环：Y1H / EMSA 验证结合，Dual-LUC 验证激活/抑制',ex:'如果 RNA-seq 中某 TF 与 OSC/CYP/UGT 高度共表达，可先查下游基因上游 2000 bp 启动子是否富集对应基序。'},
+    {cat:'bio',tag:'生物信息',title:'多序列比对与系统发育树流程',text:'• 比对与修剪：MAFFT / MUSCLE → trimAl 去除低质量列\n• 建树：IQ-TREE（最大似然法 ML，常开 -bb 1000 超快自举）\n• 可视化：iTOL / ggtree 标注亚家族和功能已验证参考序列',ex:'研究 OSC 或 CYP450 新基因时，务必把已报道功能的同源蛋白一起拉进树里，辅助判断可能的催化倾向。'}
   ];
 
   var TLC_DATA=[
-    ['石油醚 / 正己烷','0.0～0.1','脂溶性烷烃、挥发油'],
+    ['石油醚 / 正己烷','0.0～0.1','烷烃、挥发油、强脂溶性杂质'],
+    ['甲苯','2.4','低极性芳烃、萜类苷元'],
     ['二氯甲烷 (DCM)','3.1','游离生物碱、中等极性萜类'],
-    ['乙酸乙酯 (EA)','4.4','黄酮苷元、酚酸、大多数粗提物'],
-    ['丙酮','5.1','极性偏大的萜类、部分苷类'],
-    ['甲醇 / 乙醇','5.1 / 4.3','苷类、强极性代谢物、总提取'],
-    ['水','10.2','皂苷、多糖、氨基酸、盐类']
+    ['氯仿 (CHCl₃)','4.1','中等极性成分（注意毒性防护）'],
+    ['乙酸乙酯 (EA)','4.4','黄酮苷元、酚酸、多数粗提物'],
+    ['丙酮','5.1','极性偏大萜类、部分苷元/苷'],
+    ['乙醇*','4.3','苷类、强极性代谢物'],
+    ['甲醇*','5.1','总提取物、皂苷、极性苷类'],
+    ['水','10.2','皂苷、多糖、氨基酸、无机盐']
+  ];
+  var STAIN_DATA=[
+    ['10% 硫酸-乙醇（加热）','通用；三萜/皂苷多呈紫红/蓝绿/暗红，有机点炭化'],
+    ['香草醛-浓硫酸（加热）','萜类、皂苷、苯丙素等，斑点色彩区分度高'],
+    ['三氯化铝 (AlCl₃) 乙醇液','UV 365 nm 下黄酮类显黄绿色荧光'],
+    ['改良碘化铋钾 (Dragendorff)','生物碱类直接显橘红色斑点（常免加热）'],
+    ['三氯化铁 (FeCl₃) 乙醇液','酚羟基、鞣质、酚酸显蓝紫/墨绿色'],
+    ['碘蒸气','通用可逆显色（不饱和键、脂类、胺类等）']
   ];
 
-  function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  var MW_PRESETS=[
+    {name:'自定义',mw:''},
+    {name:'槲皮素 (302.24)',mw:'302.24'},
+    {name:'齐墩果酸 (456.70)',mw:'456.70'},
+    {name:'D-葡萄糖 (180.16)',mw:'180.16'},
+    {name:'NaCl (58.44)',mw:'58.44'},
+    {name:'Tris (121.14)',mw:'121.14'},
+    {name:'EDTA·2Na·2H₂O (372.24)',mw:'372.24'}
+  ];
+
+  var C1_UNITS=[
+    {id:'M',lbl:'M',g:'mol',f:1000000},
+    {id:'mM',lbl:'mM',g:'mol',f:1000},
+    {id:'uM',lbl:'μM',g:'mol',f:1},
+    {id:'nM',lbl:'nM',g:'mol',f:0.001},
+    {id:'mgmL',lbl:'mg/mL',g:'mass',f:1000},
+    {id:'ugmL',lbl:'μg/mL',g:'mass',f:1},
+    {id:'ngmL',lbl:'ng/mL',g:'mass',f:0.001},
+    {id:'pct',lbl:'%',g:'pct',f:1},
+    {id:'x',lbl:'×',g:'x',f:1}
+  ];
+  var C1_MAP={};C1_UNITS.forEach(function(u){C1_MAP[u.id]=u;});
+
+  var VOL_UNITS={L:1000000,mL:1000,uL:1};
+
+  /* ===== 2. 工具函数 ===== */
+  function escHtml(s){
+    return String(s==null?'':s)
+      .replace(/&/g,'&')
+      .replace(/</g,'<')
+      .replace(/>/g,'>')
+      .replace(/"/g,'"')
+      .replace(/'/g,''');
+  }
+  function fmtNum(n,d){
+    var s=Number(n).toFixed(d);
+    if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');
+    return s==='-0'?'0':s;
+  }
+  function fmtVol(ul){
+    if(ul>=1000000)return fmtNum(ul/1000000,3)+' L';
+    if(ul>=1000)return fmtNum(ul/1000,3)+' mL'+(ul<10000?' ('+fmtNum(ul,1)+' μL)':'');
+    if(ul>=1)return fmtNum(ul,2)+' μL';
+    return fmtNum(ul,3)+' μL';
+  }
+  function pad2(n){return n<10?'0'+n:String(n);}
+  function dateStrOf(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+  function todayStr(){return dateStrOf(new Date());}
+  function daySeed(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+  function uid(prefix){return (prefix||'id')+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);}
+
   function loadJson(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
-  function saveJson(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+  function saveJson(k,o){
+    try{localStorage.setItem(k,JSON.stringify(o));return true;}
+    catch(e){showToast('本地存储空间不足，请先清理部分旧词条');return false;}
+  }
+
+  /* 安全扫描本地 DeepSeek 配置（仅在浏览器内存中读取，绝不写入代码或日志） */
+  function readLocalDsCfg(){
+    try{
+      var best=null,fallback=null;
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(!k)continue;
+        var raw=localStorage.getItem(k);
+        if(!raw||raw.charAt(0)!=='{')continue;
+        var o=null;
+        try{o=JSON.parse(raw);}catch(pe){continue;}
+        if(!o||typeof o!=='object'||typeof o.apiKey!=='string')continue;
+        var key=o.apiKey.trim();
+        if(key.length<8)continue;
+        if(('domain' in o)&&('tone' in o)){
+          best={apiKey:key,model:typeof o.model==='string'&&o.model?o.model:'deepseek-chat'};
+          break;
+        }
+        if(!fallback&&('model' in o)){
+          fallback={apiKey:key,model:typeof o.model==='string'&&o.model?o.model:'deepseek-chat'};
+        }
+      }
+      return best||fallback;
+    }catch(e){return null;}
+  }
+
+  function defaultCalc(){
+    return {
+      c1:'10',c1u:'mM',c2:'50',c2u:'uM',v2:'1',v2u:'mL',
+      mw:'302.24',vol:'10',volu:'mL',mc:'10',mcu:'0.001',purity:'100',
+      pn:'8',pex:'10',pmix:'10',pf:'0.5',pr:'0.5',ptmp:'1',ptot:'20'
+    };
+  }
 
   function loadKb(){
-    var o=loadJson(KEY_KB)||{};
+    var o=loadJson(KEY_KB);
+    if(!o||typeof o!=='object')o={};
     o.open=!!o.open;
-    o.tab=o.tab||'cards';
-    o.cat=o.cat||'all';
-    o.tool=o.tool||'c1v1';
+    o.tab=(o.tab==='tools'||o.tab==='notes')?o.tab:'cards';
+    o.cat=(o.cat==='np'||o.cat==='en'||o.cat==='bio')?o.cat:'all';
+    o.tool=(o.tool==='mass'||o.tool==='pcr'||o.tool==='tlc')?o.tool:'c1v1';
     o.cardIdx=Number(o.cardIdx)||0;
-    o.learned=o.learned||{};
-    o.notes=Array.isArray(o.notes)?o.notes:[
-      {id:'init1',tag:'天药',q:'三萜皂苷典型显色与生物合成三步',a:'Liebermann-Burchard（紫红→蓝绿）；OSC → CYP450 → UGT。'},
+    o.learned=(o.learned&&typeof o.learned==='object')?o.learned:{};
+    o.dailyCoins=(o.dailyCoins&&typeof o.dailyCoins==='object')?o.dailyCoins:{};
+    o.aiCards=Array.isArray(o.aiCards)?o.aiCards.filter(function(c){return c&&c.title&&c.text;}):[];
+    o.notes=Array.isArray(o.notes)?o.notes.filter(function(n){return n&&n.q;}):[
+      {id:'init1',tag:'天药',q:'三萜皂苷典型显色与生物合成三步',a:'Liebermann-Burchard（醋酐-浓硫酸，紫红/红紫）；OSC → CYP450 → UGT。'},
       {id:'init2',tag:'科研英语',q:'orchestrate / elucidate / attenuate',a:'协同调控 / 阐明（机制） / 减弱缓解。'}
     ];
-    o.noteFilter=o.noteFilter||'全部';
+    o.noteFilter=typeof o.noteFilter==='string'?o.noteFilter:'全部';
+    o.noteSearch=typeof o.noteSearch==='string'?o.noteSearch:'';
+    var dc=defaultCalc();
+    o.calc=(o.calc&&typeof o.calc==='object')?o.calc:{};
+    for(var ck in dc)if(Object.prototype.hasOwnProperty.call(dc,ck)&&typeof o.calc[ck]==='undefined')o.calc[ck]=dc[ck];
+
+    /* 清理超过 60 天的已掌握/计币记录，控制存储体积 */
+    var cut=new Date();cut.setDate(cut.getDate()-60);var cutStr=dateStrOf(cut);
+    var lk;
+    for(lk in o.learned)if(Object.prototype.hasOwnProperty.call(o.learned,lk)&&lk.slice(0,10)<cutStr)delete o.learned[lk];
+    for(lk in o.dailyCoins)if(Object.prototype.hasOwnProperty.call(o.dailyCoins,lk)&&lk<cutStr)delete o.dailyCoins[lk];
+
+    /* 每天首次打开自动按日期轮换到一张内置新卡 */
+    var td=todayStr();
+    if(o.lastAutoDay!==td){
+      o.lastAutoDay=td;
+      if(o.cat==='all'){
+        o.cardIdx=o.aiCards.length+(daySeed()%BASE_CARDS.length);
+      }
+      saveJson(KEY_KB,o);
+    }
     return o;
   }
   var kb=loadKb();
-  function saveKb(){saveJson(KEY_KB,kb);}
+  function saveKb(){return saveJson(KEY_KB,kb);}
+  var saveCalcTimer=null;
+  function saveKbDebounced(){
+    if(saveCalcTimer)clearTimeout(saveCalcTimer);
+    saveCalcTimer=setTimeout(function(){saveKb();},280);
+  }
 
+  function allCards(){return kb.aiCards.concat(BASE_CARDS);}
+
+  function readV6Coins(){
+    var base=20,pill=document.getElementById('tld-pill');
+    if(pill){
+      var m=/(\d+)\s*币/.exec(pill.textContent||'');
+      if(m)base=Number(m[1]);
+    }else{
+      var els=document.querySelectorAll('span,div,button');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.closest('#tld-ld-modal,#tld-ld-shelf,#tld-ld-lab-scene,#tld-ld-bed-scene,#ld7p-modal,#ld7p-toast,#ldcal-modal,#ldcal-tray,#ldcal-hero,#ldlab-card,#ldlab-toast'))continue;
+        var tx=(el.textContent||'').trim();
+        var m2=/(\d+)\s*币/.exec(tx);
+        if(m2&&tx.length<=24){base=Number(m2[1]);break;}
+      }
+    }
+    var s=loadJson(KEY_V4)||{};
+    return Math.max(0,base+(Number(s._earned)||0)-(Number(s._spent)||0));
+  }
+  function syncCoinDisplays(){
+    var s=loadJson(KEY_V4);if(!s)return;
+    var coins=readV6Coins();
+    var cinfo=document.getElementById('ld6-cinfo');
+    if(cinfo){
+      var ownCnt=0,own=s.owned||{};
+      for(var k in own)if(Object.prototype.hasOwnProperty.call(own,k)&&own[k])ownCnt++;
+      cinfo.textContent='可用萝卜币：约 '+coins+' 币 · 器材 '+ownCnt+'/32';
+    }
+    ['ld7p-bal','ldcal-bal'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&el.textContent)el.textContent=el.textContent.replace(/约\s*\d+/,'约 '+coins);
+    });
+  }
   function addCoin(n){
     var s=loadJson(KEY_V4);
     if(!s)return false;
     s._earned=(Number(s._earned)||0)+n;
-    saveJson(KEY_V4,s);
+    if(!saveJson(KEY_V4,s))return false;
+    syncCoinDisplays();
     return true;
   }
 
+  /* 轻提示气泡 */
   var toastEl=document.createElement('div');toastEl.id='ldlab-toast';document.body.appendChild(toastEl);
   var toastT=null;
   function showToast(msg){
     toastEl.textContent=msg;toastEl.classList.add('show');
     if(toastT)clearTimeout(toastT);
-    toastT=setTimeout(function(){toastEl.classList.remove('show');},2100);
+    toastT=setTimeout(function(){toastEl.classList.remove('show');},2500);
   }
 
-  /* 定位 Labs 页面里的 'DeepSeek 学科 AI 助手' 或 '实验图库 & 全量备份' 卡片 */
+  function copyText(txt,okMsg){
+    function fb(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=txt;ta.setAttribute('readonly','readonly');
+        ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta);ta.select();
+        if(ta.setSelectionRange)ta.setSelectionRange(0,txt.length);
+        var ok=document.execCommand&&document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok?(okMsg||'已复制～'):'复制失败，请长按手动选中');
+      }catch(e){showToast('复制失败，请长按手动选中');}
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){showToast(okMsg||'已复制～');},fb);
+    }else{fb();}
+  }
+
+  /* 强容错 JSON 解析器（兼容 <think>、代码块、尾逗号、未转义换行） */
+  function parseAiJson(raw){
+    var txt=String(raw||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+    txt=txt.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'').trim();
+    var s=txt.indexOf('{'),e=txt.lastIndexOf('}');
+    if(s<0||e<=s)return null;
+    var body=txt.slice(s,e+1);
+    try{return JSON.parse(body);}catch(err1){}
+    var fixed=body.replace(/,\s*([}\]])/g,'$1');
+    try{return JSON.parse(fixed);}catch(err2){}
+    var inStr=false,esc=false,out='';
+    for(var i=0;i<fixed.length;i++){
+      var ch=fixed.charAt(i);
+      if(esc){out+=ch;esc=false;continue;}
+      if(ch==='\\'){out+=ch;esc=true;continue;}
+      if(ch==='"'){inStr=!inStr;out+=ch;continue;}
+      if(inStr&&ch==='\n'){out+='\\n';continue;}
+      if(inStr&&ch==='\r')continue;
+      if(inStr&&ch==='\t'){out+='\\t';continue;}
+      out+=ch;
+    }
+    try{return JSON.parse(out);}catch(err3){return null;}
+  }
+
+  /* ===== 3. DeepSeek 每日新卡生成（支持取消/超时/reasoner 适配） ===== */
+  var aiBusy=false,aiSec=0,aiTimer=null,aiAbort=null,aiTimeout=null;
+  function stopAiState(){
+    aiBusy=false;aiSec=0;
+    if(aiTimer){clearInterval(aiTimer);aiTimer=null;}
+    if(aiTimeout){clearTimeout(aiTimeout);aiTimeout=null;}
+    aiAbort=null;
+  }
+  function updateAiUi(){
+    var g=card.querySelector('#ldlab-gen-btn');
+    var c=card.querySelector('#ldlab-cancel-btn');
+    if(g){g.disabled=aiBusy;g.textContent=aiBusy?('思考中 '+aiSec+'s'):'✨ 生成新卡';}
+    if(c)c.style.display=aiBusy?'inline-flex':'none';
+  }
+  function cancelAiCard(){
+    if(!aiBusy)return;
+    var ab=aiAbort;
+    stopAiState();
+    if(ab){try{ab.abort();}catch(e){}}
+    updateAiUi();
+    showToast('已取消本次生成');
+  }
+  function generateAiCard(){
+    if(aiBusy)return;
+    var cfg=readLocalDsCfg();
+    if(!cfg){
+      showToast('未检测到本地 DeepSeek Key，请先在「DeepSeek 学科 AI 助手」里填写并保存');
+      return;
+    }
+    var pickCat=kb.cat;
+    if(pickCat==='all'){
+      var cs=['np','en','bio'];
+      pickCat=cs[Math.floor(Math.random()*cs.length)];
+    }
+    var catMeta={
+      np:{tag:'天然药化',desc:'天然药物化学（三萜/皂苷/黄酮/生物碱/苯丙素/提取分离/波谱解析/生物合成酶，给出具体且准确的显色、波谱或分离技巧）'},
+      en:{tag:'科研英语',desc:'科研英语（3 个植物分子/天然药化/生信文献高频词带音标与中文释义，以及 1 个可直接套用于 Results/Discussion 的英文例句）'},
+      bio:{tag:'生物信息',desc:'生物信息分析（RNA-seq/代谢组联合分析/WGCNA/GO&KEGG/分子对接/GNPS/启动子顺式元件/建树流程中的实操要点与避坑）'}
+    }[pickCat];
+
+    var usedTitles=allCards().slice(0,25).map(function(c){return c.title;}).join('、');
+    var prompt='请生成 1 张简洁、严谨、可直接用于科研学习或实验速查的「'+catMeta.desc+'」每日微知识卡片。\n'+
+      '请避开以下已有主题：'+usedTitles+'。\n'+
+      '严格只返回一个合法 JSON 对象（不要 markdown 代码块或额外解释文字）：\n'+
+      '{"title":"不超过20字的清晰标题","text":"3条核心要点，用\\n分隔，每条以•开头","ex":"1句读文献提示、常见避坑经验或可直接套用的英文例句"}';
+
+    var payload={
+      model:cfg.model,
+      messages:[
+        {role:'system',content:'你是严谨、准确的天然药物化学、科研英语与生物信息学导师。只返回合法 JSON，不要编造不确定的数值。'},
+        {role:'user',content:prompt}
+      ]
+    };
+    if(cfg.model==='deepseek-reasoner'){
+      payload.max_tokens=4096;
+    }else{
+      payload.temperature=0.7;
+      payload.max_tokens=700;
+    }
+
+    aiBusy=true;aiSec=0;
+    if(typeof AbortController!=='undefined')aiAbort=new AbortController();
+    updateAiUi();
+    aiTimer=setInterval(function(){aiSec++;updateAiUi();},1000);
+    var abortedByTimeout=false;
+    aiTimeout=setTimeout(function(){
+      abortedByTimeout=true;
+      if(aiAbort){try{aiAbort.abort();}catch(e){}}
+    },60000);
+
+    var fetchOpts={
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},
+      body:JSON.stringify(payload)
+    };
+    if(aiAbort)fetchOpts.signal=aiAbort.signal;
+
+    showToast('✨ 正在请 '+cfg.model+' 生成新卡...');
+
+    fetch('https://api.deepseek.com/chat/completions',fetchOpts)
+    .then(function(r){
+      return r.text().then(function(txt){
+        var j=null;try{j=JSON.parse(txt);}catch(e){}
+        if(!r.ok){
+          var msg=(j&&j.error&&j.error.message)||('HTTP '+r.status+' 请求失败');
+          throw new Error(msg);
+        }
+        if(!j)throw new Error('接口返回非 JSON 内容');
+        return j;
+      });
+    }).then(function(j){
+      if(!aiBusy)return;
+      var ch=j&&j.choices&&j.choices[0];
+      var msgObj=ch&&ch.message;
+      var raw=(msgObj&&msgObj.content)||'';
+      if(!raw&&ch&&ch.finish_reason==='length'){
+        throw new Error('思考过长被截断，可重试或改用 deepseek-chat');
+      }
+      if(!raw)throw new Error('模型未返回正文内容');
+      var parsed=parseAiJson(raw);
+      if(!parsed||!parsed.title||!parsed.text)throw new Error('返回卡片格式解析失败，请再试一次');
+      var textStr=Array.isArray(parsed.text)?parsed.text.join('\n'):String(parsed.text);
+      var newCard={
+        id:uid('ai'),
+        cat:pickCat,
+        tag:catMeta.tag,
+        isAi:true,
+        title:String(parsed.title).trim(),
+        text:textStr.trim(),
+        ex:String(parsed.ex||'').trim(),
+        date:todayStr()
+      };
+      kb.aiCards.unshift(newCard);
+      kb.cat='all';
+      kb.cardIdx=0;
+      saveKb();
+      stopAiState();
+      showToast('🎉 已生成新卡「'+newCard.title+'」并已保存');
+      renderContent();
+    }).catch(function(err){
+      if(err&&err.name==='AbortError'){
+        stopAiState();
+        updateAiUi();
+        if(abortedByTimeout)showToast('请求超过 60 秒已超时，可重试或切换 deepseek-chat');
+        return;
+      }
+      stopAiState();
+      updateAiUi();
+      showToast('生成失败：'+(err&&err.message||'网络或额度异常'));
+    });
+  }
+
+  /* ===== 4. 挂载到 Labs 页面（O(1) 缓存检查，低开销） ===== */
+  var TARGET_TEXTS=['DeepSeek 学科 AI 助手','实验图库 & 全量备份','Labs 工作台'];
+  var cachedAnchor=null,cachedRank=99,renderedOnce=false;
+
   function findAnchorCard(){
     var els=document.querySelectorAll('div,span,h2,h3,b,strong');
-    var targetTexts=['DeepSeek 学科 AI 助手','实验图库 & 全量备份','Labs 工作台'];
-    for(var t=0;t<targetTexts.length;t++){
+    var minW=Math.min(280,Math.floor((window.innerWidth||375)*0.7));
+    for(var t=0;t<TARGET_TEXTS.length;t++){
       for(var i=0;i<els.length;i++){
         var el=els[i];
         if(el.closest('#ldlab-card,#tld-ld-modal,#ld7p-modal,#ldcal-modal'))continue;
         if(el.children.length>0)continue;
-        if((el.textContent||'').trim().indexOf(targetTexts[t])>=0){
-          var r=el.getBoundingClientRect();
-          if(r.width===0||r.height===0)continue;
-          var cur=el;
-          for(var u=0;u<6&&cur.parentElement&&cur.parentElement!==document.body;u++){
-            var p=cur.parentElement;
-            if(p.children.length>=3&&cur.offsetWidth>220)return cur;
-            cur=p;
+        if((el.textContent||'').trim().indexOf(TARGET_TEXTS[t])<0)continue;
+        var r=el.getBoundingClientRect();
+        if(r.width===0||r.height===0)continue;
+        var cur=el;
+        for(var u=0;u<6&&cur.parentElement&&cur.parentElement!==document.body;u++){
+          var p=cur.parentElement;
+          if(p.children.length>=3&&cur.getBoundingClientRect().width>=minW){
+            return {el:cur,rank:t};
           }
-          return el.parentElement;
+          cur=p;
         }
       }
     }
     return null;
   }
 
-  /* 构建卡片 DOM */
   var card=document.createElement('div');card.id='ldlab-card';
   card.innerHTML=
     '<div class="ldlab-hd" id="ldlab-hd">'+
@@ -25495,12 +25896,21 @@ function fixWaterDock(){
     if(kb.open)renderContent();
   };
   ['cards','tools','notes'].forEach(function(id){
-    card.querySelector('#ldlab-t-'+id).onclick=function(){
-      kb.tab=id;saveKb();renderContent();
-    };
+    card.querySelector('#ldlab-t-'+id).onclick=function(){kb.tab=id;saveKb();renderContent();};
   });
 
+  /* ===== 5. 标签页一：每日卡片 ===== */
   function renderCardsTab(box){
+    var cfg=readLocalDsCfg();
+    var td=todayStr(),tdCnt=Number(kb.dailyCoins[td])||0;
+
+    var stRow=document.createElement('div');stRow.className='ldlab-status';
+    stRow.innerHTML=
+      '<span><i class="ldlab-dot '+(cfg?'ok':'off')+'"></i>'+(cfg?('已连接本地 '+escHtml(cfg.model)):'未检测到本地 Key（仅内置卡可用）')+'</span>'+
+      '<span>今日知识领币 '+tdCnt+'/'+DAILY_COIN_CAP+'</span>';
+    box.appendChild(stRow);
+
+    var topBar=document.createElement('div');topBar.className='ldlab-row';
     var pills=document.createElement('div');pills.className='ldlab-pills';
     [{id:'all',lbl:'全部'},{id:'np',lbl:'天然药化'},{id:'en',lbl:'科研英语'},{id:'bio',lbl:'生物信息'}].forEach(function(c){
       var b=document.createElement('button');b.type='button';
@@ -25508,52 +25918,105 @@ function fixWaterDock(){
       b.onclick=function(){kb.cat=c.id;kb.cardIdx=0;saveKb();renderContent();};
       pills.appendChild(b);
     });
-    box.appendChild(pills);
+    var genGrp=document.createElement('div');genGrp.className='ldlab-btngrp';
+    var genBtn=document.createElement('button');genBtn.type='button';genBtn.id='ldlab-gen-btn';
+    genBtn.className='ldlab-btn ai';genBtn.disabled=aiBusy;
+    genBtn.textContent=aiBusy?('思考中 '+aiSec+'s'):'✨ 生成新卡';
+    genBtn.onclick=generateAiCard;
+    var cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.id='ldlab-cancel-btn';
+    cancelBtn.className='ldlab-btn warn';cancelBtn.textContent='取消';
+    cancelBtn.style.display=aiBusy?'inline-flex':'none';
+    cancelBtn.onclick=cancelAiCard;
+    genGrp.appendChild(genBtn);genGrp.appendChild(cancelBtn);
+    topBar.appendChild(pills);topBar.appendChild(genGrp);
+    box.appendChild(topBar);
 
-    var pool=kb.cat==='all'?CARDS:CARDS.filter(function(x){return x.cat===kb.cat;});
-    if(!pool.length)pool=CARDS;
+    var listAll=allCards();
+    var pool=kb.cat==='all'?listAll:listAll.filter(function(x){return x.cat===kb.cat;});
+    if(!pool.length)pool=listAll;
     var idx=((kb.cardIdx%pool.length)+pool.length)%pool.length;
     var item=pool[idx];
-    var doneKey=todayStr()+'_'+item.title;
+    var doneKey=td+'_'+(item.id||item.title);
     var isDone=!!kb.learned[doneKey];
+    var inNotes=kb.notes.some(function(n){return n.q===item.title;});
 
     var kc=document.createElement('div');kc.className='ldlab-kcard';
     kc.innerHTML=
-      '<div class="ldlab-row"><span class="ldlab-ktag '+item.cat+'">'+item.tag+'</span><span style="font-size:10.5px;color:#78909f">'+(idx+1)+' / '+pool.length+'</span></div>'+
-      '<div class="ldlab-ktitle">'+item.title+'</div>'+
-      '<div class="ldlab-ktext">'+item.text+'</div>'+
-      '<div class="ldlab-kex">'+item.ex+'</div>'+
+      '<div class="ldlab-row">'+
+        '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px">'+
+          '<span class="ldlab-ktag '+escHtml(item.cat)+'">'+escHtml(item.tag)+'</span>'+
+          (item.isAi?'<span class="ldlab-ktag ai">AI新卡'+(item.date?' · '+escHtml(item.date.slice(5)):'')+'</span>':'')+
+        '</div>'+
+        '<div class="ldlab-btngrp">'+
+          (item.isAi?'<button type="button" class="ldlab-mini del" id="ldlab-del-ai">删除</button>':'')+
+          '<span style="font-size:10.5px;color:#78909f">'+(idx+1)+' / '+pool.length+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="ldlab-ktitle">'+escHtml(item.title)+'</div>'+
+      '<div class="ldlab-ktext">'+escHtml(item.text)+'</div>'+
+      (item.ex?'<div class="ldlab-kex">'+escHtml(item.ex)+'</div>':'')+
       '<div class="ldlab-row" style="margin-top:4px">'+
-        '<div style="display:flex;gap:5px">'+
+        '<div class="ldlab-btngrp">'+
           '<button type="button" class="ldlab-btn" id="ldlab-prev">上一张</button>'+
           '<button type="button" class="ldlab-btn" id="ldlab-next">换一张</button>'+
           '<button type="button" class="ldlab-btn" id="ldlab-copy">复制</button>'+
+          '<button type="button" class="ldlab-btn'+(inNotes?' done':'')+'" id="ldlab-save-note">'+(inNotes?'已存术语本':'存术语本')+'</button>'+
         '</div>'+
         '<button type="button" class="ldlab-btn '+(isDone?'done':'gold')+'" id="ldlab-learn">'+(isDone?'✓ 已掌握':'已掌握 +1币')+'</button>'+
       '</div>';
+
     kc.querySelector('#ldlab-prev').onclick=function(){kb.cardIdx=idx-1;saveKb();renderContent();};
     kc.querySelector('#ldlab-next').onclick=function(){kb.cardIdx=idx+1;saveKb();renderContent();};
     kc.querySelector('#ldlab-copy').onclick=function(){
-      var txt=item.title+'\n'+item.text+'\n'+item.ex;
-      if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(function(){showToast('已复制卡片内容～');},function(){showToast('复制失败，可长按选中');});
-      }else{showToast('当前环境不支持一键复制，可长按选中');}
+      copyText(item.title+'\n'+item.text+(item.ex?'\n'+item.ex:''),'已复制这张卡片～');
+    };
+    kc.querySelector('#ldlab-save-note').onclick=function(){
+      if(inNotes){showToast('这张卡片已经在术语本里啦');return;}
+      var nTag=item.tag==='天然药化'?'天药':(item.tag==='生物信息'?'生信':'科研英语');
+      kb.notes.unshift({id:uid('n'),tag:nTag,q:item.title,a:item.text+(item.ex?'\n'+item.ex:'')});
+      saveKb();showToast('已存入术语本，可去翻面复习～');renderContent();
     };
     kc.querySelector('#ldlab-learn').onclick=function(){
       if(isDone)return;
-      kb.learned[doneKey]=1;saveKb();
-      var tdCnt=0,k;
-      for(k in kb.learned)if(k.indexOf(todayStr()+'_')===0)tdCnt++;
-      if(tdCnt<=3){addCoin(1);showToast('🎉 已掌握！+1 萝卜币（今日知识奖励 '+tdCnt+'/3）');}
-      else{showToast('✓ 已记为掌握（今日前 3 张奖励已领满）');}
-      renderContent();
+      kb.learned[doneKey]=td;
+      var curCnt=Number(kb.dailyCoins[td])||0;
+      if(curCnt<DAILY_COIN_CAP){
+        if(addCoin(1)){
+          kb.dailyCoins[td]=curCnt+1;
+          showToast('🎉 已掌握！+1 萝卜币（今日 '+kb.dailyCoins[td]+'/'+DAILY_COIN_CAP+'）');
+        }else{
+          showToast('✓ 已记为掌握（未检测到装潢存档，暂未计入萝卜币）');
+        }
+      }else{
+        showToast('✓ 已记为掌握（今日前 '+DAILY_COIN_CAP+' 张奖励已领满）');
+      }
+      saveKb();renderContent();
     };
+    var delAiBtn=kc.querySelector('#ldlab-del-ai');
+    if(delAiBtn){
+      var arm=false,armT=null;
+      delAiBtn.onclick=function(){
+        if(!arm){
+          arm=true;delAiBtn.classList.add('confirm');delAiBtn.textContent='确认删?';
+          armT=setTimeout(function(){if(delAiBtn.isConnected){arm=false;delAiBtn.classList.remove('confirm');delAiBtn.textContent='删除';}},3000);
+          return;
+        }
+        if(armT)clearTimeout(armT);
+        kb.aiCards=kb.aiCards.filter(function(x){return (x.id||x.title)!==(item.id||item.title);});
+        if(kb.cardIdx>0)kb.cardIdx--;
+        saveKb();showToast('已删除该 AI 卡片');renderContent();
+      };
+    }
     box.appendChild(kc);
   }
 
+  /* ===== 6. 标签页二：防呆实验工具箱 ===== */
+  function unitOptsHtml(list,sel){
+    return list.map(function(u){return '<option value="'+escHtml(u.id)+'"'+(u.id===sel?' selected':'')+'>'+escHtml(u.lbl)+'</option>';}).join('');
+  }
   function renderToolsTab(box){
     var pills=document.createElement('div');pills.className='ldlab-pills';
-    [{id:'c1v1',lbl:'C₁V₁稀释'},{id:'mass',lbl:'称量换算'},{id:'pcr',lbl:'PCR体系'},{id:'tlc',lbl:'TLC极性表'}].forEach(function(t){
+    [{id:'c1v1',lbl:'C₁V₁ 稀释'},{id:'mass',lbl:'称量换算'},{id:'pcr',lbl:'PCR 体系'},{id:'tlc',lbl:'TLC 与显色'}].forEach(function(t){
       var b=document.createElement('button');b.type='button';
       b.className='ldlab-pill'+(kb.tool===t.id?' on':'');b.textContent=t.lbl;
       b.onclick=function(){kb.tool=t.id;saveKb();renderContent();};
@@ -25562,82 +26025,197 @@ function fixWaterDock(){
     box.appendChild(pills);
 
     var wrap=document.createElement('div');wrap.className='ldlab-kcard';
+    var cs=kb.calc;
+
     if(kb.tool==='c1v1'){
       wrap.innerHTML=
         '<div class="ldlab-fgrid">'+
-          '<div class="ldlab-field"><label>母液浓度 C₁</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lv-c1" type="number" step="any" value="10"><select class="ldlab-sel" id="lv-c1u"><option value="1000">mM</option><option value="1">μM</option><option value="1000000">M</option></select></div></div>'+
-          '<div class="ldlab-field"><label>目标浓度 C₂</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lv-c2" type="number" step="any" value="50"><select class="ldlab-sel" id="lv-c2u"><option value="1" selected>μM</option><option value="1000">mM</option><option value="1000000">M</option></select></div></div>'+
-          '<div class="ldlab-field" style="grid-column:span 2"><label>目标总体积 V₂</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lv-v2" type="number" step="any" value="1"><select class="ldlab-sel" id="lv-v2u"><option value="1000" selected>mL</option><option value="1">μL</option></select></div></div>'+
-        '</div>'+
-        '<div class="ldlab-res" id="lv-res"></div>';
+          '<div class="ldlab-field ldlab-span2"><label>母液浓度 C₁</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lv-c1" type="number" inputmode="decimal" step="any"><select class="ldlab-sel" id="lv-c1u">'+unitOptsHtml(C1_UNITS,cs.c1u)+'</select></div></div>'+
+          '<div class="ldlab-field ldlab-span2"><label>目标浓度 C₂</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lv-c2" type="number" inputmode="decimal" step="any"><select class="ldlab-sel" id="lv-c2u">'+unitOptsHtml(C1_UNITS,cs.c2u)+'</select></div></div>'+
+          '<div class="ldlab-field ldlab-span2"><label>目标总体积 V₂</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lv-v2" type="number" inputmode="decimal" step="any"><select class="ldlab-sel" id="lv-v2u"><option value="mL">mL</option><option value="uL">μL</option><option value="L">L</option></select></div></div>'+
+        '</div><div class="ldlab-res" id="lv-res"></div>';
+      wrap.querySelector('#lv-c1').value=cs.c1;
+      wrap.querySelector('#lv-c2').value=cs.c2;
+      wrap.querySelector('#lv-v2').value=cs.v2;
+      wrap.querySelector('#lv-v2u').value=cs.v2u||'mL';
+
       function calcC1(){
-        var c1=(parseFloat(wrap.querySelector('#lv-c1').value)||0)*(parseFloat(wrap.querySelector('#lv-c1u').value)||1);
-        var c2=(parseFloat(wrap.querySelector('#lv-c2').value)||0)*(parseFloat(wrap.querySelector('#lv-c2u').value)||1);
-        var v2ul=(parseFloat(wrap.querySelector('#lv-v2').value)||0)*(parseFloat(wrap.querySelector('#lv-v2u').value)||1);
-        var out=wrap.querySelector('#lv-res');
-        if(c1<=0||c2<=0||v2ul<=0){out.textContent='请输入大于 0 的数值';return;}
-        if(c2>c1){out.textContent='目标浓度 C₂ 不能高于母液浓度 C₁';return;}
+        cs.c1=wrap.querySelector('#lv-c1').value;
+        cs.c1u=wrap.querySelector('#lv-c1u').value;
+        cs.c2=wrap.querySelector('#lv-c2').value;
+        cs.c2u=wrap.querySelector('#lv-c2u').value;
+        cs.v2=wrap.querySelector('#lv-v2').value;
+        cs.v2u=wrap.querySelector('#lv-v2u').value;
+        saveKbDebounced();
+
+        var u1=C1_MAP[cs.c1u],u2=C1_MAP[cs.c2u];
+        var v1raw=parseFloat(cs.c1),v2raw=parseFloat(cs.c2),volRaw=parseFloat(cs.v2);
+        var out=wrap.querySelector('#lv-res');out.classList.remove('warn');
+        if(!u1||!u2||isNaN(v1raw)||isNaN(v2raw)||isNaN(volRaw)||v1raw<=0||v2raw<=0||volRaw<=0){
+          out.classList.add('warn');out.textContent='请输入大于 0 的有效数值';return;
+        }
+        if(u1.g!==u2.g){
+          out.classList.add('warn');out.textContent='单位类型不一致：请同时选摩尔浓度、质量浓度、% 或 ×。\n（摩尔与质量之间请切到「称量换算」先算分子量）';return;
+        }
+        var c1=v1raw*u1.f,c2=v2raw*u2.f,v2ul=volRaw*(VOL_UNITS[cs.v2u]||1000);
+        if(c2>c1*1.0000001){
+          out.classList.add('warn');out.textContent='目标浓度 C₂ 不能高于母液浓度 C₁';return;
+        }
         var v1ul=c2*v2ul/c1;
-        var solul=v2ul-v1ul;
-        var fmt=function(u){return u>=1000?(u/1000).toFixed(3)+' mL ('+u.toFixed(1)+' μL)':u.toFixed(2)+' μL';};
-        out.textContent='取母液：'+fmt(v1ul)+'\n补溶剂：'+fmt(solul);
+        var solul=Math.max(0,v2ul-v1ul);
+        var msg='取母液：'+fmtVol(v1ul)+'\n补溶剂：'+fmtVol(solul)+'\n稀释倍数：'+fmtNum(c1/c2,2)+' 倍';
+        if(v1ul>0&&v1ul<1){
+          out.classList.add('warn');
+          msg+='\n⚠️ 母液取量小于 1 μL 误差较大，建议先稀释一个中间浓度母液再移取。';
+        }
+        out.textContent=msg;
       }
-      ['#lv-c1','#lv-c1u','#lv-c2','#lv-c2u','#lv-v2','#lv-v2u'].forEach(function(sel){wrap.querySelector(sel).oninput=calcC1;});
+      ['#lv-c1','#lv-c1u','#lv-c2','#lv-c2u','#lv-v2','#lv-v2u'].forEach(function(sel){
+        var el=wrap.querySelector(sel);el.oninput=calcC1;el.onchange=calcC1;
+      });
       calcC1();
     }else if(kb.tool==='mass'){
+      var presetHtml=MW_PRESETS.map(function(p){return '<option value="'+escHtml(p.mw)+'">'+escHtml(p.name)+'</option>';}).join('');
       wrap.innerHTML=
         '<div class="ldlab-fgrid">'+
-          '<div class="ldlab-field"><label>分子量 MW (g/mol)</label><input class="ldlab-inp" id="lm-mw" type="number" step="any" value="302.24"></div>'+
-          '<div class="ldlab-field"><label>目标体积 (mL)</label><input class="ldlab-inp" id="lm-vol" type="number" step="any" value="10"></div>'+
-          '<div class="ldlab-field" style="grid-column:span 2"><label>目标浓度</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lm-c" type="number" step="any" value="10"><select class="ldlab-sel" id="lm-cu"><option value="0.001" selected>mM</option><option value="1">M</option><option value="0.000001">μM</option></select></div></div>'+
-        '</div>'+
-        '<div class="ldlab-res" id="lm-res"></div>';
+          '<div class="ldlab-field ldlab-span2"><label>常用分子量预设（可选）</label><select class="ldlab-sel full" id="lm-pre">'+presetHtml+'</select></div>'+
+          '<div class="ldlab-field"><label>分子量 MW (g/mol)</label><input class="ldlab-inp" id="lm-mw" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field"><label>纯度 Purity (%)</label><input class="ldlab-inp" id="lm-pur" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field ldlab-span2"><label>定容体积</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lm-vol" type="number" inputmode="decimal" step="any"><select class="ldlab-sel" id="lm-volu"><option value="mL">mL</option><option value="uL">μL</option><option value="L">L</option></select></div></div>'+
+          '<div class="ldlab-field ldlab-span2"><label>目标摩尔浓度</label><div class="ldlab-inp-row"><input class="ldlab-inp" id="lm-c" type="number" inputmode="decimal" step="any"><select class="ldlab-sel" id="lm-cu"><option value="1">M</option><option value="0.001">mM</option><option value="0.000001">μM</option><option value="0.000000001">nM</option></select></div></div>'+
+        '</div><div class="ldlab-res" id="lm-res"></div>';
+      wrap.querySelector('#lm-mw').value=cs.mw;
+      wrap.querySelector('#lm-pur').value=cs.purity||'100';
+      wrap.querySelector('#lm-vol').value=cs.vol;
+      wrap.querySelector('#lm-volu').value=cs.volu||'mL';
+      wrap.querySelector('#lm-c').value=cs.mc;
+      wrap.querySelector('#lm-cu').value=cs.mcu||'0.001';
+      wrap.querySelector('#lm-pre').onchange=function(){
+        if(this.value){wrap.querySelector('#lm-mw').value=this.value;calcMass();}
+      };
       function calcMass(){
-        var mw=parseFloat(wrap.querySelector('#lm-mw').value)||0;
-        var vol=parseFloat(wrap.querySelector('#lm-vol').value)||0;
-        var c=(parseFloat(wrap.querySelector('#lm-c').value)||0)*(parseFloat(wrap.querySelector('#lm-cu').value)||1);
-        var out=wrap.querySelector('#lm-res');
-        if(mw<=0||vol<=0||c<=0){out.textContent='请输入大于 0 的数值';return;}
-        var g=mw*c*(vol/1000);
+        cs.mw=wrap.querySelector('#lm-mw').value;
+        cs.purity=wrap.querySelector('#lm-pur').value;
+        cs.vol=wrap.querySelector('#lm-vol').value;
+        cs.volu=wrap.querySelector('#lm-volu').value;
+        cs.mc=wrap.querySelector('#lm-c').value;
+        cs.mcu=wrap.querySelector('#lm-cu').value;
+        saveKbDebounced();
+
+        var mw=parseFloat(cs.mw),pur=parseFloat(cs.purity),vol=parseFloat(cs.vol),cRaw=parseFloat(cs.mc),cFac=parseFloat(cs.mcu);
+        var out=wrap.querySelector('#lm-res');out.classList.remove('warn');
+        if(isNaN(mw)||isNaN(vol)||isNaN(cRaw)||mw<=0||vol<=0||cRaw<=0){
+          out.classList.add('warn');out.textContent='请输入大于 0 的分子量、体积和浓度';return;
+        }
+        if(isNaN(pur)||pur<=0||pur>100){
+          out.classList.add('warn');out.textContent='纯度请在 (0, 100] % 范围内填写';return;
+        }
+        var volL=vol*(VOL_UNITS[cs.volu]||1000)/1000000;
+        var mol=cRaw*cFac*volL;
+        var g=mw*mol/(pur/100);
         var mg=g*1000;
-        out.textContent='需要称量：'+(mg>=1?mg.toFixed(3)+' mg':(mg*1000).toFixed(2)+' μg')+'（即 '+g.toFixed(5)+' g）';
+        var molTxt=mol>=1?fmtNum(mol,3)+' mol':(mol>=0.001?fmtNum(mol*1000,3)+' mmol':fmtNum(mol*1e6,2)+' μmol');
+        var massTxt=g>=1?fmtNum(g,4)+' g ('+fmtNum(mg,1)+' mg)':(mg>=1?fmtNum(mg,3)+' mg ('+fmtNum(g,5)+' g)':fmtNum(mg*1000,2)+' μg');
+        var msg='需称量：'+massTxt+'\n对应溶质：'+molTxt+(pur<100?'（已按 '+fmtNum(pur,2)+'% 纯度折算）':'');
+        if(mg<1){
+          out.classList.add('warn');
+          msg+='\n⚠️ 称量质量小于 1 mg，普通分析天平误差大，建议加大体积配成高浓度母液后稀释。';
+        }
+        out.textContent=msg;
       }
-      ['#lm-mw','#lm-vol','#lm-c','#lm-cu'].forEach(function(sel){wrap.querySelector(sel).oninput=calcMass;});
+      ['#lm-mw','#lm-pur','#lm-vol','#lm-volu','#lm-c','#lm-cu'].forEach(function(sel){
+        var el=wrap.querySelector(sel);el.oninput=calcMass;el.onchange=calcMass;
+      });
       calcMass();
     }else if(kb.tool==='pcr'){
       wrap.innerHTML=
-        '<div class="ldlab-fgrid">'+
-          '<div class="ldlab-field"><label>样本管数 N</label><input class="ldlab-inp" id="lp-n" type="number" value="8"></div>'+
-          '<div class="ldlab-field"><label>冗余损耗 (%)</label><input class="ldlab-inp" id="lp-ex" type="number" value="10"></div>'+
-          '<div class="ldlab-field"><label>单管 Mix (μL)</label><input class="ldlab-inp" id="lp-mix" type="number" step="any" value="10"></div>'+
-          '<div class="ldlab-field"><label>单管引物各 (μL)</label><input class="ldlab-inp" id="lp-pri" type="number" step="any" value="0.5"></div>'+
-          '<div class="ldlab-field"><label>单管模板 (μL)</label><input class="ldlab-inp" id="lp-tmp" type="number" step="any" value="1"></div>'+
-          '<div class="ldlab-field"><label>总体系/管 (μL)</label><input class="ldlab-inp" id="lp-tot" type="number" step="any" value="20"></div>'+
+        '<div class="ldlab-pills">'+
+          '<button type="button" class="ldlab-pill preset" id="lp-p20">20μL 常规</button>'+
+          '<button type="button" class="ldlab-pill preset" id="lp-p50">50μL 扩增</button>'+
+          '<button type="button" class="ldlab-pill preset" id="lp-p10">10μL qPCR</button>'+
         '</div>'+
-        '<div class="ldlab-res" id="lp-res"></div>';
-      function calcPcr(){
-        var n=Math.max(1,parseFloat(wrap.querySelector('#lp-n').value)||1);
-        var mult=n*(1+(parseFloat(wrap.querySelector('#lp-ex').value)||0)/100);
-        var mix=parseFloat(wrap.querySelector('#lp-mix').value)||0;
-        var pri=parseFloat(wrap.querySelector('#lp-pri').value)||0;
-        var tmp=parseFloat(wrap.querySelector('#lp-tmp').value)||0;
-        var tot=parseFloat(wrap.querySelector('#lp-tot').value)||20;
-        var h2o=Math.max(0,tot-mix-pri*2-tmp);
-        wrap.querySelector('#lp-res').textContent=
-          '按 '+mult.toFixed(1)+' 管配制 Master Mix：\n'+
-          '• Mix：'+(mix*mult).toFixed(1)+' μL  |  F/R 引物各：'+(pri*mult).toFixed(1)+' μL\n'+
-          '• ddH₂O：'+(h2o*mult).toFixed(1)+' μL（每管另加模板 '+tmp+' μL）';
+        '<div class="ldlab-fgrid">'+
+          '<div class="ldlab-field"><label>样本管数 N</label><input class="ldlab-inp" id="lp-n" type="number" inputmode="numeric" step="1"></div>'+
+          '<div class="ldlab-field"><label>冗余损耗 (%)</label><input class="ldlab-inp" id="lp-ex" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field"><label>单管 Mix (μL)</label><input class="ldlab-inp" id="lp-mix" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field"><label>总体系/管 (μL)</label><input class="ldlab-inp" id="lp-tot" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field"><label>F 引物 (μL)</label><input class="ldlab-inp" id="lp-f" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field"><label>R 引物 (μL)</label><input class="ldlab-inp" id="lp-r" type="number" inputmode="decimal" step="any"></div>'+
+          '<div class="ldlab-field ldlab-span2"><label>单管模板 (μL，每管另加不混入 Mix)</label><input class="ldlab-inp" id="lp-tmp" type="number" inputmode="decimal" step="any"></div>'+
+        '</div><div class="ldlab-res" id="lp-res"></div>'+
+        '<div class="ldlab-tip">💡 如需阴性对照（NTC），请把管数 N 直接加 1。</div>';
+
+      function fillPcr(){
+        wrap.querySelector('#lp-n').value=cs.pn;
+        wrap.querySelector('#lp-ex').value=cs.pex;
+        wrap.querySelector('#lp-mix').value=cs.pmix;
+        wrap.querySelector('#lp-f').value=cs.pf;
+        wrap.querySelector('#lp-r').value=cs.pr;
+        wrap.querySelector('#lp-tmp').value=cs.ptmp;
+        wrap.querySelector('#lp-tot').value=cs.ptot;
       }
-      ['#lp-n','#lp-ex','#lp-mix','#lp-pri','#lp-tmp','#lp-tot'].forEach(function(sel){wrap.querySelector(sel).oninput=calcPcr;});
+      fillPcr();
+      function applyPreset(tot,mix,pri,tmp){
+        cs.ptot=String(tot);cs.pmix=String(mix);cs.pf=String(pri);cs.pr=String(pri);cs.ptmp=String(tmp);
+        fillPcr();calcPcr();
+      }
+      wrap.querySelector('#lp-p20').onclick=function(){applyPreset(20,10,0.5,1);};
+      wrap.querySelector('#lp-p50').onclick=function(){applyPreset(50,25,1,2);};
+      wrap.querySelector('#lp-p10').onclick=function(){applyPreset(10,5,0.2,1);};
+
+      function calcPcr(){
+        cs.pn=wrap.querySelector('#lp-n').value;
+        cs.pex=wrap.querySelector('#lp-ex').value;
+        cs.pmix=wrap.querySelector('#lp-mix').value;
+        cs.pf=wrap.querySelector('#lp-f').value;
+        cs.pr=wrap.querySelector('#lp-r').value;
+        cs.ptmp=wrap.querySelector('#lp-tmp').value;
+        cs.ptot=wrap.querySelector('#lp-tot').value;
+        saveKbDebounced();
+
+        var n=parseFloat(cs.pn),ex=parseFloat(cs.pex)||0;
+        var mix=parseFloat(cs.pmix)||0,fp=parseFloat(cs.pf)||0,rp=parseFloat(cs.pr)||0;
+        var tmp=parseFloat(cs.ptmp)||0,tot=parseFloat(cs.ptot)||0;
+        var out=wrap.querySelector('#lp-res');out.classList.remove('warn');
+        if(isNaN(n)||n<1||tot<=0||ex<0||mix<0||fp<0||rp<0||tmp<0){
+          out.classList.add('warn');out.textContent='请填写有效非负数值（管数 ≥ 1，总体系 > 0）';return;
+        }
+        var used=mix+fp+rp+tmp;
+        var h2o=tot-used;
+        if(h2o<-1e-6){
+          out.classList.add('warn');
+          out.textContent='⚠️ 单管组分之和 ('+fmtNum(used,2)+' μL) 已超过总体系 ('+fmtNum(tot,2)+' μL)，请核对各体积！';return;
+        }
+        if(Math.abs(h2o)<1e-6)h2o=0;
+        var mult=n*(1+ex/100);
+        var perTubeMix=tot-tmp;
+        out.textContent=
+          '按 '+fmtNum(mult,2)+' 管配制 Master Mix（不含模板）：\n'+
+          '• Mix：'+fmtNum(mix*mult,1)+' μL | F 引物：'+fmtNum(fp*mult,2)+' μL\n'+
+          '• R 引物：'+fmtNum(rp*mult,2)+' μL | ddH₂O：'+fmtNum(h2o*mult,1)+' μL\n'+
+          '• 分装：每管加 '+fmtNum(perTubeMix,2)+' μL Mix，再另加模板 '+fmtNum(tmp,2)+' μL';
+      }
+      ['#lp-n','#lp-ex','#lp-mix','#lp-f','#lp-r','#lp-tmp','#lp-tot'].forEach(function(sel){
+        var el=wrap.querySelector(sel);el.oninput=calcPcr;el.onchange=calcPcr;
+      });
       calcPcr();
     }else{
-      var th='<tr><th>溶剂</th><th>极性</th><th>常见适用</th></tr>';
-      var rows=TLC_DATA.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('');
-      wrap.innerHTML='<table class="ldlab-tbl">'+th+rows+'</table><div style="font-size:10.5px;color:#627c8c;margin-top:4px">💡 经验：点板 Rf 控制在 0.25～0.40 最易过柱；生物碱拖尾可加 0.2% 三乙胺。</div>';
+      var th='<tr><th>溶剂</th><th>P\'参考</th><th>常见适用</th></tr>';
+      var rows=TLC_DATA.map(function(r){return '<tr><td><b>'+escHtml(r[0])+'</b></td><td>'+escHtml(r[1])+'</td><td>'+escHtml(r[2])+'</td></tr>';}).join('');
+      var sth='<tr><th>显色剂</th><th>主要显色对象与现象</th></tr>';
+      var srows=STAIN_DATA.map(function(r){return '<tr><td><b>'+escHtml(r[0])+'</b></td><td>'+escHtml(r[1])+'</td></tr>';}).join('');
+      wrap.innerHTML=
+        '<div class="ldlab-sec-t">🧪 常见溶剂极性（Snyder P\' 参考）</div>'+
+        '<table class="ldlab-tbl">'+th+rows+'</table>'+
+        '<div class="ldlab-tip">* 乙醇/甲醇为强氢键供体，在正相硅胶上的实际洗脱力强于丙酮。常见硅胶梯度：PE:EA = 10:1→5:1→2:1；DCM:MeOH = 20:1→10:1→5:1；生物碱防拖尾可加 0.2% TEA。</div>'+
+        '<div class="ldlab-sec-t" style="margin-top:6px">🎨 常用 TLC 显色剂速查</div>'+
+        '<table class="ldlab-tbl">'+sth+srows+'</table>';
     }
     box.appendChild(wrap);
   }
 
+  /* ===== 7. 标签页三：可搜索 / 可编辑 / 防误删术语本 ===== */
+  var editingId=null,allExpanded=false;
   function renderNotesTab(box){
     var form=document.createElement('div');form.className='ldlab-kcard';
     form.innerHTML=
@@ -25646,71 +26224,166 @@ function fixWaterDock(){
         '<input class="ldlab-inp" id="ln-q" placeholder="正面：生词 / 知识点 / 文献简称">'+
       '</div>'+
       '<textarea class="ldlab-ta" id="ln-a" rows="2" placeholder="背面：解释、句型、心得或参数记录..."></textarea>'+
-      '<div class="ldlab-row"><span style="font-size:10.5px;color:#627c8c">点击下方卡片可翻面复习</span><button type="button" class="ldlab-btn green" id="ln-add">+ 添加词条</button></div>';
-    form.querySelector('#ln-add').onclick=function(){
-      var q=(form.querySelector('#ln-q').value||'').trim();
-      var a=(form.querySelector('#ln-a').value||'').trim();
-      var tg=form.querySelector('#ln-tag').value;
+      '<div class="ldlab-row">'+
+        '<span class="ldlab-tip" id="ln-mode-tip">点卡片可翻面复习</span>'+
+        '<div class="ldlab-btngrp">'+
+          '<button type="button" class="ldlab-btn" id="ln-cancel" style="display:none">取消编辑</button>'+
+          '<button type="button" class="ldlab-btn green" id="ln-add">+ 添加词条</button>'+
+        '</div>'+
+      '</div>';
+
+    var tagEl=form.querySelector('#ln-tag'),qEl=form.querySelector('#ln-q'),aEl=form.querySelector('#ln-a');
+    var addBtn=form.querySelector('#ln-add'),cancelBtn=form.querySelector('#ln-cancel'),modeTip=form.querySelector('#ln-mode-tip');
+
+    function resetForm(){
+      editingId=null;qEl.value='';aEl.value='';
+      addBtn.textContent='+ 添加词条';cancelBtn.style.display='none';
+      modeTip.textContent='点卡片可翻面复习';
+    }
+    cancelBtn.onclick=resetForm;
+    addBtn.onclick=function(){
+      var q=(qEl.value||'').trim(),a=(aEl.value||'').trim(),tg=tagEl.value;
       if(!q){showToast('请先写一下正面标题或生词～');return;}
-      kb.notes.unshift({id:'n_'+Date.now(),tag:tg,q:q,a:a||'（点击可补充笔记）'});
-      saveKb();showToast('已存入术语本！');renderContent();
+      if(editingId){
+        var hit=false;
+        for(var i=0;i<kb.notes.length;i++){
+          if(kb.notes[i].id===editingId){kb.notes[i].tag=tg;kb.notes[i].q=q;kb.notes[i].a=a||'（点击可补充笔记）';hit=true;break;}
+        }
+        resetForm();
+        if(hit){saveKb();showToast('已保存修改');renderNoteList();}
+      }else{
+        kb.notes.unshift({id:uid('n'),tag:tg,q:q,a:a||'（点击可补充笔记）'});
+        resetForm();saveKb();showToast('已存入术语本');renderNoteList();
+      }
     };
     box.appendChild(form);
+
+    /* 搜索栏 + 全部展开/收起（更新列表时不重建输入框，保证输入不丢焦点） */
+    var sRow=document.createElement('div');sRow.className='ldlab-inp-row';
+    var sInp=document.createElement('input');sInp.className='ldlab-inp';sInp.id='ln-search';
+    sInp.placeholder='搜标题或背面内容...';sInp.value=kb.noteSearch||'';
+    var expBtn=document.createElement('button');expBtn.type='button';expBtn.className='ldlab-btn';
+    expBtn.textContent=allExpanded?'全部收起':'全部展开';
+    expBtn.onclick=function(){
+      allExpanded=!allExpanded;
+      expBtn.textContent=allExpanded?'全部收起':'全部展开';
+      var nodes=listWrap.querySelectorAll('.ldlab-note-card');
+      for(var i=0;i<nodes.length;i++)nodes[i].classList.toggle('flip',allExpanded);
+    };
+    sInp.oninput=function(){kb.noteSearch=sInp.value;saveKbDebounced();renderNoteList();};
+    sRow.appendChild(sInp);sRow.appendChild(expBtn);
+    box.appendChild(sRow);
 
     var pills=document.createElement('div');pills.className='ldlab-pills';
     ['全部','天药','科研英语','生信','实验踩坑'].forEach(function(tg){
       var b=document.createElement('button');b.type='button';
       b.className='ldlab-pill'+(kb.noteFilter===tg?' on':'');b.textContent=tg;
-      b.onclick=function(){kb.noteFilter=tg;saveKb();renderContent();};
+      b.onclick=function(){
+        kb.noteFilter=tg;saveKb();
+        var ps=pills.querySelectorAll('button');
+        for(var j=0;j<ps.length;j++)ps[j].classList.toggle('on',ps[j].textContent===tg);
+        renderNoteList();
+      };
       pills.appendChild(b);
     });
     box.appendChild(pills);
 
-    var list=kb.noteFilter==='全部'?kb.notes:kb.notes.filter(function(x){return x.tag===kb.noteFilter;});
-    if(!list.length){
-      var emp=document.createElement('div');emp.style.cssText='font-size:11.5px;color:#7a909e;text-align:center;padding:10px';
-      emp.textContent='这个分类还没有词条，顺手记一条吧～';box.appendChild(emp);return;
+    var listWrap=document.createElement('div');
+    listWrap.style.cssText='display:flex;flex-direction:column;gap:7px';
+    box.appendChild(listWrap);
+
+    function renderNoteList(){
+      listWrap.innerHTML='';
+      var kw=(kb.noteSearch||'').trim().toLowerCase();
+      var list=kb.notes.filter(function(x){
+        if(kb.noteFilter!=='全部'&&x.tag!==kb.noteFilter)return false;
+        if(!kw)return true;
+        return (String(x.q||'').toLowerCase().indexOf(kw)>=0)||(String(x.a||'').toLowerCase().indexOf(kw)>=0);
+      });
+      if(!list.length){
+        var emp=document.createElement('div');
+        emp.style.cssText='font-size:11.5px;color:#7a909e;text-align:center;padding:10px';
+        emp.textContent=kw?'没有搜到匹配的词条':'这个分类还没有词条，顺手记一条吧～';
+        listWrap.appendChild(emp);return;
+      }
+      list.forEach(function(n){
+        var c=document.createElement('div');c.className='ldlab-note-card'+(allExpanded?' flip':'');
+        c.innerHTML=
+          '<div class="ldlab-note-hd">'+
+            '<div class="ldlab-note-q">['+escHtml(n.tag)+'] '+escHtml(n.q)+'</div>'+
+            '<button type="button" class="ldlab-mini del">删除</button>'+
+          '</div>'+
+          '<div class="ldlab-note-a">'+escHtml(n.a)+
+            '<div class="ldlab-note-acts">'+
+              '<button type="button" class="ldlab-mini n-copy">复制</button>'+
+              '<button type="button" class="ldlab-mini n-edit">编辑</button>'+
+            '</div>'+
+          '</div>';
+        c.onclick=function(e){
+          if(e.target&&e.target.closest&&e.target.closest('button'))return;
+          c.classList.toggle('flip');
+        };
+        c.querySelector('.n-copy').onclick=function(e){
+          e.stopPropagation();copyText(n.q+'\n'+n.a,'已复制该词条');
+        };
+        c.querySelector('.n-edit').onclick=function(e){
+          e.stopPropagation();
+          editingId=n.id;tagEl.value=n.tag||'天药';qEl.value=n.q||'';aEl.value=n.a||'';
+          addBtn.textContent='保存修改';cancelBtn.style.display='inline-flex';
+          modeTip.textContent='正在编辑词条…';
+          try{form.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(se){}
+          qEl.focus();
+        };
+        var delBtn=c.querySelector('.ldlab-mini.del'),arm=false,armT=null;
+        delBtn.onclick=function(e){
+          e.stopPropagation();
+          if(!arm){
+            arm=true;delBtn.classList.add('confirm');delBtn.textContent='确认?';
+            armT=setTimeout(function(){if(delBtn.isConnected){arm=false;delBtn.classList.remove('confirm');delBtn.textContent='删除';}},3000);
+            return;
+          }
+          if(armT)clearTimeout(armT);
+          if(editingId===n.id)resetForm();
+          kb.notes=kb.notes.filter(function(x){return x.id!==n.id;});
+          saveKb();renderNoteList();showToast('已删除词条');
+        };
+        listWrap.appendChild(c);
+      });
     }
-    list.forEach(function(n){
-      var c=document.createElement('div');c.className='ldlab-note-card';
-      c.innerHTML='<button type="button" class="ldlab-del">删除</button><div class="ldlab-note-q">['+n.tag+'] '+n.q+'</div><div class="ldlab-note-a">'+n.a+'</div>';
-      c.onclick=function(e){
-        if(e.target.classList.contains('ldlab-del'))return;
-        c.classList.toggle('flip');
-      };
-      c.querySelector('.ldlab-del').onclick=function(e){
-        e.stopPropagation();
-        kb.notes=kb.notes.filter(function(x){return x.id!==n.id;});
-        saveKb();renderContent();
-      };
-      box.appendChild(c);
-    });
+    renderNoteList();
   }
 
   function renderContent(){
-    ['cards','tools','notes'].forEach(function(id){
-      card.querySelector('#ldlab-t-'+id).classList.toggle('on',kb.tab===id);
-    });
+    ['cards','tools','notes'].forEach(function(id){card.querySelector('#ldlab-t-'+id).classList.toggle('on',kb.tab===id);});
     var box=card.querySelector('#ldlab-content');box.innerHTML='';
     box.style.display='flex';box.style.flexDirection='column';box.style.gap='8px';
     if(kb.tab==='cards')renderCardsTab(box);
     else if(kb.tab==='tools')renderToolsTab(box);
     else renderNotesTab(box);
+    renderedOnce=true;
   }
 
   function mount(){
-    var anchor=findAnchorCard();
-    if(!anchor||!anchor.parentElement)return;
-    if(card.parentElement!==anchor.parentElement||anchor.nextElementSibling!==card){
-      if(anchor.nextSibling)anchor.parentElement.insertBefore(card,anchor.nextSibling);
-      else anchor.parentElement.appendChild(card);
+    /* 已在最优锚点（DeepSeek 卡片）正下方则 O(1) 直接返回 */
+    if(cachedAnchor&&cachedAnchor.isConnected&&cachedRank===0&&card.parentElement===cachedAnchor.parentElement&&cachedAnchor.nextElementSibling===card){
+      return;
+    }
+    var found=findAnchorCard();
+    if(!found||!found.el||!found.el.parentElement)return;
+    cachedAnchor=found.el;cachedRank=found.rank;
+    if(card.parentElement!==found.el.parentElement||found.el.nextElementSibling!==card){
+      if(found.el.nextSibling)found.el.parentElement.insertBefore(card,found.el.nextSibling);
+      else found.el.parentElement.appendChild(card);
       updateOpenState();
-      if(kb.open)renderContent();
+      if(kb.open&&!renderedOnce)renderContent();
     }
   }
 
-  setInterval(mount,900);
-  document.addEventListener('click',function(){setTimeout(mount,120);setTimeout(mount,360);},false);
+  setInterval(mount,1500);
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#ldlab-card'))return;
+    setTimeout(mount,120);setTimeout(mount,420);
+  },false);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 </script>
