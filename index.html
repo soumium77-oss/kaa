@@ -19804,7 +19804,7 @@ function $(id) {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
-<!-- ===== 兔老大扩展：周末版块 V2（精准日期识别 · 歇业封条 + 信号屏蔽电台 + 周一甩锅纸条） ===== -->
+<!-- ===== 兔老大扩展：周末版块 V3（修复实时时钟误判 + 缓存卡片秒响应） ===== -->
 <style>
   #tld-wk-wrap{margin:10px 0 12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442);box-sizing:border-box}
   #tld-wk-wrap.hidden{display:none!important}
@@ -19914,8 +19914,8 @@ function $(id) {
 
 <script>
 (function(){
-  if(window.__tldWeekendV2) return;
-  window.__tldWeekendV2 = true;
+  if(window.__tldWeekendV3) return;
+  window.__tldWeekendV3 = true;
 
   var KEY='tulaoda_weekend_v1';
   var CHANNELS=[
@@ -19950,7 +19950,7 @@ function $(id) {
     return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
   }
 
-  /* 精准读取顶部日期选择框/头部区域的日期，跳过“学院打卡将于 2026-12-21 开始” */
+  /* 只认纯 YYYY-MM-DD 的选中日期，跳过顶部带时分秒的实时时钟 */
   function getSelectedDate(){
     var dateIns=document.querySelectorAll('input[type="date"]');
     for(var i=0;i<dateIns.length;i++){
@@ -19959,14 +19959,9 @@ function $(id) {
     var els=document.querySelectorAll('span,div,button,b,strong');
     for(var j=0;j<els.length;j++){
       var el=els[j];
-      if(el.children.length>1||el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-labs-page,#tld-labs-editor,#tld-th-modal'))continue;
+      if(el.children.length>0||el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-labs-page,#tld-labs-editor,#tld-th-modal,[data-tld-wk-hide="1"]'))continue;
       var tx=(el.textContent||'').trim();
-      if(tx.indexOf('将于')>=0||tx.indexOf('正式开始')>=0||tx.indexOf('距开始')>=0)continue;
-      if(el.closest('[data-tld-wk-hide="1"]'))continue;
-      var r=el.getBoundingClientRect();
-      if(r.top>0&&r.top>340)continue;
-      var m=/(20\d{2}-\d{2}-\d{2})/.exec(tx);
-      if(m)return m[1];
+      if(/^20\d{2}-\d{2}-\d{2}$/.test(tx))return tx;
     }
     return todayStr();
   }
@@ -20003,8 +19998,12 @@ function $(id) {
     syncUi();
   }
 
-  /* 放宽高度上限以完整包裹「实验室打卡」与「学院打卡」两张大卡 */
+  /* 缓存已找到的卡片，避免隐藏后宽高变 0 导致无法再操作 */
+  var cachedCards=[];
   function findWorkCards(){
+    var valid=cachedCards.filter(function(el){return el&&el.isConnected;});
+    if(valid.length>=2){cachedCards=valid;return valid;}
+
     var found=[],labels=['实验室打卡','学院打卡'];
     labels.forEach(function(lbl){
       var els=document.querySelectorAll('h1,h2,h3,h4,div,span,b,strong');
@@ -20018,20 +20017,18 @@ function $(id) {
           var tx=card.textContent||'';
           var hasOther=(lbl==='实验室打卡'?tx.indexOf('学院打卡')>=0:tx.indexOf('实验室打卡')>=0);
           if(hasOther)break;
-          var r=card.getBoundingClientRect();
-          if(r.width>=240&&r.height>=160&&r.height<=1400){
-            if(p&&p.children.length>=2&&p!==document.body){
-              var pHasBoth=(p.textContent||'').indexOf('实验室打卡')>=0&&(p.textContent||'').indexOf('学院打卡')>=0;
-              if(pHasBoth){if(found.indexOf(card)<0)found.push(card);break;}
-            }
-            if(k>=3){if(found.indexOf(card)<0)found.push(card);break;}
+          if(p&&p.children.length>=2&&p!==document.body){
+            var pHasBoth=(p.textContent||'').indexOf('实验室打卡')>=0&&(p.textContent||'').indexOf('学院打卡')>=0;
+            if(pHasBoth){if(found.indexOf(card)<0)found.push(card);break;}
           }
+          if(k>=3){if(found.indexOf(card)<0)found.push(card);break;}
           card=p;
         }
         break;
       }
     });
-    return found;
+    if(found.length)cachedCards=found;
+    return cachedCards;
   }
 
   var wrap=document.createElement('div');wrap.id='tld-wk-wrap';wrap.className='hidden';
