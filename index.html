@@ -23374,5 +23374,660 @@ var SEASONS=[
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<!-- ===== 兔老大独立外挂补丁：今日萝卜任务 + 成就里程碑 + 投喂小动物（免改V6，直接放 </body> 上方） ===== -->
+<style>
+  #ld7p-strip{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+    padding:6px 2px 1px 52px;margin-top:2px;border-top:1px dashed rgba(79,149,176,.24);
+    box-sizing:border-box;width:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+  }
+  .ld7p-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1px solid #f0c98d;
+    background:linear-gradient(135deg,#fff8ea,#ffeed1);color:#8f5614;
+    border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;
+    cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 2px 5px rgba(217,145,56,.14)
+  }
+  .ld7p-pill.feed{background:#eef9f2;border-color:#9cd4b5;color:#226e49;box-shadow:none}
+  .ld7p-pill.gift{background:linear-gradient(135deg,#ff9e5e,#f06f46);border-color:transparent;color:#fff;animation:ld7pBob 1.6s ease-in-out infinite}
+  @keyframes ld7pBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .ld7p-dot{
+    display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;
+    padding:0 4px;border-radius:999px;background:#e85d4a;color:#fff;font-size:9.5px;font-weight:900
+  }
+  .ld7p-wk{
+    font-size:10px;font-weight:800;color:#c26a19;background:#fff2db;
+    border:1px solid #f0cfa0;border-radius:999px;padding:1px 6px;white-space:nowrap
+  }
+
+  /* 若找不到 V6 棚架时的备用悬浮按钮 */
+  #ld7p-fallback{
+    position:fixed;right:12px;bottom:86px;z-index:10040;display:none
+  }
+
+  /* 弹窗 */
+  #ld7p-modal{
+    position:fixed;inset:0;z-index:10055;background:rgba(15,28,40,.52);
+    display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+  }
+  #ld7p-modal.open{display:flex}
+  .ld7p-box{
+    width:100%;max-width:444px;max-height:84vh;overflow:hidden;position:relative;
+    background:#fff;border-radius:22px;border:1px solid #d4e4ee;
+    display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(18,38,54,.3);color:#223442
+  }
+  .ld7p-hd{
+    padding:12px 14px 9px;border-bottom:1px solid #e4eef4;
+    display:flex;align-items:center;justify-content:space-between;gap:8px
+  }
+  .ld7p-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;border-bottom:1px solid #e4eef4}
+  .ld7p-tabs button{
+    padding:6px 4px;border-radius:10px;border:1px solid #cfe2ec;background:#f4f9fc;
+    color:#546e80;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap
+  }
+  .ld7p-tabs button.on{background:linear-gradient(135deg,#f5a24e,#e37936);border-color:transparent;color:#fff}
+  .ld7p-scr{
+    flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:10px 12px 16px;display:flex;flex-direction:column;gap:8px
+  }
+  .ld7p-btn{
+    border:1px solid #cfe2ec;background:#fff;color:#2f7895;border-radius:999px;
+    padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent
+  }
+  .ld7p-btn.gold{background:linear-gradient(135deg,#f5a24e,#e37936);border-color:transparent;color:#fff}
+  .ld7p-btn.green{background:linear-gradient(135deg,#4fa88d,#2f8069);border-color:transparent;color:#fff}
+  .ld7p-btn.done{background:#edf4f7;border-color:#d4e2e8;color:#7a909e;cursor:default}
+
+  .ld7p-card{
+    border:1px solid #dbe8f0;border-radius:14px;padding:9px 11px;background:#f6fafc;
+    display:flex;align-items:center;justify-content:space-between;gap:8px
+  }
+  .ld7p-card.ready{background:linear-gradient(135deg,#fff9eb,#fff2d6);border-color:#ecc47f}
+  .ld7p-card.alldone{background:#f0faf5;border-color:#b2dfc7}
+  .ld7p-ct{font-size:12.5px;font-weight:900;color:#223442;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .ld7p-cd{font-size:10.5px;color:#657c8c;margin-top:2px;line-height:1.35}
+  .ld7p-tag{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fff0d4;color:#a86016}
+  .ld7p-tag.ok{background:#daf4e7;color:#1f7553}
+  .ld7p-prog{height:5px;background:rgba(79,149,176,.16);border-radius:999px;overflow:hidden;margin-top:5px;width:100%}
+  .ld7p-prog>i{display:block;height:100%;background:linear-gradient(90deg,#f5a24e,#63c79e);border-radius:999px;transition:width .3s}
+
+  .ld7p-banner{
+    border-radius:14px;padding:10px 12px;
+    background:linear-gradient(135deg,#fff3d6,#ffe5bf);border:1px solid #f0c27d;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+  }
+  .ld7p-sec{font-size:11px;font-weight:900;color:#4f7185;margin:4px 2px 0;display:flex;justify-content:space-between;align-items:center}
+
+  .ld7p-feed-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .ld7p-feed-card{
+    border:1px solid #d5e6ed;border-radius:16px;padding:12px 10px;background:#f7fbfd;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px
+  }
+  .ld7p-feed-emo{font-size:34px;line-height:1;transition:transform .2s}
+  .ld7p-bounce{animation:ld7pBounce .55s ease}
+  @keyframes ld7pBounce{0%{transform:scale(1)}35%{transform:scale(1.3) rotate(-10deg)}70%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1)}}
+
+  /* 独立奖励气泡（不抢 V6 的 #tld-ld-toast） */
+  #ld7p-toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);
+    background:linear-gradient(135deg,#2a4152,#1c2e3d);color:#ffe9ba;
+    font-size:12px;font-weight:800;padding:8px 15px;border-radius:999px;
+    box-shadow:0 8px 22px rgba(15,28,40,.32);border:1px solid rgba(255,214,133,.4);
+    pointer-events:none;z-index:10070;opacity:0;transition:opacity .22s,transform .22s;
+    max-width:90vw;text-align:center;line-height:1.35
+  }
+  #ld7p-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 适配 V6 夜间模式 */
+  body.tld-dark #ld7p-strip{border-top-color:rgba(156,212,235,.22)}
+  body.tld-dark .ld7p-box{background:#1d2c3b;border-color:#344a5f;color:#e8f1f7}
+  body.tld-dark .ld7p-hd,body.tld-dark .ld7p-tabs{border-color:#2f4458}
+  body.tld-dark .ld7p-tabs button:not(.on),body.tld-dark .ld7p-btn:not(.gold):not(.green):not(.done){background:#263849;border-color:#395268;color:#9cd4eb}
+  body.tld-dark .ld7p-card,body.tld-dark .ld7p-feed-card{background:#253647;border-color:#344a5f;color:#e8f1f7}
+  body.tld-dark .ld7p-card.ready{background:linear-gradient(135deg,#3b3220,#332a19);border-color:#8a6a30}
+  body.tld-dark .ld7p-card.alldone{background:#1e3630;border-color:#3a7060}
+  body.tld-dark .ld7p-ct{color:#edf5fa}
+  body.tld-dark .ld7p-banner{background:linear-gradient(135deg,#42331c,#382914);border-color:#7d5d2b}
+  body.tld-dark .ld7p-pill:not(.gift):not(.feed){background:#3a3122;border-color:#7d6235;color:#ffd899}
+  body.tld-dark .ld7p-pill.feed{background:#1f3830;border-color:#3b7561;color:#9be0bd}
+</style>
+
+<script>
+(function(){
+  if(window.__tldRewardPatchV1) return;
+  window.__tldRewardPatchV1 = true;
+
+  var KEY_V4='tulaoda_lab_decor_v4';
+  var KEY_RW='tulaoda_reward_patch_v1';
+
+  /* 与 V6 完全对应的 ID 清单 */
+  var OPS_META=[
+    {id:'plate',name:'倒平板 / 涂布接种'},
+    {id:'media',name:'配制 LB / 培养基'},
+    {id:'plasmid',name:'质粒小提'},
+    {id:'gel',name:'琼脂糖胶回收'},
+    {id:'electroph',name:'跑胶读条带'},
+    {id:'rtpcr',name:'RT-PCR 体系上机'},
+    {id:'ferment',name:'发酵罐培养'},
+    {id:'hplc',name:'HPLC 进样分析'},
+    {id:'wb',name:'Western Blot 免疫印迹'},
+    {id:'rotavap',name:'天然产物粗提旋蒸'}
+  ];
+  var SETS=[
+    {id:'set_desk',name:'书桌好物全套',reward:10,src:'owned',ids:['coffee','plant','board','desklamp','notebook','snack']},
+    {id:'set_small',name:'实验台小仪器全套',reward:10,src:'owned',ids:['pipette','vortex','balance','heatblock','ice','goggle']},
+    {id:'set_reag',name:'试剂耗材全套',reward:10,src:'owned',ids:['flask','dish','tube','agar','bottle','pcr8','kit','ladder','mobile','antibody']},
+    {id:'set_big',name:'大仪器重器全套',reward:20,src:'owned',ids:['hood','incubator','centri','gelbox','rtpcr','rotavap','micro','fermentor','hplc','blot']},
+    {id:'set_bstyle',name:'卧室墙面风格全套',reward:10,src:'bedStylesOwned',ids:['cream','wood','star','green']},
+    {id:'set_bquilt',name:'卧室被子全套',reward:10,src:'quiltsOwned',ids:['cloud','carrot','starry','patch','bear','lab']},
+    {id:'set_bpj',name:'卧室睡衣全套',reward:10,src:'pajamasOwned',ids:['stripe','carrot_pj','cloud_pj','dino','lab_pj','moon_pj']},
+    {id:'set_bfurn',name:'卧室家具全套',reward:10,src:'bedOwned',ids:['bedside_lamp','clock','rug','poster','plushie','bookshelf','airpur','catbed']}
+  ];
+  var MILESTONES=[
+    {id:'ms_10',name:'实验小能手（累计 10 次）',need:10,reward:10},
+    {id:'ms_25',name:'台面老司机（累计 25 次）',need:25,reward:15},
+    {id:'ms_50',name:'科研大师兔（累计 50 次）',need:50,reward:25}
+  ];
+
+  function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function isWeekend(){var day=new Date().getDay();return day===0||day===6;}
+  function wkVal(base){return isWeekend()?Math.ceil(base*1.5):base;}
+
+  function loadV6(){
+    try{var r=localStorage.getItem(KEY_V4);return r?JSON.parse(r):null;}catch(e){return null;}
+  }
+  function saveV6(s){
+    if(!s)return;
+    try{localStorage.setItem(KEY_V4,JSON.stringify(s));}catch(e){}
+  }
+  function readV6Coins(){
+    var base=20;
+    var pill=document.getElementById('tld-pill');
+    if(pill){
+      var m=/(\d+)\s*币/.exec(pill.textContent||'');
+      if(m)base=Number(m[1]);
+    }else{
+      var els=document.querySelectorAll('span,div,button');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.closest('#tld-ld-modal,#tld-ld-shelf,#tld-ld-lab-scene,#tld-ld-bed-scene,#ld7p-modal,#ld7p-toast'))continue;
+        var tx=(el.textContent||'').trim();
+        var m2=/(\d+)\s*币/.exec(tx);
+        if(m2&&tx.length<=24){base=Number(m2[1]);break;}
+      }
+    }
+    var s=loadV6()||{};
+    return Math.max(0,base+(Number(s._earned)||0)-(Number(s._spent)||0));
+  }
+  function refreshV6CoinHeader(){
+    var el=document.getElementById('ld6-cinfo');
+    if(!el)return;
+    var s=loadV6()||{};
+    var ownCnt=0,own=s.owned||{};
+    for(var k in own)if(Object.prototype.hasOwnProperty.call(own,k)&&own[k])ownCnt++;
+    el.textContent='可用萝卜币：约 '+readV6Coins()+' 币 · 器材 '+ownCnt+'/32';
+  }
+  function applyCoinDelta(earn,spend){
+    var s=loadV6();if(!s)return false;
+    if(earn)s._earned=(Number(s._earned)||0)+earn;
+    if(spend)s._spent=(Number(s._spent)||0)+spend;
+    saveV6(s);
+    refreshV6CoinHeader();
+    return true;
+  }
+
+  function loadRw(){
+    try{
+      var r=localStorage.getItem(KEY_RW);
+      if(r){
+        var o=JSON.parse(r);
+        o.daily=o.daily||{};
+        o.claimed=o.claimed||{};
+        o.giftClaimed=!!o.giftClaimed;
+        o.feedAman=Number(o.feedAman)||0;
+        o.feedBird=Number(o.feedBird)||0;
+        return o;
+      }
+    }catch(e){}
+    return{daily:{},claimed:{},giftClaimed:false,lastOps:null,lastSleeping:null,feedAman:0,feedBird:0};
+  }
+  function saveRw(rw){try{localStorage.setItem(KEY_RW,JSON.stringify(rw));}catch(e){}}
+  function getDay(rw){
+    var td=todayStr();
+    if(!rw.daily[td])rw.daily[td]={aman:false,amanVal:0,amanCrit:false,xiaogu:false,opsCount:0,sleep:false,wake:false,focusSec:0,focusCount:0};
+    return rw.daily[td];
+  }
+
+  /* 轻柔提示音（跟随 V6 sfxOn 设置） */
+  var ac=null;
+  function playChime(type){
+    var s=loadV6();
+    if(s&&s.sfxOn===false)return;
+    try{
+      if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
+    }catch(e){}
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    try{
+      if(!ac)ac=new AC();
+      if(ac.state==='suspended'||ac.state==='interrupted'){var p=ac.resume();if(p&&p.catch)p.catch(function(){});}
+      var t=ac.currentTime,g=ac.createGain();g.gain.value=0.18;g.connect(ac.destination);
+      function note(f,off,d,tp){
+        var o=ac.createOscillator(),og=ac.createGain();
+        o.type=tp||'sine';o.frequency.setValueAtTime(f,t+off);
+        og.gain.setValueAtTime(0.0001,t+off);
+        og.gain.linearRampToValueAtTime(0.9,t+off+0.02);
+        og.gain.linearRampToValueAtTime(0.0001,t+off+d);
+        o.connect(og);og.connect(g);o.start(t+off);o.stop(t+off+d+0.02);
+      }
+      if(type==='big'){note(523.25,0,0.16);note(659.25,0.08,0.16);note(783.99,0.16,0.18);note(1046.5,0.24,0.36,'triangle');}
+      else if(type==='feed'){note(698.46,0,0.1,'triangle');note(880,0.1,0.14,'sine');note(1046.5,0.2,0.2,'sine');}
+      else{note(587.33,0,0.12);note(880,0.09,0.24,'triangle');}
+    }catch(e){}
+  }
+
+  /* Toast 队列，防止连续奖励互相覆盖 */
+  var toastEl=document.createElement('div');toastEl.id='ld7p-toast';
+  document.body.appendChild(toastEl);
+  var toastQ=[],toastBusy=false;
+  function showToast(txt,sound){
+    toastQ.push({t:txt,s:sound});
+    if(!toastBusy)drainToast();
+  }
+  function drainToast(){
+    if(!toastQ.length){toastBusy=false;return;}
+    toastBusy=true;
+    var item=toastQ.shift();
+    toastEl.textContent=item.t;
+    toastEl.classList.add('show');
+    if(item.s)playChime(item.s);
+    setTimeout(function(){
+      toastEl.classList.remove('show');
+      setTimeout(drainToast,260);
+    },2600);
+  }
+
+  function totalOpsOf(s){
+    var o=(s&&s.ops)||{},sum=0,k;
+    for(k in o)if(Object.prototype.hasOwnProperty.call(o,k))sum+=(Number(o[k])||0);
+    return sum;
+  }
+
+  function computeAchievements(s,rw){
+    var list=[];
+    var ops=(s&&s.ops)||{};
+    OPS_META.forEach(function(op){
+      var key='first_'+op.id;
+      var done=(Number(ops[op.id])||0)>=1;
+      list.push({id:key,group:'op',name:'首通：'+op.name,desc:'首次跑通该实验操作',reward:5,cur:done?1:0,need:1,unlocked:done,claimed:!!rw.claimed[key]});
+    });
+    SETS.forEach(function(st){
+      var map=(s&&s[st.src])||{},cnt=0;
+      st.ids.forEach(function(id){if(map[id])cnt++;});
+      var ok=cnt>=st.ids.length;
+      list.push({id:st.id,group:'set',name:st.name,desc:'集齐 '+cnt+'/'+st.ids.length+' 件',reward:st.reward,cur:cnt,need:st.ids.length,unlocked:ok,claimed:!!rw.claimed[st.id]});
+    });
+    var tot=totalOpsOf(s);
+    MILESTONES.forEach(function(ms){
+      var ok=tot>=ms.need;
+      list.push({id:ms.id,group:'ms',name:ms.name,desc:'当前累计 '+tot+'/'+ms.need+' 次',reward:ms.reward,cur:Math.min(tot,ms.need),need:ms.need,unlocked:ok,claimed:!!rw.claimed[ms.id]});
+    });
+    return list;
+  }
+
+  function countClaimable(s,rw){
+    var n=rw.giftClaimed?0:1;
+    computeAchievements(s,rw).forEach(function(a){if(a.unlocked&&!a.claimed)n++;});
+    return n;
+  }
+  function countDailyDone(day){
+    var d=0;
+    if(day.aman)d++;
+    if(day.xiaogu)d++;
+    if(day.opsCount>=3)d++;
+    if(day.sleep)d++;
+    if(day.wake)d++;
+    if(day.focusCount>=2)d++;
+    return d;
+  }
+
+  /* 监听并结算 V6 中发生的动作 */
+  var lastFocusTs=Date.now();
+  function syncFromV6(){
+    var s=loadV6();if(!s)return;
+    var rw=loadRw(),day=getDay(rw),changed=false;
+
+    /* 1. 初始化基准快照 */
+    if(!rw.lastOps){
+      rw.lastOps={};
+      var o0=s.ops||{};
+      for(var k0 in o0)if(Object.prototype.hasOwnProperty.call(o0,k0))rw.lastOps[k0]=Number(o0[k0])||0;
+      changed=true;
+    }
+    if(rw.lastSleeping===null||typeof rw.lastSleeping==='undefined'){
+      rw.lastSleeping=!!s.sleeping;
+      changed=true;
+    }
+
+    /* 2. 阿慢每日串门加码（V6 已给 +1，这里补到 +3 或黄金胡萝卜 +5） */
+    if(s.lastAmanGift===todayStr()&&!day.aman){
+      var crit=Math.random()<0.2;
+      var total=crit?5:3;
+      var topup=total-1;
+      day.aman=true;day.amanVal=total;day.amanCrit=crit;changed=true;
+      applyCoinDelta(topup,0);
+      showToast(crit?('🥕 黄金胡萝卜暴击！阿慢共送 '+total+' 萝卜币（已补 +'+topup+'）'):('🐢 阿慢串门加码！再补 +'+topup+'，今日共得 '+total+' 萝卜币'),'coin');
+    }
+
+    /* 3. 检测新完成的实验操作 */
+    var curOps=s.ops||{},newRuns=0,ok;
+    for(ok in curOps){
+      if(!Object.prototype.hasOwnProperty.call(curOps,ok))continue;
+      var cv=Number(curOps[ok])||0,pv=Number(rw.lastOps[ok])||0;
+      if(cv>pv){newRuns+=(cv-pv);rw.lastOps[ok]=cv;changed=true;}
+    }
+    if(newRuns>0){
+      var grantTotal=0,critCnt=0,counted=0;
+      for(var i=0;i<newRuns;i++){
+        if(day.opsCount<3){
+          day.opsCount++;counted++;
+          var base=wkVal(3),cBonus=0;
+          if(Math.random()<0.2){cBonus=2;critCnt++;}
+          grantTotal+=(base+cBonus);
+        }
+      }
+      if(grantTotal>0){
+        applyCoinDelta(grantTotal,0);
+        setTimeout(function(){
+          var msg='⚗️ 实验奖励 +'+grantTotal+' 萝卜币！（今日 '+day.opsCount+'/3）';
+          if(critCnt>0)msg='✨ 超亮单带大成功！实验含暴击 +'+grantTotal+' 萝卜币';
+          else if(isWeekend())msg+=' · 周末×1.5';
+          showToast(msg,critCnt>0?'big':'coin');
+        },1100);
+      }
+    }
+
+    /* 4. 检测卧室睡觉 / 起床 */
+    var nowSleep=!!s.sleeping;
+    if(rw.lastSleeping===false&&nowSleep){
+      rw.lastSleeping=true;changed=true;
+      if(!day.sleep){
+        var sr=wkVal(3);day.sleep=true;
+        applyCoinDelta(sr,0);
+        var early=new Date().getHours()<=(Number(s.sleepHour)||21);
+        showToast((early?'🌙 早睡乖宝宝！':'🌙 晚安好好休息！')+'获得 +'+sr+' 萝卜币'+(isWeekend()?'（周末×1.5）':''),'coin');
+      }
+    }else if(rw.lastSleeping===true&&!nowSleep){
+      rw.lastSleeping=false;changed=true;
+      if(!day.wake){
+        var wr=wkVal(2);day.wake=true;
+        applyCoinDelta(wr,0);
+        showToast('☀️ 早安伸懒腰！起床奖励 +'+wr+' 萝卜币'+(isWeekend()?'（周末×1.5）':''),'coin');
+      }
+    }
+
+    /* 5. 环境音专注计时（满 5 分钟 +2，上限 2 次） */
+    var now=Date.now();
+    if(s.soundOn&&day.focusCount<2){
+      var dt=Math.floor((now-lastFocusTs)/1000);
+      if(dt>=1){
+        lastFocusTs=now;
+        if(dt>900)dt=900;
+        day.focusSec=(Number(day.focusSec)||0)+dt;
+        changed=true;
+        while(day.focusSec>=300&&day.focusCount<2){
+          day.focusSec-=300;day.focusCount++;
+          applyCoinDelta(2,0);
+          showToast('🎧 专注听音满 5 分钟！奖励 +2 萝卜币（今日 '+day.focusCount+'/2）','coin');
+        }
+      }
+    }else{
+      lastFocusTs=now;
+    }
+
+    if(changed){saveRw(rw);renderStrip();if(modal.classList.contains('open'))renderModal();}
+  }
+
+  /* 捕获阶段监听点击（早于 V6 的 stopPropagation） */
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    if(t.closest('#ld6-dk-bird,[data-bid="__xiaogu__"]')){
+      var rw=loadRw(),day=getDay(rw);
+      if(!day.xiaogu){
+        day.xiaogu=true;saveRw(rw);
+        applyCoinDelta(2,0);
+        setTimeout(function(){
+          showToast('🐦 小咕开心啾啾！每日打招呼 +2 萝卜币','coin');
+          renderStrip();if(modal.classList.contains('open'))renderModal();
+        },160);
+      }
+    }
+    if(t.closest('#ld6-dk-aman,[data-bid="__aman__"],#ld6-actbar,[data-bid="__bed__"],[data-bid="__rb__"]')){
+      setTimeout(syncFromV6,200);
+    }
+  },true);
+
+  /* UI：挂载进 V6 #tld-ld-shelf 的轻量任务栏 */
+  var strip=document.createElement('div');strip.id='ld7p-strip';
+  var fbWrap=document.createElement('div');fbWrap.id='ld7p-fallback';
+  document.body.appendChild(fbWrap);
+
+  var modal=document.createElement('div');modal.id='ld7p-modal';
+  modal.innerHTML=
+    '<div class="ld7p-box">'+
+      '<div class="ld7p-hd">'+
+        '<div><b style="font-size:15px;color:#d6792b">🪙 兔老大萝卜任务</b><div id="ld7p-bal" style="font-size:11px;color:#657c8c;margin-top:1px"></div></div>'+
+        '<button type="button" class="ld7p-btn" id="ld7p-close">关闭</button>'+
+      '</div>'+
+      '<div class="ld7p-tabs">'+
+        '<button type="button" id="ld7p-t-daily">📅 今日任务</button>'+
+        '<button type="button" id="ld7p-t-ach">🏆 成就</button>'+
+        '<button type="button" id="ld7p-t-feed">🥬 投喂</button>'+
+      '</div>'+
+      '<div class="ld7p-scr" id="ld7p-body"></div>'+
+    '</div>';
+  document.body.appendChild(modal);
+
+  var curTab='daily';
+  function openModal(tab){curTab=tab||'daily';renderModal();modal.classList.add('open');}
+  modal.querySelector('#ld7p-close').onclick=function(){modal.classList.remove('open');};
+  modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
+  ['daily','ach','feed'].forEach(function(id){
+    modal.querySelector('#ld7p-t-'+id).onclick=function(){curTab=id;renderModal();};
+  });
+
+  function renderStrip(){
+    var s=loadV6()||{},rw=loadRw(),day=getDay(rw);
+    var claimCnt=countClaimable(s,rw),doneCnt=countDailyDone(day);
+    var html='<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">'+
+      '<button type="button" class="ld7p-pill" id="ld7p-open-daily">🪙 任务 '+doneCnt+'/6'+(claimCnt?' <span class="ld7p-dot">'+claimCnt+'</span>':'')+'</button>'+
+      (!rw.giftClaimed?'<button type="button" class="ld7p-pill gift" id="ld7p-quick-gift">🎁 领20贺礼</button>':'')+
+      (isWeekend()?'<span class="ld7p-wk">周末×1.5</span>':'')+
+      '</div>'+
+      '<button type="button" class="ld7p-pill feed" id="ld7p-open-feed">🥬 投喂</button>';
+    strip.innerHTML=html;
+    strip.querySelector('#ld7p-open-daily').onclick=function(){openModal(claimCnt&&doneCnt<1?'ach':'daily');};
+    strip.querySelector('#ld7p-open-feed').onclick=function(){openModal('feed');};
+    var qg=strip.querySelector('#ld7p-quick-gift');
+    if(qg)qg.onclick=function(){claimGift();};
+  }
+
+  function claimGift(){
+    var rw=loadRw();if(rw.giftClaimed)return;
+    rw.giftClaimed=true;saveRw(rw);
+    applyCoinDelta(20,0);
+    showToast('🎉 已领取更新贺礼 +20 萝卜币！去添置新仪器吧～','big');
+    renderStrip();if(modal.classList.contains('open'))renderModal();
+  }
+  function claimOneAch(aId,reward,name){
+    var rw=loadRw();if(rw.claimed[aId])return;
+    rw.claimed[aId]=true;saveRw(rw);
+    applyCoinDelta(reward,0);
+    showToast('🏆 '+name+' · 领取 +'+reward+' 萝卜币！','big');
+    renderStrip();renderModal();
+  }
+  function claimAllAch(){
+    var s=loadV6()||{},rw=loadRw(),sum=0,cnt=0;
+    if(!rw.giftClaimed){rw.giftClaimed=true;sum+=20;cnt++;}
+    computeAchievements(s,rw).forEach(function(a){
+      if(a.unlocked&&!a.claimed){rw.claimed[a.id]=true;sum+=a.reward;cnt++;}
+    });
+    if(!cnt)return;
+    saveRw(rw);applyCoinDelta(sum,0);
+    showToast('🎊 一键领取 '+cnt+' 项奖励，共 +'+sum+' 萝卜币！','big');
+    renderStrip();renderModal();
+  }
+
+  var AMAN_FEED_Q=['咔嚓咔嚓！超脆的生菜叶，开心～','慢慢嚼完再帮你找萝卜币呀！','谢谢投喂，今天也慢慢稳稳发光！'];
+  var BIRD_FEED_Q=['啾啾啾！小米真香，羽毛都蓬起来啦～','吃完再陪你听晚风八音盒！','啾！明天起床还叫你哦！'];
+  function feedPet(who,emoId){
+    if(readV6Coins()<2){
+      showToast('🪙 萝卜币不足 2 啦～先完成一个小任务再来投喂吧');
+      return;
+    }
+    var rw=loadRw();
+    applyCoinDelta(0,2);
+    if(who==='aman'){
+      rw.feedAman=(Number(rw.feedAman)||0)+1;saveRw(rw);
+      showToast('🐢 '+AMAN_FEED_Q[Math.floor(Math.random()*AMAN_FEED_Q.length)],'feed');
+    }else{
+      rw.feedBird=(Number(rw.feedBird)||0)+1;saveRw(rw);
+      showToast('🐦 '+BIRD_FEED_Q[Math.floor(Math.random()*BIRD_FEED_Q.length)],'feed');
+    }
+    renderModal();
+    var em=modal.querySelector('#'+emoId);
+    if(em){em.classList.remove('ld7p-bounce');void em.offsetWidth;em.classList.add('ld7p-bounce');}
+  }
+
+  function renderModal(){
+    var s=loadV6()||{},rw=loadRw(),day=getDay(rw);
+    var bal=readV6Coins();
+    modal.querySelector('#ld7p-bal').textContent='当前可用：约 '+bal+' 萝卜币'+(isWeekend()?' · 🎉 周末实验/作息 ×1.5':'');
+    ['daily','ach','feed'].forEach(function(id){
+      modal.querySelector('#ld7p-t-'+id).classList.toggle('on',curTab===id);
+    });
+    var claimCnt=countClaimable(s,rw);
+    modal.querySelector('#ld7p-t-ach').textContent='🏆 成就'+(claimCnt?' ('+claimCnt+')':'');
+
+    var body=modal.querySelector('#ld7p-body');
+    body.innerHTML='';
+
+    if(curTab==='daily'){
+      if(!rw.giftClaimed){
+        var bn=document.createElement('div');bn.className='ld7p-banner';
+        bn.innerHTML='<div><div class="ld7p-ct">🎁 升级更新贺礼</div><div class="ld7p-cd">感谢升级，先收下这笔启动资金吧！</div></div><button type="button" class="ld7p-btn gold">领取 +20</button>';
+        bn.querySelector('button').onclick=claimGift;
+        body.appendChild(bn);
+      }
+      var mm=Math.floor((Number(day.focusSec)||0)/60),ss=('0'+((Number(day.focusSec)||0)%60)).slice(-2);
+      var rows=[
+        {icon:'🐢',name:'点阿慢领串门礼',desc:'20% 概率暴击黄金胡萝卜（得 5 萝卜币）',tag:day.aman?(day.amanCrit?'暴击 +5':'已领 +'+(day.amanVal||3)):'+3 ～ +5',done:day.aman,pct:day.aman?100:0},
+        {icon:'🐦',name:'点小咕打招呼 / 叫醒',desc:'在书桌右上角或卧室窗台点它即可',tag:day.xiaogu?'已领 +2':'+2',done:day.xiaogu,pct:day.xiaogu?100:0},
+        {icon:'⚗️',name:'完成实验操作（'+day.opsCount+'/3）',desc:'20% 概率触发「大成功」额外再 +2',tag:'+'+wkVal(3)+'/次'+(isWeekend()?' · 周末':''),done:day.opsCount>=3,pct:Math.min(100,Math.round(day.opsCount/3*100))},
+        {icon:'🌙',name:'去卧室上床睡觉',desc:'每天首次休息即刻发放（不惩罚熬夜）',tag:day.sleep?'已领 +'+wkVal(3):'+'+wkVal(3)+(isWeekend()?' · 周末':''),done:day.sleep,pct:day.sleep?100:0},
+        {icon:'☀️',name:'起床伸个大懒腰',desc:'点床/起床按钮，或白天点小咕叫醒',tag:day.wake?'已领 +'+wkVal(2):'+'+wkVal(2)+(isWeekend()?' · 周末':''),done:day.wake,pct:day.wake?100:0},
+        {icon:'🎧',name:'开环境音专注 5 分钟（'+day.focusCount+'/2）',desc:(day.focusCount>=2?'今日专注已拉满啦！':(s.soundOn?'计时中：'+mm+':'+ss+' / 5:00':'点底部「音效」开启即可自动计时')),tag:'+2/次',done:day.focusCount>=2,pct:day.focusCount>=2?100:Math.round(((Number(day.focusSec)||0)/300)*100)}
+      ];
+      rows.forEach(function(r){
+        var c=document.createElement('div');c.className='ld7p-card'+(r.done?' alldone':'');
+        c.innerHTML='<div style="flex:1;min-width:0"><div class="ld7p-ct"><span>'+r.icon+' '+r.name+'</span><span class="ld7p-tag'+(r.done?' ok':'')+'">'+r.tag+'</span></div><div class="ld7p-cd">'+r.desc+'</div><div class="ld7p-prog"><i style="width:'+r.pct+'%"></i></div></div><div style="font-size:11px;font-weight:900;color:'+(r.done?'#228a62':'#9aaab5')+'">'+(r.done?'✓':'待完成')+'</div>';
+        body.appendChild(c);
+      });
+      var tip=document.createElement('div');tip.style.cssText='font-size:10.5px;color:#6b8291;text-align:center;padding:4px 6px 0;line-height:1.45';
+      tip.textContent='💡 漏做不会扣萝卜币或清零连击；全部完成后奖励自动到账并计入商店可用余额。';
+      body.appendChild(tip);
+    }else if(curTab==='ach'){
+      var topRow=document.createElement('div');topRow.className='ld7p-sec';
+      topRow.innerHTML='<span>可领取奖励：'+claimCnt+' 项</span>';
+      if(claimCnt>0){
+        var allBtn=document.createElement('button');allBtn.type='button';allBtn.className='ld7p-btn gold';allBtn.textContent='✨ 一键全领';
+        allBtn.onclick=claimAllAch;topRow.appendChild(allBtn);
+      }
+      body.appendChild(topRow);
+
+      if(!rw.giftClaimed){
+        var gCard=document.createElement('div');gCard.className='ld7p-card ready';
+        gCard.innerHTML='<div><div class="ld7p-ct">🎁 升级更新贺礼</div><div class="ld7p-cd">一次性启动补给</div></div><button type="button" class="ld7p-btn gold">领 +20</button>';
+        gCard.querySelector('button').onclick=claimGift;body.appendChild(gCard);
+      }
+
+      var achs=computeAchievements(s,rw);
+      [{g:'op',t:'⚗️ 实验首次完成（各 +5）'},{g:'set',t:'📦 图鉴类目集齐'},{g:'ms',t:'🏅 累计实验里程碑'}].forEach(function(sec){
+        var sh=document.createElement('div');sh.className='ld7p-sec';sh.innerHTML='<span>'+sec.t+'</span>';
+        body.appendChild(sh);
+        achs.filter(function(a){return a.group===sec.g;}).forEach(function(a){
+          var cls=a.claimed?'alldone':(a.unlocked?'ready':'');
+          var card=document.createElement('div');card.className='ld7p-card '+cls;
+          card.innerHTML='<div style="flex:1;min-width:0"><div class="ld7p-ct">'+a.name+' <span class="ld7p-tag'+(a.claimed?' ok':'')+'">+'+a.reward+'</span></div><div class="ld7p-cd">'+a.desc+'</div><div class="ld7p-prog"><i style="width:'+Math.round((a.cur/a.need)*100)+'%"></i></div></div><div></div>';
+          var act=card.lastChild;
+          if(a.claimed){
+            act.innerHTML='<span class="ld7p-btn done">已领取</span>';
+          }else if(a.unlocked){
+            var cb=document.createElement('button');cb.type='button';cb.className='ld7p-btn gold';cb.textContent='领取';
+            cb.onclick=function(){claimOneAch(a.id,a.reward,a.name);};act.appendChild(cb);
+          }else{
+            act.innerHTML='<span style="font-size:10.5px;font-weight:800;color:#8a9ca8">'+a.cur+'/'+a.need+'</span>';
+          }
+          body.appendChild(card);
+        });
+      });
+    }else{
+      var intro=document.createElement('div');intro.style.cssText='font-size:11px;color:#657c8c;text-align:center;padding:2px 4px 4px;line-height:1.4';
+      intro.textContent='器材和装潢攒齐后，多余的萝卜币可以随时请阿慢和小咕加餐呀～';
+      body.appendChild(intro);
+      var grid=document.createElement('div');grid.className='ld7p-feed-grid';
+      grid.innerHTML=
+        '<div class="ld7p-feed-card">'+
+          '<div class="ld7p-feed-emo" id="ld7p-em-aman">🐢</div>'+
+          '<div class="ld7p-ct">阿慢 · 脆生菜</div>'+
+          '<div class="ld7p-cd">累计投喂 '+rw.feedAman+' 次</div>'+
+          '<button type="button" class="ld7p-btn green" id="ld7p-f-aman">花 2 萝卜币投喂</button>'+
+        '</div>'+
+        '<div class="ld7p-feed-card">'+
+          '<div class="ld7p-feed-emo" id="ld7p-em-bird">🐦</div>'+
+          '<div class="ld7p-ct">小咕 · 金小米</div>'+
+          '<div class="ld7p-cd">累计投喂 '+rw.feedBird+' 次</div>'+
+          '<button type="button" class="ld7p-btn green" id="ld7p-f-bird">花 2 萝卜币投喂</button>'+
+        '</div>';
+      grid.querySelector('#ld7p-f-aman').onclick=function(){feedPet('aman','ld7p-em-aman');};
+      grid.querySelector('#ld7p-f-bird').onclick=function(){feedPet('bird','ld7p-em-bird');};
+      body.appendChild(grid);
+    }
+  }
+
+  function mount(){
+    var shelf=document.getElementById('tld-ld-shelf');
+    if(shelf){
+      fbWrap.style.display='none';
+      if(strip.parentElement!==shelf)shelf.appendChild(strip);
+      renderStrip();
+      return true;
+    }
+    return false;
+  }
+
+  function boot(n){
+    if(mount()){
+      syncFromV6();
+      return;
+    }
+    if((n||0)<30)setTimeout(function(){boot((n||0)+1);},300);
+    else{
+      fbWrap.style.display='block';
+      fbWrap.innerHTML='<button type="button" class="ld7p-pill">🪙 今日任务</button>';
+      fbWrap.querySelector('button').onclick=function(){openModal('daily');};
+    }
+  }
+
+  setInterval(function(){
+    if(!strip.parentElement)mount();
+    syncFromV6();
+  },2000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncFromV6();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
