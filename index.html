@@ -19058,7 +19058,7 @@ function $(id) {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
-<!-- ===== 兔老大扩展：连载小剧场 V2（内置首页协调精修 · 移除彩蛋/独立模式 · 徽章+横幅联动 · 第一季12话） ===== -->
+<!-- ===== 兔老大扩展：连载小剧场 V3（分季切换架构 + 乌龟新朋友阿慢 + 首页排版精修） ===== -->
 <style>
   /* 隐藏冗余徽章 */
   [data-tld-hp-hide="1"]{display:none!important}
@@ -19092,7 +19092,7 @@ function $(id) {
     text-overflow:ellipsis!important
   }
 
-  /* 统一悬浮控件家族（喝水气泡 / 返岛胶囊 / 皮肤球） */
+  /* 统一悬浮控件家族 */
   #tld-water-btn,#tld-pill{
     border:1px solid var(--line,#d3e4ee)!important;
     box-shadow:0 5px 16px rgba(34,76,100,.1)!important;
@@ -19113,7 +19113,7 @@ function $(id) {
     top:auto!important;left:auto!important
   }
 
-  /* 剧场小徽章（统一清蓝系，替换原“彩蛋 1/8”位置） */
+  /* 剧场小徽章 */
   #tld-th-badge{
     display:inline-flex;align-items:center;gap:3px;
     border:1px solid var(--line,#cbe0eb);
@@ -19136,7 +19136,6 @@ function $(id) {
   #tld-th-badge.has-new #tld-th-dot{display:block}
   @keyframes tldThPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.78}}
 
-  /* 深色模式协调 */
   body.tld-dark .tld-hp-card{border-color:var(--line,#344a5f)!important;box-shadow:0 8px 24px rgba(0,0,0,.22)!important}
   body.tld-dark .tld-hp-banner,body.tld-dark #tld-vb-quote{background:var(--card,#1e2e3d)!important;border-color:var(--line,#344a5f)!important;color:#c7d9e7!important}
   body.tld-dark .tld-hp-banner-new{background:#312921!important;border-color:#7c5e3c!important;color:#f3c894!important}
@@ -19156,6 +19155,18 @@ function $(id) {
   .tld-th-pill{border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
   .tld-th-pill.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
   .tld-th-scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box}
+
+  /* 分季切换标签栏 */
+  .tld-th-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+  .tld-th-tabs::-webkit-scrollbar{display:none}
+  .tld-th-tab{
+    display:inline-flex;align-items:center;gap:5px;flex-shrink:0;
+    border:1.5px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--muted,#577082);
+    border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:800;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:all .15s
+  }
+  .tld-th-tab.on{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(47,120,149,.2)}
+  .tld-th-tab-dot{width:6px;height:6px;border-radius:50%;background:#ff6b52;display:inline-block}
 
   .tld-th-hero{background:linear-gradient(135deg,#fff6e8,#e9f5fc);border:1px solid #e6decb;border-radius:18px;padding:13px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .tld-th-hero-t{font-size:14px;font-weight:900;color:#2c4a5e}
@@ -19186,6 +19197,8 @@ function $(id) {
   .tld-th-spk{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:var(--blue-l,#e3f2fa);color:var(--blue-d,#2f7895);align-self:flex-start}
   .tld-th-spk.nar{background:#f3ede2;color:#7a6345}
   .tld-th-spk.you{background:#ffeede;color:#a85b1e}
+  .tld-th-spk.turtle{background:#e1f5e6;color:#277344}
+  .tld-th-spk.crab{background:#ffeae4;color:#a8442a}
   .tld-th-txt{font-size:15px;font-weight:600;line-height:1.68;color:var(--text,#223442);letter-spacing:.2px;min-height:50px}
   .tld-th-ch{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
   .tld-th-cbtn{flex:1;min-width:96px;border:1.5px solid #ecc69e;background:#fff8f0;color:#8c4d19;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;cursor:pointer;text-align:center}
@@ -19202,7 +19215,7 @@ function $(id) {
   .tld-th-fin p{font-size:12px;color:#556b7b;margin:5px 0 0;line-height:1.5}
 
   body.tld-dark #tld-th-modal{background:var(--bg,#14202c)!important;color:var(--text,#e8f1f7)!important}
-  body.tld-dark .tld-th-hd,body.tld-dark .tld-th-card,body.tld-dark .tld-th-stage,body.tld-dark .tld-th-pill:not(.prim){background:var(--card,#1f2f3f)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-th-hd,body.tld-dark .tld-th-card,body.tld-dark .tld-th-stage,body.tld-dark .tld-th-pill:not(.prim),body.tld-dark .tld-th-tab:not(.on){background:var(--card,#1f2f3f)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
   body.tld-dark .tld-th-hero,body.tld-dark .tld-th-fin{background:linear-gradient(135deg,#2c2a24,#1d3142)!important;border-color:#4e5c6b!important}
   body.tld-dark .tld-th-hero-t,body.tld-dark .tld-th-fin b{color:#f2d2a7!important}
   body.tld-dark .tld-th-hero-s,body.tld-dark .tld-th-fin p{color:#b7c9d8!important}
@@ -19210,12 +19223,14 @@ function $(id) {
   body.tld-dark .tld-th-reply{background:#233749!important;color:#9cd4eb!important}
   body.tld-dark .tld-th-spk.nar{background:#332d25!important;color:#e0c9a4!important}
   body.tld-dark .tld-th-spk.you{background:#3f2d1e!important;color:#f3c48e!important}
+  body.tld-dark .tld-th-spk.turtle{background:#1f3828!important;color:#9be0b1!important}
+  body.tld-dark .tld-th-spk.crab{background:#3b2420!important;color:#f2a896!important}
 </style>
 
 <script>
 (function(){
-  if(window.__tldTheaterV2) return;
-  window.__tldTheaterV2 = true;
+  if(window.__tldTheaterV3) return;
+  window.__tldTheaterV3 = true;
 
   var STORE='tulaoda_theater_v1';
   var CHECKIN_KEY='tulanda_ios_checkin_v4';
@@ -19226,84 +19241,174 @@ function $(id) {
   var EGG_RE=/^彩蛋\s*\d+\s*\/\s*\d+$/;
   var IND_RE=/^[^\u4e00-\u9fffA-Za-z0-9]{0,3}\s*独立模式(?:\s*(?:已开启|已启用|版|中))?$/;
 
-  var CHAPTERS=[
-    {id:1,need:0,title:'帽子里藏着小灯泡',bg:'desk',mood:'happy',prop:'lamp',summary:'第一晚开张，兔老大推了推圆眼镜',pages:[
-      {bg:'desk',mood:'happy',prop:'lamp',sp:'旁白',t:'台灯刚“咔哒”一声亮起来，书桌角就传来一阵轻轻的窸窣声。'},
-      {bg:'desk',mood:'wow',prop:'book',sp:'兔老大',t:'哎呀被发现啦！我刚刚把这本空白小绘本偷偷藏在杯垫下面。'},
-      {bg:'desk',mood:'proud',prop:'lamp',sp:'兔老大',t:'以后你每多坚持几天来打卡，我就会悄悄画完下一话，陪你看看日子演到哪啦！'}
-    ]},
-    {id:2,need:1,title:'今日特调能量杯',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大端来三杯神秘饮品等你挑',pages:[
-      {bg:'tea',mood:'think',prop:'cup',sp:'兔老大',t:'呼——先歇一分钟！做正事以前，补给杯子必须先装满才行。'},
-      {bg:'tea',mood:'shy',prop:'cup',sp:'兔老大',t:'快替今天选一杯吧，我也跟着你一起喝～',choice:{key:'c2',opts:[
-        {id:'water',l:'💧 温温白开水',reply:'“咕咚咕咚！兔老大也乖乖灌了一大口，耳朵立刻竖起来了！”'},
-        {id:'tea',l:'🍵 暖暖麦芽茶',reply:'“呼——热气扑在圆眼镜上起雾啦，兔老大擦着镜片眯眼笑个不停。”'},
-        {id:'coffee',l:'🧊 冰美式续航',reply:'“哇，猛灌一口瞬间精神百倍，兔老大激动得差点蹦上书架！”'}
-      ]}},
-      {bg:'tea',mood:'happy',prop:'cup',sp:'兔老大',t:'杯子满格，今天也稳稳启航吧！'}
-    ]},
-    {id:3,need:3,title:'眼镜滑下来的午后',bg:'sun',mood:'sleepy',prop:'book',summary:'纸堆旁边惊现一只“闭眼冥想”的兔',pages:[
-      {bg:'sun',mood:'sleepy',prop:'book',sp:'旁白',t:'下午三点半，阳光刚好斜斜铺在桌面上，安静得只听见空调轻微的呼噜声。'},
-      {bg:'sun',mood:'sleepy',prop:'book',sp:'兔老大',t:'呼……呼……我没睡着……我只是在用眼皮认真复习刚刚看过的字……'},
-      {bg:'sun',mood:'wow',prop:'cup',sp:'兔老大',t:'诶？你凑过来啦！那、那刚刚打盹那一小段不算数，现在立刻起身伸个懒腰！'}
-    ]},
-    {id:4,need:5,title:'失踪的那支黑水笔',bg:'desk',mood:'think',prop:'pen',summary:'名侦探兔老大破案只要三秒钟',pages:[
-      {bg:'desk',mood:'think',prop:'pen',sp:'兔老大',t:'怪事！明明刚才还在桌面上的黑水笔，怎么一眨眼就不见了？'},
-      {bg:'desk',mood:'wow',prop:'pen',sp:'旁白',t:'它一本正经翻遍笔记本、杯垫底和键盘缝，连空气都快被它问了一遍。'},
-      {bg:'desk',mood:'shy',prop:'pen',sp:'兔老大',t:'……等一下，为什么我耳朵后面沉甸甸的？啊！嘘，不许笑话本侦探！'}
-    ]},
-    {id:5,need:7,title:'窗台落进一颗流星',bg:'star',mood:'wow',prop:'jar',summary:'满一周啦！往玻璃罐里折进一个小愿望',pages:[
-      {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'不知不觉已经凑满七天啦，今晚的窗外特别清透，风里都带着星星的光。'},
-      {bg:'star',mood:'happy',prop:'jar',sp:'兔老大',t:'快把愿望装进玻璃罐里，我帮你锁在书桌最安全的小抽屉里。',choice:{key:'c5',opts:[
-        {id:'smooth',l:'✨ 事情一次顺',reply:'“兔老大咔咔盖上软木塞：‘收到！已经帮你的好运气点好赞啦！’”'},
-        {id:'sleep',l:'🌙 今晚睡超香',reply:'“兔老大抱着小枕头晃了晃：‘这个愿望最实在，今晚一起早点钻被窝！’”'},
-        {id:'yum',l:'🍰 吃顿超好吃',reply:'“兔老大擦了擦嘴角：‘那你吃好吃的的时候，记得在心里分我一小口！’”'}
-      ]}},
-      {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'七颗小星点已经点亮，我们第二周继续慢慢往前蹭～'}
-    ]},
-    {id:6,need:10,title:'波形像一只小海浪',bg:'lab',mood:'think',prop:'graph',summary:'看不懂曲线的时候，试试歪着头看',pages:[
-      {bg:'lab',mood:'think',prop:'graph',sp:'兔老大',t:'唔……这条弯弯曲曲的小线条，刚才一直皱着眉头好像不太听话。'},
-      {bg:'lab',mood:'happy',prop:'graph',sp:'旁白',t:'兔老大扶着眼镜歪了九十度脑袋，忽然拍了拍小肉垫笑起来。'},
-      {bg:'lab',mood:'proud',prop:'graph',sp:'兔老大',t:'你看，翻过来看像不像一片亮晶晶的小海浪？别急呀，答案就藏在下一波里。'}
-    ]},
-    {id:7,need:14,title:'雨夜台灯与脆脆点心',bg:'rain',mood:'happy',prop:'lamp',summary:'两周纪念日，窗外滴答，屋里暖暖的',pages:[
-      {bg:'rain',mood:'happy',prop:'lamp',sp:'旁白',t:'噼里啪啦，雨珠顺着玻璃窗慢慢滑下来，书桌上的小黄灯显得格外安心。'},
-      {bg:'rain',mood:'shy',prop:'cup',sp:'兔老大',t:'咔嚓、咔嚓——我吃胡萝卜干的声音有没有吵到你呀？分你一半最脆的！'},
-      {bg:'rain',mood:'happy',prop:'lamp',sp:'兔老大',t:'外面再湿哒哒，只要灯还亮着，我们这里永远是暖烘烘的小基地。'}
-    ]},
-    {id:8,need:18,title:'箱子里的秘密行李',bg:'sun',mood:'proud',prop:'suitcase',summary:'兔老大偷偷开始往小皮箱里塞东西了',pages:[
-      {bg:'sun',mood:'proud',prop:'suitcase',sp:'旁白',t:'今天你一打开首页，就撞见兔老大趴在一个小皮箱上用力往下压。'},
-      {bg:'sun',mood:'shy',prop:'suitcase',sp:'兔老大',t:'嘿嘿，提前准备点返岛要带的小宝贝嘛！再帮我挑一样塞进去好不好？',choice:{key:'c8',opts:[
-        {id:'blanket',l:'🧶 软乎乎毛毯',reply:'“塞进去刚好软绵绵一团！兔老大开心得顺手在上面滚了半圈。”'},
-        {id:'cam',l:'📷 迷你拍立得',reply:'“咔嚓试拍一张——‘哇，这张刚好拍到你超认真的样子！’”'},
-        {id:'snack',l:'🍪 藏宝小饼干',reply:'“兔老大郑重贴上封条：‘路上嘴馋再拆，绝对不偷吃！……大概！’”'}
-      ]}},
-      {bg:'sun',mood:'happy',prop:'suitcase',sp:'兔老大',t:'啪嗒，拉链合上啦，只等好日子一到就出发！'}
-    ]},
-    {id:9,need:22,title:'晒干的灵感小纸鹤',bg:'desk',mood:'happy',prop:'crane',summary:'以前踩过的小坑，折起来竟是漂亮翅膀',pages:[
-      {bg:'desk',mood:'think',prop:'crane',sp:'旁白',t:'桌边摊着一叠旧草稿，上面画满了以前打过叉叉的小符号和涂鸦。'},
-      {bg:'desk',mood:'happy',prop:'crane',sp:'兔老大',t:'以前觉得烦死啦，现在拿来折成纸鹤排成一排，居然亮闪闪的超好看！'},
-      {bg:'desk',mood:'proud',prop:'crane',sp:'兔老大',t:'每一条绕过的弯路都不是白走的，你看，它们已经长成带你起飞的小翅膀啦。'}
-    ]},
-    {id:10,need:26,title:'晚霞染红的书桌角',bg:'sunset',mood:'shy',prop:'cup',summary:'橙橘色的光线里，数一数一起走过的日子',pages:[
-      {bg:'sunset',mood:'happy',prop:'cup',sp:'旁白',t:'傍晚的天空忽然变成了蜜桃橘色，连圆眼镜的边沿都被镀上了一层金光。'},
-      {bg:'sunset',mood:'shy',prop:'jar',sp:'兔老大',t:'你有没有偷偷数过，自己已经喝掉多少杯水、写下多少个小脚印啦？'},
-      {bg:'sunset',mood:'proud',prop:'cup',sp:'兔老大',t:'就算哪天感觉进度慢了一点点，也别忘记：我每天都在书桌角为你鼓掌呢。'}
-    ]},
-    {id:11,need:30,title:'寄出前夜的明信片',bg:'star',mood:'proud',prop:'postcard',summary:'满一个月啦！盖一枚胡萝卜邮戳',pages:[
-      {bg:'star',mood:'happy',prop:'postcard',sp:'旁白',t:'砰——兔老大举起比脑袋还大的小印章，在明信片右上角印下一枚胡萝卜邮戳。'},
-      {bg:'star',mood:'shy',prop:'postcard',sp:'兔老大',t:'上面写着：“寄给未来的你——谢谢你一直没有放弃，好好吃饭、好好喝水、好好爱自己。”'},
-      {bg:'star',mood:'wow',prop:'postcard',sp:'兔老大',t:'下一话就是第一季大结局啦，明天的船票我已经悄悄压在茶杯底下咯！'}
-    ]},
-    {id:12,need:35,title:'第一季完结 · 登船啦！',bg:'island',mood:'proud',prop:'boat',summary:'带着玻璃罐和小皮箱，驶向暖暖的小岛',pages:[
-      {bg:'island',mood:'wow',prop:'boat',sp:'旁白',t:'海风轻轻吹动蓝色小帽边，远处的小岛正眨着亮晶晶的灯火向你们挥手。'},
-      {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'三十五天的小旅途终于攒满啦！上岛第一件事，你想和兔老大干嘛？',choice:{key:'c12',opts:[
-        {id:'sea',l:'🌊 一起看大海',reply:'“海浪哗啦啦拍过脚边，兔老大摘下眼镜眯着眼：‘呼——真的太舒服啦！’”'},
-        {id:'photo',l:'📸 合照留纪念',reply:'“咔嚓！这张海边合影已经稳稳挂在第一季纪念页最中间咯！”'},
-        {id:'nap',l:'☀️ 晒太阳打盹',reply:'“噗通躺进吊床里，兔老大满足地摇着短尾巴：‘下一季也请多多关照呀！’”'}
-      ]}},
-      {bg:'island',mood:'proud',prop:'boat',sp:'兔老大',t:'谢谢你陪我演完第一季！无论什么时候回来打开书桌，我都会戴着小帽子等你。'}
-    ]}
+  /* ===== 分季剧本库：以后加第三季直接往 SEASONS 数组末尾追加即可 ===== */
+  var SEASONS=[
+    {
+      id:1,
+      name:'第一季 · 书桌奇遇',
+      desc:'从书桌角的小台灯出发，攒满 35 天登船出发',
+      chapters:[
+        {id:1,need:0,title:'帽子里藏着小灯泡',bg:'desk',mood:'happy',prop:'lamp',summary:'第一晚开张，兔老大推了推圆眼镜',pages:[
+          {bg:'desk',mood:'happy',prop:'lamp',sp:'旁白',t:'台灯刚“咔哒”一声亮起来，书桌角就传来一阵轻轻的窸窣声。'},
+          {bg:'desk',mood:'wow',prop:'book',sp:'兔老大',t:'哎呀被发现啦！我刚刚把这本空白小绘本偷偷藏在杯垫下面。'},
+          {bg:'desk',mood:'proud',prop:'lamp',sp:'兔老大',t:'以后你每多坚持几天来打卡，我就会悄悄画完下一话，陪你看看日子演到哪啦！'}
+        ]},
+        {id:2,need:1,title:'今日特调能量杯',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大端来三杯神秘饮品等你挑',pages:[
+          {bg:'tea',mood:'think',prop:'cup',sp:'兔老大',t:'呼——先歇一分钟！做正事以前，补给杯子必须先装满才行。'},
+          {bg:'tea',mood:'shy',prop:'cup',sp:'兔老大',t:'快替今天选一杯吧，我也跟着你一起喝～',choice:{key:'c2',opts:[
+            {id:'water',l:'💧 温温白开水',reply:'“咕咚咕咚！兔老大也乖乖灌了一大口，耳朵立刻竖起来了！”'},
+            {id:'tea',l:'🍵 暖暖麦芽茶',reply:'“呼——热气扑在圆眼镜上起雾啦，兔老大擦着镜片眯眼笑个不停。”'},
+            {id:'coffee',l:'🧊 冰美式续航',reply:'“哇，猛灌一口瞬间精神百倍，兔老大激动得差点蹦上书架！”'}
+          ]}},
+          {bg:'tea',mood:'happy',prop:'cup',sp:'兔老大',t:'杯子满格，今天也稳稳启航吧！'}
+        ]},
+        {id:3,need:3,title:'眼镜滑下来的午后',bg:'sun',mood:'sleepy',prop:'book',summary:'纸堆旁边惊现一只“闭眼冥想”的兔',pages:[
+          {bg:'sun',mood:'sleepy',prop:'book',sp:'旁白',t:'下午三点半，阳光刚好斜斜铺在桌面上，安静得只听见空调轻微的呼噜声。'},
+          {bg:'sun',mood:'sleepy',prop:'book',sp:'兔老大',t:'呼……呼……我没睡着……我只是在用眼皮认真复习刚刚看过的字……'},
+          {bg:'sun',mood:'wow',prop:'cup',sp:'兔老大',t:'诶？你凑过来啦！那、那刚刚打盹那一小段不算数，现在立刻起身伸个懒腰！'}
+        ]},
+        {id:4,need:5,title:'失踪的那支黑水笔',bg:'desk',mood:'think',prop:'pen',summary:'名侦探兔老大破案只要三秒钟',pages:[
+          {bg:'desk',mood:'think',prop:'pen',sp:'兔老大',t:'怪事！明明刚才还在桌面上的黑水笔，怎么一眨眼就不见了？'},
+          {bg:'desk',mood:'wow',prop:'pen',sp:'旁白',t:'它一本正经翻遍笔记本、杯垫底和键盘缝，连空气都快被它问了一遍。'},
+          {bg:'desk',mood:'shy',prop:'pen',sp:'兔老大',t:'……等一下，为什么我耳朵后面沉甸甸的？啊！嘘，不许笑话本侦探！'}
+        ]},
+        {id:5,need:7,title:'窗台落进一颗流星',bg:'star',mood:'wow',prop:'jar',summary:'满一周啦！往玻璃罐里折进一个小愿望',pages:[
+          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'不知不觉已经凑满七天啦，今晚的窗外特别清透，风里都带着星星的光。'},
+          {bg:'star',mood:'happy',prop:'jar',sp:'兔老大',t:'快把愿望装进玻璃罐里，我帮你锁在书桌最安全的小抽屉里。',choice:{key:'c5',opts:[
+            {id:'smooth',l:'✨ 事情一次顺',reply:'“兔老大咔咔盖上软木塞：‘收到！已经帮你的好运气点好赞啦！’”'},
+            {id:'sleep',l:'🌙 今晚睡超香',reply:'“兔老大抱着小枕头晃了晃：‘这个愿望最实在，今晚一起早点钻被窝！’”'},
+            {id:'yum',l:'🍰 吃顿超好吃',reply:'“兔老大擦了擦嘴角：‘那你吃好吃的的时候，记得在心里分我一小口！’”'}
+          ]}},
+          {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'七颗小星点已经点亮，我们第二周继续慢慢往前蹭～'}
+        ]},
+        {id:6,need:10,title:'波形像一只小海浪',bg:'lab',mood:'think',prop:'graph',summary:'看不懂曲线的时候，试试歪着头看',pages:[
+          {bg:'lab',mood:'think',prop:'graph',sp:'兔老大',t:'唔……这条弯弯曲曲的小线条，刚才一直皱着眉头好像不太听话。'},
+          {bg:'lab',mood:'happy',prop:'graph',sp:'旁白',t:'兔老大扶着眼镜歪了九十度脑袋，忽然拍了拍小肉垫笑起来。'},
+          {bg:'lab',mood:'proud',prop:'graph',sp:'兔老大',t:'你看，翻过来看像不像一片亮晶晶的小海浪？别急呀，答案就藏在下一波里。'}
+        ]},
+        {id:7,need:14,title:'雨夜台灯与脆脆点心',bg:'rain',mood:'happy',prop:'lamp',summary:'两周纪念日，窗外滴答，屋里暖暖的',pages:[
+          {bg:'rain',mood:'happy',prop:'lamp',sp:'旁白',t:'噼里啪啦，雨珠顺着玻璃窗慢慢滑下来，书桌上的小黄灯显得格外安心。'},
+          {bg:'rain',mood:'shy',prop:'cup',sp:'兔老大',t:'咔嚓、咔嚓——我吃胡萝卜干的声音有没有吵到你呀？分你一半最脆的！'},
+          {bg:'rain',mood:'happy',prop:'lamp',sp:'兔老大',t:'外面再湿哒哒，只要灯还亮着，我们这里永远是暖烘烘的小基地。'}
+        ]},
+        {id:8,need:18,title:'箱子里的秘密行李',bg:'sun',mood:'proud',prop:'suitcase',summary:'兔老大偷偷开始往小皮箱里塞东西了',pages:[
+          {bg:'sun',mood:'proud',prop:'suitcase',sp:'旁白',t:'今天你一打开首页，就撞见兔老大趴在一个小皮箱上用力往下压。'},
+          {bg:'sun',mood:'shy',prop:'suitcase',sp:'兔老大',t:'嘿嘿，提前准备点返岛要带的小宝贝嘛！再帮我挑一样塞进去好不好？',choice:{key:'c8',opts:[
+            {id:'blanket',l:'🧶 软乎乎毛毯',reply:'“塞进去刚好软绵绵一团！兔老大开心得顺手在上面滚了半圈。”'},
+            {id:'cam',l:'📷 迷你拍立得',reply:'“咔嚓试拍一张——‘哇，这张刚好拍到你超认真的样子！’”'},
+            {id:'snack',l:'🍪 藏宝小饼干',reply:'“兔老大郑重贴上封条：‘路上嘴馋再拆，绝对不偷吃！……大概！’”'}
+          ]}},
+          {bg:'sun',mood:'happy',prop:'suitcase',sp:'兔老大',t:'啪嗒，拉链合上啦，只等好日子一到就出发！'}
+        ]},
+        {id:9,need:22,title:'晒干的灵感小纸鹤',bg:'desk',mood:'happy',prop:'crane',summary:'以前踩过的小坑，折起来竟是漂亮翅膀',pages:[
+          {bg:'desk',mood:'think',prop:'crane',sp:'旁白',t:'桌边摊着一叠旧草稿，上面画满了以前打过叉叉的小符号和涂鸦。'},
+          {bg:'desk',mood:'happy',prop:'crane',sp:'兔老大',t:'以前觉得烦死啦，现在拿来折成纸鹤排成一排，居然亮闪闪的超好看！'},
+          {bg:'desk',mood:'proud',prop:'crane',sp:'兔老大',t:'每一条绕过的弯路都不是白走的，你看，它们已经长成带你起飞的小翅膀啦。'}
+        ]},
+        {id:10,need:26,title:'晚霞染红的书桌角',bg:'sunset',mood:'shy',prop:'cup',summary:'橙橘色的光线里，数一数一起走过的日子',pages:[
+          {bg:'sunset',mood:'happy',prop:'cup',sp:'旁白',t:'傍晚的天空忽然变成了蜜桃橘色，连圆眼镜的边沿都被镀上了一层金光。'},
+          {bg:'sunset',mood:'shy',prop:'jar',sp:'兔老大',t:'你有没有偷偷数过，自己已经喝掉多少杯水、写下多少个小脚印啦？'},
+          {bg:'sunset',mood:'proud',prop:'cup',sp:'兔老大',t:'就算哪天感觉进度慢了一点点，也别忘记：我每天都在书桌角为你鼓掌呢。'}
+        ]},
+        {id:11,need:30,title:'寄出前夜的明信片',bg:'star',mood:'proud',prop:'postcard',summary:'满一个月啦！盖一枚胡萝卜邮戳',pages:[
+          {bg:'star',mood:'happy',prop:'postcard',sp:'旁白',t:'砰——兔老大举起比脑袋还大的小印章，在明信片右上角印下一枚胡萝卜邮戳。'},
+          {bg:'star',mood:'shy',prop:'postcard',sp:'兔老大',t:'上面写着：“寄给未来的你——谢谢你一直没有放弃，好好吃饭、好好喝水、好好爱自己。”'},
+          {bg:'star',mood:'wow',prop:'postcard',sp:'兔老大',t:'下一话就是第一季大结局啦，明天的船票我已经悄悄压在茶杯底下咯！'}
+        ]},
+        {id:12,need:35,title:'第一季完结 · 登船啦！',bg:'island',mood:'proud',prop:'boat',summary:'带着玻璃罐和小皮箱，驶向暖暖的小岛',pages:[
+          {bg:'island',mood:'wow',prop:'boat',sp:'旁白',t:'海风轻轻吹动蓝色小帽边，远处的小岛正眨着亮晶晶的灯火向你们挥手。'},
+          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'三十五天的小旅途终于攒满啦！上岛第一件事，你想和兔老大干嘛？',choice:{key:'c12',opts:[
+            {id:'sea',l:'🌊 一起看大海',reply:'“海浪哗啦啦拍过脚边，兔老大摘下眼镜眯着眼：‘呼——真的太舒服啦！’”'},
+            {id:'photo',l:'📸 合照留纪念',reply:'“咔嚓！这张海边合影已经稳稳挂在第一季纪念页最中间咯！”'},
+            {id:'nap',l:'☀️ 晒太阳打盹',reply:'“噗通躺进吊床里，兔老大满足地摇着短尾巴：‘下一季也请多多关照呀！’”'}
+          ]}},
+          {bg:'island',mood:'proud',prop:'boat',sp:'兔老大',t:'谢谢你陪我演完第一季！无论什么时候回来打开书桌，我都会戴着小帽子等你。'}
+        ]}
+      ]
+    },
+    {
+      id:2,
+      name:'第二季 · 海岛与乌龟',
+      desc:'登岛啦！新伙伴慢悠悠小乌龟「阿慢」和小螃蟹「小咕」上线',
+      chapters:[
+        {id:13,need:38,title:'沙滩上多了一块会动的石头',bg:'island',mood:'wow',prop:'turtle',summary:'兔老大刚上岸就撞见了新伙伴',pages:[
+          {bg:'island',mood:'happy',prop:'boat',sp:'旁白',t:'小船刚“咚”一声靠上软绵绵的沙滩，兔老大就背着小皮箱蹦了下来。'},
+          {bg:'island',mood:'wow',prop:'turtle',sp:'旁白',t:'脚边一块圆圆的青绿色“石头”忽然伸出小脑袋，扶了扶头上的小叶子。'},
+          {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'你好呀，新来的……我叫阿慢。欢迎上岛，不用赶时间哦。'}
+        ]},
+        {id:14,need:42,title:'阿慢的三分钟欢迎词',bg:'island',mood:'think',prop:'turtle',summary:'小乌龟讲一句，海浪拍了十下',pages:[
+          {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'我……们……岛……上……最……重……要……的……规……矩……是……'},
+          {bg:'island',mood:'sleepy',prop:'turtle',sp:'兔老大',t:'好耶，听完前半句我差点都跟着打起呼噜啦！后半句是什么呀？'},
+          {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'急什么呀～能慢慢做完的事，从来不需要用跑的。'}
+        ]},
+        {id:15,need:46,title:'海岛特供：不苦的杯子',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大和阿慢一起开了一间小茶摊',pages:[
+          {bg:'tea',mood:'think',prop:'cup',sp:'兔老大',t:'既然都上岛了，今天的杯子里绝对不许装让人皱眉头的液体！'},
+          {bg:'tea',mood:'shy',prop:'cup',sp:'阿慢',t:'我也慢慢挑了一款……你帮岛上小茶摊定个今日招牌吧～',choice:{key:'c15',opts:[
+            {id:'coconut',l:'🥥 冰镇椰子水',reply:'“咕咚一口透心凉！阿慢举起叶子吸管，笑得慢悠悠点点头。”'},
+            {id:'peach',l:'🍑 蜜桃气泡茶',reply:'“呲——小气泡冒到圆眼镜上了，兔老大笑得眯成两条缝！”'},
+            {id:'milk',l:'🥛 温热燕麦奶',reply:'“暖乎乎滑进胃里，阿慢缩在壳边哼着歌：‘稳稳回血！’”'}
+          ]}},
+          {bg:'tea',mood:'proud',prop:'turtle',sp:'兔老大',t:'招牌定好啦，今天也是水分达标的一天。'}
+        ]},
+        {id:16,need:50,title:'贝壳八卦社新成员',bg:'island',mood:'wow',prop:'crab',summary:'爱搬贝壳的小螃蟹「小咕」横着路过',pages:[
+          {bg:'island',mood:'wow',prop:'crab',sp:'小咕',t:'咔嚓咔嚓！听说新来了一只戴圆眼镜的兔子，还带了一堆空白草稿纸？'},
+          {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'那是小咕，岛上的消息灵通员，走路横着走，但心肠特别软。'},
+          {bg:'island',mood:'proud',prop:'crab',sp:'小咕',t:'放心，我刚帮你把沙滩上的“报错贝壳”全踢进海里啦！'}
+        ]},
+        {id:17,need:54,title:'慢跑竞赛：谁先睡着谁赢',bg:'sun',mood:'sleepy',prop:'turtle',summary:'兔老大和阿慢的史上最慢比赛',pages:[
+          {bg:'sun',mood:'proud',prop:'turtle',sp:'兔老大',t:'既然阿慢跑步那么稳，今天我们来比一场——谁先躺在吊床里放空三分钟！'},
+          {bg:'sun',mood:'sleepy',prop:'turtle',sp:'旁白',t:'裁判小咕刚举起贝壳哨子，阿慢已经慢悠悠缩进壳里打起小呼噜。'},
+          {bg:'sun',mood:'happy',prop:'turtle',sp:'阿慢',t:'嘿嘿……这场比赛，我们俩并列第一哦。'}
+        ]},
+        {id:18,need:58,title:'木屋里的雨天补给站',bg:'rain',mood:'happy',prop:'turtle',summary:'下雨天正好听雨滴砸在龟壳上',pages:[
+          {bg:'rain',mood:'happy',prop:'lamp',sp:'旁白',t:'今天海边飘起细雨，木屋檐下的水滴排成一串银色小帘子。'},
+          {bg:'rain',mood:'shy',prop:'turtle',sp:'阿慢',t:'我壳上“哒哒哒”的雨声，比白噪音还好听，要不要凑近听听？'},
+          {bg:'rain',mood:'happy',prop:'lamp',sp:'兔老大',t:'灯还亮着，朋友就在旁边，外面再湿哒哒也不怕啦。'}
+        ]},
+        {id:19,need:62,title:'阿慢的壳上有张小地图',bg:'island',mood:'think',prop:'turtle',summary:'龟壳纹路居然画着海岛秘密路线',pages:[
+          {bg:'island',mood:'wow',prop:'turtle',sp:'兔老大',t:'哇，阿慢！我今天才发现你背上的花纹好像一张微缩海岛地图！'},
+          {bg:'island',mood:'happy',prop:'crab',sp:'小咕',t:'那可不！最左边那块凸起来的地方，就是最好的看日落石阶！'},
+          {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'不用导航也找得到，因为美好的地方本来就不用赶着去。'}
+        ]},
+        {id:20,need:66,title:'星光玻璃罐的二期工程',bg:'star',mood:'happy',prop:'jar',summary:'和阿慢、小咕一起装满大号星星罐',pages:[
+          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'不知不觉已经走了两个多月，旧玻璃罐里的小星星都快冒尖啦。'},
+          {bg:'star',mood:'happy',prop:'turtle',sp:'阿慢',t:'我搬来一只大号罐子！往里面放一个新愿望吧：',choice:{key:'c20',opts:[
+            {id:'peace',l:'🍀 日子平平安安',reply:'“阿慢慢慢放进一颗绿光点：‘平安顺利就是最大的外挂！’”'},
+            {id:'brave',l:'🔥 勇气再多一点',reply:'“小咕挥舞大钳子：‘遇到难关别慌，我帮你夹碎它！’”'},
+            {id:'happy',l:'🎈 每天开心一点',reply:'“兔老大开心得转了个圈：‘这个愿望，准奏！’”'}
+          ]}},
+          {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'盖子咔嗒拧紧，继续往下一段攒好运。'}
+        ]},
+        {id:21,need:70,title:'夕阳下的三人剪影',bg:'sunset',mood:'proud',prop:'turtle',summary:'一兔、一龟、一蟹的傍晚散步',pages:[
+          {bg:'sunset',mood:'happy',prop:'turtle',sp:'旁白',t:'夕阳把海面染成蜜桃橘色，三道长长短短的小影子慢慢往前挪。'},
+          {bg:'sunset',mood:'proud',prop:'crab',sp:'小咕',t:'以前总觉得自己一个人走好慢，现在发现身边多两个伙伴，连晚风都变甜啦！'},
+          {bg:'sunset',mood:'shy',prop:'turtle',sp:'阿慢',t:'你也是呀，累了就歇歇，我们陪你慢慢走。'}
+        ]},
+        {id:22,need:74,title:'岛上晚会：没有PPT',bg:'star',mood:'happy',prop:'lamp',summary:'篝火边只有晚风和冷笑话',pages:[
+          {bg:'star',mood:'happy',prop:'lamp',sp:'兔老大',t:'今晚小岛举行年度晚会！没有汇报、没有提问环节、也没有投影仪！'},
+          {bg:'star',mood:'wow',prop:'turtle',sp:'阿慢',t:'唯一节目就是——阿慢讲一个超慢的笑话，大家一起等笑点慢慢爬过来。'},
+          {bg:'star',mood:'proud',prop:'lamp',sp:'兔老大',t:'哈哈哈，还没讲完我就已经开心啦，庆祝你又熬过一段不容易的日子。'}
+        ]},
+        {id:23,need:77,title:'刻在贝壳上的约定',bg:'desk',mood:'shy',prop:'crab',summary:'小咕偷偷打磨了三枚小贝壳',pages:[
+          {bg:'desk',mood:'wow',prop:'crab',sp:'旁白',t:'第二天清晨，木屋门缝里多了一枚亮晶晶的粉贝壳，上面刻着小小笑脸。'},
+          {bg:'desk',mood:'shy',prop:'crab',sp:'小咕',t:'咳咳，送给你当第二季纪念！不管以后去哪儿，别忘了海边还有我们呢。'},
+          {bg:'desk',mood:'happy',prop:'turtle',sp:'阿慢',t:'下一话就是第二季最终话啦，一起去灯塔下挂新木牌吧。'}
+        ]},
+        {id:24,need:80,title:'第二季完结 · 永远有灯亮着',bg:'island',mood:'proud',prop:'turtle',summary:'八十天纪念，和阿慢、小咕的新约定',pages:[
+          {bg:'island',mood:'wow',prop:'turtle',sp:'旁白',t:'海面亮闪闪的，兔老大、阿慢和小咕一起把“80 天”小木牌挂在了灯塔门口。'},
+          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'第二季也圆满收官啦！这张不限期往返小岛的船票送给你，想怎么用？',choice:{key:'c24',opts:[
+            {id:'stay',l:'🏡 常住小岛',reply:'“阿慢慢慢点点头：‘木屋永远给你留着最软的抱枕和满格阳光！’”'},
+            {id:'visit',l:'🚤 随时回来玩',reply:'“小咕举起钳子敬礼：‘不管忙多久，推开门我们都在！’”'},
+            {id:'s3',l:'📖 蹲第三季',reply:'“嘿嘿，那兔老大今晚就开始偷偷攒第三季草稿，我们下一季见！”'}
+          ]}},
+          {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'谢谢你陪我们走完 80 天。不管明天多忙，记得像乌龟一样，慢慢呼吸、照顾好自己呀。'}
+        ]}
+      ]
+    }
   ];
+
+  var ALL_CHAPTERS=[];
+  SEASONS.forEach(function(sn){sn.chapters.forEach(function(ch){ch._seasonId=sn.id;ALL_CHAPTERS.push(ch);});});
 
   function loadState(){try{var s=JSON.parse(localStorage.getItem(STORE)||'{}');return{read:(s&&s.read)||{},choices:(s&&s.choices)||{}};}catch(e){return{read:{},choices:{}};}}
   function saveState(s){try{localStorage.setItem(STORE,JSON.stringify(s));}catch(e){}}
@@ -19343,7 +19448,7 @@ function $(id) {
   }
   function getStatus(){
     var st=loadState(),days=calcDays(),unlocked=[],unread=[],nextLock=null;
-    CHAPTERS.forEach(function(ch){
+    ALL_CHAPTERS.forEach(function(ch){
       if(days>=ch.need){unlocked.push(ch);if(!st.read[ch.id])unread.push(ch);}
       else if(!nextLock)nextLock=ch;
     });
@@ -19351,6 +19456,8 @@ function $(id) {
   }
 
   function propSvg(prop){
+    if(prop==='turtle')return '<g transform="translate(216,118)"><ellipse cx="30" cy="24" rx="22" ry="16" fill="#6fa86f" stroke="#3e6e42" stroke-width="2.2"/><path d="M16 18 Q30 8 44 18 M20 26 Q30 20 40 26" fill="none" stroke="#487c4b" stroke-width="1.8"/><circle cx="10" cy="24" r="9" fill="#9bc786" stroke="#487c4b" stroke-width="2"/><circle cx="7" cy="22" r="1.8" fill="#2d3c4a"/><path d="M6 27 Q10 29 12 27" fill="none" stroke="#3e6e42" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="18" cy="39" rx="5" ry="3.5" fill="#9bc786" stroke="#487c4b" stroke-width="1.6"/><ellipse cx="42" cy="39" rx="5" ry="3.5" fill="#9bc786" stroke="#487c4b" stroke-width="1.6"/><path d="M6 15 Q11 9 16 15 Z" fill="#b7e088" stroke="#4c7a38" stroke-width="1.2"/></g>';
+    if(prop==='crab')return '<g transform="translate(220,122)"><path d="M10 16 Q4 8 10 4 M42 16 Q48 8 42 4" fill="none" stroke="#df6d52" stroke-width="3.5" stroke-linecap="round"/><circle cx="8" cy="5" r="4.5" fill="#ff8c70" stroke="#b94831" stroke-width="1.6"/><circle cx="44" cy="5" r="4.5" fill="#ff8c70" stroke="#b94831" stroke-width="1.6"/><ellipse cx="26" cy="22" rx="18" ry="12" fill="#ff8264" stroke="#b94831" stroke-width="2"/><circle cx="20" cy="18" r="2" fill="#2d3c4a"/><circle cx="32" cy="18" r="2" fill="#2d3c4a"/><path d="M22 25 Q26 28 30 25" fill="none" stroke="#7d2b1d" stroke-width="1.6" stroke-linecap="round"/><path d="M12 29 L6 36 M18 32 L14 38 M34 32 L38 38 M40 29 L46 36" stroke="#b94831" stroke-width="2.2" stroke-linecap="round"/></g>';
     if(prop==='lamp')return '<g transform="translate(226,90)"><path d="M18 46 L18 76 M6 76 L30 76" stroke="#b58657" stroke-width="5" stroke-linecap="round"/><path d="M2 44 L10 18 L26 18 L34 44 Z" fill="#ffe09e" stroke="#cf9951" stroke-width="2"/><circle cx="18" cy="36" r="24" fill="#ffe89e" opacity=".28"/></g>';
     if(prop==='cup')return '<g transform="translate(228,118)"><rect x="0" y="10" width="28" height="28" rx="6" fill="#fff" stroke="#6aa0b8" stroke-width="2.5"/><path d="M28 16 C36 16 36 30 28 30" fill="none" stroke="#6aa0b8" stroke-width="2.5"/><path d="M7 4 Q10 -4 7 -10 M17 4 Q20 -4 17 -10" fill="none" stroke="#f0b68a" stroke-width="2.2" stroke-linecap="round"/></g>';
     if(prop==='book')return '<g transform="translate(46,126)"><rect x="0" y="0" width="44" height="12" rx="3" fill="#88bdd1" stroke="#538ba2" stroke-width="1.8"/><rect x="4" y="12" width="44" height="12" rx="3" fill="#f3c694" stroke="#bd864e" stroke-width="1.8"/><rect x="-2" y="24" width="46" height="12" rx="3" fill="#fff" stroke="#7da3b5" stroke-width="1.8"/></g>';
@@ -19441,7 +19548,7 @@ function $(id) {
     '</div>';
   document.body.appendChild(modal);
 
-  var curCh=null,curPg=0,typeTmr=null,typingFull='',typingDone=true;
+  var curSeasonId=1,curCh=null,curPg=0,typeTmr=null,typingFull='',typingDone=true;
   function stopType(){if(typeTmr){clearInterval(typeTmr);typeTmr=null;}}
   function playType(el,text){
     stopType();typingFull=text;typingDone=false;el.textContent='';var i=0;
@@ -19452,19 +19559,34 @@ function $(id) {
   }
   function finishTypeNow(){stopType();if(!typingDone){modal.querySelector('#tld-th-txt').textContent=typingFull;typingDone=true;return true;}return false;}
 
+  function getSeason(id){return SEASONS.filter(function(x){return x.id===id;})[0]||SEASONS[0];}
+
   function renderShelf(){
-    var st=getStatus(),shelf=modal.querySelector('#tld-th-shelf'),reader=modal.querySelector('#tld-th-reader');
+    var st=getStatus(),sn=getSeason(curSeasonId),shelf=modal.querySelector('#tld-th-shelf'),reader=modal.querySelector('#tld-th-reader');
     reader.classList.remove('open');shelf.style.display='block';
     modal.querySelector('#tld-th-back').style.display='none';
-    modal.querySelector('#tld-th-ht').textContent='📖 兔老大小剧场 · 第一季';
-    var pct=Math.min(100,Math.round((st.unlocked.length/CHAPTERS.length)*100));
-    var nextMsg=st.nextLock?('再坚持 '+(st.nextLock.need-st.days)+' 天解锁第 '+st.nextLock.id+' 话《'+st.nextLock.title+'》'):'第一季 12 话已全部解锁，返岛快乐！';
-    var html='<div class="tld-th-hero"><div style="flex:1;min-width:0">'+
-      '<div class="tld-th-hero-t">已解锁 '+st.unlocked.length+' / '+CHAPTERS.length+' 话 · 累计 '+st.days+' 天</div>'+
-      '<div class="tld-th-hero-s">'+nextMsg+'</div>'+
-      '<div class="tld-th-pbar"><i style="width:'+pct+'%"></i></div>'+
-    '</div><span style="font-size:28px;flex-shrink:0">🎟️</span></div><div class="tld-th-grid">';
-    CHAPTERS.forEach(function(ch){
+    modal.querySelector('#tld-th-ht').textContent='📖 兔老大小剧场';
+
+    var snUnlocked=sn.chapters.filter(function(c){return st.days>=c.need;}).length;
+    var snNext=sn.chapters.filter(function(c){return st.days<c.need;})[0];
+    var pct=Math.min(100,Math.round((snUnlocked/sn.chapters.length)*100));
+    var nextMsg=snNext?('再坚持 '+(snNext.need-st.days)+' 天解锁本季第 '+snNext.id+' 话《'+snNext.title+'》'):(sn.name+' 已全部解锁！');
+
+    var tabsHtml='<div class="tld-th-tabs">';
+    SEASONS.forEach(function(s){
+      var hasNew=s.chapters.some(function(c){return st.days>=c.need&&!st.state.read[c.id];});
+      tabsHtml+='<button type="button" class="tld-th-tab'+(s.id===sn.id?' on':'')+'" data-sid="'+s.id+'">'+s.name+(hasNew?'<i class="tld-th-tab-dot"></i>':'')+'</button>';
+    });
+    tabsHtml+='</div>';
+
+    var html=tabsHtml+
+      '<div class="tld-th-hero"><div style="flex:1;min-width:0">'+
+        '<div class="tld-th-hero-t">本季已解锁 '+snUnlocked+' / '+sn.chapters.length+' 话 · 累计 '+st.days+' 天</div>'+
+        '<div class="tld-th-hero-s">'+sn.desc+'<br>'+nextMsg+'</div>'+
+        '<div class="tld-th-pbar"><i style="width:'+pct+'%"></i></div>'+
+      '</div><span style="font-size:28px;flex-shrink:0">'+(sn.id===2?'🐢':'🎟️')+'</span></div><div class="tld-th-grid">';
+
+    sn.chapters.forEach(function(ch){
       var ok=st.days>=ch.need,isNew=ok&&!st.state.read[ch.id],done=ok&&!!st.state.read[ch.id];
       var tag=isNew?'<span class="tld-th-tag new">新解锁</span>':(done?'<span class="tld-th-tag done">已读</span>':('<span class="tld-th-tag">'+(ok?'未读':('🔒 '+ch.need+'天'))+'</span>'));
       html+='<div class="tld-th-card'+(ok?'':' lock')+'" data-id="'+ch.id+'">'+
@@ -19474,9 +19596,13 @@ function $(id) {
     });
     html+='</div>';
     shelf.innerHTML=html;
+
+    shelf.querySelectorAll('.tld-th-tab').forEach(function(tb){
+      tb.onclick=function(){curSeasonId=Number(tb.dataset.sid);renderShelf();};
+    });
     shelf.querySelectorAll('.tld-th-card').forEach(function(card){
       card.onclick=function(){
-        var id=Number(card.dataset.id),ch=CHAPTERS.filter(function(x){return x.id===id;})[0];
+        var id=Number(card.dataset.id),ch=ALL_CHAPTERS.filter(function(x){return x.id===id;})[0];
         if(!ch)return;
         if(st.days<ch.need){card.animate&&card.animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:180});return;}
         openChapter(ch);
@@ -19489,8 +19615,8 @@ function $(id) {
     var pg=curCh.pages[curPg],st=loadState();
     modal.querySelector('#tld-th-art').innerHTML=sceneSvg(pg.bg,pg.mood,pg.prop,true);
     var spk=modal.querySelector('#tld-th-spk');
-    spk.className='tld-th-spk'+(pg.sp==='旁白'?' nar':(pg.sp==='你'?' you':''));
-    spk.textContent=pg.sp==='兔老大'?'🐰 兔老大':(pg.sp==='旁白'?'✨ 旁白':pg.sp);
+    spk.className='tld-th-spk'+(pg.sp==='旁白'?' nar':(pg.sp==='你'?' you':(pg.sp==='阿慢'?' turtle':(pg.sp==='小咕'?' crab':''))));
+    spk.textContent=pg.sp==='兔老大'?'🐰 兔老大':(pg.sp==='阿慢'?'🐢 阿慢':(pg.sp==='小咕'?'🦀 小咕':(pg.sp==='旁白'?'✨ 旁白':pg.sp)));
     playType(modal.querySelector('#tld-th-txt'),pg.t);
 
     var chBox=modal.querySelector('#tld-th-ch'),rep=modal.querySelector('#tld-th-rep');
@@ -19523,16 +19649,16 @@ function $(id) {
       var s=getStatus();
       s.state.read[curCh.id]=true;saveState(s.state);
       schedulePolish();
-      var nx=CHAPTERS.filter(function(x){return x.id===curCh.id+1;})[0];
+      var nx=ALL_CHAPTERS.filter(function(x){return x.id===curCh.id+1;})[0];
       fin.classList.add('show');
-      if(curCh.id===CHAPTERS.length)fin.innerHTML='<b>🎟️ 第一季典藏票根 · 001</b><p>你已经读完《兔老大的工位奇遇与返岛票根》全部 12 话！谢谢每一天的坚持～</p>';
-      else if(nx&&s.days>=nx.need)fin.innerHTML='<b>本话已读 ✓</b><p>第 '+nx.id+' 话《'+nx.title+'》也解锁好啦，点「目录」就能继续追更～</p>';
-      else if(nx)fin.innerHTML='<b>本话已读 ✓</b><p>再坚持 '+(nx.need-s.days)+' 天，就能解锁第 '+nx.id+' 话《'+nx.title+'》啦～</p>';
+      if(!nx)fin.innerHTML='<b>🐢 第二季典藏票根 · 002</b><p>你已经读完目前全部 '+ALL_CHAPTERS.length+' 话！以后加第三季会直接出现在目录顶部标签栏里～</p>';
+      else if(s.days>=nx.need)fin.innerHTML='<b>本话已读 ✓</b><p>第 '+nx.id+' 话《'+nx.title+'》也解锁好啦，点「目录」就能继续追更～</p>';
+      else fin.innerHTML='<b>本话已读 ✓</b><p>再坚持 '+(nx.need-s.days)+' 天，就能解锁第 '+nx.id+' 话《'+nx.title+'》啦～</p>';
     }else fin.classList.remove('show');
   }
 
   function openChapter(ch){
-    curCh=ch;curPg=0;
+    curCh=ch;curSeasonId=ch._seasonId||1;curPg=0;
     modal.querySelector('#tld-th-shelf').style.display='none';
     modal.querySelector('#tld-th-reader').classList.add('open');
     modal.querySelector('#tld-th-back').style.display='inline-block';
@@ -19540,6 +19666,7 @@ function $(id) {
     renderPage();
   }
   function openTheater(directCh){
+    if(directCh&&directCh._seasonId)curSeasonId=directCh._seasonId;
     modal.classList.add('open');
     document.body.classList.add('tld-th-lock');
     if(directCh)openChapter(directCh);
@@ -19563,10 +19690,10 @@ function $(id) {
   modal.querySelector('#tld-th-next').onclick=goNext;
   modal.querySelector('#tld-th-stage').onclick=function(e){if(e.target.closest('.tld-th-cbtn'))return;goNext();};
 
-  /* ===== 首页排版精修：定位头部卡片 / 隐藏彩蛋与独立模式 / 对齐徽章、横幅、悬浮球 ===== */
+  /* ===== 首页排版精修 ===== */
   var badge=document.createElement('button');
   badge.id='tld-th-badge';badge.type='button';
-  badge.innerHTML='<span>📖 剧场 1/12</span><i id="tld-th-dot"></i>';
+  badge.innerHTML='<span>📖 剧场 1/24</span><i id="tld-th-dot"></i>';
   badge.onclick=function(ev){
     ev.stopPropagation();
     var s=getStatus();
@@ -19583,7 +19710,6 @@ function $(id) {
       if((el.textContent||'').trim()==='每日打卡助手'){titleEl=el;break;}
     }
     if(!titleEl)return{titleEl:null,topRow:null,card:null};
-
     var topRow=null,card=null,cur=titleEl.parentElement;
     for(var k=0;k<6&&cur&&cur!==document.body;k++){
       var tx=cur.textContent||'',r=cur.getBoundingClientRect();
@@ -19624,7 +19750,6 @@ function $(id) {
     var tx=(el.textContent||'').trim();
     var isEgg=EGG_RE.test(tx),isInd=IND_RE.test(tx);
     if(!isEgg&&!isInd)return false;
-    /* 避免误隐藏设置面板里的条目 */
     if(isInd){
       var box=el.closest('section,article,div');
       for(var u=0;u<3&&box&&box!==document.body;u++){
@@ -19633,8 +19758,7 @@ function $(id) {
         box=box.parentElement;
       }
     }
-    var target=el;
-    var p=el.parentElement;
+    var target=el,p=el.parentElement;
     if(p&&p!==headCard&&p!==document.body&&p.children.length===1&&!p.querySelector('#tld-th-badge')){
       var pt=(p.textContent||'').trim(),pr=p.getBoundingClientRect();
       if((EGG_RE.test(pt)||IND_RE.test(pt))&&pr.height<=54&&pr.width<=190)target=p;
@@ -19644,14 +19768,12 @@ function $(id) {
   }
 
   function hideClutter(parts){
-    var nodes=document.querySelectorAll('span,button,div,a,small,em,b,strong,label');
-    var touched=[];
+    var nodes=document.querySelectorAll('span,button,div,a,small,em,b,strong,label'),touched=[];
     for(var i=0;i<nodes.length;i++){
       var el=nodes[i];
       if(el.children.length>2||el.dataset.tldHpHide==='1')continue;
       if(hideIfBadge(el,parts.card))touched.push(el.parentElement);
     }
-    /* 若“彩蛋”和“独立模式”共用的空包裹容器已全空，一并收起消除多余空白 */
     touched.forEach(function(p){
       if(!p||p===parts.topRow||p===parts.card||p===document.body)return;
       if(p.dataset.tldHpHide==='1'||p.querySelector('#tld-th-badge')||p.children.length>3)return;
@@ -19665,7 +19787,6 @@ function $(id) {
         p.setAttribute('data-tld-hp-hide','1');
       }
     });
-    /* 清理标题卡内联文本（如 “2026-12-18 23:03:54 · 独立模式”） */
     if(parts.card&&window.TreeWalker){
       var tw=document.createTreeWalker(parts.card,NodeFilter.SHOW_TEXT),nd;
       while((nd=tw.nextNode())){
@@ -19685,28 +19806,18 @@ function $(id) {
     var row=parts.topRow;
     if(parts.card&&!parts.card.classList.contains('tld-hp-card'))parts.card.classList.add('tld-hp-card');
     if(!row.classList.contains('tld-hp-toprow'))row.classList.add('tld-hp-toprow');
-
     var titleBox=parts.titleEl;
     while(titleBox&&titleBox.parentElement&&titleBox.parentElement!==row)titleBox=titleBox.parentElement;
     if(titleBox&&titleBox!==row&&!titleBox.classList.contains('tld-hp-titlebox'))titleBox.classList.add('tld-hp-titlebox');
-
-    var cs=getComputedStyle(row);
-    var isFlex=cs.display.indexOf('flex')>=0;
+    var cs=getComputedStyle(row),isFlex=cs.display.indexOf('flex')>=0;
     if(badge.parentElement!==row)row.appendChild(badge);
-    if(isFlex){
-      badge.classList.add('tld-th-in-flex');
-      badge.classList.remove('tld-th-in-abs');
-    }else{
-      if(cs.position==='static')row.style.position='relative';
-      badge.classList.add('tld-th-in-abs');
-      badge.classList.remove('tld-th-in-flex');
-    }
+    if(isFlex){badge.classList.add('tld-th-in-flex');badge.classList.remove('tld-th-in-abs');}
+    else{if(cs.position==='static')row.style.position='relative';badge.classList.add('tld-th-in-abs');badge.classList.remove('tld-th-in-flex');}
   }
 
   function syncBadgeAndBanner(parts){
-    var s=getStatus();
-    var sp=badge.querySelector('span');
-    var label='📖 剧场 '+s.unlocked.length+'/'+CHAPTERS.length;
+    var s=getStatus(),sp=badge.querySelector('span');
+    var label='📖 剧场 '+s.unlocked.length+'/'+ALL_CHAPTERS.length;
     if(sp&&sp.textContent!==label)sp.textContent=label;
     badge.classList.toggle('has-new',s.unread.length>0);
     badge.title=s.unread.length?('有 '+s.unread.length+' 话新剧情待看'):('累计 '+s.days+' 天');
@@ -19724,28 +19835,20 @@ function $(id) {
       },true);
     }
     if(s.unread.length>0){
-      if(banner.dataset.tldThActive!=='1'){
-        bannerOrigHtml=banner.innerHTML;
-        banner.dataset.tldThActive='1';
-      }
+      if(banner.dataset.tldThActive!=='1'){bannerOrigHtml=banner.innerHTML;banner.dataset.tldThActive='1';}
       banner.classList.add('tld-hp-banner-new');
       var ch=s.unread[0];
       var want='📖 剧场更新 · 第'+ch.id+'话《'+ch.title+'》 ›';
       if(banner.textContent!==want)banner.textContent=want;
     }else if(banner.dataset.tldThActive==='1'){
-      banner.innerHTML=bannerOrigHtml;
-      banner.dataset.tldThActive='';
-      banner.classList.remove('tld-hp-banner-new');
+      banner.innerHTML=bannerOrigHtml;banner.dataset.tldThActive='';banner.classList.remove('tld-hp-banner-new');
     }
   }
 
   function alignFloatingDock(){
-    var fab=document.getElementById('tld-vb-fab');
-    if(!fab)return;
-    var fcs=getComputedStyle(fab);
-    if(fcs.display==='none'||fcs.visibility==='hidden')return;
-    var pill=document.getElementById('tld-pill');
-    var targetRight='14px',targetBottom='126px';
+    var fab=document.getElementById('tld-vb-fab');if(!fab)return;
+    var fcs=getComputedStyle(fab);if(fcs.display==='none'||fcs.visibility==='hidden')return;
+    var pill=document.getElementById('tld-pill'),targetRight='14px',targetBottom='126px';
     if(pill){
       var pr=pill.getBoundingClientRect();
       if(pr.width>0&&pr.height>0&&pr.top>80&&pr.bottom<=window.innerHeight+8){
@@ -19758,27 +19861,19 @@ function $(id) {
   }
 
   function applyHomePolish(){
-    if(polishing)return;
-    polishing=true;
+    if(polishing)return;polishing=true;
     try{
       var parts=findHeaderParts();
-      hideClutter(parts);
-      mountBadgeInRow(parts);
-      syncBadgeAndBanner(parts);
-      alignFloatingDock();
+      hideClutter(parts);mountBadgeInRow(parts);syncBadgeAndBanner(parts);alignFloatingDock();
     }finally{polishing=false;}
   }
-  function schedulePolish(ms){
-    clearTimeout(pTmr);
-    pTmr=setTimeout(applyHomePolish,ms||80);
-  }
+  function schedulePolish(ms){clearTimeout(pTmr);pTmr=setTimeout(applyHomePolish,ms||80);}
 
   window.__tldTheater={open:openTheater,progress:getStatus};
 
   var rafPending=false;
   function onViewportChange(){
-    if(rafPending)return;
-    rafPending=true;
+    if(rafPending)return;rafPending=true;
     requestAnimationFrame(function(){rafPending=false;alignFloatingDock();});
   }
   window.addEventListener('resize',onViewportChange);
