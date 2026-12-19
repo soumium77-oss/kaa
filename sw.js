@@ -1,4 +1,4 @@
-const CACHE = 'tulanda-checkin-v48';
+const CACHE = 'tulanda-checkin-v49';
 const ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
