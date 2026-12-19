@@ -25505,12 +25505,8 @@ function fixWaterDock(){
 
   /* ===== 2. 工具函数 ===== */
   function escHtml(s){
-    return String(s==null?'':s)
-      .replace(/&/g,'&')
-      .replace(/</g,'<')
-      .replace(/>/g,'>')
-      .replace(/"/g,'"')
-      .replace(/'/g,''');
+    var map={'&':'&'+'amp;','<':'&'+'lt;','>':'&'+'gt;','"':'&'+'quot;',"'":'&'+'#39;'};
+    return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return map[ch];});
   }
   function fmtNum(n,d){
     var s=Number(n).toFixed(d);
