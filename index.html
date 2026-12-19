@@ -26383,5 +26383,125 @@ function fixWaterDock(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 </script>
+<!-- ===== 兔老大独立外挂补丁 V5：统一萝卜币账本（合并主账本 bonusCoins 与 V6/月历/Labs，放 </body> 上方） ===== -->
+<script>
+(function(){
+  if(window.__tldCoinUnifiedV5) return;
+  window.__tldCoinUnifiedV5 = true;
+
+  var KEY_V4='tulaoda_lab_decor_v4';
+  var KEY_LOG='tulaoda_coin_ledger_v1';
+
+  /* 自动查找主页面存 bonusCoins 的 localStorage 键名 */
+  function findExtrasKey(){
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        var raw=localStorage.getItem(k);
+        if(!raw||raw.charAt(0)!=='{')continue;
+        var o=JSON.parse(raw);
+        if(o&&typeof o==='object'&&('bonusCoins' in o||k.toLowerCase().indexOf('extra')>=0)){
+          return k;
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function loadJson(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+  function saveJson(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+
+  function readPillNum(){
+    var pill=document.getElementById('tld-pill-coin');
+    if(!pill)return null;
+    var m=(pill.textContent||'').match(/\d+/);
+    return m?Number(m[0]):null;
+  }
+  function setPillNum(val){
+    var pill=document.getElementById('tld-pill-coin');
+    if(pill)pill.textContent='🥕 '+Math.max(0,Math.round(val))+'币';
+  }
+
+  /* 同步主账本余额到 V6 / V2 / V3 弹窗里的显示 */
+  function syncAllDisplays(){
+    var cur=readPillNum();
+    if(cur===null)return;
+    var v6=loadJson(KEY_V4);
+    var cinfo=document.getElementById('ld6-cinfo');
+    if(cinfo&&v6){
+      var ownCnt=0,own=v6.owned||{};
+      for(var k in own)if(Object.prototype.hasOwnProperty.call(own,k)&&own[k])ownCnt++;
+      cinfo.textContent='可用萝卜币：'+cur+' 币（已统一） · 器材 '+ownCnt+'/32';
+    }
+    ['ld7p-bal','ldcal-bal'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&el.textContent)el.textContent=el.textContent.replace(/(?:约\s*)?\d+\s*(?:萝卜)?币/,cur+' 萝卜币');
+    });
+  }
+
+  /* 核心：把 V6/Labs/月历 累积在 _earned / _spent 里的差额，实时结算进主账本 bonusCoins */
+  var busy=false;
+  function settleDelta(){
+    if(busy)return;
+    var v6=loadJson(KEY_V4);
+    if(!v6)return;
+    var earned=Number(v6._earned)||0;
+    var spent=Number(v6._spent)||0;
+    var delta=earned-spent;
+    if(delta===0){syncAllDisplays();return;}
+
+    var extrasKey=findExtrasKey();
+    if(!extrasKey){syncAllDisplays();return;}
+
+    busy=true;
+    try{
+      var ex=loadJson(extrasKey)||{};
+      ex.bonusCoins=(Number(ex.bonusCoins)||0)+delta;
+      saveJson(extrasKey,ex);
+
+      var cur=readPillNum();
+      if(cur!==null)setPillNum(cur+delta);
+
+      /* 记录一笔收支流水 */
+      var log=loadJson(KEY_LOG)||[];
+      var d=new Date();
+      var ts=(d.getMonth()+1)+'-'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+      log.unshift({ts:ts,delta:delta,note:delta>0?'外挂任务/科研奖励':'书桌/印章消费'});
+      if(log.length>50)log.length=50;
+      saveJson(KEY_LOG,log);
+
+      /* 清零外挂独立账，避免重复结转 */
+      v6._earned=0;
+      v6._spent=0;
+      saveJson(KEY_V4,v6);
+    }catch(e){}
+    busy=false;
+    syncAllDisplays();
+  }
+
+  /* 暴露全局统一接口，方便后续功能直接调用 */
+  window.TLD_COIN={
+    get:function(){return readPillNum()||0;},
+    add:function(n,note){
+      var ek=findExtrasKey();if(!ek||!n)return false;
+      var ex=loadJson(ek)||{};
+      ex.bonusCoins=(Number(ex.bonusCoins)||0)+n;
+      saveJson(ek,ex);
+      var cur=readPillNum();if(cur!==null)setPillNum(cur+n);
+      var log=loadJson(KEY_LOG)||[];
+      log.unshift({ts:new Date().toLocaleDateString(),delta:n,note:note||'奖励'});
+      if(log.length>50)log.length=50;
+      saveJson(KEY_LOG,log);
+      syncAllDisplays();
+      return true;
+    },
+    ledger:function(){return loadJson(KEY_LOG)||[];}
+  };
+
+  settleDelta();
+  setInterval(settleDelta,1200);
+  document.addEventListener('click',function(){setTimeout(settleDelta,180);setTimeout(settleDelta,600);},false);
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
