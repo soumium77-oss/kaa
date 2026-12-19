@@ -19242,16 +19242,16 @@ function $(id) {
   var IND_RE=/^[^\u4e00-\u9fffA-Za-z0-9]{0,3}\s*独立模式(?:\s*(?:已开启|已启用|版|中))?$/;
 
   /* ===== 分季剧本库：以后加第三季直接往 SEASONS 数组末尾追加即可 ===== */
-  var SEASONS=[
+var SEASONS=[
     {
       id:1,
       name:'第一季 · 书桌奇遇',
-      desc:'从书桌角的小台灯出发，攒满 35 天登船出发',
+      desc:'一天一话 · 0–11天解锁，从书桌角的小台灯出发',
       chapters:[
         {id:1,need:0,title:'帽子里藏着小灯泡',bg:'desk',mood:'happy',prop:'lamp',summary:'第一晚开张，兔老大推了推圆眼镜',pages:[
           {bg:'desk',mood:'happy',prop:'lamp',sp:'旁白',t:'台灯刚“咔哒”一声亮起来，书桌角就传来一阵轻轻的窸窣声。'},
           {bg:'desk',mood:'wow',prop:'book',sp:'兔老大',t:'哎呀被发现啦！我刚刚把这本空白小绘本偷偷藏在杯垫下面。'},
-          {bg:'desk',mood:'proud',prop:'lamp',sp:'兔老大',t:'以后你每多坚持几天来打卡，我就会悄悄画完下一话，陪你看看日子演到哪啦！'}
+          {bg:'desk',mood:'proud',prop:'lamp',sp:'兔老大',t:'以后你每多坚持一天来打卡，我就会悄悄画完下一话，陪你看看日子演到哪啦！'}
         ]},
         {id:2,need:1,title:'今日特调能量杯',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大端来三杯神秘饮品等你挑',pages:[
           {bg:'tea',mood:'think',prop:'cup',sp:'兔老大',t:'呼——先歇一分钟！做正事以前，补给杯子必须先装满才行。'},
@@ -19262,36 +19262,36 @@ function $(id) {
           ]}},
           {bg:'tea',mood:'happy',prop:'cup',sp:'兔老大',t:'杯子满格，今天也稳稳启航吧！'}
         ]},
-        {id:3,need:3,title:'眼镜滑下来的午后',bg:'sun',mood:'sleepy',prop:'book',summary:'纸堆旁边惊现一只“闭眼冥想”的兔',pages:[
+        {id:3,need:2,title:'眼镜滑下来的午后',bg:'sun',mood:'sleepy',prop:'book',summary:'纸堆旁边惊现一只“闭眼冥想”的兔',pages:[
           {bg:'sun',mood:'sleepy',prop:'book',sp:'旁白',t:'下午三点半，阳光刚好斜斜铺在桌面上，安静得只听见空调轻微的呼噜声。'},
           {bg:'sun',mood:'sleepy',prop:'book',sp:'兔老大',t:'呼……呼……我没睡着……我只是在用眼皮认真复习刚刚看过的字……'},
           {bg:'sun',mood:'wow',prop:'cup',sp:'兔老大',t:'诶？你凑过来啦！那、那刚刚打盹那一小段不算数，现在立刻起身伸个懒腰！'}
         ]},
-        {id:4,need:5,title:'失踪的那支黑水笔',bg:'desk',mood:'think',prop:'pen',summary:'名侦探兔老大破案只要三秒钟',pages:[
+        {id:4,need:3,title:'失踪的那支黑水笔',bg:'desk',mood:'think',prop:'pen',summary:'名侦探兔老大破案只要三秒钟',pages:[
           {bg:'desk',mood:'think',prop:'pen',sp:'兔老大',t:'怪事！明明刚才还在桌面上的黑水笔，怎么一眨眼就不见了？'},
           {bg:'desk',mood:'wow',prop:'pen',sp:'旁白',t:'它一本正经翻遍笔记本、杯垫底和键盘缝，连空气都快被它问了一遍。'},
           {bg:'desk',mood:'shy',prop:'pen',sp:'兔老大',t:'……等一下，为什么我耳朵后面沉甸甸的？啊！嘘，不许笑话本侦探！'}
         ]},
-        {id:5,need:7,title:'窗台落进一颗流星',bg:'star',mood:'wow',prop:'jar',summary:'满一周啦！往玻璃罐里折进一个小愿望',pages:[
-          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'不知不觉已经凑满七天啦，今晚的窗外特别清透，风里都带着星星的光。'},
+        {id:5,need:4,title:'窗台落进一颗流星',bg:'star',mood:'wow',prop:'jar',summary:'往玻璃罐里折进一个小愿望',pages:[
+          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'今晚的窗外特别清透，风里都带着星星的光。'},
           {bg:'star',mood:'happy',prop:'jar',sp:'兔老大',t:'快把愿望装进玻璃罐里，我帮你锁在书桌最安全的小抽屉里。',choice:{key:'c5',opts:[
             {id:'smooth',l:'✨ 事情一次顺',reply:'“兔老大咔咔盖上软木塞：‘收到！已经帮你的好运气点好赞啦！’”'},
             {id:'sleep',l:'🌙 今晚睡超香',reply:'“兔老大抱着小枕头晃了晃：‘这个愿望最实在，今晚一起早点钻被窝！’”'},
             {id:'yum',l:'🍰 吃顿超好吃',reply:'“兔老大擦了擦嘴角：‘那你吃好吃的的时候，记得在心里分我一小口！’”'}
           ]}},
-          {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'七颗小星点已经点亮，我们第二周继续慢慢往前蹭～'}
+          {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'星光收好啦，我们明天继续慢慢往前蹭～'}
         ]},
-        {id:6,need:10,title:'波形像一只小海浪',bg:'lab',mood:'think',prop:'graph',summary:'看不懂曲线的时候，试试歪着头看',pages:[
+        {id:6,need:5,title:'波形像一只小海浪',bg:'lab',mood:'think',prop:'graph',summary:'看不懂曲线的时候，试试歪着头看',pages:[
           {bg:'lab',mood:'think',prop:'graph',sp:'兔老大',t:'唔……这条弯弯曲曲的小线条，刚才一直皱着眉头好像不太听话。'},
           {bg:'lab',mood:'happy',prop:'graph',sp:'旁白',t:'兔老大扶着眼镜歪了九十度脑袋，忽然拍了拍小肉垫笑起来。'},
           {bg:'lab',mood:'proud',prop:'graph',sp:'兔老大',t:'你看，翻过来看像不像一片亮晶晶的小海浪？别急呀，答案就藏在下一波里。'}
         ]},
-        {id:7,need:14,title:'雨夜台灯与脆脆点心',bg:'rain',mood:'happy',prop:'lamp',summary:'两周纪念日，窗外滴答，屋里暖暖的',pages:[
+        {id:7,need:6,title:'雨夜台灯与脆脆点心',bg:'rain',mood:'happy',prop:'lamp',summary:'窗外滴答，屋里暖暖的',pages:[
           {bg:'rain',mood:'happy',prop:'lamp',sp:'旁白',t:'噼里啪啦，雨珠顺着玻璃窗慢慢滑下来，书桌上的小黄灯显得格外安心。'},
           {bg:'rain',mood:'shy',prop:'cup',sp:'兔老大',t:'咔嚓、咔嚓——我吃胡萝卜干的声音有没有吵到你呀？分你一半最脆的！'},
           {bg:'rain',mood:'happy',prop:'lamp',sp:'兔老大',t:'外面再湿哒哒，只要灯还亮着，我们这里永远是暖烘烘的小基地。'}
         ]},
-        {id:8,need:18,title:'箱子里的秘密行李',bg:'sun',mood:'proud',prop:'suitcase',summary:'兔老大偷偷开始往小皮箱里塞东西了',pages:[
+        {id:8,need:7,title:'箱子里的秘密行李',bg:'sun',mood:'proud',prop:'suitcase',summary:'兔老大偷偷开始往小皮箱里塞东西了',pages:[
           {bg:'sun',mood:'proud',prop:'suitcase',sp:'旁白',t:'今天你一打开首页，就撞见兔老大趴在一个小皮箱上用力往下压。'},
           {bg:'sun',mood:'shy',prop:'suitcase',sp:'兔老大',t:'嘿嘿，提前准备点返岛要带的小宝贝嘛！再帮我挑一样塞进去好不好？',choice:{key:'c8',opts:[
             {id:'blanket',l:'🧶 软乎乎毛毯',reply:'“塞进去刚好软绵绵一团！兔老大开心得顺手在上面滚了半圈。”'},
@@ -19300,48 +19300,48 @@ function $(id) {
           ]}},
           {bg:'sun',mood:'happy',prop:'suitcase',sp:'兔老大',t:'啪嗒，拉链合上啦，只等好日子一到就出发！'}
         ]},
-        {id:9,need:22,title:'晒干的灵感小纸鹤',bg:'desk',mood:'happy',prop:'crane',summary:'以前踩过的小坑，折起来竟是漂亮翅膀',pages:[
+        {id:9,need:8,title:'晒干的灵感小纸鹤',bg:'desk',mood:'happy',prop:'crane',summary:'以前踩过的小坑，折起来竟是漂亮翅膀',pages:[
           {bg:'desk',mood:'think',prop:'crane',sp:'旁白',t:'桌边摊着一叠旧草稿，上面画满了以前打过叉叉的小符号和涂鸦。'},
           {bg:'desk',mood:'happy',prop:'crane',sp:'兔老大',t:'以前觉得烦死啦，现在拿来折成纸鹤排成一排，居然亮闪闪的超好看！'},
           {bg:'desk',mood:'proud',prop:'crane',sp:'兔老大',t:'每一条绕过的弯路都不是白走的，你看，它们已经长成带你起飞的小翅膀啦。'}
         ]},
-        {id:10,need:26,title:'晚霞染红的书桌角',bg:'sunset',mood:'shy',prop:'cup',summary:'橙橘色的光线里，数一数一起走过的日子',pages:[
+        {id:10,need:9,title:'晚霞染红的书桌角',bg:'sunset',mood:'shy',prop:'cup',summary:'橙橘色的光线里，数一数一起走过的日子',pages:[
           {bg:'sunset',mood:'happy',prop:'cup',sp:'旁白',t:'傍晚的天空忽然变成了蜜桃橘色，连圆眼镜的边沿都被镀上了一层金光。'},
           {bg:'sunset',mood:'shy',prop:'jar',sp:'兔老大',t:'你有没有偷偷数过，自己已经喝掉多少杯水、写下多少个小脚印啦？'},
           {bg:'sunset',mood:'proud',prop:'cup',sp:'兔老大',t:'就算哪天感觉进度慢了一点点，也别忘记：我每天都在书桌角为你鼓掌呢。'}
         ]},
-        {id:11,need:30,title:'寄出前夜的明信片',bg:'star',mood:'proud',prop:'postcard',summary:'满一个月啦！盖一枚胡萝卜邮戳',pages:[
+        {id:11,need:10,title:'寄出前夜的明信片',bg:'star',mood:'proud',prop:'postcard',summary:'盖一枚胡萝卜邮戳',pages:[
           {bg:'star',mood:'happy',prop:'postcard',sp:'旁白',t:'砰——兔老大举起比脑袋还大的小印章，在明信片右上角印下一枚胡萝卜邮戳。'},
           {bg:'star',mood:'shy',prop:'postcard',sp:'兔老大',t:'上面写着：“寄给未来的你——谢谢你一直没有放弃，好好吃饭、好好喝水、好好爱自己。”'},
           {bg:'star',mood:'wow',prop:'postcard',sp:'兔老大',t:'下一话就是第一季大结局啦，明天的船票我已经悄悄压在茶杯底下咯！'}
         ]},
-        {id:12,need:35,title:'第一季完结 · 登船啦！',bg:'island',mood:'proud',prop:'boat',summary:'带着玻璃罐和小皮箱，驶向暖暖的小岛',pages:[
+        {id:12,need:11,title:'第一季完结 · 登船啦！',bg:'island',mood:'proud',prop:'boat',summary:'带着玻璃罐和小皮箱，驶向暖暖的小岛',pages:[
           {bg:'island',mood:'wow',prop:'boat',sp:'旁白',t:'海风轻轻吹动蓝色小帽边，远处的小岛正眨着亮晶晶的灯火向你们挥手。'},
-          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'三十五天的小旅途终于攒满啦！上岛第一件事，你想和兔老大干嘛？',choice:{key:'c12',opts:[
+          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'第一季攒满啦！上岛第一件事，你想和兔老大干嘛？',choice:{key:'c12',opts:[
             {id:'sea',l:'🌊 一起看大海',reply:'“海浪哗啦啦拍过脚边，兔老大摘下眼镜眯着眼：‘呼——真的太舒服啦！’”'},
             {id:'photo',l:'📸 合照留纪念',reply:'“咔嚓！这张海边合影已经稳稳挂在第一季纪念页最中间咯！”'},
-            {id:'nap',l:'☀️ 晒太阳打盹',reply:'“噗通躺进吊床里，兔老大满足地摇着短尾巴：‘下一季也请多多关照呀！’”'}
+            {id:'nap',l:'☀️ 晒太阳打盹',reply:'“噗通躺进吊床里，兔老大满足地摇着短尾巴：‘第二季也请多多关照呀！’”'}
           ]}},
-          {bg:'island',mood:'proud',prop:'boat',sp:'兔老大',t:'谢谢你陪我演完第一季！无论什么时候回来打开书桌，我都会戴着小帽子等你。'}
+          {bg:'island',mood:'proud',prop:'boat',sp:'兔老大',t:'谢谢你陪我演完第一季！下一季海岛上还有新朋友等着呢。'}
         ]}
       ]
     },
     {
       id:2,
       name:'第二季 · 海岛与乌龟',
-      desc:'登岛啦！新伙伴慢悠悠小乌龟「阿慢」和小螃蟹「小咕」上线',
+      desc:'一天一话 · 12–23天解锁，新伙伴小乌龟「阿慢」和小螃蟹「小咕」上线',
       chapters:[
-        {id:13,need:38,title:'沙滩上多了一块会动的石头',bg:'island',mood:'wow',prop:'turtle',summary:'兔老大刚上岸就撞见了新伙伴',pages:[
+        {id:13,need:12,title:'沙滩上多了一块会动的石头',bg:'island',mood:'wow',prop:'turtle',summary:'兔老大刚上岸就撞见了新伙伴',pages:[
           {bg:'island',mood:'happy',prop:'boat',sp:'旁白',t:'小船刚“咚”一声靠上软绵绵的沙滩，兔老大就背着小皮箱蹦了下来。'},
           {bg:'island',mood:'wow',prop:'turtle',sp:'旁白',t:'脚边一块圆圆的青绿色“石头”忽然伸出小脑袋，扶了扶头上的小叶子。'},
           {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'你好呀，新来的……我叫阿慢。欢迎上岛，不用赶时间哦。'}
         ]},
-        {id:14,need:42,title:'阿慢的三分钟欢迎词',bg:'island',mood:'think',prop:'turtle',summary:'小乌龟讲一句，海浪拍了十下',pages:[
+        {id:14,need:13,title:'阿慢的三分钟欢迎词',bg:'island',mood:'think',prop:'turtle',summary:'小乌龟讲一句，海浪拍了十下',pages:[
           {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'我……们……岛……上……最……重……要……的……规……矩……是……'},
           {bg:'island',mood:'sleepy',prop:'turtle',sp:'兔老大',t:'好耶，听完前半句我差点都跟着打起呼噜啦！后半句是什么呀？'},
           {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'急什么呀～能慢慢做完的事，从来不需要用跑的。'}
         ]},
-        {id:15,need:46,title:'海岛特供：不苦的杯子',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大和阿慢一起开了一间小茶摊',pages:[
+        {id:15,need:14,title:'海岛特供：不苦的杯子',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大和阿慢一起开了一间小茶摊',pages:[
           {bg:'tea',mood:'think',prop:'cup',sp:'兔老大',t:'既然都上岛了，今天的杯子里绝对不许装让人皱眉头的液体！'},
           {bg:'tea',mood:'shy',prop:'cup',sp:'阿慢',t:'我也慢慢挑了一款……你帮岛上小茶摊定个今日招牌吧～',choice:{key:'c15',opts:[
             {id:'coconut',l:'🥥 冰镇椰子水',reply:'“咕咚一口透心凉！阿慢举起叶子吸管，笑得慢悠悠点点头。”'},
@@ -19350,28 +19350,28 @@ function $(id) {
           ]}},
           {bg:'tea',mood:'proud',prop:'turtle',sp:'兔老大',t:'招牌定好啦，今天也是水分达标的一天。'}
         ]},
-        {id:16,need:50,title:'贝壳八卦社新成员',bg:'island',mood:'wow',prop:'crab',summary:'爱搬贝壳的小螃蟹「小咕」横着路过',pages:[
+        {id:16,need:15,title:'贝壳八卦社新成员',bg:'island',mood:'wow',prop:'crab',summary:'爱搬贝壳的小螃蟹「小咕」横着路过',pages:[
           {bg:'island',mood:'wow',prop:'crab',sp:'小咕',t:'咔嚓咔嚓！听说新来了一只戴圆眼镜的兔子，还带了一堆空白草稿纸？'},
           {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'那是小咕，岛上的消息灵通员，走路横着走，但心肠特别软。'},
           {bg:'island',mood:'proud',prop:'crab',sp:'小咕',t:'放心，我刚帮你把沙滩上的“报错贝壳”全踢进海里啦！'}
         ]},
-        {id:17,need:54,title:'慢跑竞赛：谁先睡着谁赢',bg:'sun',mood:'sleepy',prop:'turtle',summary:'兔老大和阿慢的史上最慢比赛',pages:[
+        {id:17,need:16,title:'慢跑竞赛：谁先睡着谁赢',bg:'sun',mood:'sleepy',prop:'turtle',summary:'兔老大和阿慢的史上最慢比赛',pages:[
           {bg:'sun',mood:'proud',prop:'turtle',sp:'兔老大',t:'既然阿慢跑步那么稳，今天我们来比一场——谁先躺在吊床里放空三分钟！'},
           {bg:'sun',mood:'sleepy',prop:'turtle',sp:'旁白',t:'裁判小咕刚举起贝壳哨子，阿慢已经慢悠悠缩进壳里打起小呼噜。'},
           {bg:'sun',mood:'happy',prop:'turtle',sp:'阿慢',t:'嘿嘿……这场比赛，我们俩并列第一哦。'}
         ]},
-        {id:18,need:58,title:'木屋里的雨天补给站',bg:'rain',mood:'happy',prop:'turtle',summary:'下雨天正好听雨滴砸在龟壳上',pages:[
+        {id:18,need:17,title:'木屋里的雨天补给站',bg:'rain',mood:'happy',prop:'turtle',summary:'下雨天正好听雨滴砸在龟壳上',pages:[
           {bg:'rain',mood:'happy',prop:'lamp',sp:'旁白',t:'今天海边飘起细雨，木屋檐下的水滴排成一串银色小帘子。'},
           {bg:'rain',mood:'shy',prop:'turtle',sp:'阿慢',t:'我壳上“哒哒哒”的雨声，比白噪音还好听，要不要凑近听听？'},
           {bg:'rain',mood:'happy',prop:'lamp',sp:'兔老大',t:'灯还亮着，朋友就在旁边，外面再湿哒哒也不怕啦。'}
         ]},
-        {id:19,need:62,title:'阿慢的壳上有张小地图',bg:'island',mood:'think',prop:'turtle',summary:'龟壳纹路居然画着海岛秘密路线',pages:[
+        {id:19,need:18,title:'阿慢的壳上有张小地图',bg:'island',mood:'think',prop:'turtle',summary:'龟壳纹路居然画着海岛秘密路线',pages:[
           {bg:'island',mood:'wow',prop:'turtle',sp:'兔老大',t:'哇，阿慢！我今天才发现你背上的花纹好像一张微缩海岛地图！'},
           {bg:'island',mood:'happy',prop:'crab',sp:'小咕',t:'那可不！最左边那块凸起来的地方，就是最好的看日落石阶！'},
           {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'不用导航也找得到，因为美好的地方本来就不用赶着去。'}
         ]},
-        {id:20,need:66,title:'星光玻璃罐的二期工程',bg:'star',mood:'happy',prop:'jar',summary:'和阿慢、小咕一起装满大号星星罐',pages:[
-          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'不知不觉已经走了两个多月，旧玻璃罐里的小星星都快冒尖啦。'},
+        {id:20,need:19,title:'星光玻璃罐的二期工程',bg:'star',mood:'happy',prop:'jar',summary:'和阿慢、小咕一起装满大号星星罐',pages:[
+          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'旧玻璃罐里的小星星都快冒尖啦。'},
           {bg:'star',mood:'happy',prop:'turtle',sp:'阿慢',t:'我搬来一只大号罐子！往里面放一个新愿望吧：',choice:{key:'c20',opts:[
             {id:'peace',l:'🍀 日子平平安安',reply:'“阿慢慢慢放进一颗绿光点：‘平安顺利就是最大的外挂！’”'},
             {id:'brave',l:'🔥 勇气再多一点',reply:'“小咕挥舞大钳子：‘遇到难关别慌，我帮你夹碎它！’”'},
@@ -19379,34 +19379,104 @@ function $(id) {
           ]}},
           {bg:'star',mood:'proud',prop:'jar',sp:'兔老大',t:'盖子咔嗒拧紧，继续往下一段攒好运。'}
         ]},
-        {id:21,need:70,title:'夕阳下的三人剪影',bg:'sunset',mood:'proud',prop:'turtle',summary:'一兔、一龟、一蟹的傍晚散步',pages:[
+        {id:21,need:20,title:'夕阳下的三人剪影',bg:'sunset',mood:'proud',prop:'turtle',summary:'一兔、一龟、一蟹的傍晚散步',pages:[
           {bg:'sunset',mood:'happy',prop:'turtle',sp:'旁白',t:'夕阳把海面染成蜜桃橘色，三道长长短短的小影子慢慢往前挪。'},
           {bg:'sunset',mood:'proud',prop:'crab',sp:'小咕',t:'以前总觉得自己一个人走好慢，现在发现身边多两个伙伴，连晚风都变甜啦！'},
           {bg:'sunset',mood:'shy',prop:'turtle',sp:'阿慢',t:'你也是呀，累了就歇歇，我们陪你慢慢走。'}
         ]},
-        {id:22,need:74,title:'岛上晚会：没有PPT',bg:'star',mood:'happy',prop:'lamp',summary:'篝火边只有晚风和冷笑话',pages:[
+        {id:22,need:21,title:'岛上晚会：没有PPT',bg:'star',mood:'happy',prop:'lamp',summary:'篝火边只有晚风和冷笑话',pages:[
           {bg:'star',mood:'happy',prop:'lamp',sp:'兔老大',t:'今晚小岛举行年度晚会！没有汇报、没有提问环节、也没有投影仪！'},
           {bg:'star',mood:'wow',prop:'turtle',sp:'阿慢',t:'唯一节目就是——阿慢讲一个超慢的笑话，大家一起等笑点慢慢爬过来。'},
-          {bg:'star',mood:'proud',prop:'lamp',sp:'兔老大',t:'哈哈哈，还没讲完我就已经开心啦，庆祝你又熬过一段不容易的日子。'}
+          {bg:'star',mood:'proud',prop:'lamp',sp:'兔老大',t:'哈哈哈，还没讲完我就已经开心啦！'}
         ]},
-        {id:23,need:77,title:'刻在贝壳上的约定',bg:'desk',mood:'shy',prop:'crab',summary:'小咕偷偷打磨了三枚小贝壳',pages:[
+        {id:23,need:22,title:'刻在贝壳上的约定',bg:'desk',mood:'shy',prop:'crab',summary:'小咕偷偷打磨了三枚小贝壳',pages:[
           {bg:'desk',mood:'wow',prop:'crab',sp:'旁白',t:'第二天清晨，木屋门缝里多了一枚亮晶晶的粉贝壳，上面刻着小小笑脸。'},
-          {bg:'desk',mood:'shy',prop:'crab',sp:'小咕',t:'咳咳，送给你当第二季纪念！不管以后去哪儿，别忘了海边还有我们呢。'},
-          {bg:'desk',mood:'happy',prop:'turtle',sp:'阿慢',t:'下一话就是第二季最终话啦，一起去灯塔下挂新木牌吧。'}
+          {bg:'desk',mood:'shy',prop:'crab',sp:'小咕',t:'咳咳，送给你当第二季纪念！明天咱们干脆成立个小战队吧！'},
+          {bg:'desk',mood:'happy',prop:'turtle',sp:'阿慢',t:'好呀，我负责当……慢慢的……后盾。'}
         ]},
-        {id:24,need:80,title:'第二季完结 · 永远有灯亮着',bg:'island',mood:'proud',prop:'turtle',summary:'八十天纪念，和阿慢、小咕的新约定',pages:[
-          {bg:'island',mood:'wow',prop:'turtle',sp:'旁白',t:'海面亮闪闪的，兔老大、阿慢和小咕一起把“80 天”小木牌挂在了灯塔门口。'},
-          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'第二季也圆满收官啦！这张不限期往返小岛的船票送给你，想怎么用？',choice:{key:'c24',opts:[
-            {id:'stay',l:'🏡 常住小岛',reply:'“阿慢慢慢点点头：‘木屋永远给你留着最软的抱枕和满格阳光！’”'},
-            {id:'visit',l:'🚤 随时回来玩',reply:'“小咕举起钳子敬礼：‘不管忙多久，推开门我们都在！’”'},
-            {id:'s3',l:'📖 蹲第三季',reply:'“嘿嘿，那兔老大今晚就开始偷偷攒第三季草稿，我们下一季见！”'}
-          ]}},
-          {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'谢谢你陪我们走完 80 天。不管明天多忙，记得像乌龟一样，慢慢呼吸、照顾好自己呀。'}
+        {id:24,need:23,title:'第二季完结 · 永远有灯亮着',bg:'island',mood:'proud',prop:'turtle',summary:'兔老大、阿慢和小咕准备组队啦',pages:[
+          {bg:'island',mood:'wow',prop:'turtle',sp:'旁白',t:'海面亮闪闪的，三个小家伙把“海岛小基地”的木牌挂在了灯塔门口。'},
+          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'第二季收官啦！明天第三季「兔兔小战队」就正式挂牌营业，你当总指挥！'},
+          {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'不管是拖延症还是报错怪，我们一起慢慢收拾它们。'}
+        ]}
+      ]
+    },
+    {
+      id:3,
+      name:'第三季 · 兔兔小战队',
+      desc:'一天一话 · 24–35天解锁，兔老大+阿慢+小咕成团打怪，专治各种离谱困难',
+      chapters:[
+        {id:25,need:24,title:'成立大会：先抢零食再定口号',bg:'desk',mood:'proud',prop:'lamp',summary:'兔兔小战队在木屋正式挂牌',pages:[
+          {bg:'desk',mood:'proud',prop:'lamp',sp:'兔老大',t:'咳咳！我宣布，“兔兔小战队”正式成立！虽然队里只有一只兔，但我嗓门最大！'},
+          {bg:'desk',mood:'happy',prop:'turtle',sp:'阿慢',t:'那……我负责当盾牌，只要我缩进壳里，什么催促都弹得远远的。'},
+          {bg:'desk',mood:'wow',prop:'crab',sp:'小咕',t:'我负责拿大钳子剪掉废话！快选一个响亮的战队口号吧：',choice:{key:'c25',opts:[
+            {id:'slow',l:'🐢 慢但绝不摆烂',reply:'“阿慢慢慢举起小叶子：‘这个口号好，跑得慢也不算犯规！’”'},
+            {id:'cut',l:'✂️ 先干五分钟再说',reply:'“小咕咔嚓挥钳：‘专治一坐下就刷手机，秒杀！’”'},
+            {id:'snack',l:'🍪 吃饱才有力气赢',reply:'“兔老大疯狂鼓掌：‘这才是本队长的核心战略！’”'}
+          ]}}
+        ]},
+        {id:26,need:25,title:'首战：粘人精「拖延症史莱姆」',bg:'lab',mood:'think',prop:'graph',summary:'长得像一张怎么也划不完的沙发',pages:[
+          {bg:'lab',mood:'wow',prop:'graph',sp:'旁白',t:'战队刚出门，就遇到一团软趴趴的大果冻挡在路中间，嘴里念叨“再刷五分钟”。'},
+          {bg:'lab',mood:'think',prop:'crab',sp:'小咕',t:'完蛋，我夹它一钳子，它反而黏在我钳子上陪我发呆了！'},
+          {bg:'lab',mood:'proud',prop:'lamp',sp:'兔老大',t:'用终极绝招——把它切成米粒大！只干第一步“打开文档”，它瞬间就缩小啦！'}
+        ]},
+        {id:27,need:26,title:'二号怪：「半夜emo小乌云」',bg:'rain',mood:'sleepy',prop:'lamp',summary:'专门挑熄灯之后飘到枕头边',pages:[
+          {bg:'rain',mood:'sleepy',prop:'lamp',sp:'旁白',t:'一到晚上十一点，一朵灰扑扑的小乌云就开始在天花板放悲伤BGM。'},
+          {bg:'rain',mood:'happy',prop:'turtle',sp:'阿慢',t:'别跟它讲道理呀，给它递杯温水、关掉小脑瓜，盖上被子它自己就飘走啦。'},
+          {bg:'rain',mood:'proud',prop:'lamp',sp:'兔老大',t:'战术总结：晚上想不通的事，统统丢给明早吃饱饭的自己！'}
+        ]},
+        {id:28,need:27,title:'三号怪：「莫名其妙报错蛙」',bg:'lab',mood:'wow',prop:'pen',summary:'一问哪错了它就呱呱装无辜',pages:[
+          {bg:'lab',mood:'wow',prop:'pen',sp:'小咕',t:'队长不好了！这只红字青蛙跳到屏幕上了，我删一行它多两行！'},
+          {bg:'lab',mood:'think',prop:'pen',sp:'兔老大',t:'冷静！别瞪它，先起身去接杯水，回来把报错信息复制贴给小助手——'},
+          {bg:'lab',mood:'happy',prop:'pen',sp:'旁白',t:'结果青蛙小声招供：“其实……你少打了一个英文逗号。”全场沉默三秒后爆笑。'}
+        ]},
+        {id:29,need:28,title:'阿慢的高光：反击「催命闹钟怪」',bg:'sun',mood:'happy',prop:'turtle',summary:'全队唯一免疫催促的男人',pages:[
+          {bg:'sun',mood:'wow',prop:'turtle',sp:'旁白',t:'一只嗓门超大的发条怪冲过来喊：“快点快点来不及啦！”'},
+          {bg:'sun',mood:'proud',prop:'turtle',sp:'阿慢',t:'不慌。它急它的，我按我的节奏一步一步走，走着走着它就没电啦。'},
+          {bg:'sun',mood:'happy',prop:'turtle',sp:'兔老大',t:'太强了！阿慢荣获本周“情绪最稳MVP”胡萝卜奖章！'}
+        ]},
+        {id:30,need:29,title:'四号怪：「无底洞聊天群」',bg:'desk',mood:'think',prop:'jar',summary:'动不动就是 99+ 条“收到”',pages:[
+          {bg:'desk',mood:'wow',prop:'jar',sp:'小咕',t:'队长！红点点像下雨一样掉下来，夹都夹不完啦！'},
+          {bg:'desk',mood:'proud',prop:'jar',sp:'兔老大',t:'启动“屏蔽结界”！重要事情人家自会私聊，其余红点一律当成过年挂彩灯！'},
+          {bg:'desk',mood:'happy',prop:'turtle',sp:'阿慢',t:'嗯……耳根清净了，战斗力立刻回满 100%。'}
+        ]},
+        {id:31,need:30,title:'战队团建：在沙滩上画大饼',bg:'tea',mood:'happy',prop:'cup',summary:'兔老大画了一张真的胡萝卜大饼',pages:[
+          {bg:'tea',mood:'happy',prop:'cup',sp:'旁白',t:'连赢好几场，兔老大宣布举行庆功宴，并神秘地掏出一块圆圆的大饼。'},
+          {bg:'tea',mood:'shy',prop:'cup',sp:'小咕',t:'我还以为你又要画什么“下个月一定轻松”的空头大饼呢！'},
+          {bg:'tea',mood:'proud',prop:'cup',sp:'兔老大',t:'哼，兔兔小战队从不画虚饼——这是真·脆皮葱油胡萝卜饼，开吃！'}
+        ]},
+        {id:32,need:31,title:'五号怪：「完美主义大石像」',bg:'sunset',mood:'think',prop:'book',summary:'总吓唬你说“没做到满分就不算完成”',pages:[
+          {bg:'sunset',mood:'think',prop:'book',sp:'旁白',t:'一尊板着脸的大石像挡住路口，要求每个字、每个动作都必须完美无缺。'},
+          {bg:'sunset',mood:'proud',prop:'crab',sp:'小咕',t:'听好了石头！能先完成 60 分的草稿，就比 0 分的完美空想强一万倍！'},
+          {bg:'sunset',mood:'happy',prop:'book',sp:'兔老大',t:'“咔嚓”一声，石像笑裂了一条缝——原来它自己也只是个怕出错的胆小鬼呀。'}
+        ]},
+        {id:33,need:32,title:'小咕的秘密武器：吐槽大喇叭',bg:'island',mood:'wow',prop:'crab',summary:'笑一笑能震飞一半烦恼',pages:[
+          {bg:'island',mood:'happy',prop:'crab',sp:'小咕',t:'遇到实在想不通的烂事怎么办？对着大海大喊一句：“今天先这样，爱咋咋地！”'},
+          {bg:'island',mood:'happy',prop:'turtle',sp:'阿慢',t:'我……试……了……一……下……回音好慢，但听着挺解压的。'},
+          {bg:'island',mood:'proud',prop:'crab',sp:'兔老大',t:'把烦恼笑出声，它就再也唬不住你啦！'}
+        ]},
+        {id:34,need:33,title:'决战前夜：互相给彼此贴创可贴',bg:'star',mood:'shy',prop:'jar',summary:'原来最厉害的装备是好好休息',pages:[
+          {bg:'star',mood:'wow',prop:'jar',sp:'旁白',t:'明天就要迎战本季大Boss「终极死线巨浪」，大家在篝火边清点装备。'},
+          {bg:'star',mood:'shy',prop:'turtle',sp:'阿慢',t:'我带了最软的抱枕和一杯温牛奶，打赢之前，得先保护好自己的精力呀。'},
+          {bg:'star',mood:'happy',prop:'jar',sp:'兔老大',t:'你选一样今晚的战前补给吧：',choice:{key:'c34',opts:[
+            {id:'sleep',l:'🛌 准点钻被窝',reply:'“全员点头：‘满血状态才是第一战斗力！’”'},
+            {id:'music',l:'🎧 听首喜欢的歌',reply:'“海风配旋律，紧张感瞬间被吹走一大半～”'},
+            {id:'hug',l:'🤗 给自己鼓个掌',reply:'“兔老大、阿慢和小咕齐声喊：‘总指挥已经超棒啦！’”'}
+          ]}}
+        ]},
+        {id:35,need:34,title:'决战：「终极死线巨浪」居然是纸糊的',bg:'island',mood:'proud',prop:'boat',summary:'走近了才发现根本没那么吓人',pages:[
+          {bg:'island',mood:'wow',prop:'boat',sp:'旁白',t:'远远看着像十层楼高的紫色巨浪，呼啸着扑了过来，吓得全队竖起耳朵。'},
+          {bg:'island',mood:'proud',prop:'crab',sp:'小咕',t:'等等……我拿钳子戳了一下，怎么“噗嗤”一声漏气了？'},
+          {bg:'island',mood:'happy',prop:'turtle',sp:'兔老大',t:'哈哈哈！很多吓人的难题都是自己脑补放大的，真正动手做起来，它也就纸糊的那么大！'}
+        ]},
+        {id:36,need:35,title:'第三季完结 · 兔兔小战队永远在线',bg:'island',mood:'proud',prop:'turtle',summary:'三十六话全员打卡，下一段冒险随时待命',pages:[
+          {bg:'island',mood:'wow',prop:'turtle',sp:'旁白',t:'海岛灯塔挂起了“兔兔小战队”的小旗子，兔老大、阿慢和小咕并排举起小奖杯。'},
+          {bg:'island',mood:'happy',prop:'boat',sp:'兔老大',t:'三季 36 话全通啦！你才是这个小战队最厉害的总指挥！'},
+          {bg:'island',mood:'proud',prop:'turtle',sp:'阿慢',t:'以后不管遇到什么奇奇怪怪的小怪兽，记得叫上我们——慢慢来，总会赢的。'}
         ]}
       ]
     }
   ];
-
   var ALL_CHAPTERS=[];
   SEASONS.forEach(function(sn){sn.chapters.forEach(function(ch){ch._seasonId=sn.id;ALL_CHAPTERS.push(ch);});});
 
