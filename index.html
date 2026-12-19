@@ -20623,243 +20623,665 @@ var SEASONS=[
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
-<!-- ===== 兔老大扩展：实验室仪器/试剂素材库 & 书桌摆件 V3（16件素材 + 点击吐槽气泡 + 分类 + 一键布置） ===== -->
+<!-- ===== 兔老大扩展：书桌 ⇄ 实验台双场景 V4（严格分区 + 四类26件素材 + 6条动画实验操作） ===== -->
 <style>
   #tld-ld-shelf{
-    margin:10px 0 2px;padding:9px 11px;border-radius:14px;
+    margin:10px 0 2px;padding:9px 10px;border-radius:14px;
     background:var(--soft,#f3f8fc);border:1px dashed var(--line,#c8dce8);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
-    width:100%;box-sizing:border-box
+    width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:7px
   }
-  .tld-ld-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .tld-ld-ht{font-size:12px;font-weight:900;color:var(--blue-d,#2f7895);white-space:nowrap}
-  .tld-ld-sub{font-size:10.5px;color:var(--muted,#657c8c);margin-top:2px}
+  .ld4-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ld4-seg{
+    display:inline-flex;background:rgba(79,149,176,.12);padding:2px;border-radius:999px;gap:2px
+  }
+  .ld4-seg button{
+    border:none;background:transparent;color:var(--muted,#587082);
+    font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;
+    cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent
+  }
+  .ld4-seg button.on{
+    background:var(--card,#fff);color:var(--blue-d,#2f7895);
+    box-shadow:0 2px 6px rgba(47,120,149,.16)
+  }
+  .ld4-btns{display:flex;gap:5px;align-items:center}
+  .ld4-sub{font-size:10.5px;color:var(--muted,#657c8c);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
   .tld-ld-btn{
     border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);
-    border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
-  }
-  .tld-ld-btn.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
-
-  /* 真正叠放在书桌插画上的摆件层 */
-  .tld-ld-stage{position:relative!important;overflow:hidden!important}
-  #tld-ld-overlay-desk{
-    position:absolute;left:5%;right:5%;bottom:10%;height:48px;
-    display:flex;align-items:flex-end;justify-content:space-around;gap:4px;
-    pointer-events:none;z-index:4
-  }
-  #tld-ld-overlay-desk .tld-ld-ov-item{
-    position:relative;width:40px;height:40px;
-    filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));
-    display:flex;align-items:flex-end;justify-content:center;
-    pointer-events:auto;cursor:pointer;transition:transform .15s;
+    border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;
     -webkit-tap-highlight-color:transparent
   }
-  #tld-ld-overlay-desk .tld-ld-ov-item:active{transform:scale(1.18) translateY(-4px)}
-  #tld-ld-overlay-desk svg{width:40px;height:40px;display:block}
+  .tld-ld-btn.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
+  .tld-ld-btn.warn{background:#fff3e3;border-color:#ebc18d;color:#a25715}
+  .tld-ld-btn:disabled{opacity:.48;cursor:not-allowed}
 
-  /* 点击摆件弹出的小吐槽气泡 */
+  /* 舞台叠加层 */
+  .tld-ld-stage{position:relative!important;overflow:hidden!important}
+
+  /* 书桌模式：仅左右两侧放生活好物，避免挡住小猫与热可可 */
+  #tld-ld-overlay-desk{
+    position:absolute;inset:0;pointer-events:none;z-index:4
+  }
+  .ld4-desk-l{
+    position:absolute;left:3%;bottom:10%;width:35%;height:44px;
+    display:flex;align-items:flex-end;justify-content:flex-start;gap:4px
+  }
+  .ld4-desk-r{
+    position:absolute;right:3%;bottom:10%;width:22%;height:44px;
+    display:flex;align-items:flex-end;justify-content:flex-end;gap:3px
+  }
+  .ld4-dk-it{
+    width:38px;height:38px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));
+    pointer-events:auto;cursor:pointer;flex-shrink:0;transition:transform .15s;
+    -webkit-tap-highlight-color:transparent
+  }
+  .ld4-dk-it:active{transform:scale(1.16) translateY(-4px)}
+  .ld4-dk-it svg{width:100%;height:100%;display:block}
+
+  /* 实验台模式：全幅洁净实验室场景 */
+  #tld-ld-lab-scene{
+    position:absolute;inset:0;z-index:5;display:none;background:#e8f3f7
+  }
+  #tld-ld-lab-scene.on{display:block}
+  #tld-ld-lab-scene>svg{width:100%;height:100%;display:block}
+  .ld4-it{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ld4-it:active{opacity:.82}
+
+  /* 兔老大实验室移动与动画 */
+  #ld4-rb-pos{transition:transform .68s cubic-bezier(.35,.08,.25,1)}
+  .ld4-walking .ld4-leg-l{animation:ld4LegA .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+  .ld4-walking .ld4-leg-r{animation:ld4LegB .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+  .ld4-walking .ld4-arm-l{animation:ld4ArmA .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+  .ld4-walking .ld4-arm-r{animation:ld4ArmB .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center top}
+  @keyframes ld4LegA{from{transform:rotate(-20deg)}to{transform:rotate(18deg)}}
+  @keyframes ld4LegB{from{transform:rotate(18deg)}to{transform:rotate(-20deg)}}
+  @keyframes ld4ArmA{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+  @keyframes ld4ArmB{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+  .ld4-spin{animation:ld4Spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ld4Spin{to{transform:rotate(360deg)}}
+  .ld4-pulse{animation:ld4Pulse .75s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+  @keyframes ld4Pulse{from{transform:scale(.9);opacity:.7}to{transform:scale(1.12);opacity:1}}
+  .ld4-rise{animation:ld4Rise 1.1s ease-out infinite}
+  @keyframes ld4Rise{from{transform:translateY(0);opacity:.95}to{transform:translateY(-16px);opacity:0}}
+
+  /* 操作进度浮条 & 吐槽气泡 */
+  #ld4-opbar{
+    position:absolute;left:8px;right:8px;bottom:8px;z-index:7;display:none;
+    background:rgba(20,42,56,.88);color:#fff;border-radius:12px;padding:6px 10px;
+    font-size:11px;font-weight:700;line-height:1.35;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    box-shadow:0 4px 12px rgba(0,0,0,.22)
+  }
+  #ld4-opbar.on{display:block}
+  .ld4-opbar-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;font-size:10.5px;color:#8ee0f7}
+  .ld4-prog{height:4px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin-top:4px}
+  .ld4-prog>i{display:block;height:100%;background:linear-gradient(90deg,#6ee7b7,#ffd166);border-radius:999px;transition:width .35s ease}
+
   #tld-ld-toast{
-    position:absolute;left:50%;bottom:58px;transform:translateX(-50%);
-    background:rgba(33,53,71,.9);color:#fff;font-size:11px;font-weight:700;
-    padding:4px 10px;border-radius:999px;white-space:nowrap;
-    pointer-events:none;z-index:6;opacity:0;transition:opacity .2s,transform .2s;
-    box-shadow:0 4px 12px rgba(0,0,0,.2)
+    position:absolute;left:50%;top:10px;transform:translateX(-50%);
+    background:rgba(25,46,60,.9);color:#fff;font-size:11px;font-weight:700;
+    padding:4px 11px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;
+    pointer-events:none;z-index:8;opacity:0;transition:opacity .2s,transform .2s;
+    box-shadow:0 4px 12px rgba(0,0,0,.18)
   }
-  #tld-ld-toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  #tld-ld-toast.show{opacity:1;transform:translateX(-50%) translateY(2px)}
 
-  /* 兔老大身后的壁挂/背景层 */
-  #tld-ld-overlay-bg{
-    position:absolute;left:7%;right:7%;top:11%;height:42px;
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    pointer-events:none;z-index:2;opacity:.92
-  }
-  #tld-ld-overlay-bg .tld-ld-ov-item{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14))}
-  #tld-ld-overlay-bg svg{width:34px;height:34px;display:block}
-
-  /* 素材库弹窗 */
+  /* 弹窗 */
   #tld-ld-modal{
-    position:fixed;inset:0;z-index:10048;background:rgba(15,28,40,.48);
-    display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;
+    position:fixed;inset:0;z-index:10048;background:rgba(15,28,40,.5);
+    display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
   }
   #tld-ld-modal.open{display:flex}
   .tld-ld-mbox{
-    width:100%;max-width:430px;max-height:85vh;overflow:hidden;
+    width:100%;max-width:440px;max-height:86vh;overflow:hidden;
     background:var(--card,#fff);border-radius:22px;border:1px solid var(--line,#d4e4ee);
-    display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(18,38,54,.26);color:var(--text,#223442)
+    display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(18,38,54,.28);color:var(--text,#223442)
   }
-  .tld-ld-mhd{padding:12px 14px 9px;border-bottom:1px solid var(--line,#e1edf3);display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .tld-ld-bar{padding:8px 12px;border-bottom:1px solid var(--line,#e1edf3);display:flex;flex-direction:column;gap:7px;background:var(--card,#fff)}
-  .tld-ld-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .tld-ld-mhd{padding:12px 14px 8px;border-bottom:1px solid var(--line,#e1edf3);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ld4-mtabs{display:flex;gap:6px;padding:8px 12px 4px;background:var(--card,#fff)}
+  .ld4-mtabs button{flex:1;padding:6px;border-radius:10px;border:1px solid var(--line,#cfe2ec);background:var(--soft,#f3f8fc);color:var(--muted,#577082);font-size:12px;font-weight:900;cursor:pointer}
+  .ld4-mtabs button.on{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
+  .tld-ld-bar{padding:6px 12px 8px;border-bottom:1px solid var(--line,#e1edf3);display:flex;flex-direction:column;gap:6px;background:var(--card,#fff)}
+  .tld-ld-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
   .tld-ld-tabs::-webkit-scrollbar{display:none}
-  .tld-ld-quick{display:flex;gap:6px;justify-content:flex-end}
-  .tld-ld-mscr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .ld4-note{font-size:10.5px;color:var(--muted,#657c8c);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .tld-ld-mscr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:11px 12px 16px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px;align-content:start}
+  .tld-ld-mscr.list{grid-template-columns:1fr}
   .tld-ld-card{
-    border:1px solid var(--line,#d7e6ee);border-radius:14px;padding:9px;
-    background:var(--soft,#f5f9fc);display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px
+    border:1px solid var(--line,#d7e6ee);border-radius:14px;padding:8px;
+    background:var(--soft,#f5f9fc);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px
   }
-  .tld-ld-card svg{width:54px;height:54px;display:block}
-  .tld-ld-ct{font-size:12.5px;font-weight:900;color:var(--text,#223442)}
-  .tld-ld-cd{font-size:10px;color:var(--muted,#657c8c);line-height:1.3;min-height:26px}
+  .tld-ld-card svg{width:50px;height:50px;display:block}
+  .ld4-badge{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#e4f2f9;color:#2f7895}
+  .ld4-badge.desk{background:#fff0dc;color:#995619}
+  .ld4-badge.reag{background:#e2f6ec;color:#1d7455}
+  .tld-ld-ct{font-size:12px;font-weight:900;color:var(--text,#223442)}
+  .tld-ld-cd{font-size:10px;color:var(--muted,#657c8c);line-height:1.3;min-height:24px}
   .tld-ld-cact{display:flex;gap:5px;width:100%;justify-content:center;flex-wrap:wrap;margin-top:2px}
 
+  /* 实验操作列表卡片 */
+  .ld4-opcard{
+    border:1px solid var(--line,#d7e6ee);border-radius:14px;padding:10px 11px;
+    background:var(--soft,#f5f9fc);display:flex;flex-direction:column;gap:6px
+  }
+  .ld4-opcard.ready{background:linear-gradient(135deg,#f2fbf8,#eef7fc);border-color:#9dd6c4}
+  .ld4-ophead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .ld4-optitle{font-size:13px;font-weight:900;color:var(--text,#223442)}
+  .ld4-opdesc{font-size:10.5px;color:var(--muted,#657c8c);margin-top:2px;line-height:1.35}
+  .ld4-reqs{display:flex;flex-wrap:wrap;gap:4px}
+  .ld4-chip{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#edf2f5;color:#6c808e;border:1px solid #d4e0e7;cursor:pointer}
+  .ld4-chip.ok{background:#dff5ec;color:#1d7455;border-color:#9bd7be;cursor:default}
+
+  /* 深色模式 */
   body.tld-dark #tld-ld-shelf{background:var(--soft,#223344)!important;border-color:var(--line,#395268)!important}
-  body.tld-dark .tld-ld-mbox,body.tld-dark .tld-ld-bar,body.tld-dark .tld-ld-card{background:var(--card,#1e2e3d)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
-  body.tld-dark .tld-ld-btn:not(.prim){background:var(--soft,#27394b)!important;border-color:var(--line,#344a5f)!important;color:#9cd4eb!important}
+  body.tld-dark .ld4-seg button.on{background:var(--card,#1e2e3d)!important;color:#9cd4eb!important}
+  body.tld-dark .tld-ld-mbox,body.tld-dark .tld-ld-bar,body.tld-dark .ld4-mtabs{background:var(--card,#1e2e3d)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-ld-card,body.tld-dark .ld4-opcard{background:var(--soft,#253647)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .ld4-opcard.ready{background:linear-gradient(135deg,#1d3632,#1f3445)!important;border-color:#3f7a6d!important}
+  body.tld-dark .ld4-mtabs button:not(.on),body.tld-dark .tld-ld-btn:not(.prim):not(.warn){background:var(--soft,#27394b)!important;border-color:var(--line,#344a5f)!important;color:#9cd4eb!important}
+  body.tld-dark .ld4-chip:not(.ok){background:#2c3e4f!important;border-color:#445a6e!important;color:#b8c8d6!important}
 </style>
 
 <script>
 (function(){
-  if(window.__tldLabDecorV3) return;
-  window.__tldLabDecorV3 = true;
+  if(window.__tldLabDecorV4) return;
+  window.__tldLabDecorV4 = true;
 
-  var KEY='tulaoda_lab_decor_v1';
-  var CATS=[{id:'all',l:'全部'},{id:'inst',l:'仪器'},{id:'reag',l:'耗材试剂'},{id:'desk',l:'工位好物'}];
-  var CATALOG=[
-    {id:'pipette',cat:'inst',name:'单道移液枪',price:5,quip:'按到第一档吸，第二档吹！',desc:'手感清脆，按到第二档的灵魂',svg:'<svg viewBox="0 0 64 64"><rect x="27" y="8" width="10" height="22" rx="4" fill="#4f95b0"/><rect x="29" y="4" width="6" height="6" rx="2" fill="#f0a45e"/><path d="M29 30 L35 30 L33 52 L31 52 Z" fill="#cde6f0" stroke="#4f95b0" stroke-width="1.5"/><polygon points="31,52 33,52 32,60" fill="#fff" stroke="#4f95b0" stroke-width="1.2"/><circle cx="32" cy="18" r="2.5" fill="#fff"/></svg>'},
-    {id:'rtpcr',cat:'inst',name:'迷你 RT-PCR 仪',price:12,quip:'祈祷今天熔解曲线全是单峰～',desc:'希望每次熔解曲线都是单峰',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="32" rx="6" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.4"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#4f95b0"/><rect x="18" y="28" width="20" height="14" rx="2" fill="#213547"/><path d="M20 39 Q26 39 29 33 T36 30" fill="none" stroke="#6ee7b7" stroke-width="2"/><circle cx="45" cy="32" r="3" fill="#f0a45e"/><circle cx="45" cy="40" r="3" fill="#6ab0c9"/></svg>'},
-    {id:'micro',cat:'inst',name:'荧光显微镜',price:15,quip:'蓝光一开，细胞都在闪闪发光！',desc:'一开蓝光，世界亮晶晶',svg:'<svg viewBox="0 0 64 64"><path d="M18 52 L48 52" stroke="#3c6e85" stroke-width="4" stroke-linecap="round"/><path d="M40 52 C48 40 46 24 34 18" fill="none" stroke="#4f95b0" stroke-width="4" stroke-linecap="round"/><rect x="22" y="14" width="12" height="20" rx="3" transform="rotate(20 28 24)" fill="#89c4da" stroke="#3c6e85" stroke-width="2"/><rect x="16" y="38" width="22" height="4" rx="2" fill="#3c6e85"/><circle cx="27" cy="35" r="3" fill="#6ee7b7"/></svg>'},
-    {id:'centri',cat:'inst',name:'台式离心机',price:10,quip:'再检查一遍：对面配平了吗？',desc:'转起来呼呼响，请务必配平',svg:'<svg viewBox="0 0 64 64"><path d="M12 46 Q12 24 32 22 Q52 24 52 46 Z" fill="#fff" stroke="#4f95b0" stroke-width="2.5"/><ellipse cx="32" cy="26" rx="16" ry="7" fill="#d3e9f2" stroke="#4f95b0" stroke-width="2"/><rect x="14" y="44" width="36" height="8" rx="3" fill="#4f95b0"/><rect x="22" y="46.5" width="12" height="3" rx="1.5" fill="#213547"/><circle cx="41" cy="48" r="2" fill="#ffd166"/></svg>'},
-    {id:'rotavap',cat:'inst',name:'小旋蒸瓶',price:11,quip:'慢慢转，别暴沸哦！',desc:'天然药化人的老朋友',svg:'<svg viewBox="0 0 64 64"><circle cx="22" cy="38" r="11" fill="#fde9d0" stroke="#c98f54" stroke-width="2.2"/><path d="M29 31 L42 18" stroke="#6aa0b8" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="38" r="8" fill="#e0f4fc" stroke="#4f95b0" stroke-width="2"/><rect x="10" y="46" width="24" height="8" rx="3" fill="#9bc0d1"/></svg>'},
-    {id:'hood',cat:'inst',name:'超净工作台',price:8,quip:'酒精喷雾准备，风速正常。',desc:'戴好口罩，无菌操作第一名',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="40" rx="5" fill="#e8f4fa" stroke="#4f95b0" stroke-width="2.4"/><rect x="13" y="20" width="38" height="20" rx="2" fill="#fff" stroke="#9bc6d9" stroke-width="1.8"/><rect x="13" y="42" width="38" height="7" rx="1.5" fill="#4f95b0"/><line x1="18" y1="24" x2="46" y2="24" stroke="#7fd1ae" stroke-width="2" stroke-dasharray="4 3"/></svg>'},
+  var KEY_V1='tulaoda_lab_decor_v1';
+  var KEY_V2='tulaoda_lab_decor_v2';
 
-    {id:'flask',cat:'reag',name:'锥形瓶',price:4,quip:'摇啊摇，摇出满分提取率。',desc:'摇一摇，天然产物提取必备',svg:'<svg viewBox="0 0 64 64"><path d="M26 10 L38 10 L38 22 L52 50 Q54 55 48 55 L16 55 Q10 55 12 50 L26 22 Z" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.5"/><path d="M18 42 L46 42 L50 51 Q51 53 48 53 L16 53 Q13 53 14 51 Z" fill="#7fd1ae"/><circle cx="28" cy="48" r="2.5" fill="#fff" opacity=".7"/><circle cx="36" cy="45" r="1.8" fill="#fff" opacity=".7"/></svg>'},
-    {id:'dish',cat:'reag',name:'酵母培养皿',price:6,quip:'白白圆圆的单菌落真治愈！',desc:'长满单菌落，看着就治愈',svg:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="24" ry="13" fill="#fff3d6" stroke="#c9a26b" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="24" ry="13" fill="#ffeec7" fill-opacity=".65" stroke="#85b5cc" stroke-width="2"/><circle cx="22" cy="31" r="2.5" fill="#fff"/><circle cx="30" cy="28" r="2" fill="#fff"/><circle cx="38" cy="34" r="2.8" fill="#fff"/><circle cx="43" cy="29" r="1.8" fill="#fff"/><circle cx="27" cy="36" r="1.8" fill="#fff"/></svg>'},
-    {id:'tube',cat:'reag',name:'离心管架',price:6,quip:'排排坐，标签都写清楚啦。',desc:'整齐排列，治好强迫症',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="8" rx="2" fill="#d9a675"/><rect x="12" y="42" width="4" height="12" fill="#b88454"/><rect x="48" y="42" width="4" height="12" fill="#b88454"/><rect x="18" y="14" width="7" height="28" rx="3.5" fill="#d4effa" stroke="#4f95b0" stroke-width="1.5"/><rect x="29" y="14" width="7" height="28" rx="3.5" fill="#fde3e0" stroke="#c97268" stroke-width="1.5"/><rect x="40" y="14" width="7" height="28" rx="3.5" fill="#dff5e8" stroke="#5aa178" stroke-width="1.5"/></svg>'},
-    {id:'pcr8',cat:'reag',name:'PCR 8连排',price:5,quip:'盖子再按一遍，别让它蹦开！',desc:'盖子务必按紧，别蹦开',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="7" rx="3" fill="#4f95b0"/><rect x="11" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="22" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="33" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="44" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/></svg>'},
-    {id:'bottle',cat:'reag',name:'蓝盖试剂瓶',price:4,quip:'瓶身写着：神秘日期 PBS',desc:'永远写着不明日期的 PBS',svg:'<svg viewBox="0 0 64 64"><rect x="22" y="8" width="20" height="9" rx="2.5" fill="#3a86a8"/><rect x="18" y="17" width="28" height="36" rx="7" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.2"/><rect x="20" y="31" width="24" height="19" rx="4" fill="#a8ddf2"/><rect x="22" y="25" width="20" height="10" rx="1.5" fill="#fff" opacity=".9"/></svg>'},
-
-    {id:'ice',cat:'desk',name:'迷你冰桶',price:7,quip:'冰块满格，酶和蛋白很安心。',desc:'蛋白与酶的安全小窝',svg:'<svg viewBox="0 0 64 64"><path d="M14 26 L50 26 L46 52 L18 52 Z" fill="#bfe3f2" stroke="#4f95b0" stroke-width="2.2"/><rect x="12" y="20" width="40" height="7" rx="2" fill="#4f95b0"/><rect x="20" y="13" width="7" height="7" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="31" y="11" width="7" height="9" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="40" y="14" width="6" height="6" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/></svg>'},
-    {id:'board',cat:'desk',name:'实验白板',price:8,quip:'写着“今天一定早点回”～',desc:'写着“今天一定早点回”',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="32" rx="4" fill="#fff" stroke="#6aa0b8" stroke-width="2.8"/><path d="M18 24 L42 24 M18 32 L34 32 M18 40 L28 40" stroke="#9ac1d4" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="3" fill="#f0a45e"/><path d="M22 46 L18 54 M42 46 L46 54" stroke="#6aa0b8" stroke-width="2.6" stroke-linecap="round"/></svg>'},
-    {id:'goggle',cat:'desk',name:'护目镜',price:5,quip:'安全第一，颜值第二！',desc:'安全第一，颜值第二',svg:'<svg viewBox="0 0 64 64"><path d="M10 28 Q10 20 20 20 L44 20 Q54 20 54 28 L52 38 Q50 44 42 44 L36 44 L32 36 L28 44 L22 44 Q14 44 12 38 Z" fill="#cdebf7" fill-opacity=".85" stroke="#4f95b0" stroke-width="2.6"/><path d="M16 26 L24 26 M40 26 L48 26" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'},
-    {id:'plant',cat:'desk',name:'绿色小盆栽',price:6,quip:'千万别手滑给我浇缓冲液！',desc:'工位最后的希望，别浇错缓冲液',svg:'<svg viewBox="0 0 64 64"><polygon points="20,38 44,38 40,56 24,56" fill="#d99a6c" stroke="#996437" stroke-width="2"/><rect x="18" y="34" width="28" height="6" rx="2" fill="#e6ac7e" stroke="#996437" stroke-width="1.8"/><path d="M32 34 Q22 24 20 14 Q30 16 32 34 Z" fill="#76c48c" stroke="#458a58" stroke-width="1.6"/><path d="M32 34 Q42 22 44 12 Q34 16 32 34 Z" fill="#8fd69f" stroke="#458a58" stroke-width="1.6"/></svg>'},
-    {id:'coffee',cat:'desk',name:'咖啡挂耳杯',price:5,quip:'比离心机更早启动的灵魂引擎',desc:'比离心机更早启动的灵魂引擎',svg:'<svg viewBox="0 0 64 64"><rect x="16" y="24" width="26" height="28" rx="6" fill="#fff" stroke="#8a6345" stroke-width="2.4"/><path d="M42 30 C52 30 52 44 42 44" fill="none" stroke="#8a6345" stroke-width="2.4"/><rect x="19" y="30" width="20" height="19" rx="3" fill="#9c6f4d"/><path d="M23 18 Q26 12 23 8 M31 18 Q34 12 31 8" fill="none" stroke="#c9a587" stroke-width="2.2" stroke-linecap="round"/></svg>'}
+  var CATS=[
+    {id:'big',l:'大仪器'},
+    {id:'small',l:'小仪器'},
+    {id:'reag',l:'试剂耗材'},
+    {id:'desk',l:'书桌好物'}
   ];
 
+  var CATALOG=[
+    /* ===== 书桌好物（仅生活区） ===== */
+    {id:'coffee',cat:'desk',name:'咖啡挂耳杯',price:0,quip:'比离心机更早启动的灵魂引擎（绝不进实验区！）',desc:'开局赠送 · 书桌限定能量饮',svg:'<svg viewBox="0 0 64 64"><rect x="16" y="24" width="26" height="28" rx="6" fill="#fff" stroke="#8a6345" stroke-width="2.4"/><path d="M42 30 C52 30 52 44 42 44" fill="none" stroke="#8a6345" stroke-width="2.4"/><rect x="19" y="30" width="20" height="19" rx="3" fill="#9c6f4d"/><path d="M23 18 Q26 12 23 8 M31 18 Q34 12 31 8" fill="none" stroke="#c9a587" stroke-width="2.2" stroke-linecap="round"/></svg>'},
+    {id:'plant',cat:'desk',name:'绿色小盆栽',price:5,quip:'千万别手滑给我浇缓冲液！',desc:'工位绿意担当，只能放书桌',svg:'<svg viewBox="0 0 64 64"><polygon points="20,38 44,38 40,56 24,56" fill="#d99a6c" stroke="#996437" stroke-width="2"/><rect x="18" y="34" width="28" height="6" rx="2" fill="#e6ac7e" stroke="#996437" stroke-width="1.8"/><path d="M32 34 Q22 24 20 14 Q30 16 32 34 Z" fill="#76c48c" stroke="#458a58" stroke-width="1.6"/><path d="M32 34 Q42 22 44 12 Q34 16 32 34 Z" fill="#8fd69f" stroke="#458a58" stroke-width="1.6"/></svg>'},
+    {id:'board',cat:'desk',name:'计划小白板',price:6,quip:'写着“今天一定早点回”～',desc:'写周报和灵感的小板板',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="32" rx="4" fill="#fff" stroke="#6aa0b8" stroke-width="2.8"/><path d="M18 24 L42 24 M18 32 L34 32 M18 40 L28 40" stroke="#9ac1d4" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="3" fill="#f0a45e"/><path d="M22 46 L18 54 M42 46 L46 54" stroke="#6aa0b8" stroke-width="2.6" stroke-linecap="round"/></svg>'},
+    {id:'desklamp',cat:'desk',name:'暖光小台灯',price:7,quip:'写文献时的安心小太阳～',desc:'书桌角暖黄光源',svg:'<svg viewBox="0 0 64 64"><path d="M20 54 L44 54" stroke="#7c634d" stroke-width="4" stroke-linecap="round"/><path d="M32 54 L32 36 L22 22" fill="none" stroke="#9e8268" stroke-width="3.2" stroke-linecap="round"/><path d="M12 24 L30 14 L38 26 L18 34 Z" fill="#f3c575" stroke="#a67a36" stroke-width="2"/><ellipse cx="26" cy="33" rx="8" ry="4" fill="#fff4c4" opacity=".8"/></svg>'},
+    {id:'notebook',cat:'desk',name:'科研手账本',price:5,quip:'上面记得贴日期，别再写“最终版2”啦',desc:'书桌整理思路专用本',svg:'<svg viewBox="0 0 64 64"><rect x="15" y="10" width="34" height="44" rx="4" fill="#f6efe2" stroke="#7f9eb0" stroke-width="2.4"/><rect x="15" y="10" width="7" height="44" rx="2" fill="#4f95b0"/><line x1="27" y1="22" x2="43" y2="22" stroke="#9cb5c4" stroke-width="2.2"/><line x1="27" y1="30" x2="41" y2="30" stroke="#9cb5c4" stroke-width="2.2"/><circle cx="38" cy="41" r="4" fill="#f0a45e"/></svg>'},
+    {id:'snack',cat:'desk',name:'胡萝卜脆脆干',price:4,quip:'咔嚓咔嚓！绝对禁止带进实验室～',desc:'书桌解馋补给，严格隔离',svg:'<svg viewBox="0 0 64 64"><rect x="14" y="16" width="36" height="36" rx="7" fill="#ffe8cc" stroke="#d48942" stroke-width="2.2"/><rect x="14" y="16" width="36" height="10" rx="4" fill="#f09a4e"/><ellipse cx="28" cy="38" rx="6" ry="4" fill="#f78b36"/><ellipse cx="38" cy="34" rx="5" ry="3.5" fill="#f78b36"/><ellipse cx="35" cy="44" rx="4" ry="3" fill="#ffad5c"/></svg>'},
+
+    /* ===== 大仪器（实验台后排） ===== */
+    {id:'hood',cat:'big',name:'超净工作台',price:8,quip:'风机已启动，酒精喷雾准备～',desc:'无菌倒平板、接种核心',svg:'<svg viewBox="0 0 64 64"><rect x="6" y="10" width="52" height="46" rx="5" fill="#e8f4fa" stroke="#4f95b0" stroke-width="2.4"/><rect x="11" y="17" width="42" height="22" rx="2" fill="#fff" stroke="#9bc6d9" stroke-width="1.8"/><rect x="11" y="42" width="42" height="8" rx="1.5" fill="#4f95b0"/><line x1="16" y1="22" x2="48" y2="22" stroke="#7fd1ae" stroke-width="2.2" stroke-dasharray="4 3"/></svg>'},
+    {id:'incubator',cat:'big',name:'恒温摇床',price:9,quip:'37℃ 220 rpm，小菌菌们开摇！',desc:'养菌与发酵控温大件',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="42" rx="6" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.4"/><rect x="14" y="20" width="28" height="22" rx="3" fill="#d0ebf7" stroke="#6aa6be" stroke-width="1.8"/><path d="M22 39 L26 27 L30 27 L34 39 Z" fill="#ffe6a8" stroke="#c99335" stroke-width="1.5"/><rect x="45" y="22" width="7" height="10" rx="2" fill="#213547"/><circle cx="48.5" cy="39" r="3" fill="#f0a45e"/><rect x="14" y="47" width="36" height="4" rx="2" fill="#4f95b0"/></svg>'},
+    {id:'centri',cat:'big',name:'台式离心机',price:8,quip:'灵魂拷问：对面配平了吗？',desc:'提质粒与胶回收主力',svg:'<svg viewBox="0 0 64 64"><path d="M10 46 Q10 22 32 20 Q54 22 54 46 Z" fill="#fff" stroke="#4f95b0" stroke-width="2.5"/><ellipse cx="32" cy="26" rx="16" ry="7" fill="#d3e9f2" stroke="#4f95b0" stroke-width="2"/><rect x="12" y="44" width="40" height="10" rx="3" fill="#4f95b0"/><rect x="20" y="47.5" width="14" height="3.5" rx="1.5" fill="#213547"/><circle cx="42" cy="49" r="2.2" fill="#ffd166"/></svg>'},
+    {id:'gelbox',cat:'big',name:'电泳凝胶槽',price:9,quip:'电压调好，条带跑得直直的！',desc:'看条带、胶回收切胶必备',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="24" width="48" height="28" rx="4" fill="#d8eef7" stroke="#4f95b0" stroke-width="2.4"/><rect x="15" y="30" width="34" height="16" rx="2" fill="#32506b"/><line x1="21" y1="36" x2="29" y2="36" stroke="#6ee7b7" stroke-width="2.6"/><line x1="35" y1="40" x2="43" y2="40" stroke="#7dd3fc" stroke-width="2.6"/><rect x="12" y="18" width="10" height="7" rx="2" fill="#e86e5c"/><rect x="42" y="18" width="10" height="7" rx="2" fill="#2f3e4d"/></svg>'},
+    {id:'rtpcr',cat:'big',name:'RT-PCR 仪',price:12,quip:'祈祷今天熔解曲线全是单峰～',desc:'定量扩增核心重器',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="18" width="44" height="36" rx="6" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.4"/><rect x="14" y="12" width="36" height="10" rx="3" fill="#4f95b0"/><rect x="18" y="27" width="20" height="16" rx="2" fill="#213547"/><path d="M20 40 Q26 40 29 33 T36 30" fill="none" stroke="#6ee7b7" stroke-width="2.2"/><circle cx="45" cy="31" r="3" fill="#f0a45e"/><circle cx="45" cy="40" r="3" fill="#6ab0c9"/></svg>'},
+    {id:'rotavap',cat:'big',name:'旋转蒸发仪',price:11,quip:'慢慢降压旋，绝不暴沸！',desc:'天然产物浓缩老朋友',svg:'<svg viewBox="0 0 64 64"><circle cx="20" cy="40" r="11" fill="#fde9d0" stroke="#c98f54" stroke-width="2.2"/><path d="M28 32 L43 16" stroke="#6aa0b8" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="40" r="8" fill="#e0f4fc" stroke="#4f95b0" stroke-width="2"/><rect x="8" y="48" width="24" height="8" rx="3" fill="#9bc0d1"/><rect x="38" y="14" width="6" height="38" rx="2" fill="#6aa0b8" opacity=".4"/></svg>'},
+    {id:'micro',cat:'big',name:'荧光显微镜',price:14,quip:'蓝光一开，细胞都在闪闪发光！',desc:'高清观察形态与荧光',svg:'<svg viewBox="0 0 64 64"><path d="M18 54 L48 54" stroke="#3c6e85" stroke-width="4" stroke-linecap="round"/><path d="M40 54 C48 40 46 24 34 18" fill="none" stroke="#4f95b0" stroke-width="4" stroke-linecap="round"/><rect x="22" y="13" width="12" height="20" rx="3" transform="rotate(20 28 23)" fill="#89c4da" stroke="#3c6e85" stroke-width="2"/><rect x="16" y="38" width="22" height="4" rx="2" fill="#3c6e85"/><circle cx="27" cy="35" r="3" fill="#6ee7b7"/></svg>'},
+
+    /* ===== 小仪器（实验台前排） ===== */
+    {id:'pipette',cat:'small',name:'单道移液枪',price:0,quip:'第一档吸，第二档吹，不挂壁！',desc:'开局赠送 · 科研人的魔杖',svg:'<svg viewBox="0 0 64 64"><rect x="26" y="8" width="12" height="22" rx="4" fill="#4f95b0"/><rect x="29" y="4" width="6" height="6" rx="2" fill="#f0a45e"/><path d="M29 30 L35 30 L33 52 L31 52 Z" fill="#cde6f0" stroke="#4f95b0" stroke-width="1.5"/><polygon points="31,52 33,52 32,60" fill="#fff" stroke="#4f95b0" stroke-width="1.2"/><circle cx="32" cy="18" r="2.5" fill="#fff"/></svg>'},
+    {id:'vortex',cat:'small',name:'涡旋混匀仪',price:5,quip:'嗡嗡嗡！管子贴上去抖三秒～',desc:'重悬沉淀与快速混匀',svg:'<svg viewBox="0 0 64 64"><path d="M12 46 Q14 28 32 28 Q50 28 52 46 Z" fill="#4f95b0"/><rect x="10" y="44" width="44" height="10" rx="4" fill="#326c85"/><ellipse cx="32" cy="24" rx="10" ry="5" fill="#2d3c4a"/><circle cx="43" cy="49" r="2.4" fill="#ffd166"/></svg>'},
+    {id:'balance',cat:'small',name:'精密电子天平',price:7,quip:'去皮归零，强迫症狂喜 0.00 g！',desc:'配培养基称量好帮手',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="20" rx="5" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.2"/><rect x="16" y="40" width="20" height="8" rx="2" fill="#213547"/><line x1="20" y1="44" x2="32" y2="44" stroke="#6ee7b7" stroke-width="2"/><ellipse cx="32" cy="28" rx="16" ry="5" fill="#b8ceda" stroke="#4f95b0" stroke-width="2"/><circle cx="44" cy="44" r="3" fill="#f0a45e"/></svg>'},
+    {id:'heatblock',cat:'small',name:'金属浴',price:6,quip:'50℃ 恒温融胶中，别徒手摸模块！',desc:'溶胶、酶切、变性利器',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="28" width="44" height="26" rx="5" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.2"/><rect x="16" y="18" width="32" height="14" rx="2" fill="#8ea4b2" stroke="#4e6373" stroke-width="1.8"/><circle cx="24" cy="25" r="2.2" fill="#213547"/><circle cx="32" cy="25" r="2.2" fill="#213547"/><circle cx="40" cy="25" r="2.2" fill="#213547"/><rect x="18" y="38" width="20" height="8" rx="2" fill="#213547"/><circle cx="45" cy="42" r="3" fill="#ff8469"/></svg>'},
+    {id:'ice',cat:'small',name:'迷你冰桶',price:5,quip:'冰块满格，酶活和 RNA 很安心～',desc:'低温点样安全小窝',svg:'<svg viewBox="0 0 64 64"><path d="M14 26 L50 26 L46 54 L18 54 Z" fill="#bfe3f2" stroke="#4f95b0" stroke-width="2.2"/><rect x="12" y="20" width="40" height="7" rx="2" fill="#4f95b0"/><rect x="20" y="13" width="7" height="7" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="31" y="11" width="7" height="9" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="40" y="14" width="6" height="6" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/></svg>'},
+    {id:'goggle',cat:'small',name:'护目镜支架',price:4,quip:'安全第一，护目镜常备台边！',desc:'进实验室的标准仪式感',svg:'<svg viewBox="0 0 64 64"><path d="M10 28 Q10 20 20 20 L44 20 Q54 20 54 28 L52 38 Q50 44 42 44 L36 44 L32 36 L28 44 L22 44 Q14 44 12 38 Z" fill="#cdebf7" fill-opacity=".85" stroke="#4f95b0" stroke-width="2.6"/><path d="M16 26 L24 26 M40 26 L48 26" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'},
+
+    /* ===== 试剂耗材（上层试剂架） ===== */
+    {id:'flask',cat:'reag',name:'锥形瓶',price:4,quip:'摇一摇，液体清亮不挂壁。',desc:'配培养基、浸提摇瓶必备',svg:'<svg viewBox="0 0 64 64"><path d="M26 10 L38 10 L38 22 L52 50 Q54 55 48 55 L16 55 Q10 55 12 50 L26 22 Z" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.5"/><path d="M18 42 L46 42 L50 51 Q51 53 48 53 L16 53 Q13 53 14 51 Z" fill="#7fd1ae"/><circle cx="28" cy="48" r="2.5" fill="#fff" opacity=".7"/></svg>'},
+    {id:'dish',cat:'reag',name:'细菌/酵母培养皿',price:5,quip:'白白圆圆的单菌落看着真解压！',desc:'只许待在实验台试剂架',svg:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="24" ry="13" fill="#fff3d6" stroke="#c9a26b" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="24" ry="13" fill="#ffeec7" fill-opacity=".65" stroke="#85b5cc" stroke-width="2"/><circle cx="22" cy="31" r="2.5" fill="#fff"/><circle cx="30" cy="28" r="2" fill="#fff"/><circle cx="38" cy="34" r="2.8" fill="#fff"/><circle cx="43" cy="29" r="1.8" fill="#fff"/></svg>'},
+    {id:'tube',cat:'reag',name:'离心管架',price:4,quip:'排排坐，管盖编号都写清楚！',desc:'EP管整齐排列治强迫症',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="8" rx="2" fill="#d9a675"/><rect x="12" y="42" width="4" height="12" fill="#b88454"/><rect x="48" y="42" width="4" height="12" fill="#b88454"/><rect x="18" y="14" width="7" height="28" rx="3.5" fill="#d4effa" stroke="#4f95b0" stroke-width="1.5"/><rect x="29" y="14" width="7" height="28" rx="3.5" fill="#fde3e0" stroke="#c97268" stroke-width="1.5"/><rect x="40" y="14" width="7" height="28" rx="3.5" fill="#dff5e8" stroke="#5aa178" stroke-width="1.5"/></svg>'},
+    {id:'agar',cat:'reag',name:'琼脂粉/蛋白胨',price:4,quip:'倒完拧紧盖子，千万别吸潮结块！',desc:'配培养基基础原料',svg:'<svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="8" rx="2" fill="#d98952"/><rect x="14" y="20" width="36" height="34" rx="6" fill="#fff7e6" stroke="#c9934c" stroke-width="2.2"/><rect x="18" y="30" width="28" height="12" rx="2" fill="#f7e0b8"/><line x1="22" y1="36" x2="42" y2="36" stroke="#b57d38" stroke-width="2.4"/></svg>'},
+    {id:'bottle',cat:'reag',name:'蓝盖 PBS 瓶',price:4,quip:'标签清晰：日期+姓名+浓度！',desc:'常备缓冲液与溶剂瓶',svg:'<svg viewBox="0 0 64 64"><rect x="22" y="8" width="20" height="9" rx="2.5" fill="#3a86a8"/><rect x="18" y="17" width="28" height="36" rx="7" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.2"/><rect x="20" y="31" width="24" height="19" rx="4" fill="#a8ddf2"/><rect x="22" y="25" width="20" height="10" rx="1.5" fill="#fff" opacity=".9"/></svg>'},
+    {id:'pcr8',cat:'reag',name:'PCR 8连排',price:5,quip:'盖子再逐个按一遍，绝不蹦盖！',desc:'RT-PCR 体系专属耗材',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="7" rx="3" fill="#4f95b0"/><rect x="11" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="22" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="33" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="44" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/></svg>'},
+    {id:'kit',cat:'reag',name:'质粒/胶回收盒',price:6,quip:'吸附柱排好队，乙醇漂洗别忘了空甩！',desc:'提质粒与胶回收通用套装',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="36" rx="5" fill="#fff" stroke="#4f95b0" stroke-width="2.4"/><rect x="10" y="16" width="44" height="12" rx="4" fill="#4f95b0"/><rect x="17" y="34" width="7" height="12" rx="2" fill="#9bd7be"/><rect x="28" y="34" width="7" height="12" rx="2" fill="#f7c894"/><rect x="39" y="34" width="7" height="12" rx="2" fill="#a8ddf2"/></svg>'}
+  ];
+
+  var OPS=[
+    {id:'plate',name:'倒平板 / 涂布接种',req:['pipette','dish'],desc:'入门操作！解锁后兔老大演示无菌涂布',steps:[
+      {pos:95,fx:'spray',t:'酒精喷手消毒，台面准备就绪～'},
+      {pos:195,fx:'pipette',t:'移液枪吸取菌液，轻点到平板中央！'},
+      {pos:210,fx:'swirl',t:'温柔画圈涂匀，手腕稳稳不划破琼脂～'},
+      {pos:315,fx:'done',t:'贴好日期倒置培养，明天坐等单菌落！'}
+    ]},
+    {id:'media',name:'配制 LB / 培养基',req:['flask','agar'],desc:'称量琼脂蛋白胨、定容摇匀到准备灭菌',steps:[
+      {pos:125,fx:'weigh',t:'天平去皮归零，精确称取琼脂粉与蛋白胨！'},
+      {pos:195,fx:'pour',t:'倒入锥形瓶，加超纯水定容并包好封口～'},
+      {pos:205,fx:'swirl',t:'摇匀摇匀，别让粉块悄悄沉在瓶底！'},
+      {pos:315,fx:'heat',t:'准备 121℃ 高压灭菌，出锅就能倒亮晶晶平板！'}
+    ]},
+    {id:'plasmid',name:'质粒小提',req:['pipette','centri','kit'],desc:'裂解中和 → 离心配平 → 过柱洗涤 → 洗脱 DNA',steps:[
+      {pos:155,fx:'swirl',t:'依次加入 P1/P2/P3，轻柔颠倒混匀 6 次！'},
+      {pos:300,fx:'spin',t:'配平核对 ✓ 12000 rpm 呼呼离心中…'},
+      {pos:195,fx:'pipette',t:'上清转移至吸附柱，漂洗液空甩除残余乙醇～'},
+      {pos:205,fx:'done',t:'洗脱缓冲液一滴落，高纯质粒 DNA 到手！'}
+    ]},
+    {id:'gel',name:'琼脂糖胶回收',req:['gelbox','heatblock','kit'],desc:'蓝光切胶 → 50℃ 融胶 → 吸附洗涤 → 回收纯化',steps:[
+      {pos:100,fx:'cut',t:'蓝光下锁定目的条带，一刀干脆切下来！'},
+      {pos:210,fx:'heat',t:'加入溶胶液放进 50℃ 金属浴，轻晃融胶中～'},
+      {pos:305,fx:'spin',t:'过柱离心去盐，别忘了空转 2 min 甩干乙醇！'},
+      {pos:200,fx:'done',t:'纯净 DNA 条带回收完成，可以去测浓度啦！'}
+    ]},
+    {id:'rtpcr',name:'RT-PCR 体系上机',req:['pipette','ice','pcr8','rtpcr'],desc:'冰盒操作 → 排枪点样 → 压紧管盖 → 单峰祈福',steps:[
+      {pos:135,fx:'ice',t:'全程稳坐冰桶旁，保护珍贵的 RNA 和酶活～'},
+      {pos:195,fx:'pipette',t:'移液枪精准点样加模板，气泡退散！'},
+      {pos:235,fx:'press',t:'逐个按紧 8 连排管盖：咔哒咔哒，绝不蹦开！'},
+      {pos:315,fx:'curve',t:'上机运行！祈祷熔解曲线全是漂亮的单峰～'}
+    ]},
+    {id:'rotavap',name:'天然产物粗提旋蒸',req:['flask','rotavap','bottle'],desc:'抽滤转瓶 → 减压蒸馏 → 控温防暴沸 → 收获浸膏',steps:[
+      {pos:160,fx:'pour',t:'提取液过滤完毕，稳稳倒入茄形旋蒸瓶～'},
+      {pos:305,fx:'spin',t:'卡扣夹紧，打开真空与冷凝回流开始转动！'},
+      {pos:295,fx:'heat',t:'紧盯液面防暴沸：“稳住稳住，慢慢降压！”'},
+      {pos:200,fx:'done',t:'溶剂蒸干完毕，收获金灿灿的浓缩浸膏！'}
+    ]}
+  ];
+
+  function byId(id){for(var i=0;i<CATALOG.length;i++)if(CATALOG[i].id===id)return CATALOG[i];return null;}
+
   function load(){
-    try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');return{owned:s.owned||{pipette:true},desk:s.desk||{pipette:true},bg:s.bg||{},_spent:Number(s._spent)||0};}
-    catch(e){return{owned:{pipette:true},desk:{pipette:true},bg:{},_spent:0};}
+    try{
+      var raw=localStorage.getItem(KEY_V2);
+      if(raw){
+        var s=JSON.parse(raw);
+        s.owned=s.owned||{};s.owned.pipette=true;s.owned.coffee=true;
+        s.deskPlaced=s.deskPlaced||{coffee:true};
+        s.labPlaced=s.labPlaced||{pipette:true};
+        s.mode=(s.mode==='lab')?'lab':'desk';
+        s._spent=Number(s._spent)||0;
+        s.ops=s.ops||{};
+        return s;
+      }
+      /* 从旧版 V1–V3 无痛迁移，严格把实验物品迁入实验室、咖啡留书桌 */
+      var old=JSON.parse(localStorage.getItem(KEY_V1)||'{}');
+      var owned=(old&&old.owned)?Object.assign({},old.owned):{};
+      owned.pipette=true;owned.coffee=true;
+      var dp={coffee:true},lp={pipette:true};
+      Object.keys(owned).forEach(function(k){
+        var it=byId(k);if(!it||!owned[k])return;
+        if(it.cat==='desk')dp[k]=true;else lp[k]=true;
+      });
+      var m={mode:'desk',owned:owned,deskPlaced:dp,labPlaced:lp,_spent:Number(old._spent)||0,ops:{}};
+      localStorage.setItem(KEY_V2,JSON.stringify(m));
+      return m;
+    }catch(e){
+      return{mode:'desk',owned:{pipette:true,coffee:true},deskPlaced:{coffee:true},labPlaced:{pipette:true},_spent:0,ops:{}};
+    }
   }
-  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+  function save(s){try{localStorage.setItem(KEY_V2,JSON.stringify(s));}catch(e){}}
+
+  /* 精准读取原应用 #tld-pill 的萝卜币，绝不误读自己弹窗里的文字 */
   function readCoins(){
-    var m=/(\d+)\s*币/.exec(document.body.innerText||'');
-    return Math.max(0,(m?Number(m[1]):20)-(load()._spent||0));
+    var base=20;
+    var pill=document.getElementById('tld-pill');
+    if(pill){
+      var m=/(\d+)\s*币/.exec(pill.textContent||'');
+      if(m)base=Number(m[1]);
+    }else{
+      var els=document.querySelectorAll('span,div,button');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.closest('#tld-ld-modal,#tld-ld-shelf,#tld-ld-lab-scene'))continue;
+        var tx=(el.textContent||'').trim();
+        var m2=/(\d+)\s*币/.exec(tx);
+        if(m2&&tx.length<=24){base=Number(m2[1]);break;}
+      }
+    }
+    return Math.max(0,base-(load()._spent||0));
   }
 
-  var curCat='all',toastTmr=null;
+  var modalTab='shop',curCat='big',toastTmr=null,runToken=0,runningOp=null,stepTimer=null;
 
+  /* 1. 底部控制条（模式切换 + 素材库 + 做实验） */
   var shelf=document.createElement('div');shelf.id='tld-ld-shelf';
   shelf.innerHTML=
-    '<div class="tld-ld-hd">'+
-      '<div><div class="tld-ld-ht">🧪 书桌实验室小摆件</div><div class="tld-ld-sub" id="tld-ld-sub">点击书桌上的仪器会有小吐槽哦</div></div>'+
-      '<button type="button" class="tld-ld-btn prim" id="tld-ld-open">素材库 ›</button>'+
-    '</div>';
+    '<div class="ld4-top">'+
+      '<div class="ld4-seg">'+
+        '<button type="button" id="ld4-m-desk">☕ 书桌生活</button>'+
+        '<button type="button" id="ld4-m-lab">🧪 洁净实验台</button>'+
+      '</div>'+
+      '<div class="ld4-btns">'+
+        '<button type="button" class="tld-ld-btn" id="ld4-open-ops">做实验 ›</button>'+
+        '<button type="button" class="tld-ld-btn prim" id="ld4-open-shop">素材库 ›</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="ld4-sub"><span id="ld4-sub-l">严格分区：培养皿绝不挨着咖啡杯</span><span id="ld4-sub-r"></span></div>';
 
+  /* 2. 书桌模式叠加层（仅左右两侧） */
   var ovDesk=document.createElement('div');ovDesk.id='tld-ld-overlay-desk';
-  var ovBg=document.createElement('div');ovBg.id='tld-ld-overlay-bg';
-  var toast=document.createElement('div');toast.id='tld-ld-toast';
+  ovDesk.innerHTML='<div class="ld4-desk-l" id="ld4-dk-l"></div><div class="ld4-desk-r" id="ld4-dk-r"></div>';
 
+  /* 3. 实验台模式全景层 */
+  var labScene=document.createElement('div');labScene.id='tld-ld-lab-scene';labScene.dataset.ld4='1';
+  labScene.innerHTML='<svg id="ld4-lab-svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>'+
+    '<div id="ld4-opbar"><div class="ld4-opbar-top"><span id="ld4-opbar-st"></span><span id="ld4-opbar-pct"></span></div><div id="ld4-opbar-tx"></div><div class="ld4-prog"><i id="ld4-opbar-i" style="width:0%"></i></div></div>';
+
+  var toast=document.createElement('div');toast.id='tld-ld-toast';
   function showToast(txt){
     toast.textContent=txt;toast.classList.add('show');
-    clearTimeout(toastTmr);toastTmr=setTimeout(function(){toast.classList.remove('show');},1800);
+    clearTimeout(toastTmr);toastTmr=setTimeout(function(){toast.classList.remove('show');},2200);
   }
 
+  /* 4. 素材库 & 实验操作弹窗 */
   var modal=document.createElement('div');modal.id='tld-ld-modal';
   modal.innerHTML=
     '<div class="tld-ld-mbox">'+
       '<div class="tld-ld-mhd">'+
-        '<div><b style="font-size:15px;color:var(--blue-d,#2f7895)">🧪 仪器/试剂素材库</b><div id="tld-ld-cinfo" style="font-size:11px;color:var(--muted,#5d707f)"></div></div>'+
-        '<button type="button" class="tld-ld-btn" id="tld-ld-close">关闭</button>'+
+        '<div><b style="font-size:15px;color:var(--blue-d,#2f7895)">🧪 书桌 & 实验台工坊</b><div id="ld4-cinfo" style="font-size:11px;color:var(--muted,#5d707f)"></div></div>'+
+        '<button type="button" class="tld-ld-btn" id="ld4-close">关闭</button>'+
       '</div>'+
-      '<div class="tld-ld-bar">'+
-        '<div class="tld-ld-tabs" id="tld-ld-tabs"></div>'+
-        '<div class="tld-ld-quick">'+
-          '<button type="button" class="tld-ld-btn" id="tld-ld-all">已购全摆上桌</button>'+
-          '<button type="button" class="tld-ld-btn" id="tld-ld-clear">一键清空</button>'+
-        '</div>'+
+      '<div class="ld4-mtabs">'+
+        '<button type="button" id="ld4-mt-shop" class="on">🛍 素材库</button>'+
+        '<button type="button" id="ld4-mt-ops">⚗️ 实验操作</button>'+
       '</div>'+
-      '<div class="tld-ld-mscr" id="tld-ld-grid"></div>'+
+      '<div class="tld-ld-bar" id="ld4-shopbar">'+
+        '<div class="tld-ld-tabs" id="ld4-cats"></div>'+
+        '<div class="ld4-note"><span id="ld4-catnote"></span><button type="button" class="tld-ld-btn" id="ld4-auto">本类全摆上</button></div>'+
+      '</div>'+
+      '<div class="tld-ld-mscr" id="ld4-body"></div>'+
     '</div>';
   document.body.appendChild(modal);
 
-  var tBox=modal.querySelector('#tld-ld-tabs');
+  var catBox=modal.querySelector('#ld4-cats');
   CATS.forEach(function(c){
     var b=document.createElement('button');b.type='button';b.className='tld-ld-btn';b.dataset.cat=c.id;b.textContent=c.l;
-    b.onclick=function(){curCat=c.id;renderModal();};tBox.appendChild(b);
+    b.onclick=function(){curCat=c.id;renderModal();};catBox.appendChild(b);
   });
-  modal.querySelector('#tld-ld-all').onclick=function(){
-    var st=load();Object.keys(st.owned).forEach(function(k){if(st.owned[k])st.desk[k]=true;});save(st);renderDecor();renderModal();
-  };
-  modal.querySelector('#tld-ld-clear').onclick=function(){
-    var st=load();st.desk={};st.bg={};save(st);renderDecor();renderModal();
+  modal.querySelector('#ld4-auto').onclick=function(){
+    var st=load();
+    CATALOG.forEach(function(it){
+      if(it.cat!==curCat||!st.owned[it.id])return;
+      if(it.cat==='desk')st.deskPlaced[it.id]=true;else st.labPlaced[it.id]=true;
+    });
+    save(st);renderScene();renderModal();
   };
 
-  function renderDecor(){
-    var s=load();
-    var deskItems=CATALOG.filter(function(it){return s.owned[it.id]&&s.desk[it.id];});
-    var bgItems=CATALOG.filter(function(it){return s.owned[it.id]&&s.bg[it.id];});
+  function innerSvg(str){return str.replace(/^<svg[^>]*>|<\/svg>$/g,'');}
 
-    ovDesk.innerHTML='';
-    deskItems.slice(0,6).forEach(function(it){
-      var d=document.createElement('div');d.className='tld-ld-ov-item';d.innerHTML=it.svg;
+  function fxSvg(fx){
+    if(fx==='spray')return '<g class="ld4-rise"><circle cx="24" cy="24" r="4" fill="#9bdcf7"/><circle cx="34" cy="18" r="3" fill="#cdeefa"/><circle cx="18" cy="16" r="2.5" fill="#fff"/></g>';
+    if(fx==='pipette')return '<rect x="26" y="4" width="6" height="18" rx="2" fill="#4f95b0"/><polygon points="27,22 31,22 29,34" fill="#fff" stroke="#4f95b0" stroke-width="1"/><circle cx="29" cy="40" r="3" fill="#6ee7b7" class="ld4-pulse"/>';
+    if(fx==='swirl')return '<g class="ld4-spin"><path d="M16 28 A14 14 0 1 1 40 34" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/><polygon points="38,38 45,32 36,30" fill="#6ee7b7"/></g>';
+    if(fx==='weigh')return '<rect x="10" y="18" width="36" height="18" rx="4" fill="#213547" stroke="#6aa6be" stroke-width="1.5"/><text x="28" y="31" text-anchor="middle" font-size="9" font-weight="900" fill="#6ee7b7">0.50g</text>';
+    if(fx==='pour')return '<path d="M16 14 Q28 16 32 38" fill="none" stroke="#7fd1ae" stroke-width="4" stroke-linecap="round" class="ld4-pulse"/><circle cx="32" cy="42" r="4" fill="#7fd1ae"/>';
+    if(fx==='spin')return '<g class="ld4-spin"><circle cx="28" cy="28" r="14" fill="none" stroke="#4f95b0" stroke-width="3.5" stroke-dasharray="18 10"/><circle cx="28" cy="28" r="4" fill="#ffd166"/></g>';
+    if(fx==='cut')return '<rect x="10" y="20" width="36" height="16" rx="3" fill="#23405c"/><line x1="16" y1="28" x2="40" y2="28" stroke="#6ee7b7" stroke-width="3.5" class="ld4-pulse"/>';
+    if(fx==='heat')return '<rect x="10" y="20" width="36" height="18" rx="4" fill="#fff0de" stroke="#e68a4d" stroke-width="1.5"/><text x="28" y="33" text-anchor="middle" font-size="10" font-weight="900" fill="#d96528">50℃</text><path d="M18 14 Q21 8 18 4 M36 14 Q39 8 36 4" fill="none" stroke="#f09a4e" stroke-width="2" class="ld4-rise"/>';
+    if(fx==='ice')return '<g class="ld4-pulse"><polygon points="28,12 31,20 39,23 31,26 28,34 25,26 17,23 25,20" fill="#7dd3fc" stroke="#2f7895" stroke-width="1"/></g>';
+    if(fx==='press')return '<g class="ld4-pulse"><circle cx="28" cy="28" r="13" fill="#dff5ec" stroke="#2f9e6f" stroke-width="2.5"/><path d="M22 28 L26 32 L35 23" fill="none" stroke="#2f9e6f" stroke-width="3" stroke-linecap="round"/></g>';
+    if(fx==='curve')return '<rect x="8" y="14" width="40" height="28" rx="4" fill="#182a38" stroke="#6aa6be" stroke-width="1.8"/><path d="M12 36 Q22 36 28 19 Q34 36 44 36" fill="none" stroke="#6ee7b7" stroke-width="2.6"/>';
+    return '<g class="ld4-pulse"><path d="M28 10 L32 22 L44 26 L32 30 L28 42 L24 30 L12 26 L24 22 Z" fill="#ffd166" stroke="#c98e2b" stroke-width="1.5"/></g>';
+  }
+
+  function renderLabSvg(st,opFx,opX){
+    var bigSlots=[8,56,104,248,296,344,178];
+    var smallSlots=[14,60,106,256,302,348];
+    var reagSlots=[24,74,124,174,224,274,324];
+
+    var bigs=CATALOG.filter(function(it){return it.cat==='big'&&st.owned[it.id]&&st.labPlaced[it.id];});
+    var smalls=CATALOG.filter(function(it){return it.cat==='small'&&st.owned[it.id]&&st.labPlaced[it.id];});
+    var reags=CATALOG.filter(function(it){return it.cat==='reag'&&st.owned[it.id]&&st.labPlaced[it.id];});
+
+    var h='<rect width="400" height="148" fill="#eaf4f8"/>'+
+      /* 洁净瓷砖线 */
+      '<g stroke="#d2e6ee" stroke-width="1">'+
+        '<line x1="0" y1="32" x2="400" y2="32"/><line x1="0" y1="64" x2="400" y2="64"/><line x1="0" y1="96" x2="400" y2="96"/><line x1="0" y1="128" x2="400" y2="128"/>'+
+        '<line x1="50" y1="0" x2="50" y2="148"/><line x1="100" y1="0" x2="100" y2="148"/><line x1="150" y1="0" x2="150" y2="148"/><line x1="200" y1="0" x2="200" y2="148"/><line x1="250" y1="0" x2="250" y2="148"/><line x1="300" y1="0" x2="300" y2="148"/><line x1="350" y1="0" x2="350" y2="148"/>'+
+      '</g>'+
+      /* 顶部无影 LED 灯带 */
+      '<rect x="70" y="0" width="260" height="7" rx="3" fill="#fff" stroke="#a6cedb" stroke-width="1.2"/>'+
+      '<polygon points="72,7 328,7 370,148 30,148" fill="#fff" opacity=".2"/>'+
+      /* 禁饮食标识 */
+      '<g transform="translate(12,11)"><rect width="58" height="18" rx="9" fill="#fff3ee" stroke="#e28b74" stroke-width="1.3"/><text x="29" y="12.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#c0472c">🚫 禁饮食</text></g>'+
+      /* 试剂层板 */
+      '<rect x="16" y="75" width="368" height="6" rx="2" fill="#8db2c4"/><rect x="34" y="81" width="6" height="10" fill="#6b91a3"/><rect x="360" y="81" width="6" height="10" fill="#6b91a3"/>';
+
+    /* 试剂耗材（上层架） */
+    reags.slice(0,7).forEach(function(it,i){
+      h+='<svg class="ld4-it" data-id="'+it.id+'" x="'+reagSlots[i]+'" y="36" width="40" height="40" viewBox="0 0 64 64"><rect width="64" height="64" fill="rgba(0,0,0,0)"/>'+innerSvg(it.svg)+'</svg>';
+    });
+
+    /* 环氧树脂实验台台面 + 底部实验柜 */
+    h+='<rect x="0" y="146" width="400" height="52" fill="#cfe2ea"/>'+
+      '<rect x="0" y="146" width="400" height="4" fill="#a2c1cf"/>'+
+      '<rect x="0" y="196" width="400" height="8" fill="#6d8f9f"/>'+
+      '<rect x="0" y="204" width="400" height="46" fill="#dce9ef"/>'+
+      '<rect x="14" y="210" width="84" height="34" rx="4" fill="#eaf3f7" stroke="#b3ccd8" stroke-width="1.4"/><rect x="44" y="220" width="24" height="4" rx="2" fill="#8aa8b8"/>'+
+      '<rect x="110" y="210" width="84" height="34" rx="4" fill="#eaf3f7" stroke="#b3ccd8" stroke-width="1.4"/><rect x="140" y="220" width="24" height="4" rx="2" fill="#8aa8b8"/>'+
+      '<rect x="206" y="210" width="84" height="34" rx="4" fill="#eaf3f7" stroke="#b3ccd8" stroke-width="1.4"/><rect x="236" y="220" width="24" height="4" rx="2" fill="#8aa8b8"/>'+
+      '<rect x="302" y="210" width="84" height="34" rx="4" fill="#eaf3f7" stroke="#b3ccd8" stroke-width="1.4"/><rect x="332" y="220" width="24" height="4" rx="2" fill="#8aa8b8"/>';
+
+    /* 大仪器（后排） */
+    bigs.slice(0,7).forEach(function(it,i){
+      h+='<svg class="ld4-it" data-id="'+it.id+'" x="'+bigSlots[i]+'" y="102" width="46" height="46" viewBox="0 0 64 64"><rect width="64" height="64" fill="rgba(0,0,0,0)"/>'+innerSvg(it.svg)+'</svg>';
+    });
+
+    /* 兔老大（实验室白大褂 + 护目镜 + 蓝手套版） */
+    h+='<g id="ld4-rb-pos" style="transform:translateX('+(opX||0)+'px)">'+
+        '<ellipse cx="200" cy="183" rx="24" ry="4.5" fill="#4e6f7f" opacity=".16"/>'+
+        '<ellipse cx="192" cy="181" rx="6" ry="3.8" fill="#fff8ef" stroke="#c8b7a2" stroke-width="1.4" class="ld4-leg-l"/>'+
+        '<ellipse cx="208" cy="181" rx="6" ry="3.8" fill="#fff8ef" stroke="#c8b7a2" stroke-width="1.4" class="ld4-leg-r"/>'+
+        /* 白大褂身体 */
+        '<path d="M180 148 Q184 140 200 140 Q216 140 220 148 L223 177 Q200 180 177 177 Z" fill="#fff" stroke="#a6c0cc" stroke-width="1.8"/>'+
+        '<line x1="200" y1="146" x2="200" y2="177" stroke="#c6dbe4" stroke-width="1.4"/>'+
+        '<rect x="206" y="156" width="10" height="9" rx="1.5" fill="#f3f9fc" stroke="#a6c0cc" stroke-width="1.1"/>'+
+        '<line x1="210" y1="152" x2="210" y2="157" stroke="#4f95b0" stroke-width="2" stroke-linecap="round"/>'+
+        /* 手臂 + 蓝丁腈手套 */
+        '<g class="ld4-arm-l"><ellipse cx="177" cy="159" rx="5.5" ry="9" transform="rotate(24 177 159)" fill="#fff" stroke="#a6c0cc" stroke-width="1.4"/><circle cx="173" cy="166" r="4.5" fill="#63b3dc" stroke="#337699" stroke-width="1.2"/></g>'+
+        '<g class="ld4-arm-r"><ellipse cx="223" cy="159" rx="5.5" ry="9" transform="rotate(-24 223 159)" fill="#fff" stroke="#a6c0cc" stroke-width="1.4"/><circle cx="227" cy="166" r="4.5" fill="#63b3dc" stroke="#337699" stroke-width="1.2"/></g>'+
+        /* 耳朵和帽子 */
+        '<ellipse cx="183" cy="100" rx="7" ry="15" transform="rotate(-16 183 100)" fill="#a5cbd9" stroke="#6293a8" stroke-width="1.6"/>'+
+        '<ellipse cx="217" cy="100" rx="7" ry="15" transform="rotate(16 217 100)" fill="#a5cbd9" stroke="#6293a8" stroke-width="1.6"/>'+
+        '<ellipse cx="184" cy="102" rx="3.4" ry="9" transform="rotate(-16 184 102)" fill="#ffd8d8"/>'+
+        '<ellipse cx="216" cy="102" rx="3.4" ry="9" transform="rotate(16 216 102)" fill="#ffd8d8"/>'+
+        /* 脑袋与护目镜 */
+        '<ellipse cx="200" cy="128" rx="28" ry="23" fill="#fff8ef" stroke="#d5c6b3" stroke-width="1.6"/>'+
+        '<path d="M173 121 Q200 101 227 121 Q220 109 200 107 Q180 109 173 121 Z" fill="#9cc6d6" stroke="#6293a8" stroke-width="1.5"/>'+
+        '<ellipse cx="182" cy="136" rx="5" ry="3.2" fill="#ffb8b8" opacity=".6"/>'+
+        '<ellipse cx="218" cy="136" rx="5" ry="3.2" fill="#ffb8b8" opacity=".6"/>'+
+        '<circle cx="190" cy="130" r="2.7" fill="#2d3c4a"/><circle cx="210" cy="130" r="2.7" fill="#2d3c4a"/>'+
+        /* 透明护目镜 */
+        '<rect x="177" y="122" width="46" height="16" rx="6" fill="#bde8fa" fill-opacity=".38" stroke="#3c83a3" stroke-width="2"/>'+
+        '<line x1="181" y1="126" x2="188" y2="126" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'+
+        '<path d="M196 138 Q200 142 204 138" fill="none" stroke="#3b4d5d" stroke-width="1.8" stroke-linecap="round"/>'+
+      '</g>';
+
+    /* 小仪器（前排两侧） */
+    smalls.slice(0,6).forEach(function(it,i){
+      h+='<svg class="ld4-it" data-id="'+it.id+'" x="'+smallSlots[i]+'" y="160" width="38" height="38" viewBox="0 0 64 64"><rect width="64" height="64" fill="rgba(0,0,0,0)"/>'+innerSvg(it.svg)+'</svg>';
+    });
+
+    /* 操作进行时的特效气泡 */
+    if(opFx){
+      var fxX=Math.max(20,Math.min(324,(200+(opX||0))+18));
+      h+='<svg x="'+fxX+'" y="98" width="56" height="56" viewBox="0 0 56 56" style="pointer-events:none">'+fxSvg(opFx)+'</svg>';
+    }
+
+    var svgEl=labScene.querySelector('#ld4-lab-svg');
+    svgEl.innerHTML=h;
+    svgEl.querySelectorAll('.ld4-it').forEach(function(n){
+      n.onclick=function(ev){
+        ev.stopPropagation();
+        var it=byId(n.dataset.id);if(it)showToast(it.name+'：'+it.quip);
+      };
+    });
+  }
+
+  function renderScene(opFx,opX){
+    var s=load(),isLab=(s.mode==='lab');
+    shelf.querySelector('#ld4-m-desk').classList.toggle('on',!isLab);
+    shelf.querySelector('#ld4-m-lab').classList.toggle('on',isLab);
+
+    ovDesk.style.display=isLab?'none':'block';
+    labScene.classList.toggle('on',isLab);
+
+    /* 渲染书桌生活好物（严格只放 desk 类） */
+    var dl=ovDesk.querySelector('#ld4-dk-l'),dr=ovDesk.querySelector('#ld4-dk-r');
+    dl.innerHTML='';dr.innerHTML='';
+    var deskItems=CATALOG.filter(function(it){return it.cat==='desk'&&s.owned[it.id]&&s.deskPlaced[it.id];});
+    deskItems.slice(0,5).forEach(function(it,idx){
+      var d=document.createElement('div');d.className='ld4-dk-it';d.innerHTML=it.svg;
       d.onclick=function(ev){ev.stopPropagation();showToast(it.name+'：'+it.quip);};
-      ovDesk.appendChild(d);
+      (idx<3?dl:dr).appendChild(d);
     });
-    ovBg.innerHTML='';
-    bgItems.slice(0,4).forEach(function(it){
-      var d=document.createElement('div');d.className='tld-ld-ov-item';d.innerHTML=it.svg;ovBg.appendChild(d);
-    });
-    var sub=shelf.querySelector('#tld-ld-sub');
-    if(sub)sub.textContent='书桌 '+deskItems.length+' 件 · 兔身后 '+bgItems.length+' 件（轻点桌面摆件会吐槽）';
+
+    /* 渲染实验台 */
+    renderLabSvg(s,opFx,opX);
+
+    var labCnt=CATALOG.filter(function(it){return it.cat!=='desk'&&s.owned[it.id]&&s.labPlaced[it.id];}).length;
+    var opTotal=Object.keys(s.ops||{}).reduce(function(a,k){return a+(Number(s.ops[k])||0);},0);
+    shelf.querySelector('#ld4-sub-l').textContent=isLab?('实验台已摆 '+labCnt+' 件 · 🚫 禁咖啡/零食'):('书桌生活区 '+deskItems.length+' 件 · 🚫 禁培养皿/试剂');
+    shelf.querySelector('#ld4-sub-r').textContent=opTotal?('已完成 '+opTotal+' 次实验'):'';
+  }
+
+  function stopOp(){
+    runToken++;clearTimeout(stepTimer);runningOp=null;
+    labScene.querySelector('#ld4-opbar').classList.remove('on');
+    var rb=labScene.querySelector('#ld4-rb-pos');if(rb)rb.classList.remove('ld4-walking');
+  }
+
+  function startOp(op){
+    var s=load();
+    var missing=op.req.filter(function(id){return !s.owned[id];});
+    if(missing.length){showToast('还缺：'+missing.map(function(id){return byId(id).name;}).join('、'));return;}
+    /* 确保用到的设备自动摆上实验台 */
+    op.req.forEach(function(id){s.labPlaced[id]=true;});
+    s.mode='lab';save(s);
+    modal.classList.remove('open');
+    stopOp();
+    var tok=runToken;runningOp=op;
+    var bar=labScene.querySelector('#ld4-opbar');
+    bar.classList.add('on');
+
+    function runStep(i){
+      if(tok!==runToken)return;
+      var step=op.steps[i],dx=step.pos-200;
+      renderScene(step.fx,dx);
+      var rb=labScene.querySelector('#ld4-rb-pos');
+      if(rb){
+        rb.classList.add('ld4-walking');
+        setTimeout(function(){if(rb)rb.classList.remove('ld4-walking');},720);
+      }
+      labScene.querySelector('#ld4-opbar-st').textContent='⚗️ '+op.name+' · 第 '+(i+1)+'/'+op.steps.length+' 步';
+      labScene.querySelector('#ld4-opbar-pct').textContent=Math.round(((i+1)/op.steps.length)*100)+'%';
+      labScene.querySelector('#ld4-opbar-tx').textContent=step.t;
+      labScene.querySelector('#ld4-opbar-i').style.width=Math.round(((i+1)/op.steps.length)*100)+'%';
+
+      if(i<op.steps.length-1){
+        stepTimer=setTimeout(function(){runStep(i+1);},2100);
+      }else{
+        var ns=load();ns.ops[op.id]=(Number(ns.ops[op.id])||0)+1;save(ns);
+        stepTimer=setTimeout(function(){
+          if(tok!==runToken)return;
+          bar.classList.remove('on');
+          renderScene(null,0);
+          showToast('🎉 '+op.name+' 完成！（累计 '+ns.ops[op.id]+' 次）');
+          runningOp=null;
+        },2300);
+      }
+    }
+    runStep(0);
   }
 
   function renderModal(){
     var s=load(),coins=readCoins();
-    modal.querySelector('#tld-ld-cinfo').textContent='当前可用萝卜币：约 '+coins+' 币 · 已收集 '+Object.keys(s.owned).filter(function(k){return s.owned[k];}).length+'/'+CATALOG.length+' 件';
-    tBox.querySelectorAll('[data-cat]').forEach(function(b){b.classList.toggle('prim',b.dataset.cat===curCat);});
-    var grid=modal.querySelector('#tld-ld-grid');grid.innerHTML='';
-    CATALOG.filter(function(it){return curCat==='all'||it.cat===curCat;}).forEach(function(it){
-      var owned=!!s.owned[it.id],onDesk=!!s.desk[it.id],onBg=!!s.bg[it.id];
-      var card=document.createElement('div');card.className='tld-ld-card';
-      card.innerHTML=it.svg+'<div class="tld-ld-ct">'+it.name+'</div><div class="tld-ld-cd">'+it.desc+'</div><div class="tld-ld-cact"></div>';
-      var act=card.querySelector('.tld-ld-cact');
-      if(!owned){
-        var buy=document.createElement('button');buy.type='button';buy.className='tld-ld-btn prim';
-        buy.textContent='🛒 '+it.price+'币 购买';
-        buy.onclick=function(){
-          var c=readCoins();if(c<it.price){alert('萝卜币不太够啦（需要 '+it.price+' 币）');return;}
-          var st=load();st.owned[it.id]=true;st.desk[it.id]=true;st._spent=(Number(st._spent)||0)+it.price;save(st);
-          renderDecor();renderModal();
-        };
-        act.appendChild(buy);
-      }else{
-        var b1=document.createElement('button');b1.type='button';b1.className='tld-ld-btn'+(onDesk?' prim':'');
-        b1.textContent=onDesk?'✓ 书桌上':'放书桌';
-        b1.onclick=function(){var st=load();st.desk[it.id]=!st.desk[it.id];save(st);renderDecor();renderModal();};
-        var b2=document.createElement('button');b2.type='button';b2.className='tld-ld-btn'+(onBg?' prim':'');
-        b2.textContent=onBg?'✓ 兔身后':'放兔身后';
-        b2.onclick=function(){var st=load();st.bg[it.id]=!st.bg[it.id];save(st);renderDecor();renderModal();};
-        act.appendChild(b1);act.appendChild(b2);
-      }
-      grid.appendChild(card);
-    });
+    var ownCnt=CATALOG.filter(function(it){return !!s.owned[it.id];}).length;
+    modal.querySelector('#ld4-cinfo').textContent='可用萝卜币：约 '+coins+' 币 · 已收集 '+ownCnt+'/'+CATALOG.length+' 件';
+    modal.querySelector('#ld4-mt-shop').classList.toggle('on',modalTab==='shop');
+    modal.querySelector('#ld4-mt-ops').classList.toggle('on',modalTab==='ops');
+    var shopbar=modal.querySelector('#ld4-shopbar');
+    var body=modal.querySelector('#ld4-body');
+    body.innerHTML='';
+
+    if(modalTab==='shop'){
+      shopbar.style.display='flex';body.classList.remove('list');
+      catBox.querySelectorAll('[data-cat]').forEach(function(b){b.classList.toggle('prim',b.dataset.cat===curCat);});
+      var notes={big:'放在实验台后排的大件设备',small:'放在实验台前排的常用小工具',reag:'整齐摆在实验台上层试剂架',desk:'仅限书桌生活区，绝不进实验室'};
+      modal.querySelector('#ld4-catnote').textContent=notes[curCat]||'';
+
+      CATALOG.filter(function(it){return it.cat===curCat;}).forEach(function(it){
+        var owned=!!s.owned[it.id];
+        var placed=(it.cat==='desk')?!!s.deskPlaced[it.id]:!!s.labPlaced[it.id];
+        var badgeTxt=it.cat==='desk'?'书桌限定':(it.cat==='reag'?'上层试剂架':(it.cat==='big'?'实验台后排':'实验台前排'));
+        var bCls=it.cat==='desk'?' desk':(it.cat==='reag'?' reag':'');
+        var card=document.createElement('div');card.className='tld-ld-card';
+        card.innerHTML=it.svg+'<span class="ld4-badge'+bCls+'">'+badgeTxt+'</span><div class="tld-ld-ct">'+it.name+'</div><div class="tld-ld-cd">'+it.desc+'</div><div class="tld-ld-cact"></div>';
+        var act=card.querySelector('.tld-ld-cact');
+        if(!owned){
+          var buy=document.createElement('button');buy.type='button';buy.className='tld-ld-btn prim';
+          buy.textContent='🛒 '+it.price+'币';
+          buy.onclick=function(){
+            var c=readCoins();if(c<it.price){alert('萝卜币不太够啦（需要 '+it.price+' 币）');return;}
+            var ns=load();ns.owned[it.id]=true;ns._spent=(Number(ns._spent)||0)+it.price;
+            if(it.cat==='desk')ns.deskPlaced[it.id]=true;else ns.labPlaced[it.id]=true;
+            save(ns);renderScene();renderModal();
+          };
+          act.appendChild(buy);
+        }else{
+          var tg=document.createElement('button');tg.type='button';tg.className='tld-ld-btn'+(placed?' prim':'');
+          tg.textContent=placed?(it.cat==='desk'?'✓ 在书桌上':'✓ 在实验台'):(it.cat==='desk'?'放书桌':'放实验台');
+          tg.onclick=function(){
+            var ns=load();
+            if(it.cat==='desk')ns.deskPlaced[it.id]=!ns.deskPlaced[it.id];
+            else ns.labPlaced[it.id]=!ns.labPlaced[it.id];
+            save(ns);renderScene();renderModal();
+          };
+          act.appendChild(tg);
+        }
+        body.appendChild(card);
+      });
+    }else{
+      shopbar.style.display='none';body.classList.add('list');
+      OPS.forEach(function(op){
+        var miss=op.req.filter(function(id){return !s.owned[id];});
+        var ready=(miss.length===0);
+        var doneCnt=Number((s.ops||{})[op.id])||0;
+        var card=document.createElement('div');card.className='ld4-opcard'+(ready?' ready':'');
+        card.innerHTML='<div class="ld4-ophead"><div><div class="ld4-optitle">⚗️ '+op.name+(doneCnt?' <span style="font-size:10px;color:#2f9e6f">（已做 '+doneCnt+' 次）</span>':'')+'</div><div class="ld4-opdesc">'+op.desc+'</div></div></div><div class="ld4-reqs"></div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:2px" class="ld4-opact"></div>';
+        var rq=card.querySelector('.ld4-reqs');
+        op.req.forEach(function(id){
+          var it=byId(id),ok=!!s.owned[id];
+          var sp=document.createElement('button');sp.type='button';sp.className='ld4-chip'+(ok?' ok':'');
+          sp.textContent=(ok?'✓ ':'缺 ')+it.name;
+          if(!ok)sp.onclick=function(){modalTab='shop';curCat=it.cat;renderModal();};
+          rq.appendChild(sp);
+        });
+        var act=card.querySelector('.ld4-opact');
+        if(ready){
+          var go=document.createElement('button');go.type='button';go.className='tld-ld-btn prim';
+          go.textContent='▶ 开始操作';go.onclick=function(){startOp(op);};act.appendChild(go);
+        }else{
+          var fix=document.createElement('button');fix.type='button';fix.className='tld-ld-btn warn';
+          fix.textContent='去补齐 '+miss.length+' 件 ›';
+          fix.onclick=function(){modalTab='shop';curCat=byId(miss[0]).cat;renderModal();};
+          act.appendChild(fix);
+        }
+        body.appendChild(card);
+      });
+    }
   }
 
-  function openModal(){renderModal();modal.classList.add('open');}
-  shelf.querySelector('#tld-ld-open').onclick=openModal;
-  modal.querySelector('#tld-ld-close').onclick=function(){modal.classList.remove('open');};
+  function openModal(tab){
+    modalTab=tab||'shop';
+    if(modalTab==='shop'){var s=load();if(s.mode==='desk')curCat='desk';else if(curCat==='desk')curCat='big';}
+    renderModal();modal.classList.add('open');
+  }
+
+  shelf.querySelector('#ld4-m-desk').onclick=function(){stopOp();var s=load();s.mode='desk';save(s);renderScene();showToast('已切回书桌生活区（咖啡与零食在这里）');};
+  shelf.querySelector('#ld4-m-lab').onclick=function(){var s=load();s.mode='lab';save(s);renderScene();showToast('已进入洁净实验台 · 兔老大换好白大褂啦！');};
+  shelf.querySelector('#ld4-open-shop').onclick=function(){openModal('shop');};
+  shelf.querySelector('#ld4-open-ops').onclick=function(){openModal('ops');};
+  modal.querySelector('#ld4-mt-shop').onclick=function(){modalTab='shop';renderModal();};
+  modal.querySelector('#ld4-mt-ops').onclick=function(){modalTab='ops';renderModal();};
+  modal.querySelector('#ld4-close').onclick=function(){modal.classList.remove('open');};
   modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
 
   function findDeskCard(){
     var els=document.querySelectorAll('div,span,h2,h3,b,strong');
     for(var i=0;i<els.length;i++){
       var el=els[i];
-      if(el.children.length>0||el.closest('#tld-ld-shelf,#tld-ld-modal'))continue;
+      if(el.children.length>0||el.closest('#tld-ld-shelf,#tld-ld-modal,#tld-ld-lab-scene'))continue;
       if((el.textContent||'').trim().indexOf('兔老大的小书桌')>=0){
         var cur=el;
         for(var k=0;k<6&&cur&&cur!==document.body;k++){
           var r=cur.getBoundingClientRect();
-          if(r.width>=260&&r.height>=220&&(cur.textContent||'').indexOf('蓝天')>=0)return cur;
+          if(r.width>=260&&r.height>=200&&(cur.textContent||'').indexOf('蓝天')>=0)return cur;
           cur=cur.parentElement;
         }
       }
@@ -20874,17 +21296,17 @@ var SEASONS=[
     var best=null,bestArea=0,svgs=card.querySelectorAll('svg');
     for(var i=0;i<svgs.length;i++){
       var sv=svgs[i];
-      if(sv.closest('#tld-ld-shelf,#tld-ld-overlay-desk,#tld-ld-overlay-bg'))continue;
+      if(sv.closest('#tld-ld-shelf,#tld-ld-overlay-desk,#tld-ld-lab-scene'))continue;
       var r=sv.getBoundingClientRect(),area=r.width*r.height;
       if(r.width>=180&&r.height>=100&&area>bestArea){bestArea=area;best=sv.parentElement;}
     }
     if(best){
       best.classList.add('tld-ld-stage');
       if(ovDesk.parentElement!==best)best.appendChild(ovDesk);
-      if(ovBg.parentElement!==best)best.appendChild(ovBg);
+      if(labScene.parentElement!==best)best.appendChild(labScene);
       if(toast.parentElement!==best)best.appendChild(toast);
     }
-    renderDecor();
+    if(!runningOp)renderScene();
   }
 
   function boot(n){
