@@ -19804,13 +19804,12 @@ function $(id) {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
-<!-- ===== 兔老大扩展：周末版块 V1（歇业封条 + 信号屏蔽电台 + 周一甩锅纸条） ===== -->
+<!-- ===== 兔老大扩展：周末版块 V2（精准日期识别 · 歇业封条 + 信号屏蔽电台 + 周一甩锅纸条） ===== -->
 <style>
   #tld-wk-wrap{margin:10px 0 12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442);box-sizing:border-box}
   #tld-wk-wrap.hidden{display:none!important}
   [data-tld-wk-hide="1"]{display:none!important}
 
-  /* 顶部歇业封条条 */
   .tld-wk-sealbar{
     position:relative;overflow:hidden;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -19835,7 +19834,6 @@ function $(id) {
   }
   .tld-wk-sbtn:active{transform:scale(.95)}
 
-  /* 主体：信号屏蔽电台 */
   .tld-wk-card{
     background:var(--card,#fff);border:1px solid var(--line,#d4e4ee);border-radius:18px;
     padding:12px 13px;box-shadow:0 4px 16px rgba(38,80,104,.06);position:relative
@@ -19865,7 +19863,6 @@ function $(id) {
   .tld-wk-chip.on{background:var(--blue,#4f95b0);border-color:var(--blue,#4f95b0);color:#fff}
   .tld-wk-jar{background:#fff3e6;border-color:#ecc69e;color:#a0571b}
 
-  /* 周末临时撕开提示条 */
   #tld-wk-tempbar{
     display:none;align-items:center;justify-content:space-between;gap:8px;
     margin:6px 0 8px;padding:6px 11px;border-radius:12px;
@@ -19873,7 +19870,6 @@ function $(id) {
   }
   #tld-wk-tempbar.show{display:flex}
 
-  /* 周一战报弹窗条 */
   #tld-wk-monday{
     display:none;margin:8px 0 10px;padding:11px 13px;border-radius:16px;
     background:linear-gradient(135deg,#fff7e8,#eaf5fb);border:1.5px solid #e7c696;
@@ -19885,7 +19881,6 @@ function $(id) {
   .tld-wk-mb{font-size:12px;line-height:1.55;margin-top:5px;color:#4a6070}
   .tld-wk-mq{margin-top:6px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.78);font-size:11.5px;color:#304a5e;border-left:3px solid #e6a85c}
 
-  /* 甩锅纸条小弹窗 */
   #tld-wk-modal{
     position:fixed;inset:0;z-index:10045;background:rgba(15,28,40,.46);
     display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
@@ -19919,8 +19914,8 @@ function $(id) {
 
 <script>
 (function(){
-  if(window.__tldWeekendV1) return;
-  window.__tldWeekendV1 = true;
+  if(window.__tldWeekendV2) return;
+  window.__tldWeekendV2 = true;
 
   var KEY='tulaoda_weekend_v1';
   var CHANNELS=[
@@ -19954,12 +19949,23 @@ function $(id) {
     var day=d.getDay()||7;d.setDate(d.getDate()-day+1);
     return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
   }
+
+  /* 精准读取顶部日期选择框/头部区域的日期，跳过“学院打卡将于 2026-12-21 开始” */
   function getSelectedDate(){
+    var dateIns=document.querySelectorAll('input[type="date"]');
+    for(var i=0;i<dateIns.length;i++){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(dateIns[i].value||''))return dateIns[i].value;
+    }
     var els=document.querySelectorAll('span,div,button,b,strong');
-    for(var i=0;i<els.length;i++){
-      var el=els[i];
+    for(var j=0;j<els.length;j++){
+      var el=els[j];
       if(el.children.length>1||el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-labs-page,#tld-labs-editor,#tld-th-modal'))continue;
-      var m=/(20\d{2}-\d{2}-\d{2})/.exec((el.textContent||'').trim());
+      var tx=(el.textContent||'').trim();
+      if(tx.indexOf('将于')>=0||tx.indexOf('正式开始')>=0||tx.indexOf('距开始')>=0)continue;
+      if(el.closest('[data-tld-wk-hide="1"]'))continue;
+      var r=el.getBoundingClientRect();
+      if(r.top>0&&r.top>340)continue;
+      var m=/(20\d{2}-\d{2}-\d{2})/.exec(tx);
       if(m)return m[1];
     }
     return todayStr();
@@ -19977,7 +19983,6 @@ function $(id) {
   }
   function chFor(val){return CHANNELS.filter(function(c){return val>=c.min&&val<=c.max;})[0]||CHANNELS[2];}
 
-  /* 轻巧 Web Audio 雨声/白噪音（默认静音，点一下才出声） */
   var audioCtx=null,noiseNode=null,gainNode=null,soundOn=false;
   function toggleSound(){
     if(soundOn){
@@ -19985,10 +19990,8 @@ function $(id) {
       noiseNode=null;soundOn=false;syncUi();return;
     }
     try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC)return;
-      if(!audioCtx)audioCtx=new AC();
-      if(audioCtx.state==='suspended')audioCtx.resume();
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();
       var buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buf.getChannelData(0),last=0;
       for(var i=0;i<data.length;i++){var w=Math.random()*2-1;data[i]=(last+(0.02*w))/1.02;last=data[i];data[i]*=2.8;}
       var src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
@@ -20000,23 +20003,30 @@ function $(id) {
     syncUi();
   }
 
-  /* 查找首页的「实验室打卡」与「学院打卡」卡片 */
+  /* 放宽高度上限以完整包裹「实验室打卡」与「学院打卡」两张大卡 */
   function findWorkCards(){
     var found=[],labels=['实验室打卡','学院打卡'];
     labels.forEach(function(lbl){
-      var els=document.querySelectorAll('div,section,article,li,span,h3,h4,b,strong');
+      var els=document.querySelectorAll('h1,h2,h3,h4,div,span,b,strong');
       for(var i=0;i<els.length;i++){
         var el=els[i];
-        if(el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-wk-monday,#tld-labs-page,#tld-labs-editor,#tld-th-modal,#tld-vb-sheet'))continue;
+        if(el.children.length>0||el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-wk-monday,#tld-labs-page,#tld-labs-editor,#tld-th-modal,#tld-vb-sheet'))continue;
         if((el.textContent||'').trim()!==lbl)continue;
         var card=el;
-        for(var k=0;k<5&&card&&card!==document.body;k++){
+        for(var k=0;k<6&&card&&card!==document.body;k++){
+          var p=card.parentElement;
+          var tx=card.textContent||'';
+          var hasOther=(lbl==='实验室打卡'?tx.indexOf('学院打卡')>=0:tx.indexOf('实验室打卡')>=0);
+          if(hasOther)break;
           var r=card.getBoundingClientRect();
-          if(r.width>=160&&r.height>=46&&r.height<=260&&(card.textContent||'').length<200){
-            if(found.indexOf(card)<0)found.push(card);
-            break;
+          if(r.width>=240&&r.height>=160&&r.height<=1400){
+            if(p&&p.children.length>=2&&p!==document.body){
+              var pHasBoth=(p.textContent||'').indexOf('实验室打卡')>=0&&(p.textContent||'').indexOf('学院打卡')>=0;
+              if(pHasBoth){if(found.indexOf(card)<0)found.push(card);break;}
+            }
+            if(k>=3){if(found.indexOf(card)<0)found.push(card);break;}
           }
-          card=card.parentElement;
+          card=p;
         }
         break;
       }
@@ -20024,7 +20034,6 @@ function $(id) {
     return found;
   }
 
-  /* 创建 DOM */
   var wrap=document.createElement('div');wrap.id='tld-wk-wrap';wrap.className='hidden';
   wrap.innerHTML=
     '<div class="tld-wk-sealbar" id="tld-wk-sealbar" title="连点3下封条可临时撕开">'+
@@ -20088,32 +20097,22 @@ function $(id) {
     });
   }
 
-  /* 交互事件 */
   var sealTaps=0,sealTapTmr=null;
   wrap.querySelector('#tld-wk-addseal').onclick=function(ev){
-    ev.stopPropagation();
-    var s=load(),ds=getSelectedDate();
-    s.seals[ds]=(Number(s.seals[ds])||1)+1;
-    save(s);syncUi();
+    ev.stopPropagation();var s=load(),ds=getSelectedDate();
+    s.seals[ds]=(Number(s.seals[ds])||1)+1;save(s);syncUi();
   };
   wrap.querySelector('#tld-wk-sealbar').onclick=function(){
     sealTaps++;clearTimeout(sealTapTmr);
-    if(sealTaps>=3){
-      sealTaps=0;
-      var s=load(),ds=getSelectedDate();
-      s.tempOpen[ds]=true;save(s);syncUi();return;
-    }
+    if(sealTaps>=3){sealTaps=0;var s=load(),ds=getSelectedDate();s.tempOpen[ds]=true;save(s);syncUi();return;}
     sealTapTmr=setTimeout(function(){sealTaps=0;},650);
   };
   tempBar.querySelector('#tld-wk-reseal').onclick=function(){
     var s=load(),ds=getSelectedDate();delete s.tempOpen[ds];save(s);syncUi();
   };
   wrap.querySelector('#tld-wk-range').oninput=function(){
-    var s=load(),v=Number(this.value)||0;
-    s.fm=v;s.tuned=(s.tuned||0)+1;save(s);
-    var ch=chFor(v);
-    wrap.querySelector('#tld-wk-fm').textContent=ch.fm;
-    wrap.querySelector('#tld-wk-msg').textContent=ch.line;
+    var s=load(),v=Number(this.value)||0;s.fm=v;s.tuned=(s.tuned||0)+1;save(s);
+    var ch=chFor(v);wrap.querySelector('#tld-wk-fm').textContent=ch.fm;wrap.querySelector('#tld-wk-msg').textContent=ch.line;
   };
   wrap.querySelector('#tld-wk-snd').onclick=toggleSound;
   wrap.querySelector('#tld-wk-jar').onclick=function(){renderModalList();modal.classList.add('open');};
@@ -20131,7 +20130,6 @@ function $(id) {
       var ds=getSelectedDate(),wknd=isWeekendDate(ds),s=load();
       var anchor=cards[0];
 
-      /* 挂载容器 */
       if(wrap.parentElement!==anchor.parentElement)anchor.parentElement.insertBefore(wrap,anchor);
       if(tempBar.parentElement!==anchor.parentElement)anchor.parentElement.insertBefore(tempBar,anchor);
       if(monBar.parentElement!==anchor.parentElement)anchor.parentElement.insertBefore(monBar,anchor);
@@ -20159,7 +20157,6 @@ function $(id) {
         wrap.querySelector('#tld-wk-jar').textContent='🫙 甩锅纸条 ('+s.notes.length+')';
       }
 
-      /* 周一战报与甩锅纸条展示 */
       var p=ds.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
       var isMon=dt.getDay()===1,wk=weekKey(ds);
       var totalSeals=0;Object.keys(s.seals).forEach(function(k){totalSeals+=Number(s.seals[k])||0;});
@@ -20181,7 +20178,7 @@ function $(id) {
   function boot(n){
     syncUi();
     if(!findWorkCards().length&&(n||0)<25)setTimeout(function(){boot((n||0)+1);},300);
-    setInterval(syncUi,4000);
+    setInterval(syncUi,3500);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
