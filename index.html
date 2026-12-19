@@ -23374,38 +23374,238 @@ var SEASONS=[
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<!-- ===== 兔老大独立外挂补丁：今日萝卜任务 + 成就里程碑 + 投喂小动物（免改V6，直接放 </body> 上方） ===== -->
+<!-- ===== 兔老大独立外挂补丁 V2：布局/文字修复 + 今日萝卜任务 + 成就 + 投喂（免改V6，放 </body> 上方） ===== -->
 <style>
+  /* === 1. 覆写 V6 棚架：去掉多余的 52px 左留白，统一按钮高度与对齐 === */
+  #tld-ld-shelf{
+    padding:9px 10px 10px!important;
+    gap:7px!important;
+    margin:10px 0 2px!important;
+    width:100%!important;
+    box-sizing:border-box!important
+  }
+  #tld-ld-shelf .ld6-seg{
+    padding:3px!important;
+    gap:3px!important;
+    width:100%!important;
+    box-sizing:border-box!important
+  }
+  #tld-ld-shelf .ld6-seg>button{
+    height:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    line-height:1!important;
+    padding:0 4px!important;
+    margin:0!important;
+    font-size:12px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important;
+    filter:none!important;
+    opacity:1!important
+  }
+  #tld-ld-shelf .ld6-bar{
+    padding:0!important;
+    margin:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:6px!important;
+    flex-wrap:nowrap!important;
+    width:100%!important;
+    box-sizing:border-box!important
+  }
+  #tld-ld-shelf .ld6-bar>button{
+    flex:1 1 0!important;
+    min-width:0!important;
+    height:34px!important;
+    min-height:34px!important;
+    max-height:34px!important;
+    line-height:1!important;
+    padding:0 6px!important;
+    margin:0!important;
+    font-size:11.5px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important;
+    filter:none!important;
+    opacity:1!important
+  }
+  #tld-ld-shelf .ld6-sub{
+    padding:0!important;
+    margin:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:6px!important;
+    flex-wrap:wrap!important;
+    width:100%!important;
+    box-sizing:border-box!important
+  }
+  .ld7p-sub-chip{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:3px!important;
+    padding:3px 9px!important;
+    border-radius:999px!important;
+    font-size:10.5px!important;
+    font-weight:700!important;
+    color:#4c6b7e!important;
+    background:rgba(79,149,176,.09)!important;
+    border:1px solid rgba(79,149,176,.16)!important;
+    line-height:1.2!important;
+    white-space:nowrap!important
+  }
+
+  /* === 2. 底部任务 & 投喂栏：对称两键 + 周末加成内嵌 === */
   #ld7p-strip{
-    display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
-    padding:6px 2px 1px 52px;margin-top:2px;border-top:1px dashed rgba(79,149,176,.24);
-    box-sizing:border-box;width:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+    display:flex!important;
+    align-items:center!important;
+    gap:8px!important;
+    padding:7px 0 0!important;
+    margin:1px 0 0!important;
+    border-top:1px dashed rgba(79,149,176,.24)!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important
   }
   .ld7p-pill{
-    display:inline-flex;align-items:center;gap:4px;border:1px solid #f0c98d;
-    background:linear-gradient(135deg,#fff8ea,#ffeed1);color:#8f5614;
-    border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;
-    cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
-    box-shadow:0 2px 5px rgba(217,145,56,.14)
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:4px!important;
+    height:33px!important;
+    min-height:33px!important;
+    max-height:33px!important;
+    line-height:1!important;
+    padding:0 10px!important;
+    margin:0!important;
+    border:1px solid #f0c98d!important;
+    background:linear-gradient(135deg,#fff8ea,#ffeed1)!important;
+    color:#8f5614!important;
+    border-radius:999px!important;
+    font-size:11.5px!important;
+    font-weight:900!important;
+    cursor:pointer!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important;
+    -webkit-tap-highlight-color:transparent!important;
+    box-shadow:0 2px 5px rgba(217,145,56,.14)!important;
+    filter:none!important;
+    opacity:1!important
   }
-  .ld7p-pill.feed{background:#eef9f2;border-color:#9cd4b5;color:#226e49;box-shadow:none}
-  .ld7p-pill.gift{background:linear-gradient(135deg,#ff9e5e,#f06f46);border-color:transparent;color:#fff;animation:ld7pBob 1.6s ease-in-out infinite}
+  .ld7p-pill.task{flex:1.35 1 0!important;min-width:0!important}
+  .ld7p-pill.feed{
+    flex:1 1 0!important;
+    min-width:0!important;
+    background:#eef9f2!important;
+    border-color:#9cd4b5!important;
+    color:#226e49!important;
+    box-shadow:none!important
+  }
+  .ld7p-pill.gift{
+    flex:0 0 auto!important;
+    padding:0 9px!important;
+    background:linear-gradient(135deg,#ff9e5e,#f06f46)!important;
+    border-color:transparent!important;
+    color:#fff!important;
+    animation:ld7pBob 1.6s ease-in-out infinite
+  }
   @keyframes ld7pBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-  .ld7p-dot{
-    display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;
-    padding:0 4px;border-radius:999px;background:#e85d4a;color:#fff;font-size:9.5px;font-weight:900
-  }
   .ld7p-wk{
-    font-size:10px;font-weight:800;color:#c26a19;background:#fff2db;
-    border:1px solid #f0cfa0;border-radius:999px;padding:1px 6px;white-space:nowrap
+    font-size:9.5px!important;
+    font-weight:900!important;
+    color:#fff!important;
+    background:linear-gradient(135deg,#f59d45,#e0722b)!important;
+    border-radius:999px!important;
+    padding:2px 5px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+    margin-left:1px!important
+  }
+  .ld7p-dot{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:15px!important;
+    height:15px!important;
+    padding:0 4px!important;
+    border-radius:999px!important;
+    background:#e85d4a!important;
+    color:#fff!important;
+    font-size:9.5px!important;
+    font-weight:900!important;
+    line-height:1!important
   }
 
-  /* 若找不到 V6 棚架时的备用悬浮按钮 */
-  #ld7p-fallback{
-    position:fixed;right:12px;bottom:86px;z-index:10040;display:none
+  /* === 3. 修复左下角喝水 '-' 按钮被挤扁及遮挡文字 === */
+  .ld7p-water-row{
+    display:flex!important;
+    align-items:center!important;
+    gap:6px!important;
+    flex-wrap:nowrap!important
+  }
+  .ld7p-water-minus{
+    width:32px!important;
+    min-width:32px!important;
+    max-width:32px!important;
+    height:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    padding:0!important;
+    margin:0!important;
+    border-radius:50%!important;
+    flex:0 0 32px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    font-size:17px!important;
+    font-weight:800!important;
+    line-height:1!important;
+    box-sizing:border-box!important;
+    text-align:center!important;
+    z-index:2!important
+  }
+  .ld7p-water-drink{
+    height:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    line-height:1!important;
+    padding:0 10px!important;
+    font-size:11px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    flex-shrink:0!important;
+    overflow:visible!important;
+    text-indent:0!important;
+    box-sizing:border-box!important
+  }
+  .ld7p-water-island{
+    height:32px!important;
+    min-height:32px!important;
+    max-height:32px!important;
+    line-height:1!important;
+    padding:0 10px!important;
+    font-size:11px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    box-sizing:border-box!important
   }
 
-  /* 弹窗 */
+  /* 备用悬浮按钮 */
+  #ld7p-fallback{position:fixed;right:12px;bottom:86px;z-index:10040;display:none}
+
+  /* 弹窗样式 */
   #ld7p-modal{
     position:fixed;inset:0;z-index:10055;background:rgba(15,28,40,.52);
     display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;
@@ -23423,7 +23623,8 @@ var SEASONS=[
   }
   .ld7p-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;border-bottom:1px solid #e4eef4}
   .ld7p-tabs button{
-    padding:6px 4px;border-radius:10px;border:1px solid #cfe2ec;background:#f4f9fc;
+    padding:6px 4px!important;min-height:32px!important;height:32px!important;line-height:1!important;
+    border-radius:10px;border:1px solid #cfe2ec;background:#f4f9fc;
     color:#546e80;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap
   }
   .ld7p-tabs button.on{background:linear-gradient(135deg,#f5a24e,#e37936);border-color:transparent;color:#fff}
@@ -23433,7 +23634,8 @@ var SEASONS=[
   }
   .ld7p-btn{
     border:1px solid #cfe2ec;background:#fff;color:#2f7895;border-radius:999px;
-    padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;
+    padding:5px 10px!important;min-height:0!important;line-height:1.1!important;
+    font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;
     -webkit-tap-highlight-color:transparent
   }
   .ld7p-btn.gold{background:linear-gradient(135deg,#f5a24e,#e37936);border-color:transparent;color:#fff}
@@ -23452,14 +23654,12 @@ var SEASONS=[
   .ld7p-tag.ok{background:#daf4e7;color:#1f7553}
   .ld7p-prog{height:5px;background:rgba(79,149,176,.16);border-radius:999px;overflow:hidden;margin-top:5px;width:100%}
   .ld7p-prog>i{display:block;height:100%;background:linear-gradient(90deg,#f5a24e,#63c79e);border-radius:999px;transition:width .3s}
-
   .ld7p-banner{
     border-radius:14px;padding:10px 12px;
     background:linear-gradient(135deg,#fff3d6,#ffe5bf);border:1px solid #f0c27d;
     display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
   }
   .ld7p-sec{font-size:11px;font-weight:900;color:#4f7185;margin:4px 2px 0;display:flex;justify-content:space-between;align-items:center}
-
   .ld7p-feed-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
   .ld7p-feed-card{
     border:1px solid #d5e6ed;border-radius:16px;padding:12px 10px;background:#f7fbfd;
@@ -23469,9 +23669,8 @@ var SEASONS=[
   .ld7p-bounce{animation:ld7pBounce .55s ease}
   @keyframes ld7pBounce{0%{transform:scale(1)}35%{transform:scale(1.3) rotate(-10deg)}70%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1)}}
 
-  /* 独立奖励气泡（不抢 V6 的 #tld-ld-toast） */
   #ld7p-toast{
-    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);
+    position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(12px);
     background:linear-gradient(135deg,#2a4152,#1c2e3d);color:#ffe9ba;
     font-size:12px;font-weight:800;padding:8px 15px;border-radius:999px;
     box-shadow:0 8px 22px rgba(15,28,40,.32);border:1px solid rgba(255,214,133,.4);
@@ -23480,8 +23679,9 @@ var SEASONS=[
   }
   #ld7p-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* 适配 V6 夜间模式 */
-  body.tld-dark #ld7p-strip{border-top-color:rgba(156,212,235,.22)}
+  /* 夜间模式适配 */
+  body.tld-dark #ld7p-strip{border-top-color:rgba(156,212,235,.22)!important}
+  body.tld-dark .ld7p-sub-chip{color:#b7d6e6!important;background:rgba(156,212,235,.12)!important;border-color:rgba(156,212,235,.2)!important}
   body.tld-dark .ld7p-box{background:#1d2c3b;border-color:#344a5f;color:#e8f1f7}
   body.tld-dark .ld7p-hd,body.tld-dark .ld7p-tabs{border-color:#2f4458}
   body.tld-dark .ld7p-tabs button:not(.on),body.tld-dark .ld7p-btn:not(.gold):not(.green):not(.done){background:#263849;border-color:#395268;color:#9cd4eb}
@@ -23490,19 +23690,39 @@ var SEASONS=[
   body.tld-dark .ld7p-card.alldone{background:#1e3630;border-color:#3a7060}
   body.tld-dark .ld7p-ct{color:#edf5fa}
   body.tld-dark .ld7p-banner{background:linear-gradient(135deg,#42331c,#382914);border-color:#7d5d2b}
-  body.tld-dark .ld7p-pill:not(.gift):not(.feed){background:#3a3122;border-color:#7d6235;color:#ffd899}
-  body.tld-dark .ld7p-pill.feed{background:#1f3830;border-color:#3b7561;color:#9be0bd}
+  body.tld-dark .ld7p-pill:not(.gift):not(.feed){background:#3a3122!important;border-color:#7d6235!important;color:#ffd899!important}
+  body.tld-dark .ld7p-pill.feed{background:#1f3830!important;border-color:#3b7561!important;color:#9be0bd!important}
 </style>
 
 <script>
 (function(){
-  if(window.__tldRewardPatchV1) return;
-  window.__tldRewardPatchV1 = true;
+  if(window.__tldRewardPatchV2) return;
+  window.__tldRewardPatchV2 = true;
 
   var KEY_V4='tulaoda_lab_decor_v4';
   var KEY_RW='tulaoda_reward_patch_v1';
 
-  /* 与 V6 完全对应的 ID 清单 */
+  var SEASON_INFO={
+    spring:{icon:'🌸',name:'春·樱花微风',short:'春季同步'},
+    summer:{icon:'☀️',name:'夏·绿意流萤',short:'夏季同步'},
+    autumn:{icon:'🍂',name:'秋·金杏晚霞',short:'秋季同步'},
+    winter:{icon:'❄️',name:'冬·飘雪暖被',short:'冬季同步'}
+  };
+  var STYLE_NAMES={
+    cream:'奶油云朵风',
+    wood:'日式原木风',
+    star:'星空蓝夜风',
+    green:'森系鼠尾草风'
+  };
+  var PAJAMA_INFO={
+    stripe:{icon:'👕',name:'蓝白条纹睡衣'},
+    carrot_pj:{icon:'🥕',name:'胡萝卜波点款'},
+    cloud_pj:{icon:'☁️',name:'云朵法兰绒'},
+    dino:{icon:'🦕',name:'薄荷小恐龙'},
+    lab_pj:{icon:'🧬',name:'分子结构睡衣'},
+    moon_pj:{icon:'🌙',name:'藏青星月款'}
+  };
+
   var OPS_META=[
     {id:'plate',name:'倒平板 / 涂布接种'},
     {id:'media',name:'配制 LB / 培养基'},
@@ -23535,13 +23755,157 @@ var SEASONS=[
   function isWeekend(){var day=new Date().getDay();return day===0||day===6;}
   function wkVal(base){return isWeekend()?Math.ceil(base*1.5):base;}
 
-  function loadV6(){
-    try{var r=localStorage.getItem(KEY_V4);return r?JSON.parse(r):null;}catch(e){return null;}
+  function loadV6(){try{var r=localStorage.getItem(KEY_V4);return r?JSON.parse(r):null;}catch(e){return null;}}
+  function saveV6(s){if(!s)return;try{localStorage.setItem(KEY_V4,JSON.stringify(s));}catch(e){}}
+  function getActiveSeason(s){
+    if(s&&s.seasonMode&&s.seasonMode!=='auto')return s.seasonMode;
+    var m=new Date().getMonth()+1;
+    if(m>=3&&m<=5)return 'spring';
+    if(m>=6&&m<=8)return 'summer';
+    if(m>=9&&m<=11)return 'autumn';
+    return 'winter';
   }
-  function saveV6(s){
+
+  /* === 视觉修复 1：修复卧室顶栏副标题串字 === */
+  function fixCardHeader(s){
     if(!s)return;
-    try{localStorage.setItem(KEY_V4,JSON.stringify(s));}catch(e){}
+    var card=document.querySelector('[data-ld6-card="1"],[data-ld5-card="1"]');
+    if(!card){
+      var hs=document.querySelectorAll('div,span,h2,h3,b,strong');
+      for(var h=0;h<hs.length;h++){
+        var ht=(hs[h].textContent||'').trim();
+        if(hs[h].children.length===0&&(ht.indexOf('兔老大的卧室')>=0||ht.indexOf('兔老大的洁净实验台')>=0||ht.indexOf('兔老大的小书桌')>=0)){
+          var cur=hs[h];
+          for(var k=0;k<6&&cur&&cur!==document.body;k++){
+            if(cur.querySelector('#tld-ld-shelf')){card=cur;break;}
+            cur=cur.parentElement;
+          }
+          if(card)break;
+        }
+      }
+    }
+    if(!card)return;
+    var els=card.querySelectorAll('div,span,p');
+    var subEl=null;
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.closest('#tld-ld-shelf,#tld-ld-modal,#tld-ld-lab-scene,#tld-ld-bed-scene,#tld-ld-overlay-desk,#ld7p-modal,#ld7p-toast'))continue;
+      if(el.children.length>0)continue;
+      var tx=(el.dataset.ldOrigSub||el.textContent||'').trim();
+      if(tx.length<=38&&(el.dataset.ld7pSub==='1'||tx.indexOf('窗外')===0||tx.indexOf('洁净区')===0||tx.indexOf('禁咖啡')>=0||tx.indexOf('春季同步')>=0||tx.indexOf('夏季同步')>=0||tx.indexOf('秋季同步')>=0||tx.indexOf('冬季同步')>=0||tx.indexOf('飘雪暖被')>=0)){
+        subEl=el;break;
+      }
+    }
+    if(!subEl)return;
+    if(!subEl.dataset.ldOrigSub&&(subEl.textContent||'').trim().indexOf('窗外')===0){
+      subEl.dataset.ldOrigSub=subEl.textContent.trim();
+    }
+    subEl.dataset.ld7pSub='1';
+    var wantSub=subEl.textContent;
+    if(s.mode==='bed'){
+      var sn=SEASON_INFO[getActiveSeason(s)]||SEASON_INFO.winter;
+      var stn=STYLE_NAMES[s.bedStyle]||'奶油云朵风';
+      wantSub=stn+' · '+sn.short;
+    }else if(s.mode==='lab'){
+      wantSub='洁净区 · 🚫 禁咖啡/零食';
+    }else{
+      var curTx=(subEl.textContent||'').trim();
+      if(curTx.indexOf('洁净区')===0||curTx.indexOf('同步')>=0||curTx.indexOf('飘雪暖被')>=0){
+        wantSub=subEl.dataset.ldOrigSub||'窗外自动切换';
+      }
+    }
+    if(subEl.textContent!==wantSub)subEl.textContent=wantSub;
   }
+
+  /* === 视觉修复 2：给季节/睡衣标签加清晰前缀和胶囊样式 === */
+  function enhanceSubTags(s){
+    if(!s)return;
+    var l=document.getElementById('ld6-sub-l');
+    var r=document.getElementById('ld6-sub-r');
+    if(!l||!r)return;
+    if(s.mode==='bed'){
+      var sn=SEASON_INFO[getActiveSeason(s)]||SEASON_INFO.winter;
+      var pj=PAJAMA_INFO[s.pajama]||{icon:'👕',name:r.textContent||'蓝白条纹睡衣'};
+      var wl=sn.icon+' 季节 · '+sn.name;
+      var wr=pj.icon+' 睡衣 · '+pj.name;
+      if(l.textContent!==wl)l.textContent=wl;
+      if(r.textContent!==wr)r.textContent=wr;
+      l.classList.add('ld7p-sub-chip');
+      r.classList.add('ld7p-sub-chip');
+      r.style.display='';
+    }else{
+      if((l.textContent||'').trim()){l.classList.add('ld7p-sub-chip');l.style.display='';}
+      else l.style.display='none';
+      if((r.textContent||'').trim()){r.classList.add('ld7p-sub-chip');r.style.display='';}
+      else r.style.display='none';
+    }
+  }
+
+  /* === 视觉修复 3：修复左下角喝水 '-' 竖椭圆重叠 '喝水 +1' === */
+  function fixWaterDock(){
+    var btns=document.querySelectorAll('button');
+    var vh=window.innerHeight||800;
+    var drinkBtn=null,minusBtn=null,islandBtn=null,i,b,r,tx;
+    for(i=0;i<btns.length;i++){
+      b=btns[i];
+      if(b.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ld7p-strip,#tld-ld-lab-scene,#tld-ld-bed-scene'))continue;
+      r=b.getBoundingClientRect();
+      if(r.width===0||r.height===0||r.top<vh*0.62)continue;
+      tx=(b.textContent||'').replace(/\s+/g,'').trim();
+      if(!drinkBtn&&tx.indexOf('喝水')>=0&&(tx.indexOf('杯')>=0||tx.indexOf('+1')>=0))drinkBtn=b;
+      if(!islandBtn&&tx.indexOf('返岛')>=0&&tx.indexOf('币')>=0)islandBtn=b;
+    }
+    if(!drinkBtn)return;
+    var dr=drinkBtn.getBoundingClientRect(),bestDist=9999;
+    for(i=0;i<btns.length;i++){
+      b=btns[i];
+      if(b===drinkBtn)continue;
+      if(b.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ld7p-strip'))continue;
+      tx=(b.textContent||'').replace(/\s+/g,'').trim();
+      if(tx!=='-'&&tx!=='−'&&tx!=='–')continue;
+      r=b.getBoundingClientRect();
+      if(r.width===0||r.height===0)continue;
+      if(Math.abs((r.top+r.height/2)-(dr.top+dr.height/2))>42)continue;
+      var dist=Math.abs(r.right-dr.left);
+      if(dist<120&&dist<bestDist){bestDist=dist;minusBtn=b;}
+    }
+    if(minusBtn){
+      minusBtn.classList.add('ld7p-water-minus');
+      drinkBtn.classList.add('ld7p-water-drink');
+      if(islandBtn)islandBtn.classList.add('ld7p-water-island');
+      if(minusBtn.parentElement===drinkBtn.parentElement){
+        minusBtn.parentElement.classList.add('ld7p-water-row');
+        minusBtn.style.setProperty('position','relative','important');
+        minusBtn.style.setProperty('left','auto','important');
+        minusBtn.style.setProperty('right','auto','important');
+        minusBtn.style.setProperty('transform','none','important');
+        drinkBtn.style.setProperty('position','relative','important');
+        drinkBtn.style.setProperty('left','auto','important');
+        drinkBtn.style.setProperty('transform','none','important');
+      }else{
+        setTimeout(function(){
+          var mr=minusBtn.getBoundingClientRect();
+          var d2=drinkBtn.getBoundingClientRect();
+          if(mr.right>d2.left-5){
+            var origMl=Number(drinkBtn.dataset.ld7pOrigMl||parseFloat(getComputedStyle(drinkBtn).marginLeft)||0);
+            var curExtra=Number(drinkBtn.dataset.ld7pExtraMl||0);
+            var need=Math.ceil(mr.right-d2.left+6);
+            drinkBtn.dataset.ld7pOrigMl=String(origMl);
+            drinkBtn.dataset.ld7pExtraMl=String(curExtra+need);
+            drinkBtn.style.setProperty('margin-left',(origMl+curExtra+need)+'px','important');
+          }
+        },40);
+      }
+    }
+  }
+
+  function fixVisuals(){
+    var s=loadV6();
+    if(s){fixCardHeader(s);enhanceSubTags(s);}
+    fixWaterDock();
+  }
+
+  /* === 币数读写与奖励系统（与原补丁完全一致，无痛继承进度） === */
   function readV6Coins(){
     var base=20;
     var pill=document.getElementById('tld-pill');
@@ -23573,9 +23937,7 @@ var SEASONS=[
     var s=loadV6();if(!s)return false;
     if(earn)s._earned=(Number(s._earned)||0)+earn;
     if(spend)s._spent=(Number(s._spent)||0)+spend;
-    saveV6(s);
-    refreshV6CoinHeader();
-    return true;
+    saveV6(s);refreshV6CoinHeader();return true;
   }
 
   function loadRw(){
@@ -23583,11 +23945,9 @@ var SEASONS=[
       var r=localStorage.getItem(KEY_RW);
       if(r){
         var o=JSON.parse(r);
-        o.daily=o.daily||{};
-        o.claimed=o.claimed||{};
+        o.daily=o.daily||{};o.claimed=o.claimed||{};
         o.giftClaimed=!!o.giftClaimed;
-        o.feedAman=Number(o.feedAman)||0;
-        o.feedBird=Number(o.feedBird)||0;
+        o.feedAman=Number(o.feedAman)||0;o.feedBird=Number(o.feedBird)||0;
         return o;
       }
     }catch(e){}
@@ -23600,16 +23960,11 @@ var SEASONS=[
     return rw.daily[td];
   }
 
-  /* 轻柔提示音（跟随 V6 sfxOn 设置） */
   var ac=null;
   function playChime(type){
-    var s=loadV6();
-    if(s&&s.sfxOn===false)return;
-    try{
-      if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
-    }catch(e){}
-    var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return;
+    var s=loadV6();if(s&&s.sfxOn===false)return;
+    try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     try{
       if(!ac)ac=new AC();
       if(ac.state==='suspended'||ac.state==='interrupted'){var p=ac.resume();if(p&&p.catch)p.catch(function(){});}
@@ -23628,25 +23983,15 @@ var SEASONS=[
     }catch(e){}
   }
 
-  /* Toast 队列，防止连续奖励互相覆盖 */
-  var toastEl=document.createElement('div');toastEl.id='ld7p-toast';
-  document.body.appendChild(toastEl);
+  var toastEl=document.createElement('div');toastEl.id='ld7p-toast';document.body.appendChild(toastEl);
   var toastQ=[],toastBusy=false;
-  function showToast(txt,sound){
-    toastQ.push({t:txt,s:sound});
-    if(!toastBusy)drainToast();
-  }
+  function showToast(txt,sound){toastQ.push({t:txt,s:sound});if(!toastBusy)drainToast();}
   function drainToast(){
     if(!toastQ.length){toastBusy=false;return;}
-    toastBusy=true;
-    var item=toastQ.shift();
-    toastEl.textContent=item.t;
-    toastEl.classList.add('show');
+    toastBusy=true;var item=toastQ.shift();
+    toastEl.textContent=item.t;toastEl.classList.add('show');
     if(item.s)playChime(item.s);
-    setTimeout(function(){
-      toastEl.classList.remove('show');
-      setTimeout(drainToast,260);
-    },2600);
+    setTimeout(function(){toastEl.classList.remove('show');setTimeout(drainToast,260);},2600);
   }
 
   function totalOpsOf(s){
@@ -23654,29 +23999,23 @@ var SEASONS=[
     for(k in o)if(Object.prototype.hasOwnProperty.call(o,k))sum+=(Number(o[k])||0);
     return sum;
   }
-
   function computeAchievements(s,rw){
-    var list=[];
-    var ops=(s&&s.ops)||{};
+    var list=[],ops=(s&&s.ops)||{};
     OPS_META.forEach(function(op){
-      var key='first_'+op.id;
-      var done=(Number(ops[op.id])||0)>=1;
+      var key='first_'+op.id,done=(Number(ops[op.id])||0)>=1;
       list.push({id:key,group:'op',name:'首通：'+op.name,desc:'首次跑通该实验操作',reward:5,cur:done?1:0,need:1,unlocked:done,claimed:!!rw.claimed[key]});
     });
     SETS.forEach(function(st){
       var map=(s&&s[st.src])||{},cnt=0;
       st.ids.forEach(function(id){if(map[id])cnt++;});
-      var ok=cnt>=st.ids.length;
-      list.push({id:st.id,group:'set',name:st.name,desc:'集齐 '+cnt+'/'+st.ids.length+' 件',reward:st.reward,cur:cnt,need:st.ids.length,unlocked:ok,claimed:!!rw.claimed[st.id]});
+      list.push({id:st.id,group:'set',name:st.name,desc:'集齐 '+cnt+'/'+st.ids.length+' 件',reward:st.reward,cur:cnt,need:st.ids.length,unlocked:cnt>=st.ids.length,claimed:!!rw.claimed[st.id]});
     });
     var tot=totalOpsOf(s);
     MILESTONES.forEach(function(ms){
-      var ok=tot>=ms.need;
-      list.push({id:ms.id,group:'ms',name:ms.name,desc:'当前累计 '+tot+'/'+ms.need+' 次',reward:ms.reward,cur:Math.min(tot,ms.need),need:ms.need,unlocked:ok,claimed:!!rw.claimed[ms.id]});
+      list.push({id:ms.id,group:'ms',name:ms.name,desc:'当前累计 '+tot+'/'+ms.need+' 次',reward:ms.reward,cur:Math.min(tot,ms.need),need:ms.need,unlocked:tot>=ms.need,claimed:!!rw.claimed[ms.id]});
     });
     return list;
   }
-
   function countClaimable(s,rw){
     var n=rw.giftClaimed?0:1;
     computeAchievements(s,rw).forEach(function(a){if(a.unlocked&&!a.claimed)n++;});
@@ -23684,44 +24023,30 @@ var SEASONS=[
   }
   function countDailyDone(day){
     var d=0;
-    if(day.aman)d++;
-    if(day.xiaogu)d++;
-    if(day.opsCount>=3)d++;
-    if(day.sleep)d++;
-    if(day.wake)d++;
-    if(day.focusCount>=2)d++;
+    if(day.aman)d++;if(day.xiaogu)d++;if(day.opsCount>=3)d++;
+    if(day.sleep)d++;if(day.wake)d++;if(day.focusCount>=2)d++;
     return d;
   }
 
-  /* 监听并结算 V6 中发生的动作 */
   var lastFocusTs=Date.now();
   function syncFromV6(){
     var s=loadV6();if(!s)return;
     var rw=loadRw(),day=getDay(rw),changed=false;
 
-    /* 1. 初始化基准快照 */
     if(!rw.lastOps){
-      rw.lastOps={};
-      var o0=s.ops||{};
+      rw.lastOps={};var o0=s.ops||{};
       for(var k0 in o0)if(Object.prototype.hasOwnProperty.call(o0,k0))rw.lastOps[k0]=Number(o0[k0])||0;
       changed=true;
     }
-    if(rw.lastSleeping===null||typeof rw.lastSleeping==='undefined'){
-      rw.lastSleeping=!!s.sleeping;
-      changed=true;
-    }
+    if(rw.lastSleeping===null||typeof rw.lastSleeping==='undefined'){rw.lastSleeping=!!s.sleeping;changed=true;}
 
-    /* 2. 阿慢每日串门加码（V6 已给 +1，这里补到 +3 或黄金胡萝卜 +5） */
     if(s.lastAmanGift===todayStr()&&!day.aman){
-      var crit=Math.random()<0.2;
-      var total=crit?5:3;
-      var topup=total-1;
+      var crit=Math.random()<0.2,total=crit?5:3,topup=total-1;
       day.aman=true;day.amanVal=total;day.amanCrit=crit;changed=true;
       applyCoinDelta(topup,0);
       showToast(crit?('🥕 黄金胡萝卜暴击！阿慢共送 '+total+' 萝卜币（已补 +'+topup+'）'):('🐢 阿慢串门加码！再补 +'+topup+'，今日共得 '+total+' 萝卜币'),'coin');
     }
 
-    /* 3. 检测新完成的实验操作 */
     var curOps=s.ops||{},newRuns=0,ok;
     for(ok in curOps){
       if(!Object.prototype.hasOwnProperty.call(curOps,ok))continue;
@@ -23729,10 +24054,10 @@ var SEASONS=[
       if(cv>pv){newRuns+=(cv-pv);rw.lastOps[ok]=cv;changed=true;}
     }
     if(newRuns>0){
-      var grantTotal=0,critCnt=0,counted=0;
+      var grantTotal=0,critCnt=0;
       for(var i=0;i<newRuns;i++){
         if(day.opsCount<3){
-          day.opsCount++;counted++;
+          day.opsCount++;
           var base=wkVal(3),cBonus=0;
           if(Math.random()<0.2){cBonus=2;critCnt++;}
           grantTotal+=(base+cBonus);
@@ -23749,76 +24074,61 @@ var SEASONS=[
       }
     }
 
-    /* 4. 检测卧室睡觉 / 起床 */
     var nowSleep=!!s.sleeping;
     if(rw.lastSleeping===false&&nowSleep){
       rw.lastSleeping=true;changed=true;
       if(!day.sleep){
-        var sr=wkVal(3);day.sleep=true;
-        applyCoinDelta(sr,0);
+        var sr=wkVal(3);day.sleep=true;applyCoinDelta(sr,0);
         var early=new Date().getHours()<=(Number(s.sleepHour)||21);
         showToast((early?'🌙 早睡乖宝宝！':'🌙 晚安好好休息！')+'获得 +'+sr+' 萝卜币'+(isWeekend()?'（周末×1.5）':''),'coin');
       }
     }else if(rw.lastSleeping===true&&!nowSleep){
       rw.lastSleeping=false;changed=true;
       if(!day.wake){
-        var wr=wkVal(2);day.wake=true;
-        applyCoinDelta(wr,0);
+        var wr=wkVal(2);day.wake=true;applyCoinDelta(wr,0);
         showToast('☀️ 早安伸懒腰！起床奖励 +'+wr+' 萝卜币'+(isWeekend()?'（周末×1.5）':''),'coin');
       }
     }
 
-    /* 5. 环境音专注计时（满 5 分钟 +2，上限 2 次） */
     var now=Date.now();
     if(s.soundOn&&day.focusCount<2){
       var dt=Math.floor((now-lastFocusTs)/1000);
       if(dt>=1){
-        lastFocusTs=now;
-        if(dt>900)dt=900;
-        day.focusSec=(Number(day.focusSec)||0)+dt;
-        changed=true;
+        lastFocusTs=now;if(dt>900)dt=900;
+        day.focusSec=(Number(day.focusSec)||0)+dt;changed=true;
         while(day.focusSec>=300&&day.focusCount<2){
-          day.focusSec-=300;day.focusCount++;
-          applyCoinDelta(2,0);
+          day.focusSec-=300;day.focusCount++;applyCoinDelta(2,0);
           showToast('🎧 专注听音满 5 分钟！奖励 +2 萝卜币（今日 '+day.focusCount+'/2）','coin');
         }
       }
-    }else{
-      lastFocusTs=now;
-    }
+    }else{lastFocusTs=now;}
 
     if(changed){saveRw(rw);renderStrip();if(modal.classList.contains('open'))renderModal();}
   }
 
-  /* 捕获阶段监听点击（早于 V6 的 stopPropagation） */
   document.addEventListener('click',function(e){
     var t=e.target;if(!t||!t.closest)return;
     if(t.closest('#ld6-dk-bird,[data-bid="__xiaogu__"]')){
       var rw=loadRw(),day=getDay(rw);
       if(!day.xiaogu){
-        day.xiaogu=true;saveRw(rw);
-        applyCoinDelta(2,0);
-        setTimeout(function(){
-          showToast('🐦 小咕开心啾啾！每日打招呼 +2 萝卜币','coin');
-          renderStrip();if(modal.classList.contains('open'))renderModal();
-        },160);
+        day.xiaogu=true;saveRw(rw);applyCoinDelta(2,0);
+        setTimeout(function(){showToast('🐦 小咕开心啾啾！每日打招呼 +2 萝卜币','coin');renderStrip();if(modal.classList.contains('open'))renderModal();},160);
       }
     }
-    if(t.closest('#ld6-dk-aman,[data-bid="__aman__"],#ld6-actbar,[data-bid="__bed__"],[data-bid="__rb__"]')){
-      setTimeout(syncFromV6,200);
+    if(t.closest('#tld-ld-shelf,#tld-ld-modal,#tld-ld-bed-scene,#tld-ld-lab-scene')){
+      setTimeout(fixVisuals,50);
+      setTimeout(function(){fixVisuals();syncFromV6();},220);
     }
   },true);
 
-  /* UI：挂载进 V6 #tld-ld-shelf 的轻量任务栏 */
   var strip=document.createElement('div');strip.id='ld7p-strip';
-  var fbWrap=document.createElement('div');fbWrap.id='ld7p-fallback';
-  document.body.appendChild(fbWrap);
+  var fbWrap=document.createElement('div');fbWrap.id='ld7p-fallback';document.body.appendChild(fbWrap);
 
   var modal=document.createElement('div');modal.id='ld7p-modal';
   modal.innerHTML=
     '<div class="ld7p-box">'+
       '<div class="ld7p-hd">'+
-        '<div><b style="font-size:15px;color:#d6792b">🪙 兔老大萝卜任务</b><div id="ld7p-bal" style="font-size:11px;color:#657c8c;margin-top:1px"></div></div>'+
+        '<div><b style="font-size:15px;color:#d6792b">🥕 兔老大萝卜任务</b><div id="ld7p-bal" style="font-size:11px;color:#657c8c;margin-top:1px"></div></div>'+
         '<button type="button" class="ld7p-btn" id="ld7p-close">关闭</button>'+
       '</div>'+
       '<div class="ld7p-tabs">'+
@@ -23834,37 +24144,33 @@ var SEASONS=[
   function openModal(tab){curTab=tab||'daily';renderModal();modal.classList.add('open');}
   modal.querySelector('#ld7p-close').onclick=function(){modal.classList.remove('open');};
   modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
-  ['daily','ach','feed'].forEach(function(id){
-    modal.querySelector('#ld7p-t-'+id).onclick=function(){curTab=id;renderModal();};
-  });
+  ['daily','ach','feed'].forEach(function(id){modal.querySelector('#ld7p-t-'+id).onclick=function(){curTab=id;renderModal();};});
 
   function renderStrip(){
     var s=loadV6()||{},rw=loadRw(),day=getDay(rw);
     var claimCnt=countClaimable(s,rw),doneCnt=countDailyDone(day);
-    var html='<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">'+
-      '<button type="button" class="ld7p-pill" id="ld7p-open-daily">🪙 任务 '+doneCnt+'/6'+(claimCnt?' <span class="ld7p-dot">'+claimCnt+'</span>':'')+'</button>'+
-      (!rw.giftClaimed?'<button type="button" class="ld7p-pill gift" id="ld7p-quick-gift">🎁 领20贺礼</button>':'')+
-      (isWeekend()?'<span class="ld7p-wk">周末×1.5</span>':'')+
-      '</div>'+
-      '<button type="button" class="ld7p-pill feed" id="ld7p-open-feed">🥬 投喂</button>';
-    strip.innerHTML=html;
+    strip.innerHTML=
+      '<button type="button" class="ld7p-pill task" id="ld7p-open-daily">'+
+        '<span>🥕 任务 '+doneCnt+'/6</span>'+
+        (isWeekend()?'<span class="ld7p-wk">×1.5</span>':'')+
+        (claimCnt?'<span class="ld7p-dot">'+claimCnt+'</span>':'')+
+      '</button>'+
+      (!rw.giftClaimed?'<button type="button" class="ld7p-pill gift" id="ld7p-quick-gift">🎁 领20</button>':'')+
+      '<button type="button" class="ld7p-pill feed" id="ld7p-open-feed">🥬 投喂小宠</button>';
     strip.querySelector('#ld7p-open-daily').onclick=function(){openModal(claimCnt&&doneCnt<1?'ach':'daily');};
     strip.querySelector('#ld7p-open-feed').onclick=function(){openModal('feed');};
-    var qg=strip.querySelector('#ld7p-quick-gift');
-    if(qg)qg.onclick=function(){claimGift();};
+    var qg=strip.querySelector('#ld7p-quick-gift');if(qg)qg.onclick=claimGift;
   }
 
   function claimGift(){
     var rw=loadRw();if(rw.giftClaimed)return;
-    rw.giftClaimed=true;saveRw(rw);
-    applyCoinDelta(20,0);
+    rw.giftClaimed=true;saveRw(rw);applyCoinDelta(20,0);
     showToast('🎉 已领取更新贺礼 +20 萝卜币！去添置新仪器吧～','big');
     renderStrip();if(modal.classList.contains('open'))renderModal();
   }
   function claimOneAch(aId,reward,name){
     var rw=loadRw();if(rw.claimed[aId])return;
-    rw.claimed[aId]=true;saveRw(rw);
-    applyCoinDelta(reward,0);
+    rw.claimed[aId]=true;saveRw(rw);applyCoinDelta(reward,0);
     showToast('🏆 '+name+' · 领取 +'+reward+' 萝卜币！','big');
     renderStrip();renderModal();
   }
@@ -23883,19 +24189,10 @@ var SEASONS=[
   var AMAN_FEED_Q=['咔嚓咔嚓！超脆的生菜叶，开心～','慢慢嚼完再帮你找萝卜币呀！','谢谢投喂，今天也慢慢稳稳发光！'];
   var BIRD_FEED_Q=['啾啾啾！小米真香，羽毛都蓬起来啦～','吃完再陪你听晚风八音盒！','啾！明天起床还叫你哦！'];
   function feedPet(who,emoId){
-    if(readV6Coins()<2){
-      showToast('🪙 萝卜币不足 2 啦～先完成一个小任务再来投喂吧');
-      return;
-    }
-    var rw=loadRw();
-    applyCoinDelta(0,2);
-    if(who==='aman'){
-      rw.feedAman=(Number(rw.feedAman)||0)+1;saveRw(rw);
-      showToast('🐢 '+AMAN_FEED_Q[Math.floor(Math.random()*AMAN_FEED_Q.length)],'feed');
-    }else{
-      rw.feedBird=(Number(rw.feedBird)||0)+1;saveRw(rw);
-      showToast('🐦 '+BIRD_FEED_Q[Math.floor(Math.random()*BIRD_FEED_Q.length)],'feed');
-    }
+    if(readV6Coins()<2){showToast('🥕 萝卜币不足 2 啦～先完成一个小任务再来投喂吧');return;}
+    var rw=loadRw();applyCoinDelta(0,2);
+    if(who==='aman'){rw.feedAman=(Number(rw.feedAman)||0)+1;saveRw(rw);showToast('🐢 '+AMAN_FEED_Q[Math.floor(Math.random()*AMAN_FEED_Q.length)],'feed');}
+    else{rw.feedBird=(Number(rw.feedBird)||0)+1;saveRw(rw);showToast('🐦 '+BIRD_FEED_Q[Math.floor(Math.random()*BIRD_FEED_Q.length)],'feed');}
     renderModal();
     var em=modal.querySelector('#'+emoId);
     if(em){em.classList.remove('ld7p-bounce');void em.offsetWidth;em.classList.add('ld7p-bounce');}
@@ -23903,23 +24200,17 @@ var SEASONS=[
 
   function renderModal(){
     var s=loadV6()||{},rw=loadRw(),day=getDay(rw);
-    var bal=readV6Coins();
-    modal.querySelector('#ld7p-bal').textContent='当前可用：约 '+bal+' 萝卜币'+(isWeekend()?' · 🎉 周末实验/作息 ×1.5':'');
-    ['daily','ach','feed'].forEach(function(id){
-      modal.querySelector('#ld7p-t-'+id).classList.toggle('on',curTab===id);
-    });
+    modal.querySelector('#ld7p-bal').textContent='当前可用：约 '+readV6Coins()+' 萝卜币'+(isWeekend()?' · 🎉 周末实验/作息 ×1.5':'');
+    ['daily','ach','feed'].forEach(function(id){modal.querySelector('#ld7p-t-'+id).classList.toggle('on',curTab===id);});
     var claimCnt=countClaimable(s,rw);
     modal.querySelector('#ld7p-t-ach').textContent='🏆 成就'+(claimCnt?' ('+claimCnt+')':'');
-
-    var body=modal.querySelector('#ld7p-body');
-    body.innerHTML='';
+    var body=modal.querySelector('#ld7p-body');body.innerHTML='';
 
     if(curTab==='daily'){
       if(!rw.giftClaimed){
         var bn=document.createElement('div');bn.className='ld7p-banner';
         bn.innerHTML='<div><div class="ld7p-ct">🎁 升级更新贺礼</div><div class="ld7p-cd">感谢升级，先收下这笔启动资金吧！</div></div><button type="button" class="ld7p-btn gold">领取 +20</button>';
-        bn.querySelector('button').onclick=claimGift;
-        body.appendChild(bn);
+        bn.querySelector('button').onclick=claimGift;body.appendChild(bn);
       }
       var mm=Math.floor((Number(day.focusSec)||0)/60),ss=('0'+((Number(day.focusSec)||0)%60)).slice(-2);
       var rows=[
@@ -23935,9 +24226,6 @@ var SEASONS=[
         c.innerHTML='<div style="flex:1;min-width:0"><div class="ld7p-ct"><span>'+r.icon+' '+r.name+'</span><span class="ld7p-tag'+(r.done?' ok':'')+'">'+r.tag+'</span></div><div class="ld7p-cd">'+r.desc+'</div><div class="ld7p-prog"><i style="width:'+r.pct+'%"></i></div></div><div style="font-size:11px;font-weight:900;color:'+(r.done?'#228a62':'#9aaab5')+'">'+(r.done?'✓':'待完成')+'</div>';
         body.appendChild(c);
       });
-      var tip=document.createElement('div');tip.style.cssText='font-size:10.5px;color:#6b8291;text-align:center;padding:4px 6px 0;line-height:1.45';
-      tip.textContent='💡 漏做不会扣萝卜币或清零连击；全部完成后奖励自动到账并计入商店可用余额。';
-      body.appendChild(tip);
     }else if(curTab==='ach'){
       var topRow=document.createElement('div');topRow.className='ld7p-sec';
       topRow.innerHTML='<span>可领取奖励：'+claimCnt+' 项</span>';
@@ -23946,51 +24234,29 @@ var SEASONS=[
         allBtn.onclick=claimAllAch;topRow.appendChild(allBtn);
       }
       body.appendChild(topRow);
-
       if(!rw.giftClaimed){
         var gCard=document.createElement('div');gCard.className='ld7p-card ready';
         gCard.innerHTML='<div><div class="ld7p-ct">🎁 升级更新贺礼</div><div class="ld7p-cd">一次性启动补给</div></div><button type="button" class="ld7p-btn gold">领 +20</button>';
         gCard.querySelector('button').onclick=claimGift;body.appendChild(gCard);
       }
-
       var achs=computeAchievements(s,rw);
       [{g:'op',t:'⚗️ 实验首次完成（各 +5）'},{g:'set',t:'📦 图鉴类目集齐'},{g:'ms',t:'🏅 累计实验里程碑'}].forEach(function(sec){
-        var sh=document.createElement('div');sh.className='ld7p-sec';sh.innerHTML='<span>'+sec.t+'</span>';
-        body.appendChild(sh);
+        var sh=document.createElement('div');sh.className='ld7p-sec';sh.innerHTML='<span>'+sec.t+'</span>';body.appendChild(sh);
         achs.filter(function(a){return a.group===sec.g;}).forEach(function(a){
-          var cls=a.claimed?'alldone':(a.unlocked?'ready':'');
-          var card=document.createElement('div');card.className='ld7p-card '+cls;
+          var card=document.createElement('div');card.className='ld7p-card '+(a.claimed?'alldone':(a.unlocked?'ready':''));
           card.innerHTML='<div style="flex:1;min-width:0"><div class="ld7p-ct">'+a.name+' <span class="ld7p-tag'+(a.claimed?' ok':'')+'">+'+a.reward+'</span></div><div class="ld7p-cd">'+a.desc+'</div><div class="ld7p-prog"><i style="width:'+Math.round((a.cur/a.need)*100)+'%"></i></div></div><div></div>';
           var act=card.lastChild;
-          if(a.claimed){
-            act.innerHTML='<span class="ld7p-btn done">已领取</span>';
-          }else if(a.unlocked){
-            var cb=document.createElement('button');cb.type='button';cb.className='ld7p-btn gold';cb.textContent='领取';
-            cb.onclick=function(){claimOneAch(a.id,a.reward,a.name);};act.appendChild(cb);
-          }else{
-            act.innerHTML='<span style="font-size:10.5px;font-weight:800;color:#8a9ca8">'+a.cur+'/'+a.need+'</span>';
-          }
+          if(a.claimed)act.innerHTML='<span class="ld7p-btn done">已领取</span>';
+          else if(a.unlocked){var cb=document.createElement('button');cb.type='button';cb.className='ld7p-btn gold';cb.textContent='领取';cb.onclick=function(){claimOneAch(a.id,a.reward,a.name);};act.appendChild(cb);}
+          else act.innerHTML='<span style="font-size:10.5px;font-weight:800;color:#8a9ca8">'+a.cur+'/'+a.need+'</span>';
           body.appendChild(card);
         });
       });
     }else{
-      var intro=document.createElement('div');intro.style.cssText='font-size:11px;color:#657c8c;text-align:center;padding:2px 4px 4px;line-height:1.4';
-      intro.textContent='器材和装潢攒齐后，多余的萝卜币可以随时请阿慢和小咕加餐呀～';
-      body.appendChild(intro);
       var grid=document.createElement('div');grid.className='ld7p-feed-grid';
       grid.innerHTML=
-        '<div class="ld7p-feed-card">'+
-          '<div class="ld7p-feed-emo" id="ld7p-em-aman">🐢</div>'+
-          '<div class="ld7p-ct">阿慢 · 脆生菜</div>'+
-          '<div class="ld7p-cd">累计投喂 '+rw.feedAman+' 次</div>'+
-          '<button type="button" class="ld7p-btn green" id="ld7p-f-aman">花 2 萝卜币投喂</button>'+
-        '</div>'+
-        '<div class="ld7p-feed-card">'+
-          '<div class="ld7p-feed-emo" id="ld7p-em-bird">🐦</div>'+
-          '<div class="ld7p-ct">小咕 · 金小米</div>'+
-          '<div class="ld7p-cd">累计投喂 '+rw.feedBird+' 次</div>'+
-          '<button type="button" class="ld7p-btn green" id="ld7p-f-bird">花 2 萝卜币投喂</button>'+
-        '</div>';
+        '<div class="ld7p-feed-card"><div class="ld7p-feed-emo" id="ld7p-em-aman">🐢</div><div class="ld7p-ct">阿慢 · 脆生菜</div><div class="ld7p-cd">累计投喂 '+rw.feedAman+' 次</div><button type="button" class="ld7p-btn green" id="ld7p-f-aman">花 2 萝卜币投喂</button></div>'+
+        '<div class="ld7p-feed-card"><div class="ld7p-feed-emo" id="ld7p-em-bird">🐦</div><div class="ld7p-ct">小咕 · 金小米</div><div class="ld7p-cd">累计投喂 '+rw.feedBird+' 次</div><button type="button" class="ld7p-btn green" id="ld7p-f-bird">花 2 萝卜币投喂</button></div>';
       grid.querySelector('#ld7p-f-aman').onclick=function(){feedPet('aman','ld7p-em-aman');};
       grid.querySelector('#ld7p-f-bird').onclick=function(){feedPet('bird','ld7p-em-bird');};
       body.appendChild(grid);
@@ -24002,30 +24268,30 @@ var SEASONS=[
     if(shelf){
       fbWrap.style.display='none';
       if(strip.parentElement!==shelf)shelf.appendChild(strip);
-      renderStrip();
+      renderStrip();fixVisuals();
       return true;
     }
     return false;
   }
 
   function boot(n){
-    if(mount()){
-      syncFromV6();
-      return;
-    }
+    if(mount()){syncFromV6();fixVisuals();return;}
     if((n||0)<30)setTimeout(function(){boot((n||0)+1);},300);
     else{
       fbWrap.style.display='block';
-      fbWrap.innerHTML='<button type="button" class="ld7p-pill">🪙 今日任务</button>';
+      fbWrap.innerHTML='<button type="button" class="ld7p-pill">🥕 今日任务</button>';
       fbWrap.querySelector('button').onclick=function(){openModal('daily');};
+      fixWaterDock();
     }
   }
 
+  window.addEventListener('resize',fixWaterDock);
   setInterval(function(){
     if(!strip.parentElement)mount();
+    fixVisuals();
     syncFromV6();
-  },2000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncFromV6();});
+  },1500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){fixVisuals();syncFromV6();}});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
