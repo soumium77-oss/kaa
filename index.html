@@ -20623,36 +20623,58 @@ var SEASONS=[
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
-<!-- ===== 兔老大扩展：实验室仪器/试剂素材库 & 书桌摆件 V1 ===== -->
+<!-- ===== 兔老大扩展：实验室仪器/试剂素材库 & 书桌摆件 V3（16件素材 + 点击吐槽气泡 + 分类 + 一键布置） ===== -->
 <style>
   #tld-ld-shelf{
-    margin:8px 0 6px;padding:9px 10px;border-radius:14px;
+    margin:10px 0 2px;padding:9px 11px;border-radius:14px;
     background:var(--soft,#f3f8fc);border:1px dashed var(--line,#c8dce8);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    width:100%;box-sizing:border-box
   }
-  .tld-ld-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-  .tld-ld-ht{font-size:12px;font-weight:900;color:var(--blue-d,#2f7895)}
+  .tld-ld-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tld-ld-ht{font-size:12px;font-weight:900;color:var(--blue-d,#2f7895);white-space:nowrap}
+  .tld-ld-sub{font-size:10.5px;color:var(--muted,#657c8c);margin-top:2px}
   .tld-ld-btn{
     border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);
-    border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
+    border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
   }
   .tld-ld-btn.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
-  .tld-ld-desk{
-    display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;min-height:48px;
-    padding:6px 8px 4px;border-radius:10px;background:rgba(255,255,255,.65);
-    border-bottom:4px solid #dfc3a2
-  }
-  .tld-ld-item-desk{display:flex;flex-direction:column;align-items:center;width:44px;cursor:pointer;transition:transform .15s}
-  .tld-ld-item-desk:active{transform:scale(.92)}
-  .tld-ld-item-desk svg{width:38px;height:38px;display:block}
-  .tld-ld-item-desk span{font-size:9px;font-weight:700;color:var(--muted,#5a7284);margin-top:1px;white-space:nowrap}
 
-  /* 兔老大身后的背景小陈列 */
-  #tld-ld-bgwrap{
-    position:relative;display:inline-flex;align-items:center;gap:4px;
-    margin-left:4px;vertical-align:middle;pointer-events:none;opacity:.92
+  /* 真正叠放在书桌插画上的摆件层 */
+  .tld-ld-stage{position:relative!important;overflow:hidden!important}
+  #tld-ld-overlay-desk{
+    position:absolute;left:5%;right:5%;bottom:10%;height:48px;
+    display:flex;align-items:flex-end;justify-content:space-around;gap:4px;
+    pointer-events:none;z-index:4
   }
-  #tld-ld-bgwrap svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.08))}
+  #tld-ld-overlay-desk .tld-ld-ov-item{
+    position:relative;width:40px;height:40px;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));
+    display:flex;align-items:flex-end;justify-content:center;
+    pointer-events:auto;cursor:pointer;transition:transform .15s;
+    -webkit-tap-highlight-color:transparent
+  }
+  #tld-ld-overlay-desk .tld-ld-ov-item:active{transform:scale(1.18) translateY(-4px)}
+  #tld-ld-overlay-desk svg{width:40px;height:40px;display:block}
+
+  /* 点击摆件弹出的小吐槽气泡 */
+  #tld-ld-toast{
+    position:absolute;left:50%;bottom:58px;transform:translateX(-50%);
+    background:rgba(33,53,71,.9);color:#fff;font-size:11px;font-weight:700;
+    padding:4px 10px;border-radius:999px;white-space:nowrap;
+    pointer-events:none;z-index:6;opacity:0;transition:opacity .2s,transform .2s;
+    box-shadow:0 4px 12px rgba(0,0,0,.2)
+  }
+  #tld-ld-toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+  /* 兔老大身后的壁挂/背景层 */
+  #tld-ld-overlay-bg{
+    position:absolute;left:7%;right:7%;top:11%;height:42px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    pointer-events:none;z-index:2;opacity:.92
+  }
+  #tld-ld-overlay-bg .tld-ld-ov-item{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.14))}
+  #tld-ld-overlay-bg svg{width:34px;height:34px;display:block}
 
   /* 素材库弹窗 */
   #tld-ld-modal{
@@ -20662,11 +20684,15 @@ var SEASONS=[
   }
   #tld-ld-modal.open{display:flex}
   .tld-ld-mbox{
-    width:100%;max-width:420px;max-height:84vh;overflow:hidden;
+    width:100%;max-width:430px;max-height:85vh;overflow:hidden;
     background:var(--card,#fff);border-radius:22px;border:1px solid var(--line,#d4e4ee);
     display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(18,38,54,.26);color:var(--text,#223442)
   }
-  .tld-ld-mhd{padding:12px 14px;border-bottom:1px solid var(--line,#e1edf3);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tld-ld-mhd{padding:12px 14px 9px;border-bottom:1px solid var(--line,#e1edf3);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tld-ld-bar{padding:8px 12px;border-bottom:1px solid var(--line,#e1edf3);display:flex;flex-direction:column;gap:7px;background:var(--card,#fff)}
+  .tld-ld-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .tld-ld-tabs::-webkit-scrollbar{display:none}
+  .tld-ld-quick{display:flex;gap:6px;justify-content:flex-end}
   .tld-ld-mscr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .tld-ld-card{
     border:1px solid var(--line,#d7e6ee);border-radius:14px;padding:9px;
@@ -20678,60 +20704,66 @@ var SEASONS=[
   .tld-ld-cact{display:flex;gap:5px;width:100%;justify-content:center;flex-wrap:wrap;margin-top:2px}
 
   body.tld-dark #tld-ld-shelf{background:var(--soft,#223344)!important;border-color:var(--line,#395268)!important}
-  body.tld-dark .tld-ld-desk{background:rgba(0,0,0,.2)!important;border-bottom-color:#6b5239!important}
-  body.tld-dark .tld-ld-mbox,body.tld-dark .tld-ld-card{background:var(--card,#1e2e3d)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-ld-mbox,body.tld-dark .tld-ld-bar,body.tld-dark .tld-ld-card{background:var(--card,#1e2e3d)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
   body.tld-dark .tld-ld-btn:not(.prim){background:var(--soft,#27394b)!important;border-color:var(--line,#344a5f)!important;color:#9cd4eb!important}
 </style>
 
 <script>
 (function(){
-  if(window.__tldLabDecorV1) return;
-  window.__tldLabDecorV1 = true;
+  if(window.__tldLabDecorV3) return;
+  window.__tldLabDecorV3 = true;
 
   var KEY='tulaoda_lab_decor_v1';
+  var CATS=[{id:'all',l:'全部'},{id:'inst',l:'仪器'},{id:'reag',l:'耗材试剂'},{id:'desk',l:'工位好物'}];
   var CATALOG=[
-    {id:'pipette',name:'单道移液枪',price:5,desc:'手感清脆，按到第二档的灵魂',svg:'<svg viewBox="0 0 64 64"><rect x="27" y="8" width="10" height="22" rx="4" fill="#4f95b0"/><rect x="29" y="4" width="6" height="6" rx="2" fill="#f0a45e"/><path d="M29 30 L35 30 L33 52 L31 52 Z" fill="#cde6f0" stroke="#4f95b0" stroke-width="1.5"/><polygon points="31,52 33,52 32,60" fill="#fff" stroke="#4f95b0" stroke-width="1.2"/><circle cx="32" cy="18" r="2.5" fill="#fff"/></svg>'},
-    {id:'flask',name:'锥形瓶',price:4,desc:'摇一摇，天然产物提取必备',svg:'<svg viewBox="0 0 64 64"><path d="M26 10 L38 10 L38 22 L52 50 Q54 55 48 55 L16 55 Q10 55 12 50 L26 22 Z" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.5"/><path d="M18 42 L46 42 L50 51 Q51 53 48 53 L16 53 Q13 53 14 51 Z" fill="#7fd1ae"/><circle cx="28" cy="48" r="2.5" fill="#fff" opacity=".7"/><circle cx="36" cy="45" r="1.8" fill="#fff" opacity=".7"/></svg>'},
-    {id:'dish',name:'酵母培养皿',price:6,desc:'长满单菌落，看着就治愈',svg:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="24" ry="13" fill="#fff3d6" stroke="#c9a26b" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="24" ry="13" fill="#ffeec7" fill-opacity=".65" stroke="#85b5cc" stroke-width="2"/><circle cx="22" cy="31" r="2.5" fill="#fff"/><circle cx="30" cy="28" r="2" fill="#fff"/><circle cx="38" cy="34" r="2.8" fill="#fff"/><circle cx="43" cy="29" r="1.8" fill="#fff"/><circle cx="27" cy="36" r="1.8" fill="#fff"/></svg>'},
-    {id:'tube',name:'离心管架',price:6,desc:'整齐排列，治好强迫症',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="8" rx="2" fill="#d9a675"/><rect x="12" y="42" width="4" height="12" fill="#b88454"/><rect x="48" y="42" width="4" height="12" fill="#b88454"/><rect x="18" y="14" width="7" height="28" rx="3.5" fill="#d4effa" stroke="#4f95b0" stroke-width="1.5"/><rect x="29" y="14" width="7" height="28" rx="3.5" fill="#fde3e0" stroke="#c97268" stroke-width="1.5"/><rect x="40" y="14" width="7" height="28" rx="3.5" fill="#dff5e8" stroke="#5aa178" stroke-width="1.5"/></svg>'},
-    {id:'rtpcr',name:'迷你 RT-PCR 仪',price:12,desc:'希望每次熔解曲线都是单峰',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="32" rx="6" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.4"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#4f95b0"/><rect x="18" y="28" width="20" height="14" rx="2" fill="#213547"/><path d="M20 39 Q26 39 29 33 T36 30" fill="none" stroke="#6ee7b7" stroke-width="2"/><circle cx="45" cy="32" r="3" fill="#f0a45e"/><circle cx="45" cy="40" r="3" fill="#6ab0c9"/></svg>'},
-    {id:'micro',name:'荧光显微镜',price:15,desc:'一开蓝光，世界亮晶晶',svg:'<svg viewBox="0 0 64 64"><path d="M18 52 L48 52" stroke="#3c6e85" stroke-width="4" stroke-linecap="round"/><path d="M40 52 C48 40 46 24 34 18" fill="none" stroke="#4f95b0" stroke-width="4" stroke-linecap="round"/><rect x="22" y="14" width="12" height="20" rx="3" transform="rotate(20 28 24)" fill="#89c4da" stroke="#3c6e85" stroke-width="2"/><rect x="16" y="38" width="22" height="4" rx="2" fill="#3c6e85"/><circle cx="27" cy="35" r="3" fill="#6ee7b7"/></svg>'},
-    {id:'centri',name:'台式离心机',price:10,desc:'转起来呼呼响，请务必配平',svg:'<svg viewBox="0 0 64 64"><path d="M12 46 Q12 24 32 22 Q52 24 52 46 Z" fill="#fff" stroke="#4f95b0" stroke-width="2.5"/><ellipse cx="32" cy="26" rx="16" ry="7" fill="#d3e9f2" stroke="#4f95b0" stroke-width="2"/><rect x="14" y="44" width="36" height="8" rx="3" fill="#4f95b0"/><rect x="22" y="46.5" width="12" height="3" rx="1.5" fill="#213547"/><circle cx="41" cy="48" r="2" fill="#ffd166"/></svg>'},
-    {id:'rotavap',name:'小旋蒸瓶',price:11,desc:'天然药化人的老朋友',svg:'<svg viewBox="0 0 64 64"><circle cx="22" cy="38" r="11" fill="#fde9d0" stroke="#c98f54" stroke-width="2.2"/><path d="M29 31 L42 18" stroke="#6aa0b8" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="38" r="8" fill="#e0f4fc" stroke="#4f95b0" stroke-width="2"/><rect x="10" y="46" width="24" height="8" rx="3" fill="#9bc0d1"/></svg>'},
-    {id:'ice',name:'迷你冰桶',price:7,desc:'蛋白与酶的安全小窝',svg:'<svg viewBox="0 0 64 64"><path d="M14 26 L50 26 L46 52 L18 52 Z" fill="#bfe3f2" stroke="#4f95b0" stroke-width="2.2"/><rect x="12" y="20" width="40" height="7" rx="2" fill="#4f95b0"/><rect x="20" y="13" width="7" height="7" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="31" y="11" width="7" height="9" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="40" y="14" width="6" height="6" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/></svg>'},
-    {id:'board',name:'实验白板',price:8,desc:'写着“今天一定早点回”',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="32" rx="4" fill="#fff" stroke="#6aa0b8" stroke-width="2.8"/><path d="M18 24 L42 24 M18 32 L34 32 M18 40 L28 40" stroke="#9ac1d4" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="3" fill="#f0a45e"/><path d="M22 46 L18 54 M42 46 L46 54" stroke="#6aa0b8" stroke-width="2.6" stroke-linecap="round"/></svg>'}
+    {id:'pipette',cat:'inst',name:'单道移液枪',price:5,quip:'按到第一档吸，第二档吹！',desc:'手感清脆，按到第二档的灵魂',svg:'<svg viewBox="0 0 64 64"><rect x="27" y="8" width="10" height="22" rx="4" fill="#4f95b0"/><rect x="29" y="4" width="6" height="6" rx="2" fill="#f0a45e"/><path d="M29 30 L35 30 L33 52 L31 52 Z" fill="#cde6f0" stroke="#4f95b0" stroke-width="1.5"/><polygon points="31,52 33,52 32,60" fill="#fff" stroke="#4f95b0" stroke-width="1.2"/><circle cx="32" cy="18" r="2.5" fill="#fff"/></svg>'},
+    {id:'rtpcr',cat:'inst',name:'迷你 RT-PCR 仪',price:12,quip:'祈祷今天熔解曲线全是单峰～',desc:'希望每次熔解曲线都是单峰',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="32" rx="6" fill="#eaf3f8" stroke="#4f95b0" stroke-width="2.4"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#4f95b0"/><rect x="18" y="28" width="20" height="14" rx="2" fill="#213547"/><path d="M20 39 Q26 39 29 33 T36 30" fill="none" stroke="#6ee7b7" stroke-width="2"/><circle cx="45" cy="32" r="3" fill="#f0a45e"/><circle cx="45" cy="40" r="3" fill="#6ab0c9"/></svg>'},
+    {id:'micro',cat:'inst',name:'荧光显微镜',price:15,quip:'蓝光一开，细胞都在闪闪发光！',desc:'一开蓝光，世界亮晶晶',svg:'<svg viewBox="0 0 64 64"><path d="M18 52 L48 52" stroke="#3c6e85" stroke-width="4" stroke-linecap="round"/><path d="M40 52 C48 40 46 24 34 18" fill="none" stroke="#4f95b0" stroke-width="4" stroke-linecap="round"/><rect x="22" y="14" width="12" height="20" rx="3" transform="rotate(20 28 24)" fill="#89c4da" stroke="#3c6e85" stroke-width="2"/><rect x="16" y="38" width="22" height="4" rx="2" fill="#3c6e85"/><circle cx="27" cy="35" r="3" fill="#6ee7b7"/></svg>'},
+    {id:'centri',cat:'inst',name:'台式离心机',price:10,quip:'再检查一遍：对面配平了吗？',desc:'转起来呼呼响，请务必配平',svg:'<svg viewBox="0 0 64 64"><path d="M12 46 Q12 24 32 22 Q52 24 52 46 Z" fill="#fff" stroke="#4f95b0" stroke-width="2.5"/><ellipse cx="32" cy="26" rx="16" ry="7" fill="#d3e9f2" stroke="#4f95b0" stroke-width="2"/><rect x="14" y="44" width="36" height="8" rx="3" fill="#4f95b0"/><rect x="22" y="46.5" width="12" height="3" rx="1.5" fill="#213547"/><circle cx="41" cy="48" r="2" fill="#ffd166"/></svg>'},
+    {id:'rotavap',cat:'inst',name:'小旋蒸瓶',price:11,quip:'慢慢转，别暴沸哦！',desc:'天然药化人的老朋友',svg:'<svg viewBox="0 0 64 64"><circle cx="22" cy="38" r="11" fill="#fde9d0" stroke="#c98f54" stroke-width="2.2"/><path d="M29 31 L42 18" stroke="#6aa0b8" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="38" r="8" fill="#e0f4fc" stroke="#4f95b0" stroke-width="2"/><rect x="10" y="46" width="24" height="8" rx="3" fill="#9bc0d1"/></svg>'},
+    {id:'hood',cat:'inst',name:'超净工作台',price:8,quip:'酒精喷雾准备，风速正常。',desc:'戴好口罩，无菌操作第一名',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="40" rx="5" fill="#e8f4fa" stroke="#4f95b0" stroke-width="2.4"/><rect x="13" y="20" width="38" height="20" rx="2" fill="#fff" stroke="#9bc6d9" stroke-width="1.8"/><rect x="13" y="42" width="38" height="7" rx="1.5" fill="#4f95b0"/><line x1="18" y1="24" x2="46" y2="24" stroke="#7fd1ae" stroke-width="2" stroke-dasharray="4 3"/></svg>'},
+
+    {id:'flask',cat:'reag',name:'锥形瓶',price:4,quip:'摇啊摇，摇出满分提取率。',desc:'摇一摇，天然产物提取必备',svg:'<svg viewBox="0 0 64 64"><path d="M26 10 L38 10 L38 22 L52 50 Q54 55 48 55 L16 55 Q10 55 12 50 L26 22 Z" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.5"/><path d="M18 42 L46 42 L50 51 Q51 53 48 53 L16 53 Q13 53 14 51 Z" fill="#7fd1ae"/><circle cx="28" cy="48" r="2.5" fill="#fff" opacity=".7"/><circle cx="36" cy="45" r="1.8" fill="#fff" opacity=".7"/></svg>'},
+    {id:'dish',cat:'reag',name:'酵母培养皿',price:6,quip:'白白圆圆的单菌落真治愈！',desc:'长满单菌落，看着就治愈',svg:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="24" ry="13" fill="#fff3d6" stroke="#c9a26b" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="24" ry="13" fill="#ffeec7" fill-opacity=".65" stroke="#85b5cc" stroke-width="2"/><circle cx="22" cy="31" r="2.5" fill="#fff"/><circle cx="30" cy="28" r="2" fill="#fff"/><circle cx="38" cy="34" r="2.8" fill="#fff"/><circle cx="43" cy="29" r="1.8" fill="#fff"/><circle cx="27" cy="36" r="1.8" fill="#fff"/></svg>'},
+    {id:'tube',cat:'reag',name:'离心管架',price:6,quip:'排排坐，标签都写清楚啦。',desc:'整齐排列，治好强迫症',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="34" width="44" height="8" rx="2" fill="#d9a675"/><rect x="12" y="42" width="4" height="12" fill="#b88454"/><rect x="48" y="42" width="4" height="12" fill="#b88454"/><rect x="18" y="14" width="7" height="28" rx="3.5" fill="#d4effa" stroke="#4f95b0" stroke-width="1.5"/><rect x="29" y="14" width="7" height="28" rx="3.5" fill="#fde3e0" stroke="#c97268" stroke-width="1.5"/><rect x="40" y="14" width="7" height="28" rx="3.5" fill="#dff5e8" stroke="#5aa178" stroke-width="1.5"/></svg>'},
+    {id:'pcr8',cat:'reag',name:'PCR 8连排',price:5,quip:'盖子再按一遍，别让它蹦开！',desc:'盖子务必按紧，别蹦开',svg:'<svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="7" rx="3" fill="#4f95b0"/><rect x="11" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="22" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="33" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/><rect x="44" y="27" width="8" height="20" rx="4" fill="#d4effa" stroke="#4f95b0" stroke-width="1.6"/></svg>'},
+    {id:'bottle',cat:'reag',name:'蓝盖试剂瓶',price:4,quip:'瓶身写着：神秘日期 PBS',desc:'永远写着不明日期的 PBS',svg:'<svg viewBox="0 0 64 64"><rect x="22" y="8" width="20" height="9" rx="2.5" fill="#3a86a8"/><rect x="18" y="17" width="28" height="36" rx="7" fill="#e6f5fc" stroke="#4f95b0" stroke-width="2.2"/><rect x="20" y="31" width="24" height="19" rx="4" fill="#a8ddf2"/><rect x="22" y="25" width="20" height="10" rx="1.5" fill="#fff" opacity=".9"/></svg>'},
+
+    {id:'ice',cat:'desk',name:'迷你冰桶',price:7,quip:'冰块满格，酶和蛋白很安心。',desc:'蛋白与酶的安全小窝',svg:'<svg viewBox="0 0 64 64"><path d="M14 26 L50 26 L46 52 L18 52 Z" fill="#bfe3f2" stroke="#4f95b0" stroke-width="2.2"/><rect x="12" y="20" width="40" height="7" rx="2" fill="#4f95b0"/><rect x="20" y="13" width="7" height="7" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="31" y="11" width="7" height="9" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/><rect x="40" y="14" width="6" height="6" rx="1" fill="#fff" stroke="#85b5cc" stroke-width="1.2"/></svg>'},
+    {id:'board',cat:'desk',name:'实验白板',price:8,quip:'写着“今天一定早点回”～',desc:'写着“今天一定早点回”',svg:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="32" rx="4" fill="#fff" stroke="#6aa0b8" stroke-width="2.8"/><path d="M18 24 L42 24 M18 32 L34 32 M18 40 L28 40" stroke="#9ac1d4" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="3" fill="#f0a45e"/><path d="M22 46 L18 54 M42 46 L46 54" stroke="#6aa0b8" stroke-width="2.6" stroke-linecap="round"/></svg>'},
+    {id:'goggle',cat:'desk',name:'护目镜',price:5,quip:'安全第一，颜值第二！',desc:'安全第一，颜值第二',svg:'<svg viewBox="0 0 64 64"><path d="M10 28 Q10 20 20 20 L44 20 Q54 20 54 28 L52 38 Q50 44 42 44 L36 44 L32 36 L28 44 L22 44 Q14 44 12 38 Z" fill="#cdebf7" fill-opacity=".85" stroke="#4f95b0" stroke-width="2.6"/><path d="M16 26 L24 26 M40 26 L48 26" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'},
+    {id:'plant',cat:'desk',name:'绿色小盆栽',price:6,quip:'千万别手滑给我浇缓冲液！',desc:'工位最后的希望，别浇错缓冲液',svg:'<svg viewBox="0 0 64 64"><polygon points="20,38 44,38 40,56 24,56" fill="#d99a6c" stroke="#996437" stroke-width="2"/><rect x="18" y="34" width="28" height="6" rx="2" fill="#e6ac7e" stroke="#996437" stroke-width="1.8"/><path d="M32 34 Q22 24 20 14 Q30 16 32 34 Z" fill="#76c48c" stroke="#458a58" stroke-width="1.6"/><path d="M32 34 Q42 22 44 12 Q34 16 32 34 Z" fill="#8fd69f" stroke="#458a58" stroke-width="1.6"/></svg>'},
+    {id:'coffee',cat:'desk',name:'咖啡挂耳杯',price:5,quip:'比离心机更早启动的灵魂引擎',desc:'比离心机更早启动的灵魂引擎',svg:'<svg viewBox="0 0 64 64"><rect x="16" y="24" width="26" height="28" rx="6" fill="#fff" stroke="#8a6345" stroke-width="2.4"/><path d="M42 30 C52 30 52 44 42 44" fill="none" stroke="#8a6345" stroke-width="2.4"/><rect x="19" y="30" width="20" height="19" rx="3" fill="#9c6f4d"/><path d="M23 18 Q26 12 23 8 M31 18 Q34 12 31 8" fill="none" stroke="#c9a587" stroke-width="2.2" stroke-linecap="round"/></svg>'}
   ];
 
   function load(){
-    try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');return{owned:s.owned||{pipette:true},desk:s.desk||{pipette:true},bg:s.bg||{}};}
-    catch(e){return{owned:{pipette:true},desk:{pipette:true},bg:{}};}
+    try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');return{owned:s.owned||{pipette:true},desk:s.desk||{pipette:true},bg:s.bg||{},_spent:Number(s._spent)||0};}
+    catch(e){return{owned:{pipette:true},desk:{pipette:true},bg:{},_spent:0};}
   }
   function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
-
-  /* 尝试读取现有萝卜币（找不到时默认给 20 币试玩） */
   function readCoins(){
     var m=/(\d+)\s*币/.exec(document.body.innerText||'');
-    var st=load();
-    if(typeof st._spent==='undefined')st._spent=0;
-    return Math.max(0,(m?Number(m[1]):20)-(Number(st._spent)||0));
-  }
-  function spendCoins(n){
-    var s=load();s._spent=(Number(s._spent)||0)+n;save(s);
+    return Math.max(0,(m?Number(m[1]):20)-(load()._spent||0));
   }
 
-  /* 1. 小书桌陈列架 */
+  var curCat='all',toastTmr=null;
+
   var shelf=document.createElement('div');shelf.id='tld-ld-shelf';
   shelf.innerHTML=
     '<div class="tld-ld-hd">'+
-      '<span class="tld-ld-ht">🧪 书桌实验室小摆件</span>'+
+      '<div><div class="tld-ld-ht">🧪 书桌实验室小摆件</div><div class="tld-ld-sub" id="tld-ld-sub">点击书桌上的仪器会有小吐槽哦</div></div>'+
       '<button type="button" class="tld-ld-btn prim" id="tld-ld-open">素材库 ›</button>'+
-    '</div>'+
-    '<div class="tld-ld-desk" id="tld-ld-desk"></div>';
+    '</div>';
 
-  /* 2. 兔老大身后的小图标挂件 */
-  var bgWrap=document.createElement('span');bgWrap.id='tld-ld-bgwrap';
+  var ovDesk=document.createElement('div');ovDesk.id='tld-ld-overlay-desk';
+  var ovBg=document.createElement('div');ovBg.id='tld-ld-overlay-bg';
+  var toast=document.createElement('div');toast.id='tld-ld-toast';
 
-  /* 3. 素材库弹窗 */
+  function showToast(txt){
+    toast.textContent=txt;toast.classList.add('show');
+    clearTimeout(toastTmr);toastTmr=setTimeout(function(){toast.classList.remove('show');},1800);
+  }
+
   var modal=document.createElement('div');modal.id='tld-ld-modal';
   modal.innerHTML=
     '<div class="tld-ld-mbox">'+
@@ -20739,57 +20771,74 @@ var SEASONS=[
         '<div><b style="font-size:15px;color:var(--blue-d,#2f7895)">🧪 仪器/试剂素材库</b><div id="tld-ld-cinfo" style="font-size:11px;color:var(--muted,#5d707f)"></div></div>'+
         '<button type="button" class="tld-ld-btn" id="tld-ld-close">关闭</button>'+
       '</div>'+
+      '<div class="tld-ld-bar">'+
+        '<div class="tld-ld-tabs" id="tld-ld-tabs"></div>'+
+        '<div class="tld-ld-quick">'+
+          '<button type="button" class="tld-ld-btn" id="tld-ld-all">已购全摆上桌</button>'+
+          '<button type="button" class="tld-ld-btn" id="tld-ld-clear">一键清空</button>'+
+        '</div>'+
+      '</div>'+
       '<div class="tld-ld-mscr" id="tld-ld-grid"></div>'+
     '</div>';
   document.body.appendChild(modal);
 
-  function renderDesk(){
-    var s=load(),box=shelf.querySelector('#tld-ld-desk');box.innerHTML='';
-    var items=CATALOG.filter(function(it){return s.owned[it.id]&&s.desk[it.id];});
-    if(!items.length){
-      box.innerHTML='<span style="font-size:11px;color:var(--muted,#788d9c);padding:8px 0">桌子上空空如也，点右上角「素材库」挑两件摆上来吧～</span>';
-    }else{
-      items.forEach(function(it){
-        var d=document.createElement('div');d.className='tld-ld-item-desk';d.title=it.name+'（点击管理）';
-        d.innerHTML=it.svg+'<span>'+it.name.replace(/^迷你\s*/,'').slice(0,4)+'</span>';
-        d.onclick=openModal;box.appendChild(d);
-      });
-    }
-    /* 同步兔老大身后 */
-    bgWrap.innerHTML='';
-    CATALOG.filter(function(it){return s.owned[it.id]&&s.bg[it.id];}).slice(0,4).forEach(function(it){
-      var sp=document.createElement('span');sp.innerHTML=it.svg;bgWrap.appendChild(sp.firstChild);
+  var tBox=modal.querySelector('#tld-ld-tabs');
+  CATS.forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='tld-ld-btn';b.dataset.cat=c.id;b.textContent=c.l;
+    b.onclick=function(){curCat=c.id;renderModal();};tBox.appendChild(b);
+  });
+  modal.querySelector('#tld-ld-all').onclick=function(){
+    var st=load();Object.keys(st.owned).forEach(function(k){if(st.owned[k])st.desk[k]=true;});save(st);renderDecor();renderModal();
+  };
+  modal.querySelector('#tld-ld-clear').onclick=function(){
+    var st=load();st.desk={};st.bg={};save(st);renderDecor();renderModal();
+  };
+
+  function renderDecor(){
+    var s=load();
+    var deskItems=CATALOG.filter(function(it){return s.owned[it.id]&&s.desk[it.id];});
+    var bgItems=CATALOG.filter(function(it){return s.owned[it.id]&&s.bg[it.id];});
+
+    ovDesk.innerHTML='';
+    deskItems.slice(0,6).forEach(function(it){
+      var d=document.createElement('div');d.className='tld-ld-ov-item';d.innerHTML=it.svg;
+      d.onclick=function(ev){ev.stopPropagation();showToast(it.name+'：'+it.quip);};
+      ovDesk.appendChild(d);
     });
+    ovBg.innerHTML='';
+    bgItems.slice(0,4).forEach(function(it){
+      var d=document.createElement('div');d.className='tld-ld-ov-item';d.innerHTML=it.svg;ovBg.appendChild(d);
+    });
+    var sub=shelf.querySelector('#tld-ld-sub');
+    if(sub)sub.textContent='书桌 '+deskItems.length+' 件 · 兔身后 '+bgItems.length+' 件（轻点桌面摆件会吐槽）';
   }
 
   function renderModal(){
     var s=load(),coins=readCoins();
-    modal.querySelector('#tld-ld-cinfo').textContent='当前可用萝卜币：约 '+coins+' 币（已赠送 1 把移液枪）';
+    modal.querySelector('#tld-ld-cinfo').textContent='当前可用萝卜币：约 '+coins+' 币 · 已收集 '+Object.keys(s.owned).filter(function(k){return s.owned[k];}).length+'/'+CATALOG.length+' 件';
+    tBox.querySelectorAll('[data-cat]').forEach(function(b){b.classList.toggle('prim',b.dataset.cat===curCat);});
     var grid=modal.querySelector('#tld-ld-grid');grid.innerHTML='';
-    CATALOG.forEach(function(it){
+    CATALOG.filter(function(it){return curCat==='all'||it.cat===curCat;}).forEach(function(it){
       var owned=!!s.owned[it.id],onDesk=!!s.desk[it.id],onBg=!!s.bg[it.id];
       var card=document.createElement('div');card.className='tld-ld-card';
-      card.innerHTML=it.svg+
-        '<div class="tld-ld-ct">'+it.name+'</div>'+
-        '<div class="tld-ld-cd">'+it.desc+'</div>'+
-        '<div class="tld-ld-cact"></div>';
+      card.innerHTML=it.svg+'<div class="tld-ld-ct">'+it.name+'</div><div class="tld-ld-cd">'+it.desc+'</div><div class="tld-ld-cact"></div>';
       var act=card.querySelector('.tld-ld-cact');
       if(!owned){
         var buy=document.createElement('button');buy.type='button';buy.className='tld-ld-btn prim';
         buy.textContent='🛒 '+it.price+'币 购买';
         buy.onclick=function(){
-          var c=readCoins();if(c<it.price){alert('萝卜币不太够啦（需要 '+it.price+' 币），多去打卡攒点币再来～');return;}
+          var c=readCoins();if(c<it.price){alert('萝卜币不太够啦（需要 '+it.price+' 币）');return;}
           var st=load();st.owned[it.id]=true;st.desk[it.id]=true;st._spent=(Number(st._spent)||0)+it.price;save(st);
-          renderDesk();renderModal();
+          renderDecor();renderModal();
         };
         act.appendChild(buy);
       }else{
         var b1=document.createElement('button');b1.type='button';b1.className='tld-ld-btn'+(onDesk?' prim':'');
         b1.textContent=onDesk?'✓ 书桌上':'放书桌';
-        b1.onclick=function(){var st=load();st.desk[it.id]=!st.desk[it.id];save(st);renderDesk();renderModal();};
+        b1.onclick=function(){var st=load();st.desk[it.id]=!st.desk[it.id];save(st);renderDecor();renderModal();};
         var b2=document.createElement('button');b2.type='button';b2.className='tld-ld-btn'+(onBg?' prim':'');
         b2.textContent=onBg?'✓ 兔身后':'放兔身后';
-        b2.onclick=function(){var st=load();st.bg[it.id]=!st.bg[it.id];save(st);renderDesk();renderModal();};
+        b2.onclick=function(){var st=load();st.bg[it.id]=!st.bg[it.id];save(st);renderDecor();renderModal();};
         act.appendChild(b1);act.appendChild(b2);
       }
       grid.appendChild(card);
@@ -20801,32 +20850,41 @@ var SEASONS=[
   modal.querySelector('#tld-ld-close').onclick=function(){modal.classList.remove('open');};
   modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
 
-  function mount(){
-    /* 1. 挂载到「兔老大的小书桌」卡片内部 */
+  function findDeskCard(){
     var els=document.querySelectorAll('div,span,h2,h3,b,strong');
     for(var i=0;i<els.length;i++){
       var el=els[i];
       if(el.children.length>0||el.closest('#tld-ld-shelf,#tld-ld-modal'))continue;
       if((el.textContent||'').trim().indexOf('兔老大的小书桌')>=0){
-        var card=el.parentElement;
-        for(var k=0;k<3&&card&&card!==document.body;k++){
-          if(card.getBoundingClientRect().width>=200)break;
-          card=card.parentElement;
+        var cur=el;
+        for(var k=0;k<6&&cur&&cur!==document.body;k++){
+          var r=cur.getBoundingClientRect();
+          if(r.width>=260&&r.height>=220&&(cur.textContent||'').indexOf('蓝天')>=0)return cur;
+          cur=cur.parentElement;
         }
-        if(card&&shelf.parentElement!==card)card.appendChild(shelf);
-        break;
       }
     }
-    /* 2. 挂载到顶部「每日打卡助手」兔老大旁边/身后 */
-    for(var j=0;j<els.length;j++){
-      var h=els[j];
-      if(h.children.length>0||h.closest('#tld-ld-modal'))continue;
-      if((h.textContent||'').trim()==='每日打卡助手'){
-        if(bgWrap.parentElement!==h.parentElement)h.parentElement.appendChild(bgWrap);
-        break;
-      }
+    return null;
+  }
+
+  function mount(){
+    var card=findDeskCard();
+    if(!card)return;
+    if(shelf.parentElement!==card)card.appendChild(shelf);
+    var best=null,bestArea=0,svgs=card.querySelectorAll('svg');
+    for(var i=0;i<svgs.length;i++){
+      var sv=svgs[i];
+      if(sv.closest('#tld-ld-shelf,#tld-ld-overlay-desk,#tld-ld-overlay-bg'))continue;
+      var r=sv.getBoundingClientRect(),area=r.width*r.height;
+      if(r.width>=180&&r.height>=100&&area>bestArea){bestArea=area;best=sv.parentElement;}
     }
-    renderDesk();
+    if(best){
+      best.classList.add('tld-ld-stage');
+      if(ovDesk.parentElement!==best)best.appendChild(ovDesk);
+      if(ovBg.parentElement!==best)best.appendChild(ovBg);
+      if(toast.parentElement!==best)best.appendChild(toast);
+    }
+    renderDecor();
   }
 
   function boot(n){
