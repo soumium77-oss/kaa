@@ -24292,5 +24292,934 @@ function fixWaterDock(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
+<!-- ===== 兔老大独立外挂补丁 V3：月历徽章 + 多视角热力 + 萝卜币印章贴纸铺（免改原代码/V6/V2，放 </body> 上方） ===== -->
+<style>
+  /* 1. 季节手账抬头 */
+  #ldcal-hero{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:6px!important;flex-wrap:wrap!important;
+    padding:8px 10px!important;margin:0 0 8px!important;
+    border-radius:14px!important;box-sizing:border-box!important;width:100%!important;
+    border:1px dashed #c8deeb!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important
+  }
+  .ldcal-hero-l{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;flex-wrap:wrap!important}
+  .ldcal-hero-t{font-size:12.5px!important;font-weight:900!important;color:#284558!important;white-space:nowrap!important}
+  .ldcal-equip{
+    display:inline-flex!important;align-items:center!important;gap:2px!important;
+    padding:2px 7px!important;border-radius:999px!important;font-size:10px!important;font-weight:800!important;
+    background:rgba(255,255,255,.78)!important;border:1px solid rgba(79,149,176,.22)!important;color:#3d657c!important;
+    white-space:nowrap!important;line-height:1.2!important
+  }
+  .ldcal-hero-r{display:flex!important;align-items:center!important;gap:5px!important;flex-shrink:0!important}
+  .ldcal-hpill{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+    height:26px!important;min-height:26px!important;max-height:26px!important;line-height:1!important;
+    padding:0 9px!important;margin:0!important;border-radius:999px!important;
+    font-size:10.5px!important;font-weight:900!important;cursor:pointer!important;
+    white-space:nowrap!important;box-sizing:border-box!important;
+    -webkit-tap-highlight-color:transparent!important;filter:none!important;opacity:1!important
+  }
+  .ldcal-hpill.badge{background:#fff!important;border:1px solid #c6dce8!important;color:#2f6c8a!important}
+  .ldcal-hpill.shop{background:linear-gradient(135deg,#fff3d6,#ffe5b8)!important;border:1px solid #ecc07a!important;color:#995a14!important}
+
+  /* 2. 多视角切换胶囊 + 说明条 */
+  #ldcal-top-wrap{
+    width:100%!important;box-sizing:border-box!important;margin:8px 0 6px!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important
+  }
+  #ldcal-views{
+    display:flex!important;align-items:center!important;gap:4px!important;
+    overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;
+    scrollbar-width:none!important;padding:2px 0 3px!important;width:100%!important;box-sizing:border-box!important
+  }
+  #ldcal-views::-webkit-scrollbar{display:none!important}
+  .ldcal-vbtn{
+    flex:1 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+    height:27px!important;min-height:27px!important;max-height:27px!important;line-height:1!important;
+    padding:0 8px!important;margin:0!important;border-radius:999px!important;
+    border:1px solid #d2e3ed!important;background:#f4f9fc!important;color:#516d7f!important;
+    font-size:10.5px!important;font-weight:800!important;cursor:pointer!important;
+    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important;
+    -webkit-tap-highlight-color:transparent!important
+  }
+  .ldcal-vbtn.on{
+    background:linear-gradient(135deg,#4f95b0,#3b7892)!important;border-color:transparent!important;
+    color:#fff!important;box-shadow:0 2px 6px rgba(59,120,146,.22)!important
+  }
+  .ldcal-vbtn.on[data-v="work"]{background:linear-gradient(135deg,#f5a24e,#e07834)!important;box-shadow:0 2px 6px rgba(224,120,52,.22)!important}
+  .ldcal-vbtn.on[data-v="water"]{background:linear-gradient(135deg,#56b2ea,#3089c7)!important;box-shadow:0 2px 6px rgba(48,137,199,.22)!important}
+  .ldcal-vbtn.on[data-v="lab"]{background:linear-gradient(135deg,#51b395,#2f876c)!important;box-shadow:0 2px 6px rgba(47,135,108,.22)!important}
+  .ldcal-vbtn.on[data-v="sleep"]{background:linear-gradient(135deg,#7d86d6,#545cb2)!important;box-shadow:0 2px 6px rgba(84,92,178,.22)!important}
+  .ldcal-vbtn.on[data-v="stamp"]{background:linear-gradient(135deg,#f08ea8,#d96285)!important;box-shadow:0 2px 6px rgba(217,98,133,.22)!important}
+
+  #ldcal-legend{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;
+    font-size:10px!important;color:#627c8c!important;padding:2px 2px 0!important;line-height:1.3!important;flex-wrap:wrap!important
+  }
+
+  /* 3. 日历格子视觉叠加（不改变原尺寸和原生点击） */
+  .ldcal-cell{position:relative!important;overflow:hidden!important;transition:background .2s,box-shadow .2s!important}
+  .ldcal-lv1{background-color:rgba(130,204,174,.16)!important}
+  .ldcal-lv2{background-color:rgba(247,178,107,.2)!important}
+  .ldcal-lv3{background-color:rgba(245,162,78,.28)!important;box-shadow:inset 0 0 0 1px rgba(235,146,52,.42)!important}
+  .ldcal-wk1{background-color:rgba(248,184,116,.18)!important}
+  .ldcal-wk2{background-color:rgba(245,152,70,.28)!important}
+  .ldcal-wk3{background-color:rgba(237,122,42,.34)!important;box-shadow:inset 0 0 0 1px rgba(224,108,32,.38)!important}
+  .ldcal-wa1{background-color:rgba(116,196,245,.18)!important}
+  .ldcal-wa2{background-color:rgba(78,176,238,.28)!important}
+  .ldcal-wa3{background-color:rgba(48,148,218,.34)!important;box-shadow:inset 0 0 0 1px rgba(48,137,199,.38)!important}
+  .ldcal-lb1{background-color:rgba(110,205,172,.2)!important}
+  .ldcal-lb2{background-color:rgba(68,182,144,.32)!important;box-shadow:inset 0 0 0 1px rgba(47,135,108,.36)!important}
+  .ldcal-sl1{background-color:rgba(148,158,230,.19)!important}
+  .ldcal-sl2{background-color:rgba(116,126,216,.28)!important;box-shadow:inset 0 0 0 1px rgba(92,102,190,.36)!important}
+  .ldcal-rest-cloud{background-color:rgba(190,224,244,.22)!important;border-style:dashed!important}
+  .ldcal-island{box-shadow:inset 0 0 0 1.5px rgba(50,168,152,.65)!important;background-color:rgba(112,216,198,.16)!important}
+  .ldcal-stamp-cursor{cursor:pointer!important}
+
+  .ldcal-ov{
+    position:absolute!important;inset:0!important;pointer-events:none!important;
+    box-sizing:border-box!important;z-index:2!important
+  }
+  .ldcal-ov-tr{
+    position:absolute!important;top:2px!important;right:2px!important;
+    font-size:11.5px!important;line-height:1!important;pointer-events:none!important
+  }
+  .ldcal-ov-br{
+    position:absolute!important;bottom:2px!important;right:2px!important;
+    font-size:8.5px!important;font-weight:900!important;line-height:1!important;
+    padding:1px 3px!important;border-radius:4px!important;letter-spacing:-.2px!important;
+    background:rgba(255,255,255,.82)!important;color:#3d5b6e!important;pointer-events:none!important;
+    white-space:nowrap!important
+  }
+  .ldcal-ov-br.wk{color:#c9631c!important;background:rgba(255,244,230,.92)!important}
+  .ldcal-ov-br.wa{color:#1d6fa6!important;background:rgba(232,246,255,.92)!important}
+  .ldcal-ov-br.lb{color:#1d6e54!important;background:rgba(230,249,241,.92)!important}
+  .ldcal-ov-br.sl{color:#4951a6!important;background:rgba(239,240,255,.92)!important}
+  .ldcal-ov-br.isl{color:#1b7365!important;background:rgba(225,250,244,.95)!important}
+  .ldcal-ov-center{
+    position:absolute!important;left:50%!important;bottom:3px!important;transform:translateX(-50%)!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;gap:1px!important;
+    font-size:13.5px!important;line-height:1!important;pointer-events:none!important;white-space:nowrap!important
+  }
+
+  /* 4. 贴纸视图托盘 + 月度一行小结 */
+  #ldcal-bottom-wrap{
+    width:100%!important;box-sizing:border-box!important;margin:8px 0 4px!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important
+  }
+  #ldcal-summary{
+    font-size:10.5px!important;color:#547082!important;background:#f4f9fc!important;
+    border:1px solid #d9e8f0!important;border-radius:10px!important;
+    padding:5px 9px!important;text-align:center!important;line-height:1.35!important
+  }
+  #ldcal-tray{
+    display:none;flex-direction:column;gap:6px;
+    padding:8px 9px!important;border-radius:14px!important;
+    background:linear-gradient(135deg,#fff8fa,#f7fbff)!important;
+    border:1px solid #edd4de!important;box-sizing:border-box!important;width:100%!important
+  }
+  #ldcal-tray.open{display:flex!important}
+  .ldcal-tray-hd{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;flex-wrap:wrap!important}
+  .ldcal-tray-row{
+    display:flex!important;align-items:center!important;gap:5px!important;
+    overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
+    padding:2px 0!important
+  }
+  .ldcal-tray-row::-webkit-scrollbar{display:none!important}
+  .ldcal-sbtn{
+    flex:0 0 auto!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important;margin:0!important;
+    border-radius:11px!important;border:1px solid #dce8ef!important;background:#fff!important;
+    font-size:17px!important;line-height:1!important;cursor:pointer!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;filter:none!important;opacity:1!important
+  }
+  .ldcal-sbtn.on{border:2px solid #e06d8e!important;background:#fff1f5!important;transform:scale(1.06)!important}
+  .ldcal-sbtn.plus{font-size:11px!important;font-weight:900!important;width:auto!important;max-width:none!important;padding:0 9px!important;color:#9b5b15!important;background:#fff5e0!important;border-color:#edcb8c!important}
+
+  .ldcal-mode-btn{
+    height:24px!important;min-height:24px!important;max-height:24px!important;line-height:1!important;
+    padding:0 8px!important;margin:0!important;border-radius:999px!important;
+    font-size:10px!important;font-weight:900!important;cursor:pointer!important;
+    border:1px solid #d0e1eb!important;background:#fff!important;color:#4f6b7d!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important
+  }
+  .ldcal-mode-btn.on{background:linear-gradient(135deg,#f08ea8,#d96285)!important;border-color:transparent!important;color:#fff!important}
+
+  /* 5. 徽章墙 & 印章铺弹窗 */
+  #ldcal-modal{
+    position:fixed;inset:0;z-index:10065;background:rgba(15,28,40,.52);
+    display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+  }
+  #ldcal-modal.open{display:flex}
+  .ldcal-box{
+    width:100%;max-width:444px;max-height:84vh;overflow:hidden;
+    background:#fff;border-radius:22px;border:1px solid #d4e4ee;
+    display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(18,38,54,.3);color:#223442
+  }
+  .ldcal-hd{padding:12px 14px 9px;border-bottom:1px solid #e4eef4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ldcal-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:8px 12px;border-bottom:1px solid #e4eef4}
+  .ldcal-tabs button{
+    height:32px!important;min-height:32px!important;max-height:32px!important;padding:0 6px!important;line-height:1!important;
+    border-radius:10px;border:1px solid #cfe2ec;background:#f4f9fc;color:#546e80;font-size:12px;font-weight:900;cursor:pointer
+  }
+  .ldcal-tabs button.on{background:linear-gradient(135deg,#f5a24e,#e37936);border-color:transparent;color:#fff}
+  .ldcal-scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 16px;display:flex;flex-direction:column;gap:8px}
+  .ldcal-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .ldcal-card{
+    border:1px solid #dbe8f0;border-radius:14px;padding:10px 9px;background:#f7fbfd;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px
+  }
+  .ldcal-card.unlocked{background:linear-gradient(135deg,#fffaf0,#fff2d9);border-color:#ebc785}
+  .ldcal-card.equipped{background:linear-gradient(135deg,#eefaf5,#e2f6ed);border-color:#84c9aa}
+  .ldcal-emo{font-size:28px;line-height:1.1}
+  .ldcal-cn{font-size:11.5px;font-weight:900;color:#223442}
+  .ldcal-cd{font-size:10px;color:#667d8d;line-height:1.3}
+  .ldcal-prog{width:100%;height:4px;border-radius:999px;background:rgba(79,149,176,.16);overflow:hidden;margin-top:2px}
+  .ldcal-prog>i{display:block;height:100%;background:linear-gradient(90deg,#f5a24e,#63c79e);border-radius:999px}
+  .ldcal-pbtn{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    height:25px!important;min-height:25px!important;max-height:25px!important;line-height:1!important;
+    padding:0 10px!important;margin:2px 0 0!important;border-radius:999px!important;
+    font-size:10.5px!important;font-weight:900!important;cursor:pointer!important;
+    border:1px solid #cde0eb!important;background:#fff!important;color:#2f7292!important;
+    white-space:nowrap!important;box-sizing:border-box!important;filter:none!important;opacity:1!important
+  }
+  .ldcal-pbtn.gold{background:linear-gradient(135deg,#f5a24e,#e37936)!important;border-color:transparent!important;color:#fff!important}
+  .ldcal-pbtn.green{background:linear-gradient(135deg,#4fa88d,#2f8069)!important;border-color:transparent!important;color:#fff!important}
+  .ldcal-pbtn.done{background:#eaf2f6!important;border-color:#d2e0e8!important;color:#748b99!important}
+
+  /* 轻提示气泡 */
+  #ldcal-toast{
+    position:fixed;left:50%;bottom:82px;transform:translateX(-50%) translateY(10px);
+    background:linear-gradient(135deg,#2a4152,#1c2e3d);color:#ffe9ba;
+    font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;
+    box-shadow:0 8px 22px rgba(15,28,40,.32);border:1px solid rgba(255,214,133,.4);
+    pointer-events:none;z-index:10075;opacity:0;transition:opacity .2s,transform .2s;
+    max-width:90vw;text-align:center
+  }
+  #ldcal-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 顺手加强修复左下角竖椭圆 '-' 按钮 */
+  .ldcal-minus-fix{
+    width:32px!important;min-width:32px!important;max-width:32px!important;
+    height:32px!important;min-height:32px!important;max-height:32px!important;
+    aspect-ratio:1/1!important;padding:0!important;margin:0!important;
+    border-radius:50%!important;line-height:1!important;font-size:17px!important;
+    align-self:center!important;display:inline-flex!important;
+    align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important
+  }
+
+  /* 夜间模式适配 */
+  body.tld-dark #ldcal-hero{background:rgba(40,58,76,.85)!important;border-color:#3c5670!important}
+  body.tld-dark .ldcal-hero-t{color:#e7f2f8!important}
+  body.tld-dark .ldcal-equip{background:rgba(28,42,56,.9)!important;border-color:#44607b!important;color:#b2d4e8!important}
+  body.tld-dark .ldcal-hpill.badge{background:#263849!important;border-color:#3c5670!important;color:#9cd4eb!important}
+  body.tld-dark .ldcal-hpill.shop{background:#43351d!important;border-color:#826330!important;color:#ffd899!important}
+  body.tld-dark .ldcal-vbtn:not(.on){background:#253647!important;border-color:#384f66!important;color:#a7c4d6!important}
+  body.tld-dark #ldcal-legend{color:#9ab6c7!important}
+  body.tld-dark #ldcal-summary{background:#233444!important;border-color:#344a5f!important;color:#b5d0e0!important}
+  body.tld-dark #ldcal-tray{background:#263445!important;border-color:#5b4252!important}
+  body.tld-dark .ldcal-sbtn:not(.on):not(.plus){background:#1f2e3d!important;border-color:#3b5268!important}
+  body.tld-dark .ldcal-mode-btn:not(.on){background:#1f2e3d!important;border-color:#3b5268!important;color:#b6d0e0!important}
+  body.tld-dark .ldcal-ov-br{background:rgba(24,38,50,.88)!important;color:#c9e1ef!important}
+  body.tld-dark .ldcal-box{background:#1d2c3b;border-color:#344a5f;color:#e8f1f7}
+  body.tld-dark .ldcal-hd,body.tld-dark .ldcal-tabs{border-color:#2f4458}
+  body.tld-dark .ldcal-tabs button:not(.on){background:#263849;border-color:#395268;color:#9cd4eb}
+  body.tld-dark .ldcal-card{background:#253647;border-color:#344a5f}
+  body.tld-dark .ldcal-card.unlocked{background:linear-gradient(135deg,#3d321f,#342a19);border-color:#8a6a30}
+  body.tld-dark .ldcal-card.equipped{background:linear-gradient(135deg,#1e3830,#1a3029);border-color:#3d7a66}
+  body.tld-dark .ldcal-cn{color:#edf5fa}
+  body.tld-dark .ldcal-pbtn:not(.gold):not(.green):not(.done){background:#263849!important;border-color:#3b546c!important;color:#9cd4eb!important}
+</style>
+
+<script>
+(function(){
+  if(window.__tldCalPatchV3) return;
+  window.__tldCalPatchV3 = true;
+
+  var KEY_V4='tulaoda_lab_decor_v4';
+  var KEY_RW='tulaoda_reward_patch_v1';
+  var KEY_CAL='tulaoda_cal_patch_v1';
+
+  var MONTH_THEMES=[
+    {icon:'🍊',badge:'🍊',badgeName:'新年橘子兔',title:'元月暖阳季',bg:'linear-gradient(135deg,#fff5ea,#fffaf4)',bd:'#f0d4b6'},
+    {icon:'🏮',badge:'🏮',badgeName:'花灯福气兔',title:'灯影迎春季',bg:'linear-gradient(135deg,#fff1f0,#fff8f7)',bd:'#f0c9c6'},
+    {icon:'🌸',badge:'🌸',badgeName:'樱吹雪小兔',title:'樱花初绽季',bg:'linear-gradient(135deg,#fff2f6,#fff9fb)',bd:'#f0cad7'},
+    {icon:'🌱',badge:'🌱',badgeName:'青草发芽兔',title:'微风新绿季',bg:'linear-gradient(135deg,#f0faf3,#f7fcf9)',bd:'#c5e3cf'},
+    {icon:'🍓',badge:'🍓',badgeName:'草莓野餐兔',title:'初夏野餐季',bg:'linear-gradient(135deg,#fff3f4,#f5fcf8)',bd:'#ebcdd0'},
+    {icon:'🌻',badge:'🌻',badgeName:'向日葵学霸',title:'盛夏朗晴季',bg:'linear-gradient(135deg,#fff9e8,#f5fbff)',bd:'#edd8a8'},
+    {icon:'🍉',badge:'🍉',badgeName:'西瓜冰饮兔',title:'流萤仲夏季',bg:'linear-gradient(135deg,#eefaf8,#f8fffd)',bd:'#bde2dc'},
+    {icon:'🐚',badge:'🐚',badgeName:'海风贝壳兔',title:'晚夏微浪季',bg:'linear-gradient(135deg,#eef7fc,#f7fbff)',bd:'#c5dceb'},
+    {icon:'🍁',badge:'🍁',badgeName:'枫叶读书兔',title:'早秋微凉季',bg:'linear-gradient(135deg,#fff4ea,#fffaf4)',bd:'#eccfb5'},
+    {icon:'🎃',badge:'🎃',badgeName:'南瓜糖果兔',title:'金杏收获季',bg:'linear-gradient(135deg,#fff6e8,#fffbf4)',bd:'#ecd3ab'},
+    {icon:'🌰',badge:'🌰',badgeName:'栗子毛衣兔',title:'初冬暖炉季',bg:'linear-gradient(135deg,#f7f1ec,#fdfaf7)',bd:'#dfd0c4'},
+    {icon:'❄️',badge:'🧣',badgeName:'冬日围巾兔',title:'冬日围巾季',bg:'linear-gradient(135deg,#eef6fc,#f6fbff)',bd:'#cbe0ee'}
+  ];
+
+  var STAMPS=[
+    {id:'carrot',emo:'🥕',name:'胡萝卜章',price:0,desc:'免费基础印章'},
+    {id:'star',emo:'⭐',name:'亮星星章',price:0,desc:'免费基础印章'},
+    {id:'cloud',emo:'☁️',name:'充能云朵',price:0,desc:'标出安心休息日'},
+    {id:'aman',emo:'🐢',name:'阿慢慢走',price:3,desc:'稳稳向前就很棒'},
+    {id:'bird',emo:'🐦',name:'小咕啾啾',price:3,desc:'早安报时好伙伴'},
+    {id:'gold_c',emo:'🥇',name:'高光金牌',price:5,desc:'给超棒的日子'},
+    {id:'flask',emo:'🧪',name:'闪亮烧瓶',price:3,desc:'实验顺利纪念'},
+    {id:'dna',emo:'🧬',name:'超亮单带',price:4,desc:'条带漂亮到发光'},
+    {id:'dino',emo:'🦕',name:'薄荷恐龙',price:4,desc:'同款睡衣小章'},
+    {id:'scarf',emo:'🧣',name:'冬日围巾',price:4,desc:'十二月限定氛围'},
+    {id:'sakura',emo:'🌸',name:'樱花贴纸',price:2,desc:'温柔粉嫩点缀'},
+    {id:'snow',emo:'❄️',name:'飘雪晶花',price:2,desc:'清透冬日小雪'},
+    {id:'coffee',emo:'☕',name:'续命咖啡',price:2,desc:'提神专注一杯'},
+    {id:'moon',emo:'🌙',name:'晚安月亮',price:3,desc:'早睡达成纪念'},
+    {id:'island',emo:'🏝',name:'返岛小船',price:3,desc:'倒计时打卡章'},
+    {id:'bow',emo:'🎀',name:'奶油蝴蝶结',price:3,desc:'甜甜手账装饰'},
+    {id:'cake',emo:'🎂',name:'蛋糕庆祝',price:4,desc:'生日或小胜利'}
+  ];
+  var STAMP_MAP={};STAMPS.forEach(function(s){STAMP_MAP[s.id]=s;});
+
+  var VIEWS=[
+    {id:'all',lbl:'综合'},
+    {id:'work',lbl:'工时'},
+    {id:'water',lbl:'💧喝水'},
+    {id:'lab',lbl:'🧪实验'},
+    {id:'sleep',lbl:'🌙作息'},
+    {id:'stamp',lbl:'✨贴纸'}
+  ];
+
+  function pad2(n){return n<10?'0'+n:String(n);}
+  function fmtDate(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+  function todayStr(){return fmtDate(new Date());}
+  function daysInMonth(y,m){return new Date(y,m,0).getDate();}
+
+  function loadJson(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+  function saveJson(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+
+  function loadCal(){
+    var o=loadJson(KEY_CAL)||{};
+    o.view=o.view||'all';
+    if(typeof o.stampMode!=='boolean')o.stampMode=true;
+    o.selStamp=o.selStamp||'carrot';
+    o.owned=o.owned||{};
+    o.owned.carrot=1;o.owned.star=1;o.owned.cloud=1;
+    o.stamps=o.stamps||{};
+    o.water=o.water||{};
+    o.waterGoal=Number(o.waterGoal)||6;
+    o.hours=o.hours||{};
+    o.workByMonth=o.workByMonth||{};
+    o.activeDays=o.activeDays||{};
+    o.equipBadge=o.equipBadge||'';
+    o.extraSpent=Number(o.extraSpent)||0;
+    return o;
+  }
+  function saveCal(c){saveJson(KEY_CAL,c);}
+
+  var cal=loadCal();
+  cal.activeDays[todayStr()]=1;
+  saveCal(cal);
+
+  function loadV6(){return loadJson(KEY_V4);}
+  function loadRw(){return loadJson(KEY_RW)||{daily:{}};}
+
+  function readCoins(){
+    var base=20;
+    var pill=document.getElementById('tld-pill');
+    if(pill){
+      var m=/(\d+)\s*币/.exec(pill.textContent||'');
+      if(m)base=Number(m[1]);
+    }else{
+      var els=document.querySelectorAll('span,div,button');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.closest('#tld-ld-modal,#tld-ld-shelf,#tld-ld-lab-scene,#tld-ld-bed-scene,#ld7p-modal,#ld7p-toast,#ldcal-modal,#ldcal-tray,#ldcal-hero,#ldcal-toast'))continue;
+        var tx=(el.textContent||'').trim();
+        var m2=/(\d+)\s*币/.exec(tx);
+        if(m2&&tx.length<=24){base=Number(m2[1]);break;}
+      }
+    }
+    var s=loadV6();
+    if(s)return Math.max(0,base+(Number(s._earned)||0)-(Number(s._spent)||0));
+    return Math.max(0,base-(Number(cal.extraSpent)||0));
+  }
+  function spendCoins(price){
+    if(readCoins()<price)return false;
+    var s=loadV6();
+    if(s){s._spent=(Number(s._spent)||0)+price;saveJson(KEY_V4,s);}
+    else{cal.extraSpent=(Number(cal.extraSpent)||0)+price;saveCal(cal);}
+    var cinfo=document.getElementById('ld6-cinfo');
+    if(cinfo){
+      var ownCnt=0,own=(s&&s.owned)||{};
+      for(var k in own)if(Object.prototype.hasOwnProperty.call(own,k)&&own[k])ownCnt++;
+      cinfo.textContent='可用萝卜币：约 '+readCoins()+' 币 · 器材 '+ownCnt+'/32';
+    }
+    var bal7=document.getElementById('ld7p-bal');
+    if(bal7)bal7.textContent='当前可用：约 '+readCoins()+' 萝卜币';
+    return true;
+  }
+
+  /* 轻提示气泡 */
+  var toastEl=document.createElement('div');toastEl.id='ldcal-toast';document.body.appendChild(toastEl);
+  var toastTimer=null;
+  function showToast(msg){
+    toastEl.textContent=msg;toastEl.classList.add('show');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2200);
+  }
+
+  /* 顺手修复左下角竖椭圆 '-' 按钮 */
+  function fixFloatingMinus(){
+    var vh=window.innerHeight||800;
+    var btns=document.querySelectorAll('button,[role="button"]');
+    for(var i=0;i<btns.length;i++){
+      var b=btns[i];
+      if(b.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ldcal-modal,#ldcal-tray'))continue;
+      var tx=(b.textContent||'').replace(/[\s\u00a0]+/g,'').trim();
+      if(tx!=='-'&&tx!=='−'&&tx!=='–'&&tx!=='—'&&tx!=='﹣')continue;
+      var r=b.getBoundingClientRect();
+      if(r.width===0||r.height===0||r.top<vh*0.6||r.left>200)continue;
+      b.classList.add('ldcal-minus-fix');
+    }
+  }
+
+  /* 自动同步主页面上的喝水球 / 返岛日 / 近10日工时 */
+  function readWaterBubble(){
+    var vh=window.innerHeight||800;
+    var els=document.querySelectorAll('div,span,button');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ldcal-modal,#ldcal-tray,#ldcal-top-wrap,#ldcal-bottom-wrap'))continue;
+      if(el.children.length>1)continue;
+      var r=el.getBoundingClientRect();
+      if(r.width===0||r.height===0||r.top<vh*0.62||r.left>110)continue;
+      var tx=(el.textContent||'').replace(/\s+/g,'').trim();
+      var m=/^(\d{1,2})\/(\d{1,2})$/.exec(tx);
+      if(m){
+        var cur=Number(m[1]),goal=Number(m[2]);
+        if(goal>=1&&goal<=20&&cur<=30){
+          var td=todayStr(),ch=false;
+          if(cal.water[td]!==cur){cal.water[td]=cur;ch=true;}
+          if(cal.waterGoal!==goal){cal.waterGoal=goal;ch=true;}
+          if(ch)saveCal(cal);
+          return {cur:cur,goal:goal};
+        }
+      }
+    }
+    return null;
+  }
+
+  function readReturnDate(){
+    var els=document.querySelectorAll('button,span,div');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ldcal-modal,#ldcal-tray,#ldcal-summary,#ldcal-hero'))continue;
+      var tx=(el.textContent||'').trim();
+      if(tx.length>30)continue;
+      var m=/返岛\s*(\d+)\s*天/.exec(tx);
+      if(m){
+        var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+Number(m[1]));
+        return fmtDate(d);
+      }
+    }
+    return '';
+  }
+
+  function readHoursChart(){
+    try{
+      var all=document.querySelectorAll('div,span,p,text');
+      var curY=new Date().getFullYear(),curM=new Date().getMonth()+1;
+      var chartCard=null,i;
+      for(i=0;i<all.length;i++){
+        var t=(all[i].textContent||'').trim();
+        if(all[i].children.length===0&&t.indexOf('工作日工时')>=0){
+          var p=all[i];
+          for(var u=0;u<5&&p&&p!==document.body;u++){
+            if((p.textContent||'').match(/\b\d{2}-\d{2}\b/g)&&((p.textContent||'').match(/\b\d{2}-\d{2}\b/g).length>=2)){chartCard=p;break;}
+            p=p.parentElement;
+          }
+          if(chartCard)break;
+        }
+      }
+      if(!chartCard)return;
+      var nodes=chartCard.querySelectorAll('div,span,p,text'),changed=false;
+      for(i=0;i<nodes.length;i++){
+        var n=nodes[i];
+        if(n.children.length>0)continue;
+        var dt=(n.textContent||'').trim();
+        if(!/^\d{2}-\d{2}$/.test(dt))continue;
+        var anc=n.parentElement;
+        for(var k=0;k<3&&anc&&anc!==chartCard;k++){
+          var at=anc.textContent||'';
+          var dms=at.match(/\b\d{2}-\d{2}\b/g)||[];
+          var vms=at.match(/\b\d{1,2}\.\d\b/g)||[];
+          if(dms.length===1&&vms.length>=1){
+            var mm=Number(dt.slice(0,2)),yr=(mm>curM+1)?curY-1:curY;
+            var key=yr+'-'+dt,val=Number(vms[0]);
+            if(val>0&&val<24&&cal.hours[key]!==val){cal.hours[key]=val;changed=true;}
+            break;
+          }
+          anc=anc.parentElement;
+        }
+      }
+      if(changed)saveCal(cal);
+    }catch(e){}
+  }
+
+  /* 定位原生月历卡片与 7 列日期格 */
+  function findCalParts(){
+    var els=document.querySelectorAll('div,span,h2,h3,b,strong,p');
+    var titleEl=null,y=0,m=0;
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.closest('#ldcal-modal,#ldcal-hero,#ld7p-modal,#tld-ld-modal'))continue;
+      if(el.children.length>0)continue;
+      var tx=(el.textContent||'').trim();
+      var mm=/^(\d{4})\s*年\s*(\d{1,2})\s*月$/.exec(tx);
+      if(mm){
+        var r=el.getBoundingClientRect();
+        if(r.width>0&&r.height>0){titleEl=el;y=Number(mm[1]);m=Number(mm[2]);break;}
+      }
+    }
+    if(!titleEl)return null;
+
+    var headerRow=titleEl;
+    for(var h=0;h<4&&headerRow.parentElement&&headerRow.parentElement!==document.body;h++){
+      var pt=headerRow.textContent||'';
+      if(pt.indexOf('上月')>=0&&pt.indexOf('下月')>=0)break;
+      headerRow=headerRow.parentElement;
+    }
+    var card=headerRow.parentElement;
+    if(!card||card===document.body)return null;
+
+    /* 找包含 1..28 日期格子的网格容器 */
+    var grid=null,cand=card.querySelectorAll('div,section,table,tbody');
+    var dim=daysInMonth(y,m);
+    for(var c=0;c<cand.length;c++){
+      var box=cand[c];
+      if(box.closest('[data-ldcal-ui="1"]'))continue;
+      var ch=box.children;
+      if(ch.length<28||ch.length>56)continue;
+      var exp=1,matched=[];
+      for(var j=0;j<ch.length;j++){
+        var ce=ch[j];
+        var ct=(ce.textContent||'').trim();
+        var dm=/^(\d{1,2})(?:\D|$)/.exec(ct);
+        if(dm&&Number(dm[1])===exp&&ct.indexOf('上月')<0&&ct.indexOf('下月')<0){
+          matched.push({el:ce,day:exp});
+          exp++;
+          if(exp>dim)break;
+        }
+      }
+      if(matched.length>=dim){grid=box;return {card:card,headerRow:headerRow,grid:grid,cells:matched,y:y,m:m,dim:dim};}
+    }
+    return null;
+  }
+
+  function hasOrangeDot(cell){
+    var kids=cell.querySelectorAll('span,i,div,b');
+    for(var i=0;i<kids.length;i++){
+      var k=kids[i];
+      if(k.closest('[data-ldcal-ui="1"]'))continue;
+      var r=k.getBoundingClientRect();
+      if(r.width>=3&&r.width<=14&&r.height>=3&&r.height<=14){
+        var bg=getComputedStyle(k).backgroundColor||'';
+        var m=/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/.exec(bg);
+        if(m){
+          var R=Number(m[1]),G=Number(m[2]),B=Number(m[3]);
+          if(R>=185&&G>=70&&G<=195&&B<=130)return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /* 计算徽章墙 */
+  function computeBadges(viewY,viewM){
+    var ym=viewY+'-'+pad2(viewM);
+    var theme=MONTH_THEMES[(viewM-1)%12];
+    var workNow=Number(cal.workByMonth[ym])||0;
+    var bestWork=workNow,mk;
+    for(mk in cal.workByMonth)if(Object.prototype.hasOwnProperty.call(cal.workByMonth,mk)){
+      bestWork=Math.max(bestWork,Number(cal.workByMonth[mk])||0);
+    }
+    var waterFull=0,wk;
+    for(wk in cal.water)if(Object.prototype.hasOwnProperty.call(cal.water,wk)){
+      if((Number(cal.water[wk])||0)>=(Number(cal.waterGoal)||6))waterFull++;
+    }
+    var s=loadV6()||{},ops=s.ops||{},opsSum=0,ok;
+    for(ok in ops)if(Object.prototype.hasOwnProperty.call(ops,ok))opsSum+=(Number(ops[ok])||0);
+    var rw=loadRw(),daily=rw.daily||{},sleepDays=0,dk;
+    for(dk in daily)if(Object.prototype.hasOwnProperty.call(daily,dk)){if(daily[dk]&&daily[dk].sleep)sleepDays++;}
+    var ownedPaid=0,sk;
+    for(sk in cal.owned)if(Object.prototype.hasOwnProperty.call(cal.owned,sk)&&cal.owned[sk]&&STAMP_MAP[sk]&&STAMP_MAP[sk].price>0)ownedPaid++;
+    var stampedDays=0,stk;
+    for(stk in cal.stamps)if(Object.prototype.hasOwnProperty.call(cal.stamps,stk)&&cal.stamps[stk]&&cal.stamps[stk].length)stampedDays++;
+    var stProg=Math.max(ownedPaid,stampedDays);
+
+    return [
+      {id:'m_'+viewM,emo:theme.badge,name:viewM+'月·'+theme.badgeName,desc:'当月限定封面徽章',cur:1,need:1,unlocked:true},
+      {id:'w5',emo:'🌱',name:'稳步起步',desc:'单月达标 ≥ 5 天（目前 '+bestWork+'/5）',cur:Math.min(bestWork,5),need:5,unlocked:bestWork>=5},
+      {id:'w10',emo:'🥕',name:'十日耕耘',desc:'单月达标 ≥ 10 天（目前 '+bestWork+'/10）',cur:Math.min(bestWork,10),need:10,unlocked:bestWork>=10},
+      {id:'w15',emo:'👑',name:'半月全勤王',desc:'单月达标 ≥ 15 天（目前 '+bestWork+'/15）',cur:Math.min(bestWork,15),need:15,unlocked:bestWork>=15},
+      {id:'wa3',emo:'💧',name:'补水小水獭',desc:'喝满目标杯数 ≥ 3 天（'+waterFull+'/3）',cur:Math.min(waterFull,3),need:3,unlocked:waterFull>=3},
+      {id:'lb5',emo:'🧪',name:'台面常客',desc:'累计实验操作 ≥ 5 次（'+opsSum+'/5）',cur:Math.min(opsSum,5),need:5,unlocked:opsSum>=5},
+      {id:'sl3',emo:'🌙',name:'早睡守卫',desc:'晚安睡觉打卡 ≥ 3 天（'+sleepDays+'/3）',cur:Math.min(sleepDays,3),need:3,unlocked:sleepDays>=3},
+      {id:'st3',emo:'🎀',name:'手账达人',desc:'购买或贴满 ≥ 3 枚/天（'+stProg+'/3）',cur:Math.min(stProg,3),need:3,unlocked:stProg>=3}
+    ];
+  }
+
+  /* 注入 UI 节点 */
+  var hero=document.createElement('div');hero.id='ldcal-hero';hero.setAttribute('data-ldcal-ui','1');
+  var topWrap=document.createElement('div');topWrap.id='ldcal-top-wrap';topWrap.setAttribute('data-ldcal-ui','1');
+  topWrap.innerHTML='<div id="ldcal-views"></div><div id="ldcal-legend"></div>';
+  var bottomWrap=document.createElement('div');bottomWrap.id='ldcal-bottom-wrap';bottomWrap.setAttribute('data-ldcal-ui','1');
+  bottomWrap.innerHTML='<div id="ldcal-tray"></div><div id="ldcal-summary"></div>';
+
+  /* 弹窗（徽章墙 & 印章铺） */
+  var modal=document.createElement('div');modal.id='ldcal-modal';
+  modal.innerHTML=
+    '<div class="ldcal-box">'+
+      '<div class="ldcal-hd">'+
+        '<div><b style="font-size:15px;color:#d6792b">🗓 月历手账中心</b><div id="ldcal-bal" style="font-size:11px;color:#657c8c;margin-top:1px"></div></div>'+
+        '<button type="button" class="ldcal-pbtn" id="ldcal-close">关闭</button>'+
+      '</div>'+
+      '<div class="ldcal-tabs">'+
+        '<button type="button" id="ldcal-tab-badge">🏅 徽章墙</button>'+
+        '<button type="button" id="ldcal-tab-shop">🛍 印章铺</button>'+
+      '</div>'+
+      '<div class="ldcal-scr" id="ldcal-body"></div>'+
+    '</div>';
+  document.body.appendChild(modal);
+
+  var curTab='badge',curY=new Date().getFullYear(),curM=new Date().getMonth()+1;
+  function openModal(tab){curTab=tab||'badge';renderModal();modal.classList.add('open');}
+  modal.querySelector('#ldcal-close').onclick=function(){modal.classList.remove('open');};
+  modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
+  modal.querySelector('#ldcal-tab-badge').onclick=function(){curTab='badge';renderModal();};
+  modal.querySelector('#ldcal-tab-shop').onclick=function(){curTab='shop';renderModal();};
+
+  function renderModal(){
+    modal.querySelector('#ldcal-bal').textContent='可用余额：约 '+readCoins()+' 萝卜币（印章购买一次永久可用）';
+    modal.querySelector('#ldcal-tab-badge').classList.toggle('on',curTab==='badge');
+    modal.querySelector('#ldcal-tab-shop').classList.toggle('on',curTab==='shop');
+    var body=modal.querySelector('#ldcal-body');body.innerHTML='';
+
+    if(curTab==='badge'){
+      var badges=computeBadges(curY,curM);
+      var grid=document.createElement('div');grid.className='ldcal-grid2';
+      badges.forEach(function(b){
+        var isEq=cal.equipBadge===b.id;
+        var c=document.createElement('div');c.className='ldcal-card'+(isEq?' equipped':(b.unlocked?' unlocked':''));
+        c.innerHTML='<div class="ldcal-emo">'+b.emo+'</div><div class="ldcal-cn">'+b.name+'</div><div class="ldcal-cd">'+b.desc+'</div><div class="ldcal-prog"><i style="width:'+Math.round((b.cur/b.need)*100)+'%"></i></div>';
+        var btn=document.createElement('button');btn.type='button';
+        if(isEq){
+          btn.className='ldcal-pbtn green';btn.textContent='✓ 已佩戴（点卸下）';
+          btn.onclick=function(){cal.equipBadge='';saveCal(cal);lastSig='';sync();renderModal();};
+        }else if(b.unlocked){
+          btn.className='ldcal-pbtn gold';btn.textContent='佩戴到抬头';
+          btn.onclick=function(){cal.equipBadge=b.id;saveCal(cal);showToast('已佩戴「'+b.name+'」到月历抬头～');lastSig='';sync();renderModal();};
+        }else{
+          btn.className='ldcal-pbtn done';btn.textContent='待解锁 '+b.cur+'/'+b.need;
+          btn.disabled=true;
+        }
+        c.appendChild(btn);grid.appendChild(c);
+      });
+      body.appendChild(grid);
+    }else{
+      var grid2=document.createElement('div');grid2.className='ldcal-grid2';
+      STAMPS.forEach(function(st){
+        var own=!!cal.owned[st.id];
+        var c=document.createElement('div');c.className='ldcal-card'+(own?' unlocked':'');
+        c.innerHTML='<div class="ldcal-emo">'+st.emo+'</div><div class="ldcal-cn">'+st.name+'</div><div class="ldcal-cd">'+st.desc+'</div>';
+        var btn=document.createElement('button');btn.type='button';
+        if(own){
+          btn.className='ldcal-pbtn green';
+          btn.textContent=(cal.view==='stamp'&&cal.selStamp===st.id)?'✓ 使用中':'去盖章';
+          btn.onclick=function(){
+            cal.view='stamp';cal.stampMode=true;cal.selStamp=st.id;saveCal(cal);
+            modal.classList.remove('open');lastSig='';sync();
+            showToast('已选中 '+st.emo+' '+st.name+'，点任意日期就能盖章');
+          };
+        }else{
+          btn.className='ldcal-pbtn gold';
+          btn.textContent=st.price+' 萝卜币购买';
+          btn.onclick=function(){
+            if(!spendCoins(st.price)){showToast('萝卜币不足 '+st.price+' 啦～先完成小任务再回来挑吧');return;}
+            cal.owned[st.id]=1;cal.selStamp=st.id;saveCal(cal);
+            showToast('🎉 已解锁 '+st.emo+' '+st.name+'！');
+            lastSig='';sync();renderModal();
+          };
+        }
+        c.appendChild(btn);grid2.appendChild(c);
+      });
+      body.appendChild(grid2);
+    }
+  }
+
+  /* 盖章点击逻辑（只在 贴纸视角 + 盖章模式 时拦截） */
+  function applyStamp(ds){
+    var arr=(cal.stamps[ds]||[]).slice();
+    if(cal.selStamp==='__erase__'){
+      if(!arr.length){showToast('这一格本来就是干净的');return;}
+      delete cal.stamps[ds];
+      saveCal(cal);showToast('已擦除 '+ds.slice(5)+' 的贴纸');
+    }else{
+      var st=STAMP_MAP[cal.selStamp];
+      if(!st||!cal.owned[st.id])return;
+      var idx=arr.indexOf(st.id);
+      if(idx>=0){
+        arr.splice(idx,1);
+        if(arr.length)cal.stamps[ds]=arr;else delete cal.stamps[ds];
+        showToast('已取消 '+st.emo);
+      }else{
+        if(arr.length>=2)arr.shift();
+        arr.push(st.id);
+        cal.stamps[ds]=arr;
+        showToast('已盖章 '+st.emo+' 到 '+ds.slice(5));
+      }
+      saveCal(cal);
+    }
+    lastSig='';sync();
+  }
+
+  document.addEventListener('click',function(e){
+    if(cal.view!=='stamp'||!cal.stampMode)return;
+    var cell=e.target&&e.target.closest?e.target.closest('.ldcal-cell'):null;
+    if(!cell)return;
+    var ds=cell.getAttribute('data-ldcal-date');
+    if(!ds)return;
+    e.preventDefault();e.stopPropagation();
+    applyStamp(ds);
+  },true);
+
+  function renderTray(){
+    var tray=bottomWrap.querySelector('#ldcal-tray');
+    if(cal.view!=='stamp'){tray.classList.remove('open');return;}
+    tray.classList.add('open');
+    var ownList=STAMPS.filter(function(s){return !!cal.owned[s.id];});
+    var html='<div class="ldcal-tray-hd">'+
+      '<span style="font-size:10.5px;font-weight:900;color:#824f63">选印章后点日期格（每格最多 2 枚）</span>'+
+      '<button type="button" class="ldcal-mode-btn'+(cal.stampMode?' on':'')+'" id="ldcal-mode-tog">'+(cal.stampMode?'🖱 盖章中':'📅 点看详情')+'</button>'+
+      '</div><div class="ldcal-tray-row">';
+    ownList.forEach(function(st){
+      html+='<button type="button" class="ldcal-sbtn'+(cal.selStamp===st.id?' on':'')+'" data-sid="'+st.id+'" title="'+st.name+'">'+st.emo+'</button>';
+    });
+    html+='<button type="button" class="ldcal-sbtn'+(cal.selStamp==='__erase__'?' on':'')+'" data-sid="__erase__" title="橡皮擦">🧹</button>'+
+      '<button type="button" class="ldcal-sbtn plus" id="ldcal-tray-shop">+ 印章铺</button></div>';
+    tray.innerHTML=html;
+
+    tray.querySelector('#ldcal-mode-tog').onclick=function(){
+      cal.stampMode=!cal.stampMode;saveCal(cal);
+      showToast(cal.stampMode?'已开启盖章模式：点日期即可盖章':'已切回详情模式：点日期可打开原生抽屉');
+      lastSig='';sync();
+    };
+    var sbtns=tray.querySelectorAll('[data-sid]');
+    for(var i=0;i<sbtns.length;i++){
+      sbtns[i].onclick=function(){
+        cal.selStamp=this.getAttribute('data-sid');cal.stampMode=true;saveCal(cal);
+        lastSig='';sync();
+      };
+    }
+    tray.querySelector('#ldcal-tray-shop').onclick=function(){openModal('shop');};
+  }
+
+  var CELL_CLS=['ldcal-lv1','ldcal-lv2','ldcal-lv3','ldcal-wk1','ldcal-wk2','ldcal-wk3','ldcal-wa1','ldcal-wa2','ldcal-wa3','ldcal-lb1','ldcal-lb2','ldcal-sl1','ldcal-sl2','ldcal-rest-cloud','ldcal-island','ldcal-stamp-cursor'];
+  function clearCellOverlay(el){
+    for(var i=0;i<CELL_CLS.length;i++)el.classList.remove(CELL_CLS[i]);
+    var old=el.querySelectorAll('[data-ldcal-ov="1"]');
+    for(var j=0;j<old.length;j++)old[j].parentElement.removeChild(old[j]);
+  }
+
+  var lastSig='';
+  function sync(){
+    fixFloatingMinus();
+    readWaterBubble();
+    readHoursChart();
+    var parts=findCalParts();
+    if(!parts)return;
+
+    curY=parts.y;curM=parts.m;
+    var ym=parts.y+'-'+pad2(parts.m);
+    var retDate=readReturnDate();
+    var rw=loadRw(),daily=rw.daily||{};
+    var td=todayStr();
+
+    /* 计算当月达标天数 */
+    var workCnt=0,dots=[];
+    for(var i=0;i<parts.cells.length;i++){
+      var hd=hasOrangeDot(parts.cells[i].el);
+      dots.push(hd);
+      if(hd)workCnt++;
+    }
+    if(cal.workByMonth[ym]!==workCnt){cal.workByMonth[ym]=workCnt;saveCal(cal);}
+
+    var sig=[ym,cal.view,cal.stampMode,cal.selStamp,cal.equipBadge,retDate,workCnt,
+      JSON.stringify(cal.stamps),JSON.stringify(cal.water[td]||0),
+      JSON.stringify(cal.hours),JSON.stringify(daily[td]||{}),
+      Object.keys(cal.owned).length].join('|');
+    if(sig===lastSig&&hero.parentElement===parts.card&&topWrap.parentElement===parts.card&&bottomWrap.parentElement===parts.card)return;
+    lastSig=sig;
+
+    /* 挂载三个 UI 条 */
+    if(hero.parentElement!==parts.card||hero.nextElementSibling!==parts.headerRow){
+      parts.card.insertBefore(hero,parts.headerRow);
+    }
+    if(topWrap.parentElement!==parts.card||parts.headerRow.nextElementSibling!==topWrap){
+      if(parts.headerRow.nextSibling)parts.card.insertBefore(topWrap,parts.headerRow.nextSibling);
+      else parts.card.appendChild(topWrap);
+    }
+    if(bottomWrap.parentElement!==parts.card||parts.grid.nextElementSibling!==bottomWrap){
+      if(parts.grid.nextSibling)parts.card.insertBefore(bottomWrap,parts.grid.nextSibling);
+      else parts.card.appendChild(bottomWrap);
+    }
+
+    /* 1. 渲染抬头 */
+    var theme=MONTH_THEMES[(parts.m-1)%12];
+    var badges=computeBadges(parts.y,parts.m);
+    var unlockedCnt=badges.filter(function(b){return b.unlocked;}).length;
+    var eqBadge=null;
+    if(cal.equipBadge)badges.forEach(function(b){if(b.id===cal.equipBadge&&b.unlocked)eqBadge=b;});
+    hero.style.setProperty('background',theme.bg,'important');
+    hero.style.setProperty('border-color',theme.bd,'important');
+    hero.innerHTML=
+      '<div class="ldcal-hero-l">'+
+        '<span class="ldcal-hero-t">'+theme.icon+' '+parts.m+'月 · '+theme.title+'</span>'+
+        (eqBadge?'<span class="ldcal-equip">'+eqBadge.emo+' '+eqBadge.name+'</span>':'')+
+      '</div>'+
+      '<div class="ldcal-hero-r">'+
+        '<button type="button" class="ldcal-hpill badge" id="ldcal-open-badge">🏅 '+unlockedCnt+'/'+badges.length+'</button>'+
+        '<button type="button" class="ldcal-hpill shop" id="ldcal-open-shop">🛍 印章铺</button>'+
+      '</div>';
+    hero.querySelector('#ldcal-open-badge').onclick=function(){openModal('badge');};
+    hero.querySelector('#ldcal-open-shop').onclick=function(){openModal('shop');};
+
+    /* 2. 渲染视角切换 */
+    var vb=topWrap.querySelector('#ldcal-views');
+    var vhtml='';
+    VIEWS.forEach(function(v){
+      vhtml+='<button type="button" class="ldcal-vbtn'+(cal.view===v.id?' on':'')+'" data-v="'+v.id+'">'+v.lbl+'</button>';
+    });
+    vb.innerHTML=vhtml;
+    var vbtns=vb.querySelectorAll('button');
+    for(var vi=0;vi<vbtns.length;vi++){
+      vbtns[vi].onclick=function(){
+        cal.view=this.getAttribute('data-v');
+        if(cal.view==='stamp')cal.stampMode=true;
+        saveCal(cal);lastSig='';sync();
+      };
+    }
+
+    var lgText={
+      all:'综合热力：橙点达标 · 水/实验/作息越多色越暖 · 返岛日标🏝',
+      work:'工时视角：深橙≥9.5h · 中橙达标 · 仅展示已同步到的记录',
+      water:'喝水视角：从今天起自动记录左下角喝水球进度（'+cal.waterGoal+'杯达标）',
+      lab:'实验视角：读取扩展任务中每日完成的实验次数（薄荷色加深）',
+      sleep:'作息视角：🌙上床睡觉 · ☀️早起打卡（来自今日任务记录）',
+      stamp:cal.stampMode?'当前为「盖章模式」：点任意日期盖章或取消':'当前为「详情模式」：点任意日期打开原生抽屉'
+    }[cal.view]||'';
+    topWrap.querySelector('#ldcal-legend').textContent=lgText;
+
+    /* 3. 清理旧月份标记并渲染当月格子 */
+    var prevCells=parts.grid.querySelectorAll('.ldcal-cell');
+    for(var pc=0;pc<prevCells.length;pc++)clearCellOverlay(prevCells[pc]);
+
+    var stampMonthCnt=0,labMonthRuns=0,sleepMonthCnt=0,waterMonthGoalCnt=0,hrSum=0,hrCnt=0;
+    for(var ci=0;ci<parts.cells.length;ci++){
+      var item=parts.cells[ci],el=item.el;
+      var ds=ym+'-'+pad2(item.day);
+      var isDot=dots[ci];
+      var rd=daily[ds]||{};
+      var hr=cal.hours[ds];
+      var wc=Number(cal.water[ds])||0;
+      var ops=Number(rd.opsCount)||0;
+      var stList=(cal.stamps[ds]||[]).filter(function(id){return !!STAMP_MAP[id];});
+      var hasCloud=stList.indexOf('cloud')>=0;
+      var isIsl=(retDate&&ds===retDate);
+
+      if(stList.length)stampMonthCnt++;
+      if(ops>0)labMonthRuns+=ops;
+      if(rd.sleep)sleepMonthCnt++;
+      if(wc>=cal.waterGoal)waterMonthGoalCnt++;
+      if(hr){hrSum+=hr;hrCnt++;}
+
+      el.classList.add('ldcal-cell');
+      el.setAttribute('data-ldcal-date',ds);
+      if(cal.view==='stamp'&&cal.stampMode)el.classList.add('ldcal-stamp-cursor');
+      if(hasCloud)el.classList.add('ldcal-rest-cloud');
+      if(isIsl)el.classList.add('ldcal-island');
+
+      var ovHtml='';
+      if(cal.view==='all'){
+        var score=(isDot?2:0)+(wc>=cal.waterGoal?1:0)+(ops>0?1:0)+(rd.sleep||rd.wake?1:0);
+        if(score>=4)el.classList.add('ldcal-lv3');
+        else if(score>=2)el.classList.add('ldcal-lv2');
+        else if(score>=1)el.classList.add('ldcal-lv1');
+        var tr=stList.length?STAMP_MAP[stList[0]].emo:(isIsl?'🏝':'');
+        if(tr)ovHtml+='<span class="ldcal-ov-tr">'+tr+'</span>';
+        if(isIsl)ovHtml+='<span class="ldcal-ov-br isl">返岛</span>';
+        else if(ops>0||rd.sleep)ovHtml+='<span class="ldcal-ov-br">'+(ops>0?'🧪':'')+(rd.sleep?'🌙':'')+'</span>';
+      }else if(cal.view==='work'){
+        if(hr>=9.5)el.classList.add('ldcal-wk3');
+        else if(hr>=8||isDot)el.classList.add('ldcal-wk2');
+        else if(hr>0)el.classList.add('ldcal-wk1');
+        if(hr)ovHtml+='<span class="ldcal-ov-br wk">'+hr.toFixed(1)+'h</span>';
+        else if(isDot)ovHtml+='<span class="ldcal-ov-br wk">达标</span>';
+        if(isIsl)ovHtml+='<span class="ldcal-ov-tr">🏝</span>';
+      }else if(cal.view==='water'){
+        if(wc>=cal.waterGoal)el.classList.add('ldcal-wa3');
+        else if(wc>=Math.ceil(cal.waterGoal*0.5))el.classList.add('ldcal-wa2');
+        else if(wc>0)el.classList.add('ldcal-wa1');
+        if(wc>0)ovHtml+='<span class="ldcal-ov-br wa">'+wc+'/'+cal.waterGoal+'</span>';
+      }else if(cal.view==='lab'){
+        if(ops>=3)el.classList.add('ldcal-lb2');
+        else if(ops>=1)el.classList.add('ldcal-lb1');
+        if(ops>0)ovHtml+='<span class="ldcal-ov-br lb">🧪×'+ops+'</span>';
+      }else if(cal.view==='sleep'){
+        if(rd.sleep&&rd.wake)el.classList.add('ldcal-sl2');
+        else if(rd.sleep||rd.wake)el.classList.add('ldcal-sl1');
+        if(rd.sleep||rd.wake)ovHtml+='<span class="ldcal-ov-br sl">'+(rd.sleep?'🌙':'')+(rd.wake?'☀️':'')+'</span>';
+      }else if(cal.view==='stamp'){
+        if(stList.length){
+          var emojis=stList.map(function(id){return STAMP_MAP[id].emo;}).join('');
+          ovHtml+='<span class="ldcal-ov-center">'+emojis+'</span>';
+        }else if(isIsl){
+          ovHtml+='<span class="ldcal-ov-tr">🏝</span>';
+        }
+      }
+
+      if(ovHtml){
+        var ov=document.createElement('div');
+        ov.className='ldcal-ov';ov.setAttribute('data-ldcal-ov','1');ov.setAttribute('data-ldcal-ui','1');
+        ov.innerHTML=ovHtml;
+        el.appendChild(ov);
+      }
+    }
+
+    /* 4. 渲染托盘 & 月度小结 */
+    renderTray();
+    var sumEl=bottomWrap.querySelector('#ldcal-summary');
+    var sumTxt='';
+    if(cal.view==='all')sumTxt='本月已达标 '+workCnt+' 天 · 已贴 '+stampMonthCnt+' 天'+(retDate?' · 返岛日 '+retDate.slice(5).replace('-','/'):'');
+    else if(cal.view==='work')sumTxt='本月达标 '+workCnt+' 天'+(hrCnt?' · 已同步 '+hrCnt+' 日均工时 '+(hrSum/hrCnt).toFixed(1)+'h':' · 翻看图表可自动记录每日工时');
+    else if(cal.view==='water')sumTxt='本月已记录喝满 '+waterMonthGoalCnt+' 天 · 今日 '+(cal.water[td]||0)+'/'+cal.waterGoal+' 杯（后续每天自动累积）';
+    else if(cal.view==='lab')sumTxt='本月累计实验任务 '+labMonthRuns+' 次（来自今日任务记录）';
+    else if(cal.view==='sleep')sumTxt='本月晚安睡觉打卡 '+sleepMonthCnt+' 天（漏记不扣分，轻松记录）';
+    else sumTxt='本月已装饰 '+stampMonthCnt+' 天 · 拥有 '+Object.keys(cal.owned).filter(function(k){return cal.owned[k];}).length+'/'+STAMPS.length+' 枚印章 · 余额约 '+readCoins()+' 萝卜币';
+    sumEl.textContent=sumTxt;
+  }
+
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#ldcal-modal,#ldcal-hero,#ldcal-top-wrap,#ldcal-bottom-wrap'))return;
+    setTimeout(sync,100);
+    setTimeout(sync,320);
+  },false);
+  setInterval(sync,900);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){lastSig='';sync();}});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
