@@ -19804,5 +19804,665 @@ function $(id) {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
 })();
 </script>
+<!-- ===== 兔老大扩展：周末版块 V1（歇业封条 + 信号屏蔽电台 + 周一甩锅纸条） ===== -->
+<style>
+  #tld-wk-wrap{margin:10px 0 12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442);box-sizing:border-box}
+  #tld-wk-wrap.hidden{display:none!important}
+  [data-tld-wk-hide="1"]{display:none!important}
+
+  /* 顶部歇业封条条 */
+  .tld-wk-sealbar{
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 12px;margin-bottom:8px;
+    background:#fff9ee;border:1.5px dashed #e5b869;border-radius:14px;
+    box-shadow:0 3px 10px rgba(186,130,36,.08);
+    cursor:pointer;-webkit-tap-highlight-color:transparent
+  }
+  .tld-wk-tape{
+    position:absolute;left:-10px;right:-10px;top:50%;height:7px;
+    background:repeating-linear-gradient(-45deg,rgba(246,196,69,.28) 0 8px,rgba(45,45,45,.07) 8px 16px);
+    transform:translateY(-50%) rotate(-1.5deg);pointer-events:none;transition:opacity .2s
+  }
+  .tld-wk-tape.t2{transform:translateY(-50%) rotate(2deg);height:6px;opacity:.85}
+  .tld-wk-seal-info{position:relative;z-index:1;min-width:0;flex:1}
+  .tld-wk-seal-t{font-size:12.5px;font-weight:900;color:#8a5314;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .tld-wk-seal-s{font-size:10.5px;font-weight:700;color:#a97434;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tld-wk-sbtn{
+    position:relative;z-index:1;flex-shrink:0;
+    border:1px solid #dfb061;background:#fff;color:#995c15;
+    border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
+  }
+  .tld-wk-sbtn:active{transform:scale(.95)}
+
+  /* 主体：信号屏蔽电台 */
+  .tld-wk-card{
+    background:var(--card,#fff);border:1px solid var(--line,#d4e4ee);border-radius:18px;
+    padding:12px 13px;box-shadow:0 4px 16px rgba(38,80,104,.06);position:relative
+  }
+  .tld-wk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .tld-wk-title{font-size:13.5px;font-weight:900;color:var(--blue-d,#2f7895);display:flex;align-items:center;gap:5px}
+  .tld-wk-fm{font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--blue-l,#e3f2fa);color:var(--blue-d,#2f7895);font-variant-numeric:tabular-nums}
+  .tld-wk-slider-wrap{margin:4px 0 8px}
+  .tld-wk-range{
+    -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;
+    background:linear-gradient(90deg,#cfe4ee 0%,#86bdd4 45%,#f0b775 100%);outline:none;cursor:pointer
+  }
+  .tld-wk-range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid var(--blue,#4f95b0);box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer
+  }
+  .tld-wk-scale{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;color:var(--muted,#738896);margin-top:4px}
+  .tld-wk-msg{
+    background:var(--soft,#f3f8fc);border:1px solid var(--line,#dceaf2);border-radius:12px;
+    padding:9px 11px;font-size:12.5px;line-height:1.55;color:var(--text,#223442);min-height:42px
+  }
+  .tld-wk-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .tld-wk-chip{
+    border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);
+    border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
+  }
+  .tld-wk-chip.on{background:var(--blue,#4f95b0);border-color:var(--blue,#4f95b0);color:#fff}
+  .tld-wk-jar{background:#fff3e6;border-color:#ecc69e;color:#a0571b}
+
+  /* 周末临时撕开提示条 */
+  #tld-wk-tempbar{
+    display:none;align-items:center;justify-content:space-between;gap:8px;
+    margin:6px 0 8px;padding:6px 11px;border-radius:12px;
+    background:#eef6fa;border:1px dashed #a8cada;font-size:11.5px;font-weight:700;color:#356982
+  }
+  #tld-wk-tempbar.show{display:flex}
+
+  /* 周一战报弹窗条 */
+  #tld-wk-monday{
+    display:none;margin:8px 0 10px;padding:11px 13px;border-radius:16px;
+    background:linear-gradient(135deg,#fff7e8,#eaf5fb);border:1.5px solid #e7c696;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#2c4252;
+    box-shadow:0 4px 14px rgba(176,120,40,.1)
+  }
+  #tld-wk-monday.show{display:block}
+  .tld-wk-mt{font-size:13px;font-weight:900;color:#995619;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .tld-wk-mb{font-size:12px;line-height:1.55;margin-top:5px;color:#4a6070}
+  .tld-wk-mq{margin-top:6px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.78);font-size:11.5px;color:#304a5e;border-left:3px solid #e6a85c}
+
+  /* 甩锅纸条小弹窗 */
+  #tld-wk-modal{
+    position:fixed;inset:0;z-index:10045;background:rgba(15,28,40,.46);
+    display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+  }
+  #tld-wk-modal.open{display:flex}
+  .tld-wk-mbox{
+    width:100%;max-width:360px;background:var(--card,#fff);border-radius:20px;padding:15px 15px 14px;
+    border:1px solid var(--line,#d4e4ee);box-shadow:0 14px 36px rgba(18,38,54,.24);color:var(--text,#223442)
+  }
+  .tld-wk-mtags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .tld-wk-min{
+    width:100%;border:1px solid var(--line,#cfe2ec);border-radius:12px;padding:8px 10px;
+    font-size:15px;background:var(--soft,#f4f9fc);color:var(--text,#223442);box-sizing:border-box;margin-bottom:8px
+  }
+  .tld-wk-mlist{max-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-top:6px}
+  .tld-wk-mitem{font-size:11.5px;background:var(--soft,#f3f8fc);padding:5px 8px;border-radius:8px;display:flex;justify-content:space-between;gap:6px}
+
+  body.tld-dark .tld-wk-sealbar{background:#2d251b!important;border-color:#8a6839!important}
+  body.tld-dark .tld-wk-seal-t{color:#f5cf96!important}
+  body.tld-dark .tld-wk-seal-s{color:#c9a676!important}
+  body.tld-dark .tld-wk-sbtn{background:#3a3023!important;border-color:#8d683b!important;color:#f5cf96!important}
+  body.tld-dark .tld-wk-card,body.tld-dark .tld-wk-mbox{background:var(--card,#1e2e3d)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-wk-msg,body.tld-dark .tld-wk-min,body.tld-dark .tld-wk-mitem{background:var(--soft,#27394b)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-wk-chip:not(.on):not(.tld-wk-jar){background:var(--soft,#27394b)!important;border-color:var(--line,#344a5f)!important;color:#9fd5ec!important}
+  body.tld-dark .tld-wk-jar{background:#3b2d1f!important;border-color:#866037!important;color:#f5c892!important}
+  body.tld-dark #tld-wk-monday{background:linear-gradient(135deg,#2d271f,#1e3040)!important;border-color:#7d603b!important;color:#e8f1f7!important}
+  body.tld-dark .tld-wk-mb{color:#c6d7e5!important}
+  body.tld-dark .tld-wk-mq{background:rgba(255,255,255,.08)!important;color:#f0dfc4!important}
+</style>
+
+<script>
+(function(){
+  if(window.__tldWeekendV1) return;
+  window.__tldWeekendV1 = true;
+
+  var KEY='tulaoda_weekend_v1';
+  var CHANNELS=[
+    {min:0,max:19,fm:'礼貌在线',line:'暂未开启屏蔽。友情提示：此刻每看一眼群消息，周末满意度 -12%。'},
+    {min:20,max:39,fm:'已读乱回',line:'FM 88.4 周末赖床台：闹钟响第一声叫试探，直接关掉才叫尊重。'},
+    {min:40,max:64,fm:'信号微弱',line:'FM 94.7 群消息防空台：屏幕亮了一下别慌，八成是外卖短信，不是通知。'},
+    {min:65,max:84,fm:'灵魂海岛',line:'FM 101.2 大饼回收站：今日宜忘记所有 deadline，忌手贱点开电脑看一眼。'},
+    {min:85,max:100,fm:'结界满格',line:'FM 108.0 兔老大碎碎念：虽然正事零推进，但你成功阻止了焦虑繁殖，大胜！'}
+  ];
+  var SEAL_MSGS=[
+    '已贴黄条，连培养箱里的空气都放假了。',
+    '监控正常：椅子正在享受没有你的宁静。',
+    '警告：周末打开本页视作轻微违约。',
+    '系统报告：昨天的报错暂时失忆，周一恢复记忆。',
+    '贴太厚了，下周一进门估计得叫开锁师傅。',
+    '桌面灰尘已签署和平协议，覆盖进度 100%。'
+  ];
+  var QUICK_NOTES=['这事下周一再说','让未来的我接盘','今天确实爽到了','灵感闪过但懒得记'];
+
+  function load(){
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY)||'{}');
+      return{seals:s.seals||{},fm:typeof s.fm==='number'?s.fm:68,notes:Array.isArray(s.notes)?s.notes:[],tempOpen:s.tempOpen||{},dismissedMon:s.dismissedMon||'',tuned:Number(s.tuned)||0};
+    }catch(e){return{seals:{},fm:68,notes:[],tempOpen:{},dismissedMon:'',tuned:0};}
+  }
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+  function p2(n){return ('0'+n).slice(-2);}
+  function todayStr(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+  function weekKey(ds){
+    var p=ds.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+    var day=d.getDay()||7;d.setDate(d.getDate()-day+1);
+    return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  }
+  function getSelectedDate(){
+    var els=document.querySelectorAll('span,div,button,b,strong');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.children.length>1||el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-labs-page,#tld-labs-editor,#tld-th-modal'))continue;
+      var m=/(20\d{2}-\d{2}-\d{2})/.exec((el.textContent||'').trim());
+      if(m)return m[1];
+    }
+    return todayStr();
+  }
+  function isWeekendDate(ds){
+    var p=ds.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),w=d.getDay();
+    return w===0||w===6;
+  }
+  function closedHours(ds){
+    var now=new Date(),p=ds.split('-'),sel=new Date(+p[0],+p[1]-1,+p[2]);
+    var fri=new Date(sel.getTime());
+    var wd=fri.getDay();fri.setDate(fri.getDate()-(wd===0?2:(wd===6?1:0)));fri.setHours(18,0,0,0);
+    var ref=(ds===todayStr())?now:new Date(+p[0],+p[1]-1,+p[2],14,0,0);
+    return Math.max(1,Math.floor((ref.getTime()-fri.getTime())/3600000));
+  }
+  function chFor(val){return CHANNELS.filter(function(c){return val>=c.min&&val<=c.max;})[0]||CHANNELS[2];}
+
+  /* 轻巧 Web Audio 雨声/白噪音（默认静音，点一下才出声） */
+  var audioCtx=null,noiseNode=null,gainNode=null,soundOn=false;
+  function toggleSound(){
+    if(soundOn){
+      try{if(gainNode)gainNode.gain.value=0;if(noiseNode){noiseNode.stop();noiseNode.disconnect();}}catch(e){}
+      noiseNode=null;soundOn=false;syncUi();return;
+    }
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!audioCtx)audioCtx=new AC();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buf.getChannelData(0),last=0;
+      for(var i=0;i<data.length;i++){var w=Math.random()*2-1;data[i]=(last+(0.02*w))/1.02;last=data[i];data[i]*=2.8;}
+      var src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+      var lp=audioCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;
+      gainNode=audioCtx.createGain();gainNode.gain.value=0.14;
+      src.connect(lp);lp.connect(gainNode);gainNode.connect(audioCtx.destination);
+      src.start(0);noiseNode=src;soundOn=true;
+    }catch(e){soundOn=false;}
+    syncUi();
+  }
+
+  /* 查找首页的「实验室打卡」与「学院打卡」卡片 */
+  function findWorkCards(){
+    var found=[],labels=['实验室打卡','学院打卡'];
+    labels.forEach(function(lbl){
+      var els=document.querySelectorAll('div,section,article,li,span,h3,h4,b,strong');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.closest('#tld-wk-wrap,#tld-wk-modal,#tld-wk-monday,#tld-labs-page,#tld-labs-editor,#tld-th-modal,#tld-vb-sheet'))continue;
+        if((el.textContent||'').trim()!==lbl)continue;
+        var card=el;
+        for(var k=0;k<5&&card&&card!==document.body;k++){
+          var r=card.getBoundingClientRect();
+          if(r.width>=160&&r.height>=46&&r.height<=260&&(card.textContent||'').length<200){
+            if(found.indexOf(card)<0)found.push(card);
+            break;
+          }
+          card=card.parentElement;
+        }
+        break;
+      }
+    });
+    return found;
+  }
+
+  /* 创建 DOM */
+  var wrap=document.createElement('div');wrap.id='tld-wk-wrap';wrap.className='hidden';
+  wrap.innerHTML=
+    '<div class="tld-wk-sealbar" id="tld-wk-sealbar" title="连点3下封条可临时撕开">'+
+      '<div class="tld-wk-tape"></div><div class="tld-wk-tape t2" id="tld-wk-tape2" style="display:none"></div>'+
+      '<div class="tld-wk-seal-info"><div class="tld-wk-seal-t" id="tld-wk-sealt">🚧 本实验室已依法歇业 18 小时</div><div class="tld-wk-seal-s" id="tld-wk-seals">已贴黄条，连培养箱里的空气都放假了。</div></div>'+
+      '<button type="button" class="tld-wk-sbtn" id="tld-wk-addseal">+ 贴封条</button>'+
+    '</div>'+
+    '<div class="tld-wk-card">'+
+      '<div class="tld-wk-hd"><div class="tld-wk-title">📻 信号屏蔽电台</div><span class="tld-wk-fm" id="tld-wk-fm">灵魂海岛</span></div>'+
+      '<div class="tld-wk-slider-wrap">'+
+        '<input type="range" min="0" max="100" value="68" class="tld-wk-range" id="tld-wk-range"/>'+
+        '<div class="tld-wk-scale"><span>礼貌在线</span><span>信号微弱</span><span>结界满格</span></div>'+
+      '</div>'+
+      '<div class="tld-wk-msg" id="tld-wk-msg"></div>'+
+      '<div class="tld-wk-foot">'+
+        '<button type="button" class="tld-wk-chip" id="tld-wk-snd">🔇 开启环境音</button>'+
+        '<button type="button" class="tld-wk-chip tld-wk-jar" id="tld-wk-jar">🫙 甩锅纸条 (0)</button>'+
+      '</div>'+
+    '</div>';
+
+  var tempBar=document.createElement('div');tempBar.id='tld-wk-tempbar';
+  tempBar.innerHTML='<span>卷王模式：已临时撕开今日封条</span><button type="button" class="tld-wk-sbtn" id="tld-wk-reseal">重新贴上</button>';
+
+  var monBar=document.createElement('div');monBar.id='tld-wk-monday';
+
+  var modal=document.createElement('div');modal.id='tld-wk-modal';
+  modal.innerHTML=
+    '<div class="tld-wk-mbox">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'+
+        '<b style="font-size:14.5px;color:var(--blue-d,#2f7895)">🫙 周一甩锅纸条</b>'+
+        '<button type="button" class="tld-wk-chip" id="tld-wk-mclose">关闭</button>'+
+      '</div>'+
+      '<div style="font-size:11.5px;color:var(--muted,#657c8c)">塞一句周末碎碎念，周一返岗时原样递回给你。</div>'+
+      '<div class="tld-wk-mtags" id="tld-wk-mtags"></div>'+
+      '<input id="tld-wk-min" class="tld-wk-min" type="text" maxlength="60" placeholder="敲一句短话或直接点上面标签…"/>'+
+      '<button type="button" class="tld-wk-chip on" id="tld-wk-msave" style="width:100%;padding:7px">塞进纸条罐</button>'+
+      '<div class="tld-wk-mlist" id="tld-wk-mlist"></div>'+
+    '</div>';
+  document.body.appendChild(modal);
+
+  var qBox=modal.querySelector('#tld-wk-mtags');
+  QUICK_NOTES.forEach(function(txt){
+    var b=document.createElement('button');b.type='button';b.className='tld-wk-chip';b.textContent=txt;
+    b.onclick=function(){addNote(txt);};qBox.appendChild(b);
+  });
+  function addNote(txt){
+    txt=String(txt||'').trim();if(!txt)return;
+    var s=load(),ds=getSelectedDate();
+    s.notes.unshift({text:txt,date:ds,wk:weekKey(ds)});
+    if(s.notes.length>12)s.notes=s.notes.slice(0,12);
+    save(s);modal.querySelector('#tld-wk-min').value='';renderModalList();syncUi();
+  }
+  function renderModalList(){
+    var s=load(),box=modal.querySelector('#tld-wk-mlist');box.innerHTML='';
+    if(!s.notes.length){box.innerHTML='<div style="font-size:11px;color:var(--muted,#788d9c);text-align:center;padding:8px">罐子还是空的～</div>';return;}
+    s.notes.slice(0,6).forEach(function(n,i){
+      var d=document.createElement('div');d.className='tld-wk-mitem';
+      d.innerHTML='<span>'+n.text.replace(/</g,'<')+'</span><span style="color:#b85a16;cursor:pointer;flex-shrink:0">删</span>';
+      d.lastChild.onclick=function(){var st=load();st.notes.splice(i,1);save(st);renderModalList();syncUi();};
+      box.appendChild(d);
+    });
+  }
+
+  /* 交互事件 */
+  var sealTaps=0,sealTapTmr=null;
+  wrap.querySelector('#tld-wk-addseal').onclick=function(ev){
+    ev.stopPropagation();
+    var s=load(),ds=getSelectedDate();
+    s.seals[ds]=(Number(s.seals[ds])||1)+1;
+    save(s);syncUi();
+  };
+  wrap.querySelector('#tld-wk-sealbar').onclick=function(){
+    sealTaps++;clearTimeout(sealTapTmr);
+    if(sealTaps>=3){
+      sealTaps=0;
+      var s=load(),ds=getSelectedDate();
+      s.tempOpen[ds]=true;save(s);syncUi();return;
+    }
+    sealTapTmr=setTimeout(function(){sealTaps=0;},650);
+  };
+  tempBar.querySelector('#tld-wk-reseal').onclick=function(){
+    var s=load(),ds=getSelectedDate();delete s.tempOpen[ds];save(s);syncUi();
+  };
+  wrap.querySelector('#tld-wk-range').oninput=function(){
+    var s=load(),v=Number(this.value)||0;
+    s.fm=v;s.tuned=(s.tuned||0)+1;save(s);
+    var ch=chFor(v);
+    wrap.querySelector('#tld-wk-fm').textContent=ch.fm;
+    wrap.querySelector('#tld-wk-msg').textContent=ch.line;
+  };
+  wrap.querySelector('#tld-wk-snd').onclick=toggleSound;
+  wrap.querySelector('#tld-wk-jar').onclick=function(){renderModalList();modal.classList.add('open');};
+  modal.querySelector('#tld-wk-mclose').onclick=function(){modal.classList.remove('open');};
+  modal.querySelector('#tld-wk-msave').onclick=function(){addNote(modal.querySelector('#tld-wk-min').value);};
+  modal.querySelector('#tld-wk-min').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addNote(this.value);}};
+  modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
+
+  var syncing=false;
+  function syncUi(){
+    if(syncing)return;syncing=true;
+    try{
+      var cards=findWorkCards();
+      if(!cards.length)return;
+      var ds=getSelectedDate(),wknd=isWeekendDate(ds),s=load();
+      var anchor=cards[0];
+
+      /* 挂载容器 */
+      if(wrap.parentElement!==anchor.parentElement)anchor.parentElement.insertBefore(wrap,anchor);
+      if(tempBar.parentElement!==anchor.parentElement)anchor.parentElement.insertBefore(tempBar,anchor);
+      if(monBar.parentElement!==anchor.parentElement)anchor.parentElement.insertBefore(monBar,anchor);
+
+      var showWeekend=wknd&&!s.tempOpen[ds];
+      cards.forEach(function(c){
+        if(showWeekend)c.setAttribute('data-tld-wk-hide','1');
+        else c.removeAttribute('data-tld-wk-hide');
+      });
+      wrap.classList.toggle('hidden',!showWeekend);
+      tempBar.classList.toggle('show',wknd&&!!s.tempOpen[ds]);
+
+      if(showWeekend){
+        var sc=Number(s.seals[ds])||1;
+        wrap.querySelector('#tld-wk-sealt').textContent='🚧 本实验室已依法歇业 '+closedHours(ds)+' 小时'+(sc>1?(' · '+sc+'道封条'):'');
+        wrap.querySelector('#tld-wk-seals').textContent=SEAL_MSGS[(sc-1)%SEAL_MSGS.length];
+        wrap.querySelector('#tld-wk-tape2').style.display=sc>=2?'block':'none';
+        var ch=chFor(s.fm);
+        wrap.querySelector('#tld-wk-range').value=s.fm;
+        wrap.querySelector('#tld-wk-fm').textContent=ch.fm;
+        wrap.querySelector('#tld-wk-msg').textContent=ch.line;
+        var sb=wrap.querySelector('#tld-wk-snd');
+        sb.textContent=soundOn?'🔊 环境音已开':'🔇 开启环境音';
+        sb.classList.toggle('on',soundOn);
+        wrap.querySelector('#tld-wk-jar').textContent='🫙 甩锅纸条 ('+s.notes.length+')';
+      }
+
+      /* 周一战报与甩锅纸条展示 */
+      var p=ds.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+      var isMon=dt.getDay()===1,wk=weekKey(ds);
+      var totalSeals=0;Object.keys(s.seals).forEach(function(k){totalSeals+=Number(s.seals[k])||0;});
+      if(isMon&&s.dismissedMon!==wk&&(totalSeals>0||s.notes.length>0)){
+        var latest=s.notes[0];
+        monBar.innerHTML=
+          '<div class="tld-wk-mt"><span>📮 周一返岗战报</span><button type="button" class="tld-wk-sbtn" id="tld-wk-mdis">收起</button></div>'+
+          '<div class="tld-wk-mb">累计加固了 <b>'+totalSeals+'</b> 道封条，成功屏蔽了电台杂音。请深呼吸，假装昨晚没发过“一定早睡”的誓言。</div>'+
+          (latest?('<div class="tld-wk-mq">周末的你留了句话：“'+latest.text.replace(/</g,'<')+'” —— 恭喜，你就是那个未来的你。</div>'):'');
+        monBar.classList.add('show');
+        monBar.querySelector('#tld-wk-mdis').onclick=function(){var st=load();st.dismissedMon=wk;save(st);monBar.classList.remove('show');};
+      }else monBar.classList.remove('show');
+    }finally{syncing=false;}
+  }
+
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&!e.target.closest('#tld-wk-wrap,#tld-wk-modal')){setTimeout(syncUi,60);setTimeout(syncUi,220);}
+  },true);
+  function boot(n){
+    syncUi();
+    if(!findWorkCards().length&&(n||0)<25)setTimeout(function(){boot((n||0)+1);},300);
+    setInterval(syncUi,4000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
+})();
+</script>
+<!-- ===== 兔老大扩展：Labs 专属 DeepSeek 学科 AI 助手 V1（本地自填 Key · 5大领域 · 双语气） ===== -->
+<style>
+  #tld-ds-bar{
+    margin:6px 12px 10px;padding:9px 12px;
+    background:var(--card,#fff);border:1px solid var(--line,#d7e6ee);border-radius:14px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    box-shadow:0 2px 8px rgba(48,102,130,.05);cursor:pointer;box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+  }
+  .tld-ds-bt{font-size:13px;font-weight:800;color:var(--blue-d,#2f7895)}
+  .tld-ds-bs{font-size:10.5px;font-weight:600;color:var(--muted,#5d707f);margin-top:1px}
+  .tld-ds-pill{
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line,#cfe2ec);background:var(--card,#fff);color:var(--blue-d,#2f7895);
+    border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap
+  }
+  .tld-ds-pill.prim{background:linear-gradient(135deg,var(--blue,#4f95b0),var(--blue-d,#2f7895));border-color:transparent;color:#fff}
+  .tld-ds-pill.on{background:var(--blue,#4f95b0);border-color:var(--blue,#4f95b0);color:#fff}
+
+  body.tld-ds-lock{overflow:hidden!important}
+  body.tld-ds-lock #tld-pill,body.tld-ds-lock #tld-water-btn,body.tld-ds-lock #tld-water-tip,body.tld-ds-lock #tld-b2-water-dot,body.tld-ds-lock #tld-vb-fab{display:none!important}
+
+  #tld-ds-modal{
+    position:fixed;inset:0;z-index:10042;background:var(--bg,#f0f6fa);
+    display:none;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--text,#223442)
+  }
+  #tld-ds-modal.open{display:flex}
+  .tld-ds-hd{
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;
+    background:var(--card,#fff);border-bottom:1px solid var(--line,#d7e6ee);
+    display:flex;align-items:center;justify-content:space-between;gap:8px
+  }
+  .tld-ds-ht{font-size:15px;font-weight:900;color:var(--blue-d,#2f7895)}
+  .tld-ds-cfg{
+    padding:9px 12px;background:var(--card,#fff);border-bottom:1px solid var(--line,#e1edf3);
+    display:none;flex-direction:column;gap:7px
+  }
+  .tld-ds-cfg.open{display:flex}
+  .tld-ds-in{
+    flex:1;min-width:0;border:1px solid var(--line,#cfe2ec);background:var(--soft,#f4f9fc);
+    color:var(--text,#223442);border-radius:10px;padding:7px 10px;font-size:15px;box-sizing:border-box
+  }
+  .tld-ds-tools{
+    padding:8px 12px;background:var(--card,#fff);border-bottom:1px solid var(--line,#e1edf3);
+    display:flex;flex-direction:column;gap:6px
+  }
+  .tld-ds-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .tld-ds-chat{
+    flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:12px;display:flex;flex-direction:column;gap:10px
+  }
+  .tld-ds-bub{
+    max-width:90%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.58;
+    white-space:pre-wrap;word-break:break-word;box-sizing:border-box
+  }
+  .tld-ds-bub.u{align-self:flex-end;background:var(--blue,#4f95b0);color:#fff;border-bottom-right-radius:4px}
+  .tld-ds-bub.a{align-self:flex-start;background:var(--card,#fff);border:1px solid var(--line,#d7e6ee);color:var(--text,#223442);border-bottom-left-radius:4px}
+  .tld-ds-bact{margin-top:6px;display:flex;gap:6px}
+  .tld-ds-foot{
+    padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px);
+    background:var(--card,#fff);border-top:1px solid var(--line,#d7e6ee);
+    display:flex;flex-direction:column;gap:6px
+  }
+  .tld-ds-sendrow{display:flex;gap:6px;align-items:flex-end}
+  #tld-ds-q{
+    flex:1;min-height:40px;max-height:108px;resize:none;
+    border:1px solid var(--line,#cfe2ec);background:var(--soft,#f4f9fc);color:var(--text,#223442);
+    border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.4;font-family:inherit;box-sizing:border-box
+  }
+
+  body.tld-dark #tld-ds-bar,body.tld-dark .tld-ds-hd,body.tld-dark .tld-ds-cfg,body.tld-dark .tld-ds-tools,body.tld-dark .tld-ds-foot,body.tld-dark .tld-ds-bub.a{background:var(--card,#1f2f3f)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark #tld-ds-modal{background:var(--bg,#14202c)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .tld-ds-in,body.tld-dark #tld-ds-q,body.tld-dark .tld-ds-pill:not(.prim):not(.on){background:var(--soft,#27394b)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+</style>
+
+<script>
+(function(){
+  if(window.__tldDsAiV1) return;
+  window.__tldDsAiV1 = true;
+
+  var KEY='tulaoda_ds_ai_v1';
+  var DOMAINS=[
+    {id:'np',l:'天然药化',p:'你精通天然药物化学（提取分离、硅胶/ODS/HPLC 制备、NMR/MS 波谱解析、结构鉴定与活性筛选）。'},
+    {id:'bioinfo',l:'生信分析',p:'你精通生物信息分析（转录组 RNA-seq、差异表达、GO/KEGG/GSEA 富集、R/Python 报错排查与可视化）。'},
+    {id:'rtpcr',l:'RT-PCR',p:'你精通 RT-qPCR（引物设计、逆转录、内参选择、CT 值异常、熔解曲线双峰、扩增效率与 2^-ΔΔCt 计算）。'},
+    {id:'yeast',l:'酵母实验',p:'你精通酵母实验（转化效率、感受态、营养缺陷筛选板、菌落 PCR、诱导表达与生长曲线异常排查）。'},
+    {id:'fluor',l:'荧光实验',p:'你精通荧光实验与成像（荧光淬灭、背景过亮、曝光与增益参数、通道串色、共定位与定量分析）。'}
+  ];
+
+  function loadCfg(){
+    try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return{apiKey:o.apiKey||'',model:o.model||'deepseek-chat',domain:o.domain||'rtpcr',tone:o.tone||'senior'};}
+    catch(e){return{apiKey:'',model:'deepseek-chat',domain:'rtpcr',tone:'senior'};}
+  }
+  function saveCfg(c){try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}}
+
+  var cfg=loadCfg(),msgs=[],busy=false;
+
+  /* 1. Labs 主页入口条 */
+  var bar=document.createElement('div');bar.id='tld-ds-bar';
+  bar.innerHTML='<div><div class="tld-ds-bt">🧪 DeepSeek 学科 AI 助手</div><div class="tld-ds-bs" id="tld-ds-bs">天然药化 · 生信 · RT-PCR · 酵母 · 荧光</div></div><button type="button" class="tld-ds-pill">打开 ›</button>';
+  bar.onclick=openModal;
+
+  /* 2. 编辑器内快捷按钮 */
+  var edBtn=document.createElement('button');edBtn.type='button';edBtn.id='tld-ds-edbtn';
+  edBtn.className='tld-ds-pill';edBtn.style.margin='6px 0';
+  edBtn.textContent='🧪 问 DeepSeek 助手';
+  edBtn.onclick=openModal;
+
+  /* 3. 对话弹窗 */
+  var modal=document.createElement('div');modal.id='tld-ds-modal';
+  modal.innerHTML=
+    '<div class="tld-ds-hd">'+
+      '<div class="tld-ds-ht">🧪 Labs 学科 AI 助手</div>'+
+      '<div style="display:flex;gap:6px">'+
+        '<button type="button" class="tld-ds-pill" id="tld-ds-cfgtg">⚙️ API设置</button>'+
+        '<button type="button" class="tld-ds-pill" id="tld-ds-close">关闭</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tld-ds-cfg" id="tld-ds-cfg">'+
+      '<div style="font-size:11px;color:var(--muted,#5d707f)">API Key 仅保存在当前设备浏览器 localStorage 中，不会上传 GitHub：</div>'+
+      '<div style="display:flex;gap:6px">'+
+        '<input type="password" id="tld-ds-key" class="tld-ds-in" placeholder="填入你的 sk-... DeepSeek API Key" autocomplete="off"/>'+
+        '<button type="button" class="tld-ds-pill prim" id="tld-ds-ksave">保存</button>'+
+      '</div>'+
+      '<div style="display:flex;gap:6px;align-items:center;font-size:11.5px">'+
+        '<span>模型：</span>'+
+        '<button type="button" class="tld-ds-pill" data-m="deepseek-chat">deepseek-chat</button>'+
+        '<button type="button" class="tld-ds-pill" data-m="deepseek-reasoner">deepseek-reasoner</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tld-ds-tools">'+
+      '<div class="tld-ds-row" id="tld-ds-doms"></div>'+
+      '<div class="tld-ds-row" style="justify-content:space-between">'+
+        '<div style="display:flex;gap:5px">'+
+          '<button type="button" class="tld-ds-pill" data-t="expert">冷静专家</button>'+
+          '<button type="button" class="tld-ds-pill" data-t="senior">毒舌师兄</button>'+
+        '</div>'+
+        '<label style="font-size:11px;font-weight:700;color:var(--muted,#5d707f);display:flex;align-items:center;gap:4px"><input type="checkbox" id="tld-ds-ctx" checked/>附带当前记录</label>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tld-ds-chat" id="tld-ds-chat"></div>'+
+    '<div class="tld-ds-foot">'+
+      '<div class="tld-ds-sendrow">'+
+        '<textarea id="tld-ds-q" placeholder="描述你的报错、现象、参数或想排查的问题…"></textarea>'+
+        '<button type="button" class="tld-ds-pill prim" id="tld-ds-send" style="height:40px;padding:0 14px">发送</button>'+
+      '</div>'+
+    '</div>';
+  document.body.appendChild(modal);
+
+  var domBox=modal.querySelector('#tld-ds-doms');
+  DOMAINS.forEach(function(d){
+    var b=document.createElement('button');b.type='button';b.className='tld-ds-pill';b.dataset.d=d.id;b.textContent=d.l;
+    b.onclick=function(){cfg.domain=d.id;saveCfg(cfg);syncTools();};domBox.appendChild(b);
+  });
+  function syncTools(){
+    domBox.querySelectorAll('[data-d]').forEach(function(b){b.classList.toggle('on',b.dataset.d===cfg.domain);});
+    modal.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===cfg.tone);});
+    modal.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('on',b.dataset.m===cfg.model);});
+    var bs=bar.querySelector('#tld-ds-bs');
+    if(bs)bs.textContent=cfg.apiKey?('已配置 '+cfg.model+' · 本地直连'):'请先点击填入你自己的 DeepSeek API Key';
+  }
+  function getEditorContext(){
+    var ed=document.getElementById('tld-labs-editor');
+    if(!ed||!modal.querySelector('#tld-ds-ctx').checked)return '';
+    var ins=ed.querySelectorAll('input[type="text"],textarea'),parts=[];
+    for(var i=0;i<ins.length;i++){
+      if(ins[i].closest('#tld-lp-panel,#tld-ref-panel'))continue;
+      var v=(ins[i].value||'').trim();if(v)parts.push(v);
+    }
+    return parts.join('\n').slice(0,1800);
+  }
+  function insertToEditor(text){
+    var ed=document.getElementById('tld-labs-editor');
+    if(!ed){alert('请先打开一条 Labs 实验记录再点插入哦～');return;}
+    var tas=ed.querySelectorAll('textarea');
+    var target=null;for(var i=0;i<tas.length;i++)if(!tas[i].closest('#tld-lp-panel,#tld-ref-panel')){target=tas[i];break;}
+    if(!target){alert('未找到正文输入框，请长按手动复制～');return;}
+    var pr=HTMLTextAreaElement.prototype,dc=Object.getOwnPropertyDescriptor(pr,'value');
+    var next=(target.value?target.value+'\n':'')+text;
+    if(dc&&dc.set)dc.set.call(target,next);else target.value=next;
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+    target.dispatchEvent(new Event('change',{bubbles:true}));
+    closeModal();
+  }
+  function renderChat(){
+    var box=modal.querySelector('#tld-ds-chat');box.innerHTML='';
+    if(!msgs.length){
+      var emp=document.createElement('div');emp.className='tld-ds-bub a';
+      emp.textContent=cfg.apiKey?'已经准备好啦！选好上方领域，直接丢报错、CT 值、波谱现象或问题过来～':'欢迎！点右上角「⚙️ API设置」填入你自己的 DeepSeek API Key（sk-...），只存在本机，别人点链接用不了。';
+      box.appendChild(emp);return;
+    }
+    msgs.forEach(function(m){
+      var d=document.createElement('div');d.className='tld-ds-bub '+(m.role==='user'?'u':'a');
+      d.textContent=m.content;
+      if(m.role==='assistant'&&m.content&&!m.pending){
+        var act=document.createElement('div');act.className='tld-ds-bact';
+        var cp=document.createElement('button');cp.type='button';cp.className='tld-ds-pill';cp.textContent='复制';
+        cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(m.content);cp.textContent='已复制 ✓';setTimeout(function(){cp.textContent='复制';},1200);};
+        var ins=document.createElement('button');ins.type='button';ins.className='tld-ds-pill';ins.textContent='插入正文';
+        ins.onclick=function(){insertToEditor(m.content);};
+        act.appendChild(cp);act.appendChild(ins);d.appendChild(act);
+      }
+      box.appendChild(d);
+    });
+    box.scrollTop=box.scrollHeight;
+  }
+  function send(){
+    if(busy)return;
+    if(!cfg.apiKey){modal.querySelector('#tld-ds-cfg').classList.add('open');alert('请先在上方填入你的 DeepSeek API Key 并点击保存～');return;}
+    var qEl=modal.querySelector('#tld-ds-q'),q=(qEl.value||'').trim();if(!q)return;
+    var dom=DOMAINS.filter(function(x){return x.id===cfg.domain;})[0]||DOMAINS[0];
+    var tonePrompt=cfg.tone==='senior'
+      ?'语气要求：像靠谱但嘴略毒的实验室师兄，带点恰到好处的黑色幽默吐槽，但给的排查步骤和专业结论必须严谨准确、分点清晰。'
+      :'语气要求：冷静严谨的资深科研专家，分点给出可能原因、对照验证思路与下一步建议。';
+    var ctx=getEditorContext();
+    var sys=dom.p+'\n'+tonePrompt+(ctx?('\n\n用户当前打开的实验记录参考：\n'+ctx):'');
+
+    qEl.value='';msgs.push({role:'user',content:q});
+    var wait={role:'assistant',content:'正在思考排查思路…',pending:true};
+    msgs.push(wait);renderChat();busy=true;modal.querySelector('#tld-ds-send').disabled=true;
+
+    var payloadMsgs=[{role:'system',content:sys}].concat(msgs.slice(-8,-1).map(function(x){return{role:x.role,content:x.content};}));
+    fetch('https://api.deepseek.com/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},
+      body:JSON.stringify({model:cfg.model,messages:payloadMsgs,temperature:0.6})
+    }).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));return j;});})
+      .then(function(j){
+        var ans=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+        wait.content=ans||'（未返回有效内容）';wait.pending=false;
+      }).catch(function(e){
+        wait.content='请求失败：'+(e&&e.message||'网络或 Key 异常')+'\n请检查 API Key、网络或余额。';wait.pending=false;
+      }).then(function(){
+        busy=false;modal.querySelector('#tld-ds-send').disabled=false;renderChat();
+      });
+  }
+
+  function openModal(){
+    modal.querySelector('#tld-ds-key').value=cfg.apiKey;
+    if(!cfg.apiKey)modal.querySelector('#tld-ds-cfg').classList.add('open');
+    syncTools();renderChat();modal.classList.add('open');document.body.classList.add('tld-ds-lock');
+  }
+  function closeModal(){modal.classList.remove('open');document.body.classList.remove('tld-ds-lock');}
+
+  modal.querySelector('#tld-ds-close').onclick=closeModal;
+  modal.querySelector('#tld-ds-cfgtg').onclick=function(){modal.querySelector('#tld-ds-cfg').classList.toggle('open');};
+  modal.querySelector('#tld-ds-ksave').onclick=function(){
+    cfg.apiKey=(modal.querySelector('#tld-ds-key').value||'').trim();saveCfg(cfg);syncTools();
+    modal.querySelector('#tld-ds-cfg').classList.remove('open');renderChat();
+  };
+  modal.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){cfg.tone=b.dataset.t;saveCfg(cfg);syncTools();};});
+  modal.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){cfg.model=b.dataset.m;saveCfg(cfg);syncTools();};});
+  modal.querySelector('#tld-ds-send').onclick=send;
+  modal.querySelector('#tld-ds-q').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}};
+
+  function mount(){
+    var lp=document.getElementById('tld-labs-page');
+    if(lp&&bar.parentElement!==lp){
+      var lpBar=document.getElementById('tld-lp-bar');
+      if(lpBar&&lpBar.parentElement===lp)lp.insertBefore(bar,lpBar.nextSibling);
+      else lp.insertBefore(bar,lp.children[0]?lp.children[0].nextSibling:null);
+    }
+    var ed=document.getElementById('tld-labs-editor');
+    if(ed&&!ed.contains(edBtn)){
+      var refP=document.getElementById('tld-ref-panel');
+      if(refP&&ed.contains(refP))refP.parentElement.insertBefore(edBtn,refP);
+      else ed.appendChild(edBtn);
+    }
+    syncTools();
+  }
+  function boot(n){
+    mount();
+    if((!document.getElementById('tld-labs-page')||!document.getElementById('tld-labs-editor'))&&(n||0)<20)setTimeout(function(){boot((n||0)+1);},300);
+  }
+  document.addEventListener('click',function(){setTimeout(mount,120);},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){boot(0);});else boot(0);
+})();
+</script>
 </body>
 </html> <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180"
