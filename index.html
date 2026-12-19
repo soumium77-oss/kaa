@@ -23601,6 +23601,18 @@ var SEASONS=[
     white-space:nowrap!important;
     box-sizing:border-box!important
   }
+  .ld7p-water-tip{
+    position:fixed!important;
+    left:50%!important;
+    right:auto!important;
+    top:auto!important;
+    transform:translateX(-50%)!important;
+    z-index:10060!important;
+    white-space:nowrap!important;
+    max-width:calc(100vw - 24px)!important;
+    margin:0!important;
+    pointer-events:none!important
+  }
 
   /* 备用悬浮按钮 */
   #ld7p-fallback{position:fixed;right:12px;bottom:86px;z-index:10040;display:none}
@@ -23842,62 +23854,47 @@ var SEASONS=[
   }
 
   /* === 视觉修复 3：修复左下角喝水 '-' 竖椭圆重叠 '喝水 +1' === */
-  function fixWaterDock(){
-    var btns=document.querySelectorAll('button');
+function fixWaterDock(){
     var vh=window.innerHeight||800;
-    var drinkBtn=null,minusBtn=null,islandBtn=null,i,b,r,tx;
+    var minusBtn=null,i,b,r,tx;
+    var btns=document.querySelectorAll('button,[role="button"]');
     for(i=0;i<btns.length;i++){
       b=btns[i];
       if(b.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ld7p-strip,#tld-ld-lab-scene,#tld-ld-bed-scene'))continue;
-      r=b.getBoundingClientRect();
-      if(r.width===0||r.height===0||r.top<vh*0.62)continue;
-      tx=(b.textContent||'').replace(/\s+/g,'').trim();
-      if(!drinkBtn&&tx.indexOf('喝水')>=0&&(tx.indexOf('杯')>=0||tx.indexOf('+1')>=0))drinkBtn=b;
-      if(!islandBtn&&tx.indexOf('返岛')>=0&&tx.indexOf('币')>=0)islandBtn=b;
-    }
-    if(!drinkBtn)return;
-    var dr=drinkBtn.getBoundingClientRect(),bestDist=9999;
-    for(i=0;i<btns.length;i++){
-      b=btns[i];
-      if(b===drinkBtn)continue;
-      if(b.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ld7p-strip'))continue;
       tx=(b.textContent||'').replace(/\s+/g,'').trim();
       if(tx!=='-'&&tx!=='−'&&tx!=='–')continue;
       r=b.getBoundingClientRect();
-      if(r.width===0||r.height===0)continue;
-      if(Math.abs((r.top+r.height/2)-(dr.top+dr.height/2))>42)continue;
-      var dist=Math.abs(r.right-dr.left);
-      if(dist<120&&dist<bestDist){bestDist=dist;minusBtn=b;}
+      if(r.width===0||r.height===0||r.top<vh*0.62||r.left>180)continue;
+      minusBtn=b;
+      b.classList.add('ld7p-water-minus');
+      break;
     }
+
+    /* 识别并抬高 '喝水 +1, 还差 X 杯' 临时提示气泡 */
+    var tipBottom=136;
     if(minusBtn){
-      minusBtn.classList.add('ld7p-water-minus');
-      drinkBtn.classList.add('ld7p-water-drink');
-      if(islandBtn)islandBtn.classList.add('ld7p-water-island');
-      if(minusBtn.parentElement===drinkBtn.parentElement){
-        minusBtn.parentElement.classList.add('ld7p-water-row');
-        minusBtn.style.setProperty('position','relative','important');
-        minusBtn.style.setProperty('left','auto','important');
-        minusBtn.style.setProperty('right','auto','important');
-        minusBtn.style.setProperty('transform','none','important');
-        drinkBtn.style.setProperty('position','relative','important');
-        drinkBtn.style.setProperty('left','auto','important');
-        drinkBtn.style.setProperty('transform','none','important');
-      }else{
-        setTimeout(function(){
-          var mr=minusBtn.getBoundingClientRect();
-          var d2=drinkBtn.getBoundingClientRect();
-          if(mr.right>d2.left-5){
-            var origMl=Number(drinkBtn.dataset.ld7pOrigMl||parseFloat(getComputedStyle(drinkBtn).marginLeft)||0);
-            var curExtra=Number(drinkBtn.dataset.ld7pExtraMl||0);
-            var need=Math.ceil(mr.right-d2.left+6);
-            drinkBtn.dataset.ld7pOrigMl=String(origMl);
-            drinkBtn.dataset.ld7pExtraMl=String(curExtra+need);
-            drinkBtn.style.setProperty('margin-left',(origMl+curExtra+need)+'px','important');
-          }
-        },40);
+      var mr=minusBtn.getBoundingClientRect();
+      if(mr.top>0)tipBottom=Math.max(126,Math.round((vh-mr.top)+10));
+    }
+    var nodes=document.querySelectorAll('div,span,p');
+    for(i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(el.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal,#ld7p-strip,#ld7p-toast,#tld-ld-lab-scene,#tld-ld-bed-scene'))continue;
+      if(el.children.length>2)continue;
+      var t=(el.textContent||'').trim();
+      if(t.length>28)continue;
+      if(t.indexOf('喝水 +1')===0||t.indexOf('又多喝 1 杯')===0||(t.indexOf('今日 ')===0&&t.indexOf('杯达成')>=0)){
+        el.classList.add('ld7p-water-tip');
+        el.style.setProperty('bottom',tipBottom+'px','important');
       }
     }
   }
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#tld-ld-shelf,#tld-ld-modal,#ld7p-modal'))return;
+    setTimeout(fixWaterDock,16);
+    setTimeout(fixWaterDock,90);
+    setTimeout(fixWaterDock,260);
+  },true);
 
   function fixVisuals(){
     var s=loadV6();
