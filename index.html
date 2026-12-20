@@ -24664,11 +24664,11 @@ function fixWaterDock(){
   /* 轻提示气泡 */
   var toastEl=document.createElement('div');toastEl.id='ldcal-toast';document.body.appendChild(toastEl);
   var toastTimer=null;
-  function showToast(msg){
-    toastEl.textContent=msg;toastEl.classList.add('show');
-    if(toastTimer)clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2200);
-  }
+function showToast(msg,ms){
+  toastEl.textContent=msg;toastEl.classList.add('show');
+  if(toastT)clearTimeout(toastT);
+  toastT=setTimeout(function(){toastEl.classList.remove('show');},ms||2500);
+}
 
   /* 顺手修复左下角竖椭圆 '-' 按钮 */
   function fixFloatingMinus(){
@@ -25717,7 +25717,7 @@ function fixWaterDock(){
     var g=card.querySelector('#ldlab-gen-btn');
     var c=card.querySelector('#ldlab-cancel-btn');
     if(g){g.disabled=aiBusy;g.textContent=aiBusy?('思考中 '+aiSec+'s'):'✨ 生成新卡';}
-    if(c)c.style.display=aiBusy?'inline-flex':'none';
+   if(c)c.style.setProperty('display',aiBusy?'inline-flex':'none','important');
   }
   function cancelAiCard(){
     if(!aiBusy)return;
@@ -25751,19 +25751,15 @@ function fixWaterDock(){
       '严格只返回一个合法 JSON 对象（不要 markdown 代码块或额外解释文字）：\n'+
       '{"title":"不超过20字的清晰标题","text":"3条核心要点，用\\n分隔，每条以•开头","ex":"1句读文献提示、常见避坑经验或可直接套用的英文例句"}';
 
-    var payload={
+  var payload={
       model:cfg.model,
+      stream:false,
+      temperature:0.6,
       messages:[
         {role:'system',content:'你是严谨、准确的天然药物化学、科研英语与生物信息学导师。只返回合法 JSON，不要编造不确定的数值。'},
         {role:'user',content:prompt}
       ]
     };
-    if(cfg.model==='deepseek-reasoner'){
-      payload.max_tokens=4096;
-    }else{
-      payload.temperature=0.7;
-      payload.max_tokens=700;
-    }
 
     aiBusy=true;aiSec=0;
     if(typeof AbortController!=='undefined')aiAbort=new AbortController();
@@ -25786,13 +25782,29 @@ function fixWaterDock(){
 
     fetch('https://api.deepseek.com/chat/completions',fetchOpts)
     .then(function(r){
-      return r.text().then(function(txt){
-        var j=null;try{j=JSON.parse(txt);}catch(e){}
+     return r.text().then(function(txt){
+        var raw=String(txt||'').replace(/^\uFEFF/,'');
+        var clean=raw.replace(/^(?:\s*:[^\r\n]*\r?\n)+/,'').trim();
+        var j=null;
+        try{j=JSON.parse(clean);}catch(e){}
+        if(!j){
+          var s=clean.indexOf('{'),e=clean.lastIndexOf('}');
+          if(s>=0&&e>s&&(clean.indexOf('"choices"')>=0||clean.indexOf('"error"')>=0)){
+            try{j=JSON.parse(clean.slice(s,e+1));}catch(e2){}
+          }
+        }
         if(!r.ok){
-          var msg=(j&&j.error&&j.error.message)||('HTTP '+r.status+' 请求失败');
+          var msg=(j&&j.error&&j.error.message)||('HTTP '+r.status+(clean?('：'+clean.replace(/\s+/g,' ').slice(0,60)):' 请求失败'));
           throw new Error(msg);
         }
-        if(!j)throw new Error('接口返回非 JSON 内容');
+        if(!j){
+          if(!clean)throw new Error('接口返回空内容 (HTTP '+r.status+')');
+          if(/^data\s*:/m.test(clean))throw new Error('接口返回了流式 SSE 内容');
+          var head=clean.slice(0,20).toLowerCase();
+          if(head.indexOf('<!doctype')===0||head.indexOf('<html')===0)throw new Error('返回了 HTML 网页 (HTTP '+r.status+')');
+          var ct=(r.headers&&r.headers.get&&r.headers.get('content-type'))||'未知';
+          throw new Error('非JSON(HTTP '+r.status+' · '+ct+')：'+clean.replace(/\s+/g,' ').slice(0,60));
+        }
         return j;
       });
     }).then(function(j){
@@ -25833,7 +25845,7 @@ function fixWaterDock(){
       }
       stopAiState();
       updateAiUi();
-      showToast('生成失败：'+(err&&err.message||'网络或额度异常'));
+      showToast('生成失败：'+(err&&err.message||'网络或额度异常'),5500);
     });
   }
 
@@ -25921,7 +25933,7 @@ function fixWaterDock(){
     genBtn.onclick=generateAiCard;
     var cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.id='ldlab-cancel-btn';
     cancelBtn.className='ldlab-btn warn';cancelBtn.textContent='取消';
-    cancelBtn.style.display=aiBusy?'inline-flex':'none';
+   cancelBtn.style.setProperty('display',aiBusy?'inline-flex':'none','important');
     cancelBtn.onclick=cancelAiCard;
     genGrp.appendChild(genBtn);genGrp.appendChild(cancelBtn);
     topBar.appendChild(pills);topBar.appendChild(genGrp);
