@@ -27992,20 +27992,607 @@ function showToast(msg,ms){
     dot.classList.toggle('show', hasUnread());
   }
 
-  function boot(){
+ function boot(){
     injectAllTabs(); syncHomeDot();
-    ['tld-th-shelf','v4-shelf'].forEach(function(id){
-      var el = document.getElementById(id);
-      if(el && window.MutationObserver){
-        new MutationObserver(injectAllTabs).observe(el, {childList:true, subtree:true});
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('#tld-th-badge,.tld-th-tab,.v4-tab')){
+        setTimeout(injectAllTabs, 0);
+        setTimeout(injectAllTabs, 120);
       }
-    });
-    setInterval(function(){injectAllTabs(); syncHomeDot();}, 2400);
+    }, false);
+    setInterval(function(){
+      if(document.getElementById('tld-th-modal') || document.getElementById('tld-v4-layer')){
+        injectAllTabs();
+      }
+      syncHomeDot();
+    }, 3800);
   }
 
   window.__tldTheaterS6Api = {open:openS6, episodes:S6_EPISODES, roles:ROLES};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<!-- ===== 兔老大独立外挂补丁 V6.3：听风小院（3新场景 + 6互动装饰） ===== -->
+<style>
+  #s6c-fab{
+    position:fixed!important;right:14px!important;bottom:76px!important;z-index:9200!important;
+    border:1px solid #b9dcd6!important;background:rgba(255,255,255,.94)!important;color:#1e6358!important;
+    border-radius:999px!important;padding:8px 13px!important;font-size:12.5px!important;font-weight:700!important;
+    box-shadow:0 6px 16px rgba(32,76,82,.14)!important;cursor:pointer!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
+    transition:transform .12s ease!important
+  }
+  #s6c-fab:active,.s6c-btn:active,.s6c-dec:active,.s6c-tab:active{transform:scale(.96)!important}
+  #s6c-hero-btn{
+    margin-top:8px!important;border:1px solid #75b8aa!important;background:#fff!important;color:#1f685c!important;
+    border-radius:999px!important;padding:5px 11px!important;font-size:12px!important;font-weight:700!important;cursor:pointer!important
+  }
+  #s6c-layer{
+    position:fixed!important;inset:0!important;z-index:9998!important;display:none;flex-direction:column;
+    background:#f3f8fb!important;color:#223442!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
+    box-sizing:border-box!important
+  }
+  #s6c-layer.open{display:flex!important}
+  #s6c-layer *{box-sizing:border-box!important}
+  .s6c-hd{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+    padding:10px 14px!important;background:#fff!important;border-bottom:1px solid #d7e5ed!important;flex:0 0 auto!important
+  }
+  .s6c-ht{font-size:15px!important;font-weight:700!important}
+  .s6c-btn{
+    border:1px solid #c6dbe6!important;background:#fff!important;color:#2f4c60!important;
+    border-radius:999px!important;padding:5px 12px!important;font-size:12px!important;font-weight:600!important;cursor:pointer!important
+  }
+  .s6c-btn.on{background:#dff3ee!important;border-color:#5ba99a!important;color:#1b6254!important}
+  .s6c-scr{flex:1 1 auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:12px 14px 28px!important;max-width:720px;width:100%;margin:0 auto}
+  .s6c-tabs{display:flex!important;gap:7px!important;margin-bottom:10px!important;overflow-x:auto!important;padding-bottom:2px!important}
+  .s6c-tab{
+    flex:0 0 auto!important;border:1px solid #cde0ea!important;background:#fff!important;color:#415d71!important;
+    border-radius:999px!important;padding:6px 12px!important;font-size:12px!important;font-weight:700!important;cursor:pointer!important
+  }
+  .s6c-tab.on{background:#dff3ee!important;border-color:#5aa89a!important;color:#1b6255!important}
+  .s6c-card{background:#fff!important;border:1px solid #d5e4ed!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(32,58,76,.07)}
+  .s6c-art{position:relative!important;aspect-ratio:320/190!important;background:#203042!important;overflow:hidden!important}
+  .s6c-art svg{width:100%!important;height:100%!important;display:block!important}
+  .s6c-amb{
+    position:absolute!important;right:8px!important;top:8px!important;z-index:3!important;
+    border:none!important;background:rgba(255,255,255,.88)!important;color:#234256!important;
+    border-radius:999px!important;padding:4px 10px!important;font-size:11.5px!important;font-weight:700!important;cursor:pointer!important
+  }
+  .s6c-amb.on{background:#2c7e71!important;color:#fff!important}
+  .s6c-acts{display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:10px 12px!important;border-top:1px solid #e7eff4!important;align-items:center!important}
+  .s6c-note{
+    margin-top:10px!important;padding:10px 12px!important;border-radius:12px!important;
+    background:#eaf6f3!important;border:1px solid #c0e0d7!important;color:#20584b!important;
+    font-size:12.5px!important;line-height:1.55!important;min-height:42px!important
+  }
+  .s6c-sec-t{font-size:13px!important;font-weight:700!important;color:#355064!important;margin:14px 2px 8px!important}
+  .s6c-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  @media (min-width:560px){.s6c-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+  .s6c-dec{
+    display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;text-align:left!important;
+    border:1px solid #d5e4ed!important;background:#fff!important;color:#223442!important;
+    border-radius:14px!important;padding:11px 11px 10px!important;cursor:pointer!important;transition:transform .12s ease,border-color .2s ease!important
+  }
+  .s6c-dec.on{border-color:#5ba99a!important;background:#edf8f5!important}
+  .s6c-dec-i{font-size:20px!important;line-height:1.1!important;display:inline-block!important}
+  .s6c-dec-t{font-size:13px!important;font-weight:700!important}
+  .s6c-dec-s{font-size:11.5px!important;color:#627b8d!important;line-height:1.38!important}
+  .s6c-paper{
+    display:none;margin-top:10px!important;padding:12px 13px!important;border-radius:14px!important;
+    background:#fffaf0!important;border:1px dashed #d8b37b!important;color:#5d4628!important;font-size:12.5px!important;line-height:1.6!important
+  }
+  .s6c-paper.show{display:block!important}
+  .s6c-paper b{display:block!important;margin-bottom:4px!important;font-size:13.5px!important}
+  .s6c-breath{
+    display:none;margin-top:10px!important;padding:12px!important;border-radius:14px!important;
+    background:#e9f6f0!important;border:1px solid #b5decb!important;text-align:center!important
+  }
+  .s6c-breath.show{display:block!important}
+  .s6c-ring{
+    width:62px!important;height:62px!important;margin:4px auto 8px!important;border-radius:50%!important;
+    background:radial-gradient(circle,#9be0b5,#55a882)!important;opacity:.75!important;
+    transition:transform 3.6s ease-in-out,opacity 3.6s ease-in-out!important
+  }
+  .s6c-ring.inhale{transform:scale(1.28)!important;opacity:1!important}
+  .s6c-ring.hold{transform:scale(1.28)!important;opacity:.92!important;transition-duration:1.4s!important}
+  .s6c-ring.exhale{transform:scale(.82)!important;opacity:.62!important}
+  .s6c-bt{font-size:13px!important;font-weight:700!important;color:#205a46!important}
+
+  .s6c-glow{animation:s6cGlow 2.4s ease-in-out infinite}
+  .s6c-rain{animation:s6cRain .9s linear infinite}
+  .s6c-swing{transform-box:fill-box;transform-origin:top center;animation:s6cSwing 2.6s ease-in-out infinite}
+  .s6c-drift{animation:s6cDrift 4.8s ease-in-out infinite}
+  .s6c-twinkle{animation:s6cTwinkle 2.1s ease-in-out infinite}
+  .s6c-bob{animation:s6cBob 2.8s ease-in-out infinite}
+  .s6c-pop{animation:s6cPop .38s ease}
+  @keyframes s6cGlow{0%,100%{opacity:.3}50%{opacity:.9}}
+  @keyframes s6cRain{from{transform:translate(0,-10px)}to{transform:translate(-12px,26px)}}
+  @keyframes s6cSwing{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+  @keyframes s6cDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes s6cTwinkle{0%,100%{opacity:.4}50%{opacity:1}}
+  @keyframes s6cBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes s6cPop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-8deg)}100%{transform:scale(1)}}
+
+  body.tld-dark #s6c-fab{background:#1b2c38!important;border-color:#356963!important;color:#a7e5d5!important}
+  body.tld-dark #s6c-hero-btn{background:#1b2c38!important;border-color:#3d7e73!important;color:#a7e5d5!important}
+  body.tld-dark #s6c-layer{background:#121b24!important;color:#dce8f2!important}
+  body.tld-dark .s6c-hd{background:#182430!important;border-bottom-color:#263747!important}
+  body.tld-dark .s6c-btn,body.tld-dark .s6c-tab,body.tld-dark .s6c-dec{background:#1b2835!important;border-color:#2e4254!important;color:#d0e2ee!important}
+  body.tld-dark .s6c-btn.on,body.tld-dark .s6c-tab.on,body.tld-dark .s6c-dec.on{background:#1e3a36!important;border-color:#449181!important;color:#a4e6d4!important}
+  body.tld-dark .s6c-card{background:#182430!important;border-color:#2b3e50!important}
+  body.tld-dark .s6c-acts{border-top-color:#243545!important}
+  body.tld-dark .s6c-note{background:#1b332e!important;border-color:#336459!important;color:#b8e6d8!important}
+  body.tld-dark .s6c-sec-t{color:#adc7d8!important}
+  body.tld-dark .s6c-dec-s{color:#91adc0!important}
+  body.tld-dark .s6c-paper{background:#2d261d!important;border-color:#6d5634!important;color:#eed7b4!important}
+  body.tld-dark .s6c-breath{background:#1c332c!important;border-color:#356958!important}
+  body.tld-dark .s6c-bt{color:#a8e5cd!important}
+</style>
+
+<script>
+(function(){
+  if(window.__tldS6Courtyard) return;
+  window.__tldS6Courtyard = true;
+
+  var KEY = 'tulaoda_s6_courtyard_v1';
+  var FEATHER_NOTES = [
+    '「海边的风今天是淡淡的蓝莓薄荷味，归途小铃响了两声。」',
+    '「豆皮寄来附言：屋檐下的小毯子记得偶尔晒晒太阳！」',
+    '「青柚留话：茶温刚好，今天也要慢半拍哦。」',
+    '「墨团的尾巴已经学会不炸成乌云了……大概吧。」',
+    '「阿啾说：早安闹钟今天老老实实待在床头，没飞上树。」'
+  ];
+
+  function loadSt(){
+    try{
+      var o = JSON.parse(localStorage.getItem(KEY)||'{}');
+      return {scene: (o&&o.scene)||'courtyard', noteIdx: Number(o&&o.noteIdx)||0};
+    }catch(e){return {scene:'courtyard', noteIdx:0};}
+  }
+  var st = loadSt();
+  function saveSt(){try{localStorage.setItem(KEY, JSON.stringify(st));}catch(e){}}
+
+  function pad2(n){return n<10?'0'+n:''+n;}
+  function dateKey(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+  function getStats(){
+    var daysSet = {}, water = 0, todayStr = dateKey(new Date());
+    try{
+      var ck = JSON.parse(localStorage.getItem('tulanda_ios_checkin_v4')||'{}');
+      if(ck && ck.records){
+        Object.keys(ck.records).forEach(function(k){
+          if(/^\d{4}-\d{2}-\d{2}$/.test(k) && ck.records[k]) daysSet[k] = 1;
+        });
+      }
+      var wt = JSON.parse(localStorage.getItem('tulaoda_water_v1')||'{}');
+      if(wt && wt.date && Number(wt.count)>0){
+        var wd = String(wt.date).slice(0,10);
+        daysSet[wd] = 1;
+        if(wd===todayStr) water = Math.min(6, Number(wt.count)||0);
+      }
+    }catch(e){}
+    var week = 0, now = new Date();
+    for(var i=0;i<7;i++){
+      var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
+      if(daysSet[dateKey(dt)]) week++;
+    }
+    var total = Object.keys(daysSet).length;
+    if(window.__tldTheater && typeof window.__tldTheater.progress==='function'){
+      try{
+        var pd = Number(window.__tldTheater.progress().days)||0;
+        if(pd>total) total = pd;
+      }catch(e){}
+    }
+    return {total:total, week:week, water:water};
+  }
+
+  function isNight(){var h = new Date().getHours(); return h<6 || h>=18;}
+
+  function getCtx(){
+    try{
+      var c = window.__tldSharedAudioCtx;
+      if(!c || c.state==='closed'){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) c = window.__tldSharedAudioCtx = new AC();
+      }
+      if(c && c.state==='suspended') c.resume();
+      return c||null;
+    }catch(e){return null;}
+  }
+  function chime(freqs){
+    var ctx = getCtx(); if(!ctx) return;
+    freqs.forEach(function(f, i){
+      try{
+        var t = ctx.currentTime + i*0.07;
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.032, t+0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.26);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t+0.28);
+      }catch(e){}
+    });
+  }
+
+  var ambOn = false, ambSrc = null, ambGain = null;
+  function stopAmb(){
+    ambOn = false;
+    if(ambSrc){try{ambSrc.stop(); ambSrc.disconnect();}catch(e){} ambSrc = null;}
+    if(ambGain){try{ambGain.disconnect();}catch(e){} ambGain = null;}
+    var b = layer && layer.querySelector('#s6c-amb');
+    if(b){b.classList.remove('on'); b.textContent = st.scene==='courtyard'?'🌧️ 雨声关':'🍃 风声关';}
+  }
+  function startAmb(){
+    stopAmb();
+    var ctx = getCtx(); if(!ctx) return;
+    try{
+      var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0), last = 0;
+      for(var i=0;i<len;i++){var w = Math.random()*2-1; last = last*0.955 + w*0.045; d[i] = last*2.4;}
+      var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      var filt = ctx.createBiquadFilter(); filt.type = 'lowpass';
+      filt.frequency.value = st.scene==='courtyard' ? 500 : 380;
+      var g = ctx.createGain(); g.gain.value = st.scene==='courtyard' ? 0.025 : 0.014;
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start();
+      ambSrc = src; ambGain = g; ambOn = true;
+      var b = layer.querySelector('#s6c-amb');
+      if(b){b.classList.add('on'); b.textContent = st.scene==='courtyard'?'🌧️ 雨声开':'🍃 风声开';}
+    }catch(e){}
+  }
+
+  var breathTmr = null, breathStep = 0;
+  function stopBreath(){
+    if(breathTmr){clearInterval(breathTmr); breathTmr = null;}
+    var box = layer && layer.querySelector('#s6c-breath');
+    if(box) box.classList.remove('show');
+    var dec = layer && layer.querySelector('[data-dec="moss"]');
+    if(dec) dec.classList.remove('on');
+  }
+  function startBreath(){
+    stopBreath();
+    breathStep = 0;
+    var box = layer.querySelector('#s6c-breath');
+    var ring = layer.querySelector('#s6c-ring');
+    var bt = layer.querySelector('#s6c-bt');
+    var dec = layer.querySelector('[data-dec="moss"]');
+    box.classList.add('show');
+    if(dec) dec.classList.add('on');
+    function tick(){
+      var p = breathStep % 10;
+      if(p<4){ring.className = 's6c-ring inhale'; bt.textContent = '吸气… 跟着青苔慢慢鼓起来 ('+(4-p)+')';}
+      else if(p<6){ring.className = 's6c-ring hold'; bt.textContent = '停半拍… 听一听风声的空隙 ('+(6-p)+')';}
+      else{ring.className = 's6c-ring exhale'; bt.textContent = '呼气… 把着急轻轻吹走 ('+(10-p)+')';}
+      breathStep++;
+    }
+    tick();
+    breathTmr = setInterval(tick, 1000);
+  }
+
+  function buildSceneSvg(id, stats){
+    if(id==='courtyard'){
+      var catGlow = (document.body.classList.contains('tld-dark') || isNight()) ? '1' : '.75';
+      return '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">'+
+        '<rect width="320" height="190" fill="#23344a"/>'+
+        '<path d="M0 28 Q20 38 40 28 T80 28 T120 28 T160 28 T200 28 T240 28 T280 28 T320 28 L320 0 L0 0 Z" fill="#182436"/>'+
+        '<rect x="28" y="42" width="56" height="58" rx="6" fill="#2d4158" stroke="#536b82" stroke-width="3"/>'+
+        '<rect x="32" y="46" width="48" height="50" rx="4" fill="#ffe1a3" opacity=".76"/>'+
+        '<line x1="56" y1="46" x2="56" y2="96" stroke="#5c4738" stroke-width="2"/>'+
+        '<line x1="32" y1="71" x2="80" y2="71" stroke="#5c4738" stroke-width="2"/>'+
+        '<line x1="256" y1="26" x2="256" y2="48" stroke="#a69578" stroke-width="2"/>'+
+        '<circle cx="256" cy="58" r="36" fill="#ffe29c" opacity=".16" class="s6c-glow"/>'+
+        '<rect x="246" y="48" width="20" height="22" rx="8" fill="#ffbe6b" stroke="#99612a" stroke-width="1.8"/>'+
+        '<rect y="142" width="320" height="48" fill="#32465b"/>'+
+        '<ellipse cx="86" cy="166" rx="34" ry="8" fill="#465c72"/>'+
+        '<ellipse cx="174" cy="170" rx="42" ry="8" fill="#465c72"/>'+
+        '<ellipse cx="256" cy="164" rx="28" ry="7" fill="#ffe19e" opacity=".2"/>'+
+        '<g transform="translate(86,154)" class="s6c-bob">'+
+          '<ellipse cx="0" cy="-14" rx="18" ry="15" fill="#2f3347" stroke="#1c1e2c" stroke-width="1.8"/>'+
+          '<polygon points="-15,-34 -18,-52 -3,-42" fill="#2f3347"/>'+
+          '<polygon points="15,-34 18,-52 3,-42" fill="#2f3347"/>'+
+          '<circle cx="0" cy="-28" r="18" fill="#2f3347"/>'+
+          '<circle cx="-7" cy="-29" r="3.6" fill="#ffbe4f" opacity="'+catGlow+'" class="s6c-glow"/>'+
+          '<circle cx="7" cy="-29" r="3.6" fill="#ffbe4f" opacity="'+catGlow+'" class="s6c-glow"/>'+
+        '</g>'+
+        '<g transform="translate(174,158)" class="s6c-bob">'+
+          '<path d="M-14 -2 L-11 -26 L11 -26 L14 -2 Z" fill="#5e9e8e" stroke="#36665a" stroke-width="1.6"/>'+
+          '<polygon points="-14,-44 -19,-64 -3,-52" fill="#fff6e8" stroke="#8f7358" stroke-width="1.5"/>'+
+          '<polygon points="14,-44 19,-64 3,-52" fill="#fff6e8" stroke="#8f7358" stroke-width="1.5"/>'+
+          '<ellipse cx="0" cy="-38" rx="18" ry="15" fill="#fff6e8" stroke="#8f7358" stroke-width="1.5"/>'+
+          '<path d="M-9 -39 Q-6 -41 -3 -39 M3 -39 Q6 -41 9 -39" fill="none" stroke="#473322" stroke-width="1.8" stroke-linecap="round"/>'+
+          '<rect x="18" y="-14" width="12" height="11" rx="3" fill="#fffaf0" stroke="#6aa094" stroke-width="1.5"/>'+
+        '</g>'+
+        '<g transform="translate(250,158)">'+
+          '<ellipse cx="0" cy="-10" rx="16" ry="11" fill="#6fa86f" stroke="#3e6e42" stroke-width="1.6"/>'+
+          '<circle cx="14" cy="-10" r="7" fill="#9bc786" stroke="#487c4b" stroke-width="1.4"/>'+
+          '<circle cx="16" cy="-11" r="1.4" fill="#2d3c4a"/>'+
+        '</g>'+
+        '<g class="s6c-rain" stroke="#a6cce3" stroke-width="1.6" stroke-linecap="round" opacity=".5">'+
+          '<path d="M36 10 L28 32 M90 22 L82 44 M140 12 L132 34 M192 24 L184 46 M236 10 L228 32 M290 18 L282 40"/>'+
+          '<path d="M18 72 L10 94 M118 82 L110 104 M210 68 L202 90 M298 78 L290 100"/>'+
+        '</g>'+
+      '</svg>';
+    }
+    if(id==='balcony'){
+      return '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">'+
+        '<rect width="320" height="190" fill="#ffdcc6"/>'+
+        '<rect width="320" height="86" fill="#b6ddf5" opacity=".68"/>'+
+        '<circle cx="70" cy="76" r="28" fill="#ffe48f" opacity=".9"/>'+
+        '<path d="M0 118 Q90 94 180 120 T320 108 L320 144 L0 144 Z" fill="#a2cfba" opacity=".65"/>'+
+        '<path d="M222 114 Q254 34 320 48 L320 128 Z" fill="#68a16b"/>'+
+        '<g transform="translate(262,62)" class="s6c-swing">'+
+          '<line x1="0" y1="0" x2="0" y2="18" stroke="#7d5c43" stroke-width="1.6"/>'+
+          '<circle cx="0" cy="24" r="9" fill="#fff6e0" stroke="#e0744c" stroke-width="2.2"/>'+
+          '<line x1="0" y1="24" x2="0" y2="19" stroke="#3b4d5d" stroke-width="1.6"/>'+
+          '<line x1="0" y1="24" x2="4" y2="24" stroke="#e0744c" stroke-width="1.5"/>'+
+        '</g>'+
+        '<rect y="118" width="320" height="6" fill="#9e7451"/>'+
+        '<rect x="28" y="124" width="6" height="22" fill="#9e7451"/><rect x="96" y="124" width="6" height="22" fill="#9e7451"/>'+
+        '<rect x="164" y="124" width="6" height="22" fill="#9e7451"/><rect x="232" y="124" width="6" height="22" fill="#9e7451"/>'+
+        '<rect y="142" width="320" height="48" fill="#e6cfa8"/><rect y="142" width="320" height="5" fill="#cfa97c"/>'+
+        '<g transform="translate(106,118)" class="s6c-bob">'+
+          '<ellipse cx="0" cy="-12" rx="13" ry="12" fill="#7ab8de" stroke="#477b9c" stroke-width="1.6"/>'+
+          '<ellipse cx="0" cy="-8" rx="8" ry="6.5" fill="#fff6eb"/>'+
+          '<circle cx="-4" cy="-14" r="2" fill="#2d3c4a"/><circle cx="4" cy="-14" r="2" fill="#2d3c4a"/>'+
+          '<polygon points="0,-12 4,-9 0,-6 -4,-9" fill="#ffbe4f"/>'+
+        '</g>'+
+        '<g transform="translate(56,144)">'+
+          '<rect x="-15" y="-12" width="30" height="20" rx="4" fill="#d98c66"/>'+
+          '<circle cx="0" cy="-26" r="12" fill="#fff9ef" stroke="#d9cfc0" stroke-width="1.4"/>'+
+          '<circle cx="-9" cy="-36" r="6" fill="#fff" stroke="#c8dec5" stroke-width="1.3"/>'+
+          '<circle cx="9" cy="-36" r="6" fill="#fff" stroke="#c8dec5" stroke-width="1.3"/>'+
+          '<circle cx="0" cy="-40" r="8" fill="#fff" stroke="#c8dec5" stroke-width="1.3"/>'+
+          '<circle cx="-4" cy="-26" r="1.8" fill="#2d3c4a"/><circle cx="4" cy="-26" r="1.8" fill="#2d3c4a"/>'+
+        '</g>'+
+        '<g transform="translate(216,146)" class="s6c-bob">'+
+          '<ellipse cx="0" cy="-10" rx="14" ry="12" fill="#c9834b" stroke="#73421d" stroke-width="1.5"/>'+
+          '<ellipse cx="0" cy="-26" rx="16" ry="13" fill="#c9834b" stroke="#73421d" stroke-width="1.5"/>'+
+          '<path d="M-14 -33 Q0 -44 14 -33 Z" fill="#4f95b0"/>'+
+          '<circle cx="-6" cy="-27" r="2" fill="#2d3c4a"/><circle cx="6" cy="-27" r="2" fill="#2d3c4a"/>'+
+        '</g>'+
+        '<g class="s6c-drift" fill="#fff"><circle cx="144" cy="84" r="2.6"/><circle cx="182" cy="64" r="2"/><circle cx="212" cy="96" r="2.8"/></g>'+
+      '</svg>';
+    }
+    var starCount = Math.max(1, Math.min(12, stats.total));
+    var jarStars = '';
+    var pts = [[-8,-10],[6,-14],[0,-22],[-5,-28],[7,-26],[2,-8],[-9,-18],[8,-18],[0,-16],[-4,-6],[4,-6],[0,-31]];
+    var cols = ['#ffd166','#9ef0e6','#ffb3c6','#fff3b0'];
+    for(var i=0;i<starCount;i++){
+      jarStars += '<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="2.6" fill="'+cols[i%cols.length]+'" class="s6c-glow"/>';
+    }
+    return '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="320" height="190" fill="#1d2d4e"/>'+
+      '<path d="M254 24 A14 14 0 1 1 240 42 A11 11 0 1 0 254 24 Z" fill="#fff0b3"/>'+
+      '<g class="s6c-twinkle" fill="#fff6c7">'+
+        '<circle cx="38" cy="24" r="1.8"/><circle cx="88" cy="40" r="1.4"/><circle cx="136" cy="18" r="2.2"/>'+
+        '<circle cx="188" cy="36" r="1.6"/><circle cx="288" cy="54" r="1.9"/><circle cx="66" cy="72" r="1.5"/>'+
+      '</g>'+
+      '<path d="M0 132 L160 114 L320 132 L320 190 L0 190 Z" fill="#394f70"/>'+
+      '<path d="M0 148 Q20 154 40 148 T80 148 T120 148 T160 148 T200 148 T240 148 T280 148 T320 148" fill="none" stroke="#283952" stroke-width="2"/>'+
+      '<ellipse cx="160" cy="160" rx="76" ry="12" fill="#e68a73" opacity=".45"/>'+
+      '<g transform="translate(116,154)">'+
+        '<ellipse cx="0" cy="-14" rx="18" ry="14" fill="#fff8ef"/>'+
+        '<ellipse cx="-11" cy="-46" rx="6" ry="14" transform="rotate(-14 -11 -46)" fill="#a5cbd9"/>'+
+        '<ellipse cx="11" cy="-46" rx="6" ry="14" transform="rotate(14 11 -46)" fill="#a5cbd9"/>'+
+        '<ellipse cx="0" cy="-32" rx="20" ry="17" fill="#fff8ef"/>'+
+        '<path d="M-19 -36 Q0 -50 19 -36 Z" fill="#9cc6d6"/>'+
+      '</g>'+
+      '<g transform="translate(204,154)">'+
+        '<ellipse cx="0" cy="-14" rx="16" ry="13" fill="#2f3347"/>'+
+        '<polygon points="-13,-32 -16,-48 -3,-39" fill="#2f3347"/>'+
+        '<polygon points="13,-32 16,-48 3,-39" fill="#2f3347"/>'+
+        '<circle cx="0" cy="-26" r="15" fill="#2f3347"/>'+
+        '<circle cx="-5" cy="-27" r="2.6" fill="#ffbe4f" class="s6c-glow"/>'+
+        '<circle cx="5" cy="-27" r="2.6" fill="#ffbe4f" class="s6c-glow"/>'+
+      '</g>'+
+      '<g transform="translate(160,156)">'+
+        '<rect x="-14" y="-36" width="28" height="36" rx="9" fill="#fff" fill-opacity=".28" stroke="#8fd0e6" stroke-width="2"/>'+
+        '<rect x="-10" y="-42" width="20" height="7" rx="3" fill="#d9a675"/>'+
+        jarStars +
+      '</g>'+
+      '<g transform="translate(254,88)" class="s6c-drift">'+
+        '<circle cx="0" cy="0" r="14" fill="#ffe985" opacity=".28" class="s6c-glow"/>'+
+        '<circle cx="0" cy="0" r="6" fill="#ffe66d"/>'+
+      '</g>'+
+    '</svg>';
+  }
+
+  var layer = document.createElement('div');
+  layer.id = 's6c-layer';
+  layer.innerHTML =
+    '<div class="s6c-hd">'+
+      '<div class="s6c-ht">🍃 听风小院</div>'+
+      '<button id="s6c-close" type="button" class="s6c-btn">关闭</button>'+
+    '</div>'+
+    '<div class="s6c-scr">'+
+      '<div class="s6c-tabs">'+
+        '<button type="button" class="s6c-tab" data-sc="courtyard">🌧️ 雨夜小院</button>'+
+        '<button type="button" class="s6c-tab" data-sc="balcony">🌤️ 晨光阳台</button>'+
+        '<button type="button" class="s6c-tab" data-sc="roof">🌙 晚风屋顶</button>'+
+      '</div>'+
+      '<div class="s6c-card">'+
+        '<div class="s6c-art" id="s6c-art">'+
+          '<div id="s6c-svg" style="width:100%;height:100%"></div>'+
+          '<button type="button" class="s6c-amb" id="s6c-amb">🌧️ 雨声关</button>'+
+        '</div>'+
+        '<div class="s6c-acts" id="s6c-acts"></div>'+
+      '</div>'+
+      '<div class="s6c-note" id="s6c-note">点一点场景里的伙伴，或下面任意一件小装饰试试看。</div>'+
+      '<div class="s6c-breath" id="s6c-breath"><div class="s6c-ring" id="s6c-ring"></div><div class="s6c-bt" id="s6c-bt"></div></div>'+
+      '<div class="s6c-paper" id="s6c-paper"></div>'+
+      '<div class="s6c-sec-t">✨ 书桌与窗台新装饰</div>'+
+      '<div class="s6c-grid" id="s6c-grid"></div>'+
+    '</div>';
+  document.body.appendChild(layer);
+
+  var fab = document.createElement('button');
+  fab.id = 's6c-fab';
+  fab.type = 'button';
+  fab.textContent = '🍃 小院';
+  fab.onclick = openLayer;
+  document.body.appendChild(fab);
+
+  function setNote(msg){
+    layer.querySelector('#s6c-note').textContent = msg;
+  }
+  function popIcon(btn){
+    var ic = btn && btn.querySelector('.s6c-dec-i');
+    if(!ic) return;
+    ic.classList.remove('s6c-pop');
+    void ic.offsetWidth;
+    ic.classList.add('s6c-pop');
+  }
+
+  function renderScene(){
+    var stats = getStats();
+    layer.querySelectorAll('.s6c-tab').forEach(function(b){
+      b.classList.toggle('on', b.dataset.sc===st.scene);
+    });
+    layer.querySelector('#s6c-svg').innerHTML = buildSceneSvg(st.scene, stats);
+    var ab = layer.querySelector('#s6c-amb');
+    if(ambOn){
+      stopAmb();
+    }
+    ab.textContent = st.scene==='courtyard' ? '🌧️ 雨声关' : '🍃 风声关';
+
+    var acts = layer.querySelector('#s6c-acts');
+    acts.innerHTML = '';
+    var items = st.scene==='courtyard'
+      ? [
+          {l:'🐈‍⬛ 摸摸墨团', f:function(){chime([494,659]); setNote('墨团抖了抖耳朵：“喵……尾巴只是稍微炸开了一点点。”');}},
+          {l:'🦊 问候青柚', f:function(){chime([392,523]); setNote('青柚推来白瓷杯：“雨夜凉，先暖暖手吧。”');}},
+          {l:'🐢 看阿慢', f:function(){chime([294,330]); setNote('阿慢稳稳趴在石板上：“不急……雨停之前正好歇一会儿。”');}}
+        ]
+      : st.scene==='balcony'
+      ? [
+          {l:'⏰ 摇树上闹钟', f:function(){chime([880,698,880]); setNote('叮铃铃——阿啾连忙捂住脑袋：“它只是在树杈上晒太阳啦！”');}},
+          {l:'🌼 吹一吹苔苔', f:function(){chime([659,880]); setNote('蒲公英绒毛顺着晨风飞起了一小串。');}},
+          {l:'🐿️ 迎豆皮送信', f:function(){chime([523,784]); setNote('豆皮擦擦汗：“急件送到！点下面的「夜宵券与小报」就能看本周汇总。”');}}
+        ]
+      : [
+          {l:'⭐ 晃星光瓶', f:function(){chime([523,659,784]); setNote('瓶子里现在攒着 '+Math.min(12,stats.total)+' 颗亮星星（累计打卡 '+stats.total+' 天）。');}},
+          {l:'✨ 招手萤仔', f:function(){chime([784,1046]); setNote('萤仔绕着屋脊画了个小圆圈：“晚风凉，记得盖好小毛毯呀！”');}}
+        ];
+    items.forEach(function(it){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 's6c-btn';
+      b.textContent = it.l;
+      b.onclick = it.f;
+      acts.appendChild(b);
+    });
+  }
+
+  function renderDecorations(){
+    var stats = getStats();
+    var night = isNight();
+    var grid = layer.querySelector('#s6c-grid');
+    grid.innerHTML = '';
+    var decs = [
+      {k:'feather', i:'🪶', t:'发光墨羽', s:'轻颤 · 随机海边短回信'},
+      {k:'bell', i:'🎐', t:'归途小铃', s:'挂在窗框 · 点击叮铃响'},
+      {k:'bottles', i:'🫙', t:'蓄光双瓶', s:'星光 '+Math.min(12,stats.total)+' 颗 · 水光 '+stats.water+'/6'},
+      {k:'moss', i:'🍃', t:'呼吸青苔垫', s:'4-2-4 慢呼吸光环'},
+      {k:'voucher', i:'📮', t:'夜宵券与小报', s:'近7天打卡 '+stats.week+' 天'},
+      {k:'tea', i:'🍵', t:night?'暖姜茶托':'薄荷青茶托', s:night?'夜间暖杯模式':'日间清透模式'}
+    ];
+    decs.forEach(function(d){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 's6c-dec';
+      btn.setAttribute('data-dec', d.k);
+      var iEl = document.createElement('span'); iEl.className = 's6c-dec-i'; iEl.textContent = d.i;
+      var tEl = document.createElement('span'); tEl.className = 's6c-dec-t'; tEl.textContent = d.t;
+      var sEl = document.createElement('span'); sEl.className = 's6c-dec-s'; sEl.textContent = d.s;
+      btn.appendChild(iEl); btn.appendChild(tEl); btn.appendChild(sEl);
+      btn.onclick = function(){
+        popIcon(btn);
+        var paper = layer.querySelector('#s6c-paper');
+        if(d.k==='feather'){
+          chime([659,988]);
+          setNote('🪶 '+FEATHER_NOTES[st.noteIdx % FEATHER_NOTES.length]);
+          st.noteIdx = (st.noteIdx+1) % FEATHER_NOTES.length;
+          saveSt();
+        }else if(d.k==='bell'){
+          chime([880,1174]);
+          setNote('🎐 叮铃——归途小铃轻轻晃了一下，指向晴朗的海边方向。');
+        }else if(d.k==='bottles'){
+          var s = getStats();
+          chime([523,659]);
+          sEl.textContent = '星光 '+Math.min(12,s.total)+' 颗 · 水光 '+s.water+'/6';
+          setNote('🫙 星光瓶已按累计 '+s.total+' 天点亮 '+Math.min(12,s.total)+' 颗星；海风瓶今日水光进度 '+s.water+' / 6。');
+        }else if(d.k==='moss'){
+          if(breathTmr){stopBreath(); setNote('🍃 已收起呼吸青苔垫。');}
+          else{startBreath(); setNote('🍃 跟着阿慢的节奏，吸气—停半拍—呼气。');}
+        }else if(d.k==='voucher'){
+          var s2 = getStats();
+          if(paper.classList.contains('show')){
+            paper.classList.remove('show');
+            btn.classList.remove('on');
+          }else{
+            paper.textContent = '';
+            var bTitle = document.createElement('b'); bTitle.textContent = '🦀 红钳印永久夜宵券 · 🐿️ 本周松果小报';
+            var p1 = document.createElement('div'); p1.textContent = '• 近 7 天累计打卡：'+s2.week+' 天';
+            var p2 = document.createElement('div'); p2.textContent = '• 总累计天数：'+s2.total+' 天';
+            var p3 = document.createElement('div'); p3.textContent = '• 今日喝水记录：'+s2.water+' / 6 杯';
+            var p4 = document.createElement('div'); p4.textContent = '• 盖章备注：凭此券可在小院不限量续杯热茶与萝卜糕。';
+            paper.appendChild(bTitle); paper.appendChild(p1); paper.appendChild(p2); paper.appendChild(p3); paper.appendChild(p4);
+            paper.classList.add('show');
+            btn.classList.add('on');
+            chime([587,740]);
+          }
+        }else if(d.k==='tea'){
+          chime([392,523]);
+          setNote(isNight()?'🍵 咕嘟冒出一缕暖姜茶热气：“今晚也好好休息哦。”':'🍵 薄荷叶微微晃动：“午后喝一口，精神清爽一点。”');
+        }
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  function openLayer(){
+    layer.classList.add('open');
+    renderScene();
+    renderDecorations();
+  }
+  function closeLayer(){
+    stopAmb();
+    stopBreath();
+    layer.classList.remove('open');
+  }
+
+  layer.querySelector('#s6c-close').onclick = closeLayer;
+  layer.querySelector('#s6c-amb').onclick = function(){
+    if(ambOn) stopAmb(); else startAmb();
+  };
+  layer.querySelectorAll('.s6c-tab').forEach(function(b){
+    b.onclick = function(){
+      st.scene = b.dataset.sc;
+      saveSt();
+      renderScene();
+      setNote('已切换到「'+b.textContent.trim()+'」。');
+    };
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && layer.classList.contains('open')) closeLayer();
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){stopAmb(); stopBreath();}
+  });
+
+  function tryInjectHeroBtn(){
+    var hero = document.querySelector('#s6-shelf .s6-hero');
+    if(!hero || hero.querySelector('#s6c-hero-btn')) return;
+    var b = document.createElement('button');
+    b.id = 's6c-hero-btn'; b.type = 'button';
+    b.textContent = '🍃 进入听风小院（新场景与装饰）';
+    b.onclick = openLayer;
+    hero.appendChild(b);
+  }
+  document.addEventListener('click', function(){setTimeout(tryInjectHeroBtn, 60);}, false);
+  window.__tldS6CourtyardApi = {open:openLayer, close:closeLayer};
 })();
 </script>
 </body>
