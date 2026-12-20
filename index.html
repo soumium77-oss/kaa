@@ -26949,6 +26949,10 @@ function showToast(msg,ms){
       return a+'#39;';
     });
   }
+  function getDays(){
+    if(window.__tldTheater && typeof window.__tldTheater.progress==='function'){
+      try{ return Number(window.__tldTheater.progress().days)||0; }catch(e){}
+    }
     var set = {};
     try{
       var ck = JSON.parse(localStorage.getItem('tulanda_ios_checkin_v4')||'{}');
