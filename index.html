@@ -26515,788 +26515,1368 @@ function showToast(msg,ms){
   document.addEventListener('click',function(){setTimeout(settleDelta,180);setTimeout(settleDelta,600);},false);
 })();
 </script>
-<!-- ===== 兔老大独立外挂补丁 V6.1：第六季「听风篇」精修有声剧场（10声线 + 动作/台词分离 + 场景配乐/雨声海风 + 自动连播 + 剧本跳转，放 </body> 上方） ===== -->
+<!-- ===== 第六季 · 听风篇（320×190 SVG 动画 + 图声并茂精修版，放 </body> 上方） ===== -->
 <style>
-  #ldth6-list-wrap{
-    margin-top:12px!important;padding-top:11px!important;
-    border-top:1px dashed #c2dfd5!important;width:100%!important;box-sizing:border-box!important;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important
-  }
-  .ldth6-sec-hd{
-    display:flex!important;align-items:center!important;justify-content:space-between!important;
-    gap:6px!important;margin:0 0 7px!important;flex-wrap:wrap!important
-  }
-  .ldth6-sec-t{font-size:12.5px!important;font-weight:900!important;color:#1d5c52!important}
-  .ldth6-badge{
-    font-size:10px!important;font-weight:900!important;padding:2px 7px!important;border-radius:999px!important;
-    background:#dff5eb!important;color:#1d6f56!important;white-space:nowrap!important;line-height:1.25!important
-  }
-  .ldth6-cast-row{
-    display:flex!important;align-items:center!important;gap:5px!important;
-    overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
-    padding:2px 0 8px!important
-  }
-  .ldth6-cast-row::-webkit-scrollbar{display:none!important}
-  .ldth6-cast-chip{
-    flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;gap:3px!important;
-    height:25px!important;min-height:25px!important;max-height:25px!important;line-height:1!important;
-    padding:0 8px!important;margin:0!important;border-radius:999px!important;
-    background:#f4fbf8!important;border:1px solid #c9e4da!important;color:#275f56!important;
-    font-size:10.5px!important;font-weight:800!important;cursor:pointer!important;white-space:nowrap!important
-  }
-  .ldth6-entry-card{
-    display:flex!important;align-items:center!important;justify-content:space-between!important;
-    gap:10px!important;padding:10px 12px!important;margin:7px 0!important;
-    border-radius:14px!important;cursor:pointer!important;box-sizing:border-box!important;width:100%!important;
-    background:linear-gradient(135deg,#f1fbf7,#f4f9ff)!important;
-    border:1px solid #bce2d4!important;color:#1e4a52!important;
-    -webkit-tap-highlight-color:transparent!important
-  }
-  .ldth6-entry-card.done{background:linear-gradient(135deg,#f6faf8,#f8fbfe)!important;border-color:#d4e5de!important}
-  .ldth6-entry-l{min-width:0!important;flex:1!important}
-  .ldth6-entry-t{font-size:12.5px!important;font-weight:900!important;color:#1f5c52!important;display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important}
-  .ldth6-entry-s{font-size:10.5px!important;color:#557a7e!important;margin-top:3px!important;line-height:1.35!important}
-  .ldth6-entry-btn{
-    flex:0 0 auto!important;height:28px!important;min-height:28px!important;max-height:28px!important;line-height:1!important;
-    padding:0 11px!important;margin:0!important;border-radius:999px!important;border:none!important;
-    background:linear-gradient(135deg,#4fa88d,#32826c)!important;color:#fff!important;
-    font-size:11px!important;font-weight:900!important;cursor:pointer!important;white-space:nowrap!important
-  }
+  #tld-s6-layer{position:fixed;inset:0;z-index:10050;display:none;flex-direction:column;background:var(--bg,#eef6fb);color:var(--text,#223442);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif}
+  #tld-s6-layer.open{display:flex}
+  .s6-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:var(--card,#fff);border-bottom:1px solid var(--line,#d6e6ef);flex-shrink:0}
+  .s6-ht{font-size:15.5px;font-weight:900;color:var(--text,#1f4558);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s6-pill{border:1px solid var(--line,#cfe0ea);background:var(--card,#fff);color:var(--blue-d,#2f7895);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .s6-pill.prim{background:var(--blue,#4f95b0);border-color:var(--blue,#4f95b0);color:#fff}
+  .s6-pill.on{background:#e1f5ee;border-color:#68b99d;color:#1e6a52}
+  .s6-pill:disabled{opacity:.42;cursor:default}
 
-  /* 剧场播放器弹窗 */
-  #ldth6-modal{
-    position:fixed;inset:0;z-index:10085;background:rgba(12,24,34,.62);
-    display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
-  }
-  #ldth6-modal.open{display:flex}
-  .ldth6-box{
-    width:100%;max-width:448px;max-height:88vh;overflow:hidden;
-    background:#fff;border-radius:22px;border:1px solid #c5e3d8;
-    display:flex;flex-direction:column;box-shadow:0 18px 46px rgba(10,28,40,.36);color:#223442
-  }
-  .ldth6-hd{
-    padding:11px 13px;border-bottom:1px solid #dfeee8;
-    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0
-  }
-  .ldth6-hd-nav{display:flex;align-items:center;gap:4px;flex-shrink:0}
-  .ldth6-prog{height:4px;border-radius:999px;background:#e1eee9;overflow:hidden;margin:8px 13px 0;flex-shrink:0}
-  .ldth6-prog>i{display:block;height:100%;background:linear-gradient(90deg,#59b89b,#68a5e0);transition:width .25s}
+  .s6-scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 22px)}
+  .s6-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+  .s6-tabs::-webkit-scrollbar{display:none}
+  .s6-tab{position:relative;border:1.5px solid var(--line,#cde0eb);background:var(--card,#fff);color:var(--muted,#5a7485);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .s6-tab.on{background:#3e8c7a;border-color:#3e8c7a;color:#fff}
+  .s6-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6b52;margin-left:5px;vertical-align:middle}
+  #tld-s6-bdot{display:none;width:7px;height:7px;border-radius:50%;background:#38a885;margin-left:4px;flex-shrink:0}
+  #tld-s6-bdot.show{display:inline-block}
 
-  .ldth6-stage{
-    margin:10px 13px 6px;padding:16px 14px 14px;border-radius:18px;
-    border:1px solid #cde5dd;min-height:192px;flex-shrink:0;
-    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;
-    transition:background .35s,border-color .35s;position:relative
-  }
-  .ldth6-stage.m-rain{background:linear-gradient(155deg,#e4eef7,#dceef1);border-color:#bdd6e2}
-  .ldth6-stage.m-desk{background:linear-gradient(155deg,#fff6e6,#eef8f4);border-color:#e5d9be}
-  .ldth6-stage.m-steps{background:linear-gradient(155deg,#e6f6ec,#eef7f5);border-color:#c2dfd0}
-  .ldth6-stage.m-dawn{background:linear-gradient(155deg,#fff0e4,#fdf6e5);border-color:#edd3bd}
-  .ldth6-stage.m-roof{background:linear-gradient(155deg,#e5e9fa,#dfeefa);border-color:#c5cde8}
-  .ldth6-stage.m-shore{background:linear-gradient(155deg,#e1f3fc,#e6f9f6);border-color:#b8dfe8}
+  .s6-hero{background:linear-gradient(135deg,#e3f6f0,#fff7e6);border:1.5px solid #bfe3d7;border-radius:18px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+  .s6-hero-t{font-size:14px;font-weight:900;color:#1e5d52}
+  .s6-hero-s{font-size:11.5px;color:#4f6b70;line-height:1.5}
+  .s6-pbar{height:6px;border-radius:999px;background:rgba(62,140,122,.16);overflow:hidden}
+  .s6-pbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4eb198,#f2a65a);transition:width .35s}
 
-  .ldth6-ava{
-    width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.94);
-    display:flex;align-items:center;justify-content:center;font-size:35px;
-    box-shadow:0 6px 18px rgba(32,72,78,.14);border:3px solid #fff;
-    transition:transform .28s cubic-bezier(.34,1.56,.64,1)
-  }
-  .ldth6-ava.talk{transform:scale(1.09) translateY(-3px)}
-  .ldth6-role{
-    font-size:11.5px;font-weight:900;color:#276d5f;
-    background:rgba(255,255,255,.86);padding:2px 11px;border-radius:999px;line-height:1.3
-  }
-  .ldth6-act{font-size:11px;color:#55727b;font-style:italic;min-height:14px;line-height:1.35}
-  .ldth6-line{font-size:15px;font-weight:700;color:#1d3544;line-height:1.62;min-height:50px;max-width:98%}
-  .ldth6-scene{font-size:10.5px;color:#58747c;margin-top:1px}
-  .ldth6-ep-note{font-size:10.5px;color:#627f84;margin-top:2px;line-height:1.3}
+  .s6-cast{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+  .s6-cast::-webkit-scrollbar{display:none}
+  .s6-chip{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px;padding:6px 5px 5px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#d6e6ef);cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+  .s6-chip:active{transform:scale(.95)}
+  .s6-chip-av{width:38px;height:38px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f0f7f9}
+  .s6-chip-av svg{width:100%;height:100%;display:block}
+  .s6-chip-n{font-size:10.5px;font-weight:800;color:var(--text,#2c4a58);white-space:nowrap}
+  .s6-chip-new{font-size:9px;font-weight:900;color:#fff;background:#3e8c7a;border-radius:999px;padding:0 4px;line-height:1.35}
 
-  /* 剧本抽屉 */
-  #ldth6-script{
-    display:none;margin:2px 13px 4px;padding:8px;border-radius:12px;
-    background:#f5faf8;border:1px solid #d7e8e2;max-height:165px;overflow-y:auto;
-    -webkit-overflow-scrolling:touch;flex-direction:column;gap:4px
-  }
-  #ldth6-script.open{display:flex}
-  .ldth6-sc-item{
-    text-align:left;padding:6px 8px;border-radius:9px;font-size:11.5px;line-height:1.45;
-    cursor:pointer;color:#2d4854;border:1px solid transparent;background:transparent
-  }
-  .ldth6-sc-item.cur{background:#dff3eb;border-color:#88c8b1;color:#164c3f;font-weight:700}
+  .s6-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .s6-card{background:var(--card,#fff);border:1px solid var(--line,#d6e6ef);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(34,74,94,.06);transition:transform .14s}
+  .s6-card:active{transform:scale(.98)}
+  .s6-cov{position:relative;aspect-ratio:320/190;background:#d9eef4;overflow:hidden}
+  .s6-cov svg{width:100%;height:100%;display:block}
+  .s6-tag{position:absolute;top:6px;right:6px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:#3a5c6c;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+  .s6-tag.new{background:#3e8c7a;color:#fff}
+  .s6-tag.done{background:#e1f5ee;color:#1f7053}
+  .s6-cm{padding:8px 10px 9px}
+  .s6-ct{font-size:12.5px;font-weight:900;color:var(--text,#223e4d);line-height:1.3;margin-bottom:3px}
+  .s6-cs{font-size:10.5px;color:var(--muted,#657d8b);line-height:1.35}
 
-  .ldth6-ctrl{padding:6px 13px 13px;display:flex;flex-direction:column;gap:7px;flex-shrink:0}
-  .ldth6-row{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
-  .ldth6-btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:3px;
-    height:30px;min-height:30px;max-height:30px;line-height:1;
-    padding:0 10px;margin:0;border-radius:999px;
-    border:1px solid #c6e0d7;background:#fff;color:#27685c;
-    font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;box-sizing:border-box
-  }
-  .ldth6-btn.pri{height:34px;min-height:34px;max-height:34px;background:linear-gradient(135deg,#4fa88d,#2f8069);border-color:transparent;color:#fff;font-size:12px}
-  .ldth6-btn.on{background:#dff4ec;border-color:#5ab095;color:#19604b}
-  .ldth6-btn.ghost{background:#f5f9f8;color:#527078;border-color:#d5e4e0}
-  .ldth6-btn.mini{height:26px;min-height:26px;max-height:26px;padding:0 8px;font-size:10.5px}
-  .ldth6-btn:disabled{opacity:.48;cursor:default}
+  .s6-reader{display:none;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
+  .s6-reader.open{display:flex}
+  .s6-prog{height:4px;border-radius:999px;background:rgba(62,140,122,.16);overflow:hidden}
+  .s6-prog>i{display:block;height:100%;background:linear-gradient(90deg,#4eb198,#f2a65a);transition:width .28s}
 
-  /* 夜间模式 */
-  body.tld-dark #ldth6-list-wrap{border-top-color:#355952!important}
-  body.tld-dark .ldth6-sec-t{color:#9ae3cc!important}
-  body.tld-dark .ldth6-badge{background:#214a42!important;color:#9de8cf!important}
-  body.tld-dark .ldth6-cast-chip{background:#21373a!important;border-color:#38615b!important;color:#a8dfd0!important}
-  body.tld-dark .ldth6-entry-card{background:linear-gradient(135deg,#1d3533,#1f2f40)!important;border-color:#356159!important}
-  body.tld-dark .ldth6-entry-t{color:#9ce3cc!important}
-  body.tld-dark .ldth6-entry-s{color:#a4c5c4!important}
-  body.tld-dark .ldth6-box{background:#1b2c38;border-color:#335359;color:#e8f3f2}
-  body.tld-dark .ldth6-hd{border-color:#2c464d}
-  body.tld-dark .ldth6-stage.m-rain{background:linear-gradient(155deg,#1c2a3a,#1b333a);border-color:#365063}
-  body.tld-dark .ldth6-stage.m-desk{background:linear-gradient(155deg,#332d22,#1f3632);border-color:#58513c}
-  body.tld-dark .ldth6-stage.m-steps{background:linear-gradient(155deg,#1b332b,#1e3436);border-color:#345e50}
-  body.tld-dark .ldth6-stage.m-dawn{background:linear-gradient(155deg,#382924,#332f23);border-color:#694d42}
-  body.tld-dark .ldth6-stage.m-roof{background:linear-gradient(155deg,#1e2540,#1c2d42);border-color:#39486b}
-  body.tld-dark .ldth6-stage.m-shore{background:linear-gradient(155deg,#192f40,#1a3a3a);border-color:#325c6b}
-  body.tld-dark .ldth6-ava{background:#233745;border-color:#447075}
-  body.tld-dark .ldth6-role{background:rgba(24,42,50,.88);color:#9ae0ca}
-  body.tld-dark .ldth6-act{color:#aac3c9}
-  body.tld-dark .ldth6-line{color:#ecf5f7}
-  body.tld-dark .ldth6-scene,body.tld-dark .ldth6-ep-note{color:#9ab9bd}
-  body.tld-dark #ldth6-script{background:#182631;border-color:#2e4a4f}
-  body.tld-dark .ldth6-sc-item{color:#bdd3d9}
-  body.tld-dark .ldth6-sc-item.cur{background:#214a41;border-color:#4f9d87;color:#dcf7ed}
-  body.tld-dark .ldth6-btn:not(.pri):not(.on){background:#243846;border-color:#3c6066;color:#9ad8c6}
-  body.tld-dark .ldth6-btn.on{background:#214d43;border-color:#5bb196;color:#d6f7ec}
+  .s6-stage{background:var(--card,#fff);border:1.5px solid var(--line,#cfe0ea);border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(34,74,94,.09);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .s6-art{position:relative;aspect-ratio:320/190;width:100%;background:#d8ebf3;overflow:hidden}
+  .s6-slot{position:absolute;inset:0;will-change:transform,opacity,clip-path}
+  .s6-slot svg{width:100%;height:100%;display:block}
+  .s6-loc{position:absolute;top:8px;right:8px;z-index:12;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(20,34,48,.58);color:#fff;backdrop-filter:blur(4px);pointer-events:none}
+  .s6-replay{position:absolute;top:8px;left:8px;z-index:12;border:none;border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:800;background:rgba(255,255,255,.88);color:#2c5669;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .s6-curt{position:absolute;top:0;bottom:0;width:52%;z-index:14;background:linear-gradient(135deg,#2a5464,#3f7887);transition:transform .38s cubic-bezier(.55,.05,.35,.95);pointer-events:none}
+  .s6-curt-l{left:0;transform:translateX(-104%);border-right:3px solid #f3cf8d}
+  .s6-curt-r{right:0;transform:translateX(104%);border-left:3px solid #f3cf8d}
+  .s6-art.s6-curt-on .s6-curt-l,.s6-art.s6-curt-on .s6-curt-r{transform:translateX(0)}
+
+  .s6-in-fade{animation:s6InFade .48s ease both}
+  .s6-out-fade{animation:s6OutFade .48s ease both}
+  .s6-in-slide{animation:s6InSlide .48s cubic-bezier(.22,.85,.35,1) both}
+  .s6-out-slide{animation:s6OutSlide .48s cubic-bezier(.22,.85,.35,1) both}
+  .s6-in-iris{animation:s6InIris .54s cubic-bezier(.2,.8,.3,1) both}
+  .s6-in-zoom{animation:s6InZoom .48s ease both}
+  .s6-out-zoom{animation:s6OutZoom .48s ease both}
+  @keyframes s6InFade{from{opacity:0}to{opacity:1}}
+  @keyframes s6OutFade{from{opacity:1}to{opacity:0}}
+  @keyframes s6InSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  @keyframes s6OutSlide{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  @keyframes s6InIris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(92% at 50% 50%)}}
+  @keyframes s6InZoom{from{transform:scale(1.1);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes s6OutZoom{from{transform:scale(1);opacity:1}to{transform:scale(.92);opacity:0}}
+
+  /* 舞台环境与角色连续动作 */
+  .s6-rain{animation:s6Rain 1.15s linear infinite}
+  @keyframes s6Rain{from{transform:translate(0,-14px)}to{transform:translate(-14px,22px)}}
+  .s6-twinkle{animation:s6Twinkle 2.4s ease-in-out infinite alternate}
+  @keyframes s6Twinkle{from{opacity:.42}to{opacity:1}}
+  .s6-drift{animation:s6Drift 5.4s linear infinite}
+  @keyframes s6Drift{from{transform:translate(-14px,4px);opacity:.2}25%{opacity:.95}to{transform:translate(56px,-22px);opacity:0}}
+  .s6-swing{transform-box:fill-box;transform-origin:center top;animation:s6Swing 2.6s ease-in-out infinite}
+  @keyframes s6Swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  .s6-glow{animation:s6Glow 1.9s ease-in-out infinite alternate}
+  @keyframes s6Glow{from{opacity:.45}to{opacity:.95}}
+  .s6-mist{animation:s6Mist 6s ease-in-out infinite alternate}
+  @keyframes s6Mist{from{transform:translateX(-6px);opacity:.38}to{transform:translateX(8px);opacity:.62}}
+
+  .s6-idle{transform-box:fill-box;transform-origin:center bottom;animation:s6Idle 2.9s ease-in-out infinite}
+  @keyframes s6Idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .s6-talk-bob{transform-box:fill-box;transform-origin:center bottom;animation:s6Talk .36s ease-in-out infinite}
+  @keyframes s6Talk{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-4px) scaleY(1.03)}}
+  .s6-mouth-talk{transform-box:fill-box;transform-origin:center center;animation:s6Mouth .2s ease-in-out infinite alternate}
+  @keyframes s6Mouth{from{transform:scaleY(.7)}to{transform:scaleY(1.38)}}
+  .s6-wings{transform-box:fill-box;transform-origin:center center;animation:s6Wing .26s ease-in-out infinite alternate}
+  @keyframes s6Wing{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
+  .s6-float{animation:s6Float 2.4s ease-in-out infinite}
+  @keyframes s6Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .s6-m-hop{transform-box:fill-box;transform-origin:center bottom;animation:s6Hop 1.05s cubic-bezier(.3,.7,.3,1) infinite}
+  @keyframes s6Hop{0%,100%{transform:translateY(0)}42%{transform:translateY(-10px)}}
+  .s6-m-walk-r{animation:s6WalkR 2.2s ease-out both}
+  @keyframes s6WalkR{from{transform:translateX(-28px)}to{transform:translateX(0)}}
+  .s6-m-walk-l{animation:s6WalkL 2.2s ease-out both}
+  @keyframes s6WalkL{from{transform:translateX(28px)}to{transform:translateX(0)}}
+  .s6-m-dash{animation:s6Dash .65s cubic-bezier(.2,.8,.25,1) both}
+  @keyframes s6Dash{from{transform:translateX(-46px) skewX(-6deg)}to{transform:translateX(0) skewX(0)}}
+  .s6-m-peek{animation:s6Peek .75s ease-out both}
+  @keyframes s6Peek{from{transform:translateY(22px);opacity:.3}to{transform:translateY(0);opacity:1}}
+  .s6-m-shake{animation:s6Shake .45s ease-in-out 2}
+  @keyframes s6Shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .s6-m-bow{transform-box:fill-box;transform-origin:center bottom;animation:s6Bow .9s ease-in-out both}
+  @keyframes s6Bow{0%,100%{transform:rotate(0)}45%{transform:rotate(7deg) translateY(2px)}}
+  .s6-m-spin{transform-box:fill-box;transform-origin:center bottom;animation:s6Spin .7s ease-in-out both}
+  @keyframes s6Spin{from{transform:rotate(-8deg) scale(.94)}50%{transform:rotate(8deg) scale(1.06)}to{transform:rotate(0) scale(1)}}
+
+  .s6-dlg{padding:11px 14px 13px;display:flex;flex-direction:column;gap:6px}
+  .s6-dlg-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .s6-spk{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:999px;background:#e1f1f7;color:#2f7895}
+  .s6-idx{font-size:11px;font-weight:800;color:var(--muted,#6c8493)}
+  .s6-act{font-size:11.5px;color:var(--muted,#6a808d);font-style:italic;line-height:1.45;min-height:16px}
+  .s6-txt{font-size:14.8px;font-weight:600;line-height:1.68;color:var(--text,#223442);letter-spacing:.2px;min-height:52px}
+  .s6-ch{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .s6-cbtn{flex:1;min-width:92px;border:1.5px solid #9ccdb9;background:#effaf5;color:#1e634c;border-radius:12px;padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer;text-align:center}
+  .s6-cbtn.picked{background:#3e8c7a;border-color:#2f7262;color:#fff}
+  .s6-rep{font-size:12px;font-weight:700;color:var(--blue-d,#276a59);background:#ebf6f2;border-radius:10px;padding:7px 10px;line-height:1.48}
+
+  .s6-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .s6-tool{flex:1 1 auto;min-width:0;border:1px solid var(--line,#cfe0ea);background:var(--card,#fff);color:var(--text,#365666);border-radius:11px;padding:6px 6px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;text-align:center;-webkit-tap-highlight-color:transparent}
+  .s6-tool.on{background:#e1f5ee;border-color:#68b99d;color:#1e6a52}
+
+  .s6-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .s6-dots{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center;max-width:170px}
+  .s6-dots>i{width:5px;height:5px;border-radius:50%;background:var(--line,#c8dbe7);transition:all .18s}
+  .s6-dots>i.on{width:14px;border-radius:999px;background:#3e8c7a}
+  .s6-hint{text-align:center;font-size:11px;color:var(--muted,#738896)}
+
+  .s6-script{display:none;max-height:210px;overflow-y:auto;background:var(--card,#fff);border:1px solid var(--line,#d0e2ec);border-radius:14px;padding:6px;gap:4px;flex-direction:column}
+  .s6-script.open{display:flex}
+  .s6-sc-item{border:none;background:transparent;text-align:left;padding:6px 8px;border-radius:9px;font-size:11.5px;line-height:1.45;color:var(--text,#344d5c);cursor:pointer}
+  .s6-sc-item.cur{background:#e2f5ee;color:#1b624d;font-weight:800}
+
+  .s6-fin{background:linear-gradient(135deg,#fff7e6,#e4f6ef);border:1.5px dashed #7bc1a8;border-radius:16px;padding:12px 14px;text-align:center;display:none}
+  .s6-fin.show{display:block}
+  .s6-fin b{color:#1f6853;font-size:14px}
+  .s6-fin p{font-size:12px;color:#4f686d;margin:5px 0 0;line-height:1.5}
+
+  body.tld-dark #tld-s6-layer{background:var(--bg,#14202c)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .s6-hd,body.tld-dark .s6-card,body.tld-dark .s6-stage,body.tld-dark .s6-chip,body.tld-dark .s6-pill:not(.prim):not(.on),body.tld-dark .s6-tab:not(.on),body.tld-dark .s6-tool:not(.on),body.tld-dark .s6-script{background:var(--card,#1f2f3f)!important;border-color:var(--line,#344a5f)!important;color:var(--text,#e8f1f7)!important}
+  body.tld-dark .s6-hero,body.tld-dark .s6-fin{background:linear-gradient(135deg,#1d3331,#262d36)!important;border-color:#426b62!important}
+  body.tld-dark .s6-hero-t,body.tld-dark .s6-fin b{color:#9ce0c8!important}
+  body.tld-dark .s6-hero-s,body.tld-dark .s6-fin p,body.tld-dark .s6-act{color:#b7c9d8!important}
+  body.tld-dark .s6-pill.on,body.tld-dark .s6-tool.on,body.tld-dark .s6-sc-item.cur{background:#21423a!important;border-color:#4a937f!important;color:#a8ebd3!important}
+  body.tld-dark .s6-cbtn:not(.picked){background:#1f3832!important;border-color:#477a6b!important;color:#a8e0cc!important}
+  body.tld-dark .s6-rep{background:#203638!important;color:#9de0cc!important}
+  body.tld-dark .s6-replay{background:rgba(24,38,52,.88)!important;color:#d6eaf6!important}
 </style>
 
 <script>
 (function(){
-  if(window.__tldTheaterS61) return;
-  window.__tldTheaterS61 = true;
+  if(window.__tldTheaterS6) return;
+  window.__tldTheaterS6 = true;
 
-  var KEY_S6='tulaoda_theater_s6_v1';
-
-  /* ===== 1. 十位角色声线配置（pitch/rate 温和自然 + 专属波形与 2~3 音符动机） ===== */
-  var ROLES={
-    narrator:{name:'旁白',emo:'🍃',pitch:1.00,rate:0.94,wave:'sine',motif:[440,523,659],hello:'晚风轻轻吹，第六季听风篇开播啦。',isNew:false},
-    rabbit:  {name:'兔老大',emo:'🐰',pitch:1.22,rate:1.05,wave:'triangle',motif:[587,784],hello:'扶好琥珀眼镜，新来的小伙伴快进屋坐！',isNew:false},
-    aman:    {name:'阿慢',emo:'🐢',pitch:0.80,rate:0.84,wave:'sine',motif:[262,294,262],hello:'慢一点……风里的故事，走太快就听不见了。',isNew:false},
-    crab:    {name:'阿钳',emo:'🦀',pitch:0.95,rate:1.10,wave:'triangle',motif:[330,440,392],hello:'咔嚓！本蟹先用钳子量量今天的零食份量！',isNew:false},
-    bird:    {name:'小咕',emo:'🐦',pitch:1.46,rate:1.18,wave:'sine',motif:[880,1047,1319],hello:'啾啾！太阳晒到树梢啦，快起床伸懒腰！',isNew:false},
-    motuan:  {name:'墨团',emo:'🐈‍⬛',pitch:1.36,rate:1.08,wave:'sine',motif:[659,988,880],hello:'喵……我不是迷路，只是顺着风绕了个远路。',isNew:true},
-    taitai:  {name:'苔苔',emo:'🧚',pitch:1.42,rate:0.96,wave:'sine',motif:[784,1047,1175],hello:'嘘，你听，花盆里的小芽刚才在打哈欠呢。',isNew:true},
-    doupi:   {name:'豆皮',emo:'🐿️',pitch:1.28,rate:1.20,wave:'triangle',motif:[523,659,784],hello:'哒哒哒！急件送到，附赠一颗特大号松果！',isNew:true},
-    qingyou: {name:'青柚',emo:'🦊',pitch:0.89,rate:0.93,wave:'sine',motif:[392,494,440],hello:'刚温好一壶薄荷姜茶，坐下歇口气吧。',isNew:true},
-    yingzai: {name:'萤仔',emo:'✨',pitch:1.50,rate:1.02,wave:'sine',motif:[1047,1319,1568],hello:'滴溜——我、我刚才好像在抽屉里睡过头了！',isNew:true}
+  var STORE_KEY = 'tulaoda_theater_s6_v1';
+  var AUDIO_MODES = ['babble', 'tts', 'both', 'off'];
+  var AUDIO_LABELS = {
+    babble: '🐾 拟人音',
+    tts:    '🗣️ 中文朗读',
+    both:   '✨ 双声道',
+    off:    '🔇 静音'
   };
 
-  /* ===== 2. 第六季《听风篇》6 话精修连载剧本（共 94 句，动作 act 与朗读台词 t 完全分离） ===== */
-  var EPISODES=[
+  /* ===== 角色档案（音色、气泡色、招呼语） ===== */
+  var ROLES = {
+    narrator: {name:'旁白',  emo:'✨', bg:'#fff3dc', col:'#8a6125', dbg:'#332c22', dcol:'#e5cca0', pitch:1.0,  rate:0.96, base:460, wave:'sine',     step:2, motif:[392,494]},
+    rabbit:   {name:'兔老大', emo:'🐰', bg:'#e0f1f8', col:'#2b708f', dbg:'#1e3442', dcol:'#a8daf0', pitch:1.12, rate:1.04, base:540, wave:'triangle', step:2, motif:[523,659]},
+    aman:     {name:'阿慢',  emo:'🐢', bg:'#e1f5e6', col:'#277344', dbg:'#1d3627', dcol:'#9ce0b2', pitch:0.86, rate:0.82, base:290, wave:'sine',     step:3, motif:[294,330]},
+    crab:     {name:'小咕',  emo:'🦀', bg:'#ffeae4', col:'#a8442a', dbg:'#3b2420', dcol:'#f2ad99', pitch:1.22, rate:1.14, base:600, wave:'triangle', step:2, motif:[587,740]},
+    motuan:   {name:'墨团',  emo:'🐈‍⬛', isNew:1, bg:'#e9e7f5', col:'#433a75', dbg:'#2c2842', dcol:'#c8c0f2', pitch:1.18, rate:1.00, base:490, wave:'sine',     step:2, motif:[494,659], hello:'喵……你好呀，我是墨团，谢谢你听见这阵风。'},
+    taitai:   {name:'苔苔',  emo:'🌼', isNew:1, bg:'#edf8e4', col:'#3f7634', dbg:'#263820', dcol:'#bde39d', pitch:1.30, rate:1.06, base:690, wave:'sine',     step:2, motif:[659,880], hello:'嘻嘻，我是蒲公英精灵苔苔，风里藏着好多小秘密呢！'},
+    doupi:    {name:'豆皮',  emo:'🐿️', isNew:1, bg:'#fff0df', col:'#995624', dbg:'#3d2a1c', dcol:'#f0c194', pitch:1.16, rate:1.16, base:570, wave:'triangle', step:2, motif:[523,784], hello:'急件送到！我是松鼠邮差豆皮，随时准备出发送信！'},
+    qingyou:  {name:'青柚',  emo:'🦊', isNew:1, bg:'#e1f4ef', col:'#25695b', dbg:'#1e3631', dcol:'#9fd9c9', pitch:0.95, rate:0.94, base:380, wave:'sine',     step:3, motif:[392,523], hello:'我是青柚。坐下来歇会儿吧，茶温刚好。'},
+    yingzai:  {name:'萤仔',  emo:'✨', isNew:1, bg:'#fff7d8', col:'#946b14', dbg:'#38311b', dcol:'#f5dd8c', pitch:1.38, rate:1.10, base:790, wave:'sine',     step:2, motif:[784,1046], hello:'呜哇！我是萤仔，我来替大家照亮路边的小石头！'},
+    bird:     {name:'阿啾',  emo:'🐦', isNew:1, bg:'#e3f1fc', col:'#2d6791', dbg:'#1e3242', dcol:'#a5d3f5', pitch:1.34, rate:1.12, base:730, wave:'sine',     step:2, motif:[698,932], hello:'啾啾！我是早安小鸟阿啾，今天也要元气满满呀！'}
+  };
+  var CAST_ORDER = ['motuan','taitai','doupi','qingyou','yingzai','bird','rabbit','aman','crab'];
+
+  var BG_NAME = {
+    courtyard: '雨夜小院',
+    desk_dawn: '晨光书桌',
+    steps:     '林间石阶',
+    balcony:   '晨光阳台',
+    roof:      '晚风屋顶',
+    shore:     '微风山坡'
+  };
+
+  /* ===== 第六季《听风篇》6 话 94 句（已勘误角色名与错别字 + 连续同框 cast/动作 m/道具 prop/转场 tr + 互动选项） ===== */
+  var S6_EPISODES = [
     {
-      id:'s6e1',
-      title:'第1话 · 雨夜屋檐与半枚黑影',
-      sub:'墨团初登场，打翻了一瓶借来的海风',
-      scene:'雨夜小院',
-      mood:'rain',
-      bgm:'rain',
+      id:'s6e1', num:1, title:'雨夜屋檐与半枚黑影', sub:'墨团初登场，打翻了一瓶借来的海风',
+      bg:'courtyard', bgm:'rain', coverMood:'shy', coverCast:['rabbit','motuan'], coverProp:'bottle',
       lines:[
-        {r:'narrator',act:'细雨敲打着青瓦，院灯在湿漉漉的石板上晃出一圈暖黄。',t:'夏末最后一场雨落下的时候，屋檐下多了一团不会动的黑影。'},
-        {r:'crab',act:'举着小钳子从花盆后探出头。',t:'警戒警戒！院子里混进了一颗湿漉漉的大煤球！'},
-        {r:'motuan',act:'抖了抖耳朵，甩出一串会轻轻发光的小墨点。',t:'喵……我不是煤球，也不偷吃的。请问，这里能避一会儿风吗？'},
-        {r:'rabbit',act:'连忙把屋檐下的小毛巾递过去，笑着蹲下身。',t:'哇，眼睛像两颗琥珀糖！快进来擦擦，雨点砸得凉不凉呀？'},
-        {r:'motuan',act:'把一只空荡荡的小玻璃瓶紧紧护在怀里。',t:'谢谢。我叫墨团，我不是迷路，只是刚才追一阵风，风突然改了路线。'},
-        {r:'crab',act:'小声嘀咕着围着它转了半圈。',t:'绕路就绕路嘛，小耳朵都贴到脑袋顶上啦。'},
-        {r:'qingyou',act:'倚在木窗边端来一只白瓷小杯，淡淡地挑了挑眉。',t:'先把这口热姜茶喝了。能把尾巴滴成墨水的，平时可不常路过这座小院。'},
-        {r:'motuan',act:'闻到暖呼呼的茶香，小心翼翼地舔了一口。',t:'好暖……你是这儿的前辈吗？'},
-        {r:'qingyou',act:'目光落在那只几乎透明的玻璃瓶上，停顿了半秒。',t:'算不上前辈，只是看门泡茶的青柚。倒是你瓶子里那缕光——像是借来的海风。'},
-        {r:'motuan',act:'一下子竖起尾巴，神情紧张起来。',t:'糟了！瓶口刚才磕到树枝松开了，我带的归途灯芯不见了！'},
-        {r:'aman',act:'慢慢推开木门，踩着稳稳的步子走出来。',t:'别急……灯芯被风吹远了，今晚的雨又太大，黑灯瞎火反而找不到。'},
-        {r:'rabbit',act:'把客厅靠窗的小毯子铺得蓬蓬松松。',t:'对呀，今晚先在这儿安心睡一觉，明天等天放晴，我们全家出动帮你找！'},
-        {r:'motuan',act:'抱着玻璃瓶坐上小毯子，耳朵悄悄软了下来。',t:'……那我就借住一晚。等找到灯芯，我会把院子里的地扫得干干净净。'},
-        {r:'qingyou',act:'轻轻掩上窗户，把灯芯调小了一格。',t:'放心睡吧。这座院子不收房租，只管晚安。'},
-        {r:'narrator',act:'檐角的雨声慢慢轻下去，像谁哼了一首短短的摇篮曲。',t:'而在没有人注意的窗口，一粒比针尖还小的微光，顺着晚风飘进了二楼的书桌抽屉。'}
+        {r:'narrator',act:'细雨敲打着青瓦，院灯在湿漉漉的石板上晃出一圈暖黄。',t:'夏末最后一场雨落下的时候，屋檐下多了一团不会动的黑影。',cast:['motuan'],mood:'calm',prop:'bottle',tr:'curtain',m:'peek'},
+        {r:'crab',act:'举着小钳子从花盆后探出头。',t:'警戒警戒！院子里混进了一颗湿漉漉的大煤球！',cast:['crab','motuan'],mood:'wow',prop:'bottle',m:'dash'},
+        {r:'motuan',act:'抖了抖耳朵，甩出一串会轻轻发光的小墨点。',t:'喵……我不是煤球，也不偷吃的。请问，这里能避一会儿风吗？',cast:['motuan','crab'],mood:'shy',prop:'bottle',m:'shake'},
+        {r:'rabbit',act:'连忙把屋檐下的小毛巾递过去，笑着蹲下身。',t:'哇，眼睛像两颗琥珀糖！快进来擦擦，雨点砸得凉不凉呀？',cast:['rabbit','motuan'],mood:'happy',prop:'umbrella',m:'walk-r'},
+        {r:'motuan',act:'把一只空荡荡的小玻璃瓶紧紧护在怀里。',t:'谢谢。我叫墨团，我不是迷路，只是刚才追一阵风，风突然改了路线。',cast:['motuan','rabbit'],mood:'shy',prop:'bottle',m:'stand'},
+        {r:'crab',act:'小声嘀咕着围着它转了半圈。',t:'绕路就绕路嘛，小耳朵都贴到脑袋顶上啦。',cast:['crab','motuan','rabbit'],mood:'happy',prop:'bottle',m:'walk-l'},
+        {r:'qingyou',act:'倚在木窗边端来一只白瓷小杯，淡淡地挑了挑眉。',t:'先把这口热姜茶喝了。能把尾巴滴成墨水的，平时可不常路过这座小院。',cast:['qingyou','motuan'],mood:'calm',prop:'tea',tr:'slide',m:'walk-l'},
+        {r:'motuan',act:'闻到暖呼呼的茶香，小心翼翼地舔了一口。',t:'好暖……你是这儿的前辈吗？',cast:['motuan','qingyou'],mood:'happy',prop:'tea',m:'stand'},
+        {r:'qingyou',act:'目光落在那只几乎透明的玻璃瓶上，停顿了半秒。',t:'算不上前辈，只是看门泡茶的青柚。倒是你瓶子里那缕光——像是借来的海风。',cast:['qingyou','motuan'],mood:'think',prop:'bottle',m:'stand'},
+        {r:'motuan',act:'一下子竖起尾巴，神情紧张起来。',t:'糟了！瓶口刚才磕到树枝松开了，我带的归途灯芯不见了！',cast:['motuan','qingyou'],mood:'wow',prop:'bottle',m:'hop'},
+        {r:'aman',act:'慢慢推开木门，踩着稳稳的步子走出来。',t:'别急……灯芯被风吹远了，今晚的雨又太大，黑灯瞎火反而找不到。',cast:['aman','motuan','rabbit'],mood:'calm',prop:'umbrella',m:'walk-r'},
+        {r:'rabbit',act:'把客厅靠窗的小毯子铺得蓬蓬松松。',t:'对呀，今晚先在这儿安心睡一觉，明天等天放晴，我们全家出动帮你找！',cast:['rabbit','motuan','aman'],mood:'happy',prop:'tea',m:'hop',choice:{key:'s6c1',opts:[
+          {id:'blanket',l:'🧣 暖融融毛毯',reply:'“墨团滚进软软的毛毯角，尾巴终于不滴墨水啦。”'},
+          {id:'tea',l:'🍵 再添一口姜茶',reply:'“热气晃过墨团的鼻尖，它小声打了个暖乎乎的喷嚏。”'},
+          {id:'lamp',l:'💡 留一盏夜灯',reply:'“琥珀色灯光轻轻落在玻璃瓶上，小院变得格外安心。”'}
+        ]}},
+        {r:'motuan',act:'抱着玻璃瓶坐上小毯子，耳朵悄悄软了下来。',t:'……那我就借住一晚。等找到灯芯，我会把院子里的地扫得干干净净。',cast:['motuan','rabbit'],mood:'shy',prop:'bottle',m:'bow'},
+        {r:'qingyou',act:'轻轻掩上窗户，把灯芯调小了一格。',t:'放心睡吧。这座院子不收房租，只管晚安。',cast:['qingyou','motuan'],mood:'happy',prop:'tea',tr:'fade',m:'stand'},
+        {r:'narrator',act:'檐角的雨声慢慢轻下去，像谁哼了一首短短的摇篮曲。',t:'而在没有人注意的窗口，一粒比针尖还小的微光，顺着晚风飘进了二楼的书桌抽屉。',cast:['motuan','yingzai'],mood:'sleepy',prop:'bottle',tr:'iris',m:'float'}
       ]
     },
     {
-      id:'s6e2',
-      title:'第2话 · 抽屉里的折叠空间',
-      sub:'邮差豆皮送来急件，书桌抽屉里藏着新朋友',
-      scene:'晨光书桌',
-      mood:'desk',
-      bgm:'bright',
+      id:'s6e2', num:2, title:'抽屉里的折叠空间', sub:'邮差豆皮送来急件，书桌抽屉里藏着新朋友',
+      bg:'desk_dawn', bgm:'bright', coverMood:'wow', coverCast:['rabbit','doupi','yingzai'], coverProp:'bag',
       lines:[
-        {r:'narrator',act:'第二天一早，云层破开一道金边，晒得青苔直冒暖气。',t:'天刚放晴，一阵哒哒哒的小碎步就从院墙外一路敲到了窗台。'},
-        {r:'doupi',act:'背着比自己还大的叶子邮包，喘着气翻进窗台。',t:'急件送到！急件送到！今天谁订了一袋超重量的海盐松果小报呀？'},
-        {r:'crab',act:'咔嚓一声接住包裹，差点往后翻个跟头。',t:'哇啊！这是松果还是秤砣？兔老大，快找剪刀拆开看看！'},
-        {r:'rabbit',act:'拉开书桌左边的小抽屉，伸手进去摸了半天。',t:'奇怪……剪刀明明放在最前排，怎么我的手一直往里伸，摸不到底呢？'},
-        {r:'motuan',act:'凑过来盯着抽屉缝，瞳孔微微放大了一圈。',t:'喵……别动！里面有很轻微的折叠波动，像把一块空间叠成了手帕。'},
-        {r:'doupi',act:'兴奋地把脑袋凑到抽屉边往里瞧。',t:'真的假的？那是不是能当快捷传送门，以后送信不用绕山路了！'},
-        {r:'rabbit',act:'轻轻往外一拽，先掏出来三颗失踪已久的松果和一枚琥珀纽扣。',t:'哎呀，上周找不到的纽扣居然在这儿！等等，最里面好像还有什么在发抖。'},
-        {r:'yingzai',act:'裹在一团手帕里咕噜咕噜滚了出来，揉着惺忪的眼睛。',t:'呜哇……太阳晒屁股了吗？这里怎么有一只这么大的眼镜兔子？'},
-        {r:'rabbit',act:'惊奇地捧住这只只有指尖大小的发光小灯灵。',t:'好小一只！你是……从昨晚的风里溜进来的萤火虫吗？'},
-        {r:'yingzai',act:'慌慌张张地原地转了两圈，扑棱出几粒碎金光点。',t:'我叫萤仔！昨晚雨太大，我替那枚灯芯挡风，结果被一阵怪风卷进了抽屉里打了个盹！'},
-        {r:'motuan',act:'眼睛一下亮了起来，连声音都轻快了半分。',t:'是你！那我的归途灯芯呢？它是不是也在抽屉里？'},
-        {r:'yingzai',act:'歪着脑袋用力回忆了一会儿，轻轻点点头。',t:'我被掀翻前看到它往后山那条长满青苔的石阶滚下去啦，掉进了一丛会呼吸的绿绒里！'},
-        {r:'taitai',act:'从窗台的小花盆里探出蒲公英小脑袋，晃了晃触角。',t:'嘻嘻，原来风精灵最喜欢把发光的小东西藏进整齐的角落呀。'},
-        {r:'crab',act:'把小钳子当卡尺，一本正经地在抽屉沿比划。',t:'本蟹宣布，这个抽屉从此正式升级为本实验室第一号百宝箱！'},
-        {r:'doupi',act:'抄起空邮包就往门外冲，尾巴蓬成一把大鸡毛掸子。',t:'线索明确！后山石阶出发，谁先找到谁拿头奖松果！'},
-        {r:'qingyou',act:'拎着水壶在门后慢悠悠地补了一句。',t:'记得带把伞，山阶背面露水重。顺便——豆皮，你的邮包拉链没拉。'}
+        {r:'narrator',act:'第二天一早，云层破开一道金边，晒得青苔直冒暖气。',t:'天刚放晴，一阵哒哒哒的小碎步就从院墙外一路敲到了窗台。',cast:['rabbit','motuan'],mood:'happy',prop:'drawer',tr:'curtain',m:'stand'},
+        {r:'doupi',act:'背着比自己还大的叶子邮包，喘着气翻进窗台。',t:'急件送到！急件送到！今天谁订了一袋超重量的海盐松果小报呀？',cast:['doupi','rabbit'],mood:'proud',prop:'bag',m:'dash'},
+        {r:'crab',act:'咔嚓一声接住包裹，差点往后翻个跟头。',t:'哇啊！这是松果还是秤砣？兔老大，快找剪刀拆开看看！',cast:['crab','doupi','rabbit'],mood:'wow',prop:'bag',m:'shake'},
+        {r:'rabbit',act:'拉开书桌左边的小抽屉，伸手进去摸了半天。',t:'奇怪……剪刀明明放在最前排，怎么我的手一直往里伸，摸不到底呢？',cast:['rabbit','crab','doupi'],mood:'think',prop:'drawer',m:'stand'},
+        {r:'motuan',act:'凑过来盯着抽屉缝，瞳孔微微放大了一圈。',t:'喵……别动！里面有很轻微的折叠波动，像把一块空间叠成了手帕。',cast:['motuan','rabbit'],mood:'wow',prop:'drawer',m:'peek'},
+        {r:'doupi',act:'兴奋地把脑袋凑到抽屉边往里瞧。',t:'真的假的？那是不是能当快捷传送门，以后送信不用绕山路了！',cast:['doupi','motuan','rabbit'],mood:'happy',prop:'drawer',m:'hop'},
+        {r:'rabbit',act:'轻轻往外一拽，先掏出来三颗失踪已久的松果和一枚琥珀纽扣。',t:'哎呀，上周找不到的纽扣居然在这儿！等等，最里面好像还有什么在发抖。',cast:['rabbit','motuan'],mood:'wow',prop:'drawer',m:'walk-r'},
+        {r:'yingzai',act:'裹在一团手帕里咕噜咕噜滚了出来，揉着惺忪的眼睛。',t:'呜哇……太阳晒屁股了吗？这里怎么有一只这么大的眼镜兔子？',cast:['yingzai','rabbit','motuan'],mood:'wow',prop:'drawer',tr:'zoom',m:'spin'},
+        {r:'rabbit',act:'惊奇地捧住这只只有指尖大小的发光小灯灵。',t:'好小一只！你是……从昨晚的风里溜进来的萤火虫吗？',cast:['rabbit','yingzai'],mood:'happy',prop:'drawer',m:'stand'},
+        {r:'yingzai',act:'慌慌张张地原地转了两圈，扑棱出几粒碎金光点。',t:'我叫萤仔！昨晚雨太大，我替那枚灯芯挡风，结果被一阵怪风卷进了抽屉里打了个盹！',cast:['yingzai','motuan','rabbit'],mood:'shy',prop:'drawer',m:'float'},
+        {r:'motuan',act:'眼睛一下亮了起来，连声音都轻快了半分。',t:'是你！那我的归途灯芯呢？它是不是也在抽屉里？',cast:['motuan','yingzai'],mood:'happy',prop:'bottle',m:'hop'},
+        {r:'yingzai',act:'歪着脑袋用力回忆了一会儿，轻轻点点头。',t:'我被掀翻前看到它往后山那条长满青苔的石阶滚下去啦，掉进了一丛会呼吸的绿绒里！',cast:['yingzai','motuan','doupi'],mood:'think',prop:'moss',m:'float'},
+        {r:'taitai',act:'从窗台的小花盆里探出蒲公英小脑袋，晃了晃触角。',t:'嘻嘻，原来风精灵最喜欢把发光的小东西藏进整齐的角落呀。',cast:['taitai','yingzai','rabbit'],mood:'happy',prop:'moss',m:'peek'},
+        {r:'crab',act:'把小钳子当卡尺，一本正经地在抽屉沿比划。',t:'本蟹宣布，这个抽屉从此正式升级为本实验室第一号百宝箱！',cast:['crab','rabbit','taitai'],mood:'proud',prop:'drawer',m:'hop'},
+        {r:'doupi',act:'抄起空邮包就往门外冲，尾巴蓬成一把大鸡毛掸子。',t:'线索明确！后山石阶出发，谁先找到谁拿头奖松果！',cast:['doupi','motuan','crab'],mood:'proud',prop:'bag',m:'dash'},
+        {r:'qingyou',act:'拎着水壶在门后慢悠悠地补了一句。',t:'记得带把伞，山阶背面露水重。顺便——豆皮，你的邮包拉链没拉。',cast:['qingyou','doupi','rabbit'],mood:'calm',prop:'umbrella',tr:'fade',m:'walk-l'}
       ]
     },
     {
-      id:'s6e3',
-      title:'第3话 · 阿慢的半拍修行',
-      sub:'找不到的东西，往往藏在风停顿的半拍里',
-      scene:'林间石阶',
-      mood:'steps',
-      bgm:'calm',
+      id:'s6e3', num:3, title:'阿慢的半拍修行', sub:'找不到的东西，往往藏在风停顿的半拍里',
+      bg:'steps', bgm:'calm', coverMood:'calm', coverCast:['aman','motuan','taitai'], coverProp:'moss',
       lines:[
-        {r:'narrator',act:'山坡上的石阶弯弯曲曲，松针下面藏着雨后淡淡的草木香。',t:'大家翻遍了石阶两旁的每一片蕨叶，却连一点亮光也没找见。'},
-        {r:'bird',act:'从低矮的灌木丛刷地飞出来，停在石灯笼上喘气。',t:'啾啾！我从树顶往下看了三圈，除了一只偷吃蓝莓的肥甲虫，什么也没有呀！'},
-        {r:'doupi',act:'垂头丧气地坐在石阶上踢小石子。',t:'奇怪，明明莹仔说就在这附近呢，怎么连个影子都藏没了。'},
-        {r:'motuan',act:'低着头看着自己的爪尖，脚边的影子悄悄散成了一小滩浅浅的墨。',t:'都怪我……每次一着急，我就感应不准风的方向了。以前在那边也是这样。'},
-        {r:'rabbit',act:'挨着墨团坐下，轻轻拍了拍它鼓起来的腮帮子。',t:'着急的时候视线会变窄呀，连我自己赶实验的时候，也会盯着桌子找不到眼前的笔呢。'},
-        {r:'aman',act:'好不容易爬到半山腰的平台，稳稳停在青苔边，深吸了一口气。',t:'你们跑得太快了……风吹过石阶的时候，每两阵之间，会留出半拍喘气的空隙。'},
-        {r:'motuan',act:'抬起头，耳朵好奇地动了动。',t:'半拍空隙？可是风停下来的时候，不是什么声音都没有吗？'},
-        {r:'aman',act:'闭上眼睛，像一块安安静静的鹅卵石。',t:'试试看。别用眼睛找，把耳朵借给脚底下的青苔。'},
-        {r:'narrator',act:'喧闹的虫鸣仿佛被谁调轻了半格，石阶上只剩下一呼一吸的微风。',t:'大家不约而同地屏住了呼吸。一秒，两秒，在下一阵风还没赶到的那半拍里——'},
-        {r:'motuan',act:'耳朵倏地竖直，身周散开的墨影一下乖乖收拢成安静的圆弧。',t:'叮……我听到了！很轻的一声，就在左边那块裂开的石缝下面！'},
-        {r:'taitai',act:'从石缝边缘探出半个身子，头发上还沾着一滴透明的露水。',t:'嘘——你们终于静下来啦！昨晚它差点被雨水冲进排水沟，是我编了一小圈青苔把它抱住的。'},
-        {r:'yingzai',act:'激动地飞过去围着那点柔和的微光打转。',t:'太好啦！它一点都没磕坏，只是睡得有点沉！'},
-        {r:'crab',act:'忍不住小声赞叹，差点把钳子举过头顶。',t:'哇塞，原来阿慢平时走这么慢，不是在偷懒，是在听全山的悄悄话呀！'},
-        {r:'aman',act:'慢悠悠睁开眼睛，笑纹藏在眼角里。',t:'嗯……慢一点，很多藏起来的小光点，自己就会探出头来的。'},
-        {r:'qingyou',act:'站在石阶最上方的竹栏旁，轻轻吹凉手里的杯沿。',t:'收好了吗？山风变凉了。回去吧，想让它彻底醒过来，还得靠明天清晨第一缕阳光。'},
-        {r:'rabbit',act:'小心翼翼把裹着青苔的小灯芯捧在掌心。',t:'好！回家给它晒最暖和的早安太阳，今晚大家都可以安心睡一觉啦！'}
+        {r:'narrator',act:'山坡上的石阶弯弯曲曲，松针下面藏着雨后淡淡的草木香。',t:'大家翻遍了石阶两旁的每一片蕨叶，却连一点亮光也没找见。',cast:['motuan','doupi','rabbit'],mood:'think',prop:'moss',tr:'curtain',m:'walk-r'},
+        {r:'bird',act:'从低矮的灌木丛刷地飞出来，停在石灯笼上喘气。',t:'啾啾！我从树顶往下看了三圈，除了一只偷吃蓝莓的肥甲虫，什么也没有呀！',cast:['bird','doupi','motuan'],mood:'wow',prop:'moss',m:'walk-l'},
+        {r:'doupi',act:'垂头丧气地坐在石阶上踢小石子。',t:'奇怪，明明萤仔说就在这附近呢，怎么连个影子都藏没了。',cast:['doupi','bird','motuan'],mood:'shy',prop:'moss',m:'shake'},
+        {r:'motuan',act:'低着头看着自己的爪尖，脚边的影子悄悄散成了一小滩浅浅的墨。',t:'都怪我……每次一着急，我就感应不准风的方向了。以前在那边也是这样。',cast:['motuan','rabbit'],mood:'shy',prop:'bottle',m:'stand'},
+        {r:'rabbit',act:'挨着墨团坐下，轻轻拍了拍它鼓起来的腮帮子。',t:'着急的时候视线会变窄呀，连我自己赶实验的时候，也会盯着桌子找不到眼前的笔呢。',cast:['rabbit','motuan'],mood:'happy',prop:'moss',m:'walk-r'},
+        {r:'aman',act:'好不容易爬到半山腰的平台，稳稳停在青苔边，深吸了一口气。',t:'你们跑得太快了……风吹过石阶的时候，每两阵之间，会留出半拍喘气的空隙。',cast:['aman','motuan','rabbit'],mood:'calm',prop:'moss',tr:'slide',m:'walk-r'},
+        {r:'motuan',act:'抬起头，耳朵好奇地动了动。',t:'半拍空隙？可是风停下来的时候，不是什么声音都没有吗？',cast:['motuan','aman'],mood:'think',prop:'moss',m:'stand'},
+        {r:'aman',act:'闭上眼睛，像一块安安静静的鹅卵石。',t:'试试看。别用眼睛找，把耳朵借给脚底下的青苔。',cast:['aman','motuan','rabbit'],mood:'sleepy',prop:'moss',m:'stand',choice:{key:'s6c3',opts:[
+          {id:'moss',l:'🍃 闭眼听青苔',reply:'“风轻轻停住了，连露水滴进石缝的声音都变清晰了。”'},
+          {id:'beat',l:'🌬️ 数风的半拍',reply:'“一呼、一吸……心里的着急像薄雾一样散开了一点。”'},
+          {id:'turtle',l:'🐢 跟着阿慢慢呼吸',reply:'“阿慢嘴角弯了弯：‘嗯，这个节奏刚刚好。’”'}
+        ]}},
+        {r:'narrator',act:'喧闹的虫鸣仿佛被谁调轻了半格，石阶上只剩下一呼一吸的微风。',t:'大家不约而同地屏住了呼吸。一秒，两秒，在下一阵风还没赶到的那半拍里——',cast:['aman','motuan','rabbit'],mood:'calm',prop:'moss',tr:'fade',m:'stand'},
+        {r:'motuan',act:'耳朵倏地竖直，身周散开的墨影一下乖乖收拢成安静的圆弧。',t:'叮……我听到了！很轻的一声，就在左边那块裂开的石缝下面！',cast:['motuan','aman'],mood:'wow',prop:'bell',tr:'iris',m:'hop'},
+        {r:'taitai',act:'从石缝边缘探出半个身子，头发上还沾着一滴透明的露水。',t:'嘘——你们终于静下来啦！昨晚它差点被雨水冲进排水沟，是我编了一小圈青苔把它抱住的。',cast:['taitai','motuan','yingzai'],mood:'happy',prop:'moss',m:'peek'},
+        {r:'yingzai',act:'激动地飞过去围着那点柔和的微光打转。',t:'太好啦！它一点都没磕坏，只是睡得有点沉！',cast:['yingzai','taitai','motuan'],mood:'happy',prop:'bell',m:'float'},
+        {r:'crab',act:'忍不住小声赞叹，差点把钳子举过头顶。',t:'哇塞，原来阿慢平时走这么慢，不是在偷懒，是在听全山的悄悄话呀！',cast:['crab','aman','rabbit'],mood:'wow',prop:'moss',m:'hop'},
+        {r:'aman',act:'慢悠悠睁开眼睛，笑纹藏在眼角里。',t:'嗯……慢一点，很多藏起来的小光点，自己就会探出头来的。',cast:['aman','motuan','crab'],mood:'proud',prop:'moss',m:'stand'},
+        {r:'qingyou',act:'站在石阶最上方的竹栏旁，轻轻吹凉手里的杯沿。',t:'收好了吗？山风变凉了。回去吧，想让它彻底醒过来，还得靠明天清晨第一缕阳光。',cast:['qingyou','aman','rabbit'],mood:'calm',prop:'tea',tr:'slide',m:'walk-l'},
+        {r:'rabbit',act:'小心翼翼把裹着青苔的小灯芯捧在掌心。',t:'好！回家给它晒最暖和的早安太阳，今晚大家都可以安心睡一觉啦！',cast:['rabbit','motuan','taitai'],mood:'happy',prop:'bell',m:'hop'}
       ]
     },
     {
-      id:'s6e4',
-      title:'第4话 · 逃跑的闹钟与晨光大作战',
-      sub:'飞上树顶的早安闹钟，反而唤醒了归途小铃',
-      scene:'晨光阳台',
-      mood:'dawn',
-      bgm:'bright',
+      id:'s6e4', num:4, title:'逃跑的闹钟与晨光大作战', sub:'飞上树顶的早安闹钟，反而唤醒了归途小铃',
+      bg:'balcony', bgm:'bright', coverMood:'wow', coverCast:['crab','bird','motuan'], coverProp:'alarm',
       lines:[
-        {r:'narrator',act:'清晨六点半，院子还泡在浅橘色的薄雾里。',t:'本来应该准时响起的早晨，被一声中气十足的钳子敲击声炸醒了。'},
-        {r:'crab',act:'举着空的闹钟木架子，急得原地横着小跑。',t:'特大新闻！早安闹钟长翅膀飞走啦！再不叫醒大家，早饭的萝卜糕就要凉成石头啦！'},
-        {r:'doupi',act:'从门口探出毛茸茸的脑袋，眼睛瞪得圆溜溜。',t:'等等！刚才整座小山坡的松鼠都被吓醒了，声音好像是从你们家香樟树顶传出来的！'},
-        {r:'bird',act:'不好意思地蹭着翅膀飞回阳台栏杆，羽毛翘得乱七八糟。',t:'啾……那个，不是闹钟想逃跑。是我早起看见它在打哈欠，就想叼它去最高的地方晒晒太阳嘛！'},
-        {r:'rabbit',act:'推开阳台门，仰头望向树梢，忍不住笑出了声。',t:'结果它被风一吹，卡在树杈上自己提前叮铃铃响起来了对不对？'},
-        {r:'bird',act:'缩着脖子小声嘟囔。',t:'嗯……它响得太认真，连山雀大叔都以为今天提前过秋天丰收节了。'},
-        {r:'qingyou',act:'把刚热好的豆浆摆上矮桌，抬头瞥了一眼窗台上发抖的小花盆。',t:'先别急着训小咕。你们看，窗台上那颗青苔包，刚才是不是跟着闹钟震了一下？'},
-        {r:'taitai',act:'惊喜地拍拍小手，几颗蒲公英绒毛顺着阳光飘了起来。',t:'真的耶！露水沾在灯芯上，被叮铃铃的震动一晃，外壳轻轻裂开了一道缝！'},
-        {r:'yingzai',act:'凑上去把自己的微光贴上去，发出一串开心的颤音。',t:'它需要声波和晨光一起叫醒！快快，小咕再响亮地啾一声试试！'},
-        {r:'bird',act:'立刻昂起小胸脯，深吸一大口气。',t:'看我的！早安太阳快出来，啾——！'},
-        {r:'aman',act:'也慢慢抬起前爪，配合着节拍轻声附和。',t:'早安……伸一个长长的懒腰。'},
-        {r:'narrator',act:'树顶的闹钟恰好敲响最后一记清脆余音，窗台上荡开一圈淡青色的光波。',t:'薄薄的青苔裂开，那枚灯芯在晨露里轻轻浮起，化作了一只像海螺又像风铃的小银铃。'},
-        {r:'motuan',act:'呆呆伸出爪子碰了一下，铃铛发出一声温柔的嗡鸣。',t:'它醒了……真的变成归途小铃了！谢谢你们，谢谢每一只帮忙晒太阳的早安铃！'},
-        {r:'crab',act:'得意地擦了擦不存在的汗。',t:'哼哼，功劳簿上必须记本蟹和飞天闹钟一等功！现在，开饭！'},
-        {r:'narrator',act:'院子里很快飘满萝卜糕的香气，只有窗台上那只小铃铛，悄悄指向了大海的方向。',t:'离归途越来越近了。风里，已经能闻到一点点淡淡的海盐味。'}
+        {r:'narrator',act:'清晨六点半，院子还泡在浅橘色的薄雾里。',t:'本来应该准时响起的早晨，被一声中气十足的钳子敲击声炸醒了。',cast:['crab','rabbit'],mood:'wow',prop:'alarm',tr:'curtain',m:'stand'},
+        {r:'crab',act:'举着空的闹钟木架子，急得原地横着小跑。',t:'特大新闻！早安闹钟长翅膀飞走啦！再不叫醒大家，早饭的萝卜糕就要凉成石头啦！',cast:['crab','rabbit'],mood:'wow',prop:'alarm',m:'dash'},
+        {r:'doupi',act:'从门口探出毛茸茸的脑袋，眼睛瞪得圆溜溜。',t:'等等！刚才整座小山坡的松鼠都被吓醒了，声音好像是从你们家香樟树顶传出来的！',cast:['doupi','crab','rabbit'],mood:'wow',prop:'alarm',m:'peek'},
+        {r:'bird',act:'不好意思地蹭着翅膀飞回阳台栏杆，羽毛翘得乱七八糟。',t:'啾……那个，不是闹钟想逃跑。是我早起看见它在打哈欠，就想叼它去最高的地方晒晒太阳嘛！',cast:['bird','crab','doupi'],mood:'shy',prop:'alarm',m:'walk-l'},
+        {r:'rabbit',act:'推开阳台门，仰头望向树梢，忍不住笑出了声。',t:'结果它被风一吹，卡在树杈上自己提前叮铃铃响起来了对不对？',cast:['rabbit','bird'],mood:'happy',prop:'alarm',m:'hop'},
+        {r:'bird',act:'缩着脖子小声嘟囔。',t:'嗯……它响得太认真，连山雀大叔都以为今天提前过秋天丰收节了。',cast:['bird','rabbit'],mood:'shy',prop:'alarm',m:'shake'},
+        {r:'qingyou',act:'把刚热好的豆浆摆上矮桌，抬头瞥了一眼窗台上发抖的小花盆。',t:'先别急着训阿啾。你们看，窗台上那颗青苔包，刚才是不是跟着闹钟震了一下？',cast:['qingyou','bird','taitai'],mood:'think',prop:'moss',tr:'slide',m:'stand'},
+        {r:'taitai',act:'惊喜地拍拍小手，几颗蒲公英绒毛顺着阳光飘了起来。',t:'真的耶！露水沾在灯芯上，被叮铃铃的震动一晃，外壳轻轻裂开了一道缝！',cast:['taitai','qingyou','yingzai'],mood:'wow',prop:'bell',m:'hop'},
+        {r:'yingzai',act:'凑上去把自己的微光贴上去，发出一串开心的颤音。',t:'它需要声波和晨光一起叫醒！快快，阿啾再响亮地啾一声试试！',cast:['yingzai','bird','taitai'],mood:'happy',prop:'bell',m:'float'},
+        {r:'bird',act:'立刻昂起小胸脯，深吸一大口气。',t:'看我的！早安太阳快出来，啾——！',cast:['bird','yingzai','motuan'],mood:'proud',prop:'bell',m:'hop'},
+        {r:'aman',act:'也慢慢抬起前爪，配合着节拍轻声附和。',t:'早安……伸一个长长的懒腰。',cast:['aman','bird','rabbit'],mood:'happy',prop:'bell',m:'bow'},
+        {r:'narrator',act:'树顶的闹钟恰好敲响最后一记清脆余音，窗台上荡开一圈淡青色的光波。',t:'薄薄的青苔裂开，那枚灯芯在晨露里轻轻浮起，化作了一只像海螺又像风铃的小银铃。',cast:['motuan','yingzai','rabbit'],mood:'wow',prop:'bell',tr:'iris',m:'float'},
+        {r:'motuan',act:'呆呆伸出爪子碰了一下，铃铛发出一声温柔的嗡鸣。',t:'它醒了……真的变成归途小铃了！谢谢你们，谢谢每一只帮忙晒太阳的早安铃！',cast:['motuan','bird','rabbit'],mood:'happy',prop:'bell',m:'spin'},
+        {r:'crab',act:'得意地擦了擦不存在的汗。',t:'哼哼，功劳簿上必须记本蟹和飞天闹钟一等功！现在，开饭！',cast:['crab','motuan','doupi'],mood:'proud',prop:'cake',m:'hop'},
+        {r:'narrator',act:'院子里很快飘满萝卜糕的香气，只有窗台上那只小铃铛，悄悄指向了大海的方向。',t:'离归途越来越近了。风里，已经能闻到一点点淡淡的海盐味。',cast:['motuan','qingyou'],mood:'calm',prop:'bell',tr:'fade',m:'stand'}
       ]
     },
     {
-      id:'s6e5',
-      title:'第5话 · 屋顶上的玻璃瓶与约定',
-      sub:'夏夜的屋顶凉丝丝的，大家把祝福装进小瓶子里',
-      scene:'晚风屋顶',
-      mood:'roof',
-      bgm:'night',
+      id:'s6e5', num:5, title:'屋顶上的玻璃瓶与约定', sub:'夏夜的屋顶凉丝丝的，大家把祝福装进小瓶子里',
+      bg:'roof', bgm:'night', coverMood:'shy', coverCast:['rabbit','motuan','yingzai'], coverProp:'starjar',
       lines:[
-        {r:'narrator',act:'夜色像一块被洗得干干净净的深蓝绒布，几颗早亮的星星挨在屋脊上方。',t:'吃完晚饭，大家顺着木梯爬上屋顶，并排排坐着数晚风吹过的云。'},
-        {r:'motuan',act:'轻轻摇了摇手心里的小银铃，光点稳稳朝向远方微微泛白的海岸线。',t:'铃铛指的方向很清楚了。明天清晨的风一起，我就该顺着它往海边走啦。'},
-        {r:'doupi',act:'抱着下巴闷闷地叹了口气。',t:'这么快呀……我还想着下次给你看看我新收藏的双胞胎松果呢。'},
-        {r:'motuan',act:'耳朵微微耷拉下来，声音比平时轻了许多。',t:'其实我有点怕。以前走过的地方总是很大很吵，一转身就会被风吹散，再也记不住回去的路。'},
-        {r:'rabbit',act:'轻轻靠过去，把自己的小毛毯分出一半搭在墨团肩上。',t:'那这次不一样啦。记路不是靠死记硬背，是因为有人在门口给你留了灯呀。'},
-        {r:'taitai',act:'踮着脚尖捧来一只用露水擦得亮晶晶的小塞子。',t:'来，我把今晚屋顶上最亮的三颗萤火虫微光装进你的玻璃瓶里，想我们的时候就晃一晃。'},
-        {r:'yingzai',act:'羞答答地钻进瓶口闪了闪，再飞出来落在墨团头顶。',t:'我也帮你照着最后一段路，直到亲眼看见海边的灯塔亮起来！'},
-        {r:'qingyou',act:'难得没再开玩笑，递过来一只用绵线扎好的小小布包。',t:'里面是晒干的薄荷叶和半片陈皮。路上晕风的时候闻一闻，能稳住灵气。'},
-        {r:'motuan',act:'双手接住茶包，小心得像捧着一块宝贝。',t:'谢谢青柚前辈……这味道跟雨夜里那杯热茶一模一样。'},
-        {r:'crab',act:'咔嚓掏出一张皱巴巴、印着两个小红钳印的纸片塞进去。',t:'收好了！本蟹亲手盖章的永久夜宵券，以后随时回来，萝卜糕管够！'},
-        {r:'doupi',act:'立刻举手抢着保证。',t:'那我负责每周给海边寄一袋最新鲜的松果小报，写满小院每天的乌龙事件！'},
-        {r:'bird',act:'啾啾地跳到兔老大的肩膀上蹭了蹭。',t:'我还要把院子里的早安歌录进风里，每天顺着海风给你唱两遍！'},
-        {r:'aman',act:'安安静静地看着远处的天际线，语速还是那么稳。',t:'别怕走远。只要心里记得停下来的半拍，风就永远知道回家的门开在哪里。'},
-        {r:'motuan',act:'用力抱住那只装满星光的小瓶子，小声却无比认真地说。',t:'嗯！我一定会学会自己辨认风的方向，然后第一个回来敲你们的门。'},
-        {r:'rabbit',act:'扶好眼镜，对着星空轻轻笑起来。',t:'好，拉钩啦！门前的琥珀色小灯，每天晚上都为你亮到最晚。'},
-        {r:'narrator',act:'远处的风穿过屋檐，带走几颗小小的光尘，把今晚的约定轻轻系在了星星上。',t:'而天边第一缕青白色的海风，正在慢慢向小院靠拢。'}
+        {r:'narrator',act:'夜色像一块被洗得干干净净的深蓝绒布，几颗早亮的星星挨在屋脊上方。',t:'吃完晚饭，大家顺着木梯爬上屋顶，并排排坐着数晚风吹过的云。',cast:['rabbit','motuan','aman'],mood:'calm',prop:'starjar',tr:'curtain',m:'stand'},
+        {r:'motuan',act:'轻轻摇了摇手心里的小银铃，光点稳稳朝向远方微微泛白的海岸线。',t:'铃铛指的方向很清楚了。明天清晨的风一起，我就该顺着它往海边走啦。',cast:['motuan','rabbit'],mood:'calm',prop:'bell',m:'stand'},
+        {r:'doupi',act:'抱着下巴闷闷地叹了口气。',t:'这么快呀……我还想着下次给你看看我新收藏的双胞胎松果呢。',cast:['doupi','motuan','crab'],mood:'shy',prop:'bag',m:'shake'},
+        {r:'motuan',act:'耳朵微微耷拉下来，声音比平时轻了许多。',t:'其实我有点怕。以前走过的地方总是很大很吵，一转身就会被风吹散，再也记不住回去的路。',cast:['motuan','rabbit'],mood:'shy',prop:'bottle',m:'stand'},
+        {r:'rabbit',act:'轻轻靠过去，把自己的小毛毯分出一半搭在墨团肩上。',t:'那这次不一样啦。记路不是靠死记硬背，是因为有人在门口给你留了灯呀。',cast:['rabbit','motuan'],mood:'happy',prop:'starjar',m:'walk-r',choice:{key:'s6c5',opts:[
+          {id:'star',l:'✨ 装满星光瓶',reply:'“兔老大咔嗒拧好木塞，小小瓶身在黑夜里像颗暖橙色糖果。”'},
+          {id:'cake',l:'🍰 塞块萝卜糕',reply:'“小咕连声附和：‘饿了就不怕走丢啦！’”'},
+          {id:'note',l:'💌 写张小纸条',reply:'“纸条写着：‘灯一直亮着，随时欢迎回来蹭饭。’”'}
+        ]}},
+        {r:'taitai',act:'踮着脚尖捧来一只用露水擦得亮晶晶的小塞子。',t:'来，我把今晚屋顶上最亮的三颗萤火虫微光装进你的玻璃瓶里，想我们的时候就晃一晃。',cast:['taitai','motuan','yingzai'],mood:'happy',prop:'starjar',m:'hop'},
+        {r:'yingzai',act:'羞答答地钻进瓶口闪了闪，再飞出来落在墨团头顶。',t:'我也帮你照着最后一段路，直到亲眼看见海边的灯塔亮起来！',cast:['yingzai','motuan','taitai'],mood:'shy',prop:'starjar',m:'float'},
+        {r:'qingyou',act:'难得没再开玩笑，递过来一只用绵线扎好的小小布包。',t:'里面是晒干的薄荷叶和半片陈皮。路上晕风的时候闻一闻，能稳住灵气。',cast:['qingyou','motuan'],mood:'calm',prop:'tea',tr:'fade',m:'walk-l'},
+        {r:'motuan',act:'双手接住茶包，小心得像捧着一块宝贝。',t:'谢谢青柚前辈……这味道跟雨夜里那杯热茶一模一样。',cast:['motuan','qingyou'],mood:'happy',prop:'tea',m:'bow'},
+        {r:'crab',act:'咔嚓掏出一张皱巴巴、印着两个小红钳印的纸片塞进去。',t:'收好了！本蟹亲手盖章的永久夜宵券，以后随时回来，萝卜糕管够！',cast:['crab','motuan','doupi'],mood:'proud',prop:'letter',m:'hop'},
+        {r:'doupi',act:'立刻举手抢着保证。',t:'那我负责每周给海边寄一袋最新鲜的松果小报，写满小院每天的乌龙事件！',cast:['doupi','motuan','crab'],mood:'happy',prop:'bag',m:'hop'},
+        {r:'bird',act:'啾啾地跳到兔老大的肩膀上蹭了蹭。',t:'我还要把院子里的早安歌录进风里，每天顺着海风给你唱两遍！',cast:['bird','rabbit','motuan'],mood:'happy',prop:'bell',m:'walk-l'},
+        {r:'aman',act:'安安静静地看着远处的天际线，语速还是那么稳。',t:'别怕走远。只要心里记得停下来的半拍，风就永远知道回家的门开在哪里。',cast:['aman','motuan','rabbit'],mood:'calm',prop:'starjar',m:'stand'},
+        {r:'motuan',act:'用力抱住那只装满星光的小瓶子，小声却无比认真地说。',t:'嗯！我一定会学会自己辨认风的方向，然后第一个回来敲你们的门。',cast:['motuan','rabbit','aman'],mood:'proud',prop:'starjar',m:'hop'},
+        {r:'rabbit',act:'扶好眼镜，对着星空轻轻笑起来。',t:'好，拉钩啦！门前的琥珀色小灯，每天晚上都为你亮到最晚。',cast:['rabbit','motuan','qingyou'],mood:'happy',prop:'starjar',m:'stand'},
+        {r:'narrator',act:'远处的风穿过屋檐，带走几颗小小的光尘，把今晚的约定轻轻系在了星星上。',t:'而天边第一缕青白色的海风，正在慢慢向小院靠拢。',cast:['motuan','rabbit','yingzai'],mood:'calm',prop:'starjar',tr:'iris',m:'float'}
       ]
     },
     {
-      id:'s6e6',
-      title:'第6话 · 风吹向海的那一天',
-      sub:'在海风山坡笑着告别，书桌上多了一根会轻哼的墨羽',
-      scene:'微风山坡',
-      mood:'shore',
-      bgm:'shore',
+      id:'s6e6', num:6, title:'风吹向海的那一天', sub:'在海风山坡笑着告别，书桌上多了一根会轻哼的墨羽',
+      bg:'shore', bgm:'shore', coverMood:'happy', coverCast:['rabbit','motuan','yingzai'], coverProp:'feather',
       lines:[
-        {r:'narrator',act:'晴朗得不像话的早晨，远方山脊外铺开一片亮晶晶的浅蓝色。',t:'和雨夜那天正好相反，今天的风又干爽又明亮，裹着淡淡的海盐香气。'},
-        {r:'crab',act:'帮墨团最后一遍拉紧小布包，顺手又往侧袋塞了两颗小糖。',t:'行李核对完毕！拍立得照片放最内层，可千万别压折角啦！'},
-        {r:'doupi',act:'挥舞着一面自己用树叶拼出来的小旗子。',t:'风向确认！西南微风转晴，最适合出发返岛啦！'},
-        {r:'motuan',act:'站上山坡最高的石头，努力挺直小胸脯，摆出一副潇洒侠客的架势。',t:'那……我就出发咯。我才不会哭呢，小墨灵可是很帅气的！'},
-        {r:'yingzai',act:'晃晃悠悠飞在它耳边，偷偷戳穿它。',t:'可是你的尾巴已经紧张得蓬成一朵大乌云啦——'},
-        {r:'motuan',act:'手忙脚乱地想把毛茸茸的尾巴按平，结果越按越圆。',t:'不许看！那是海风太潮湿，把尾巴吹膨胀了而已！'},
-        {r:'qingyou',act:'看着这一幕，眼尾轻轻弯起，头一回笑出了柔和的声音。',t:'好了，吹膨胀了正好当降落伞。路上慢点，别又把自己丢进谁家的抽屉。'},
-        {r:'aman',act:'递上一只保温小水壶，盖子上贴着一片晒干的小叶子。',t:'带着吧……走累了，就停下来喝口温水，看看天上的云。'},
-        {r:'taitai',act:'站在草尖上，随着海风朝空中撒了一把会发亮的蒲公英籽。',t:'顺风平安呀！等春天风吹回来的时候，山坡上就会开满记号花啦。'},
-        {r:'bird',act:'盘旋在半空清脆地啼了两声，划出一道漂亮的弧线。',t:'啾啾！到了海边记得听听，那里的风声和森林里的不一样，可好听啦！'},
-        {r:'rabbit',act:'用力朝远方的身影挥着手，琥珀眼镜映着一片晴蓝的天空。',t:'一路顺风！记得到了海边，给我们寄一瓶听得到浪花的声音回来哦！'},
-        {r:'motuan',act:'抱着玻璃瓶借着轻风腾跃起来，在半空中回头摇响了归途小铃。',t:'一定！叮铃——兔老大，青柚前辈，阿慢，阿钳，小咕，苔苔，豆皮，我们下一阵风再见！'},
-        {r:'narrator',act:'那一声清脆的铃音顺着风一路滑向海岸线，越来越轻，却久久没有散去。',t:'直到天边的两个小光点融进晴空里，大家才慢悠悠地转身走回小院。'},
-        {r:'rabbit',act:'回到屋里推开窗，发现书桌一角正安静躺着一根小小的墨色羽毛。',t:'咦？窗台上什么时候多了一根会轻轻发光的墨羽呀。'},
-        {r:'qingyou',act:'端着茶杯在门框边轻轻一笑。',t:'大概是有人嘴硬说不回头，偷偷留了个听风的小信物吧。'},
-        {r:'narrator',act:'微风掠过桌面，那根小小的墨羽轻轻颤了一声，像是远处传来的海浪问候。',t:'第六季听风篇到这里轻轻落幕。等下一季的风吹起，也许就能收到来自海边的第一封回信啦。'}
+        {r:'narrator',act:'晴朗得不像话的早晨，远方山脊外铺开一片亮晶晶的浅蓝色。',t:'和雨夜那天正好相反，今天的风又干爽又明亮，裹着淡淡的海盐香气。',cast:['rabbit','motuan','crab'],mood:'happy',prop:'bag',tr:'curtain',m:'stand'},
+        {r:'crab',act:'帮墨团最后一遍拉紧小布包，顺手又往侧袋塞了两颗小糖。',t:'行李核对完毕！拍立得照片放最内层，可千万别压折角啦！',cast:['crab','motuan'],mood:'proud',prop:'bag',m:'stand'},
+        {r:'doupi',act:'挥舞着一面自己用树叶拼出来的小旗子。',t:'风向确认！西南微风转晴，最适合出发返岛啦！',cast:['doupi','motuan','crab'],mood:'proud',prop:'letter',m:'hop'},
+        {r:'motuan',act:'站上山坡最高的石头，努力挺直小胸脯，摆出一副潇洒侠客的架势。',t:'那……我就出发咯。我才不会哭呢，小墨灵可是很帅气的！',cast:['motuan','doupi','rabbit'],mood:'proud',prop:'bottle',m:'spin'},
+        {r:'yingzai',act:'晃晃悠悠飞在它耳边，偷偷戳穿它。',t:'可是你的尾巴已经紧张得蓬成一朵大乌云啦——',cast:['yingzai','motuan'],mood:'happy',prop:'bottle',m:'float'},
+        {r:'motuan',act:'手忙脚乱地想把毛茸茸的尾巴按平，结果越按越圆。',t:'不许看！那是海风太潮湿，把尾巴吹膨胀了而已！',cast:['motuan','yingzai','crab'],mood:'shy',prop:'bottle',m:'shake'},
+        {r:'qingyou',act:'看着这一幕，眼尾轻轻弯起，头一回笑出了柔和的声音。',t:'好了，吹膨胀了正好当降落伞。路上慢点，别又把自己丢进谁家的抽屉。',cast:['qingyou','motuan','rabbit'],mood:'happy',prop:'tea',m:'stand'},
+        {r:'aman',act:'递上一只保温小水壶，盖子上贴着一片晒干的小叶子。',t:'带着吧……走累了，就停下来喝口温水，看看天上的云。',cast:['aman','motuan'],mood:'calm',prop:'tea',m:'walk-r'},
+        {r:'taitai',act:'站在草尖上，随着海风朝空中撒了一把会发亮的蒲公英籽。',t:'顺风平安呀！等春天风吹回来的时候，山坡上就会开满记号花啦。',cast:['taitai','motuan','yingzai'],mood:'happy',prop:'moss',m:'hop'},
+        {r:'bird',act:'盘旋在半空清脆地啼了两声，划出一道漂亮的弧线。',t:'啾啾！到了海边记得听听，那里的风声和森林里的不一样，可好听啦！',cast:['bird','motuan','rabbit'],mood:'happy',prop:'bell',m:'walk-l'},
+        {r:'rabbit',act:'用力朝远方的身影挥着手，琥珀眼镜映着一片晴蓝的天空。',t:'一路顺风！记得到了海边，给我们寄一瓶听得到浪花的声音回来哦！',cast:['rabbit','motuan','aman'],mood:'happy',prop:'bottle',m:'hop',choice:{key:'s6c6',opts:[
+          {id:'wave',l:'🌊 海浪与贝壳声',reply:'“海风哗啦啦卷起浪花，像把整片晴天寄回小院。”'},
+          {id:'bell',l:'🎐 归途小铃铛',reply:'“叮铃——轻快的一声响，隔着山坡也听得一清二楚。”'},
+          {id:'mail',l:'📮 海边第一封信',reply:'“豆皮拍拍胸脯：‘信一到海港，本邮差第一个飞奔送回来！’”'}
+        ]}},
+        {r:'motuan',act:'抱着玻璃瓶借着轻风腾跃起来，在半空中回头摇响了归途小铃。',t:'一定！叮铃——兔老大，青柚前辈，阿慢，小咕，苔苔，豆皮，阿啾，还有萤仔，我们下一阵风再见！',cast:['motuan','yingzai','rabbit'],mood:'proud',prop:'bell',tr:'zoom',m:'float'},
+        {r:'narrator',act:'那一声清脆的铃音顺着风一路滑向海岸线，越来越轻，却久久没有散去。',t:'直到天边的两个小光点融进晴空里，大家才慢悠悠地转身走回小院。',cast:['rabbit','qingyou','aman'],mood:'calm',prop:'bell',tr:'fade',m:'stand'},
+        {r:'rabbit',act:'回到屋里推开窗，发现书桌一角正安静躺着一根小小的墨色羽毛。',t:'咦？窗台上什么时候多了一根会轻轻发光的墨羽呀。',cast:['rabbit','qingyou'],mood:'wow',prop:'feather',tr:'slide',m:'walk-r'},
+        {r:'qingyou',act:'端着茶杯在门框边轻轻一笑。',t:'大概是有人嘴硬说不回头，偷偷留了个听风的小信物吧。',cast:['qingyou','rabbit'],mood:'happy',prop:'feather',m:'stand'},
+        {r:'narrator',act:'微风掠过桌面，那根小小的墨羽轻轻颤了一声，像是远处传来的海浪问候。',t:'第六季听风篇到这里轻轻落幕。等下一季的风吹起，也许就能收到来自海边的第一封回信啦。',cast:['rabbit','qingyou','aman'],mood:'happy',prop:'feather',tr:'iris',m:'stand'}
       ]
     }
   ];
 
-  /* ===== 3. 本地状态与安全转义 ===== */
-  function escHtml(s){
-    var map={'&':'&'+'amp;','<':'&'+'lt;','>':'&'+'gt;','"':'&'+'quot;',"'":'&'+'#39;'};
-    return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return map[ch];});
+  /* ===== 状态管理 ===== */
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&','<':'<','>':'>','"':'"',"'":'''}[c];
+    });
   }
-  function loadState(){
+  function loadSt(){
     try{
-      var o=JSON.parse(localStorage.getItem(KEY_S6)||'{}');
+      var o = JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
       return {
-        read:(o&&o.read&&typeof o.read==='object')?o.read:{},
-        sound:o.sound!==false,
-        bgm:o.bgm!==false,
-        auto:!!o.auto
+        read: (o&&o.read&&typeof o.read==='object')?o.read:{},
+        choices: (o&&o.choices&&typeof o.choices==='object')?o.choices:{},
+        audioMode: (o&&AUDIO_MODES.indexOf(o.audioMode)>=0)?o.audioMode:'babble',
+        bgm: o.bgm!==false,
+        auto: !!o.auto
       };
-    }catch(e){return {read:{},sound:true,bgm:true,auto:false};}
+    }catch(e){return {read:{},choices:{},audioMode:'babble',bgm:true,auto:false};}
   }
-  var st=loadState();
-  function saveState(){try{localStorage.setItem(KEY_S6,JSON.stringify(st));}catch(e){}}
+  var st = loadSt();
+  function saveSt(){try{localStorage.setItem(STORE_KEY,JSON.stringify(st));}catch(e){}}
 
-  /* ===== 4. 音频引擎（角色可爱动机 + 极轻五声音阶八音盒 + 雨声/海风 + 语音防丢保护） ===== */
-  var actx=null;
+  /* ===== 音频引擎：共享 AudioContext + 拟人嘀哩咕噜音 + 中文朗读 + 极轻五声八音盒 + 雨声/海风 + 可选MP3接口 ===== */
   function getCtx(){
     try{
-      if(!actx){
-        var C=window.AudioContext||window.webkitAudioContext;
-        if(C)actx=new C();
+      var c = window.__tldSharedAudioCtx;
+      if(!c || c.state==='closed'){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) c = window.__tldSharedAudioCtx = new AC();
       }
-      if(actx&&actx.state==='suspended')actx.resume();
-    }catch(e){}
-    return actx;
+      if(c && c.state==='suspended') c.resume();
+      return c||null;
+    }catch(e){return null;}
   }
 
-  function playVoiceMotif(roleKey){
-    if(!st.sound)return;
-    var ctx=getCtx();if(!ctx)return;
-    var r=ROLES[roleKey]||ROLES.narrator;
-    var notes=r.motif||[523,659];
-    var wave=r.wave||'sine';
-    var base=ctx.currentTime;
-    notes.forEach(function(freq,idx){
+  function playBabbleTick(roleKey, idx){
+    if(st.audioMode!=='babble') return;
+    var ctx = getCtx(); if(!ctx) return;
+    var r = ROLES[roleKey] || ROLES.narrator;
+    try{
+      var t = ctx.currentTime;
+      var jitter = 0.88 + (((idx*37)%11)/42);
+      var f = r.base * jitter;
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = r.wave || 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f*(roleKey==='motuan'||roleKey==='bird'?1.18:1.05), t+0.048);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(roleKey==='narrator'?0.022:0.036, t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.075);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t+0.085);
+    }catch(e){}
+  }
+
+  function playMotif(roleKey){
+    if(st.audioMode==='off') return;
+    var ctx = getCtx(); if(!ctx) return;
+    var r = ROLES[roleKey] || ROLES.narrator;
+    var base = ctx.currentTime;
+    (r.motif||[523,659]).forEach(function(freq, i){
       try{
-        var t=base+idx*0.068;
-        var osc=ctx.createOscillator(),gain=ctx.createGain();
-        osc.type=wave;
-        osc.frequency.setValueAtTime(freq,t);
-        osc.frequency.exponentialRampToValueAtTime(freq*1.03,t+0.05);
-        gain.gain.setValueAtTime(0.0001,t);
-        gain.gain.linearRampToValueAtTime(0.042,t+0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
-        osc.connect(gain);gain.connect(ctx.destination);
-        osc.start(t);osc.stop(t+0.15);
+        var t = base + i*0.07;
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = r.wave || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq*1.03, t+0.055);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.038, t+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+0.13);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t+0.15);
       }catch(e){}
     });
   }
 
-  var bgmTimer=null,noiseNode=null,noiseGain=null;
-  var BGM_SCALES={
-    rain:[440,523.25,587.33,659.25,783.99],
-    bright:[523.25,587.33,659.25,783.99,880,1046.5],
-    calm:[392,440,523.25,587.33,659.25],
-    night:[392,440,493.88,587.33,659.25],
-    shore:[392,493.88,587.33,659.25,783.99,987.77]
-  };
-  function stopBgm(){
-    if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
-    if(noiseNode){try{noiseNode.stop();noiseNode.disconnect();}catch(e){}noiseNode=null;}
-    if(noiseGain){try{noiseGain.disconnect();}catch(e){}noiseGain=null;}
+  function playChimeSfx(){
+    if(st.audioMode==='off') return;
+    var ctx = getCtx(); if(!ctx) return;
+    [587.33, 880].forEach(function(f,i){
+      try{
+        var t = ctx.currentTime + i*0.06, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03, t+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t+0.18);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.2);
+      }catch(e){}
+    });
   }
-  function startNoiseBed(ctx,kind){
+
+  var BGM_SCALES = {
+    rain:   [440,523.25,587.33,659.25,783.99],
+    bright: [523.25,587.33,659.25,783.99,880,1046.5],
+    calm:   [392,440,523.25,587.33,659.25],
+    night:  [392,440,493.88,587.33,659.25],
+    shore:  [392,493.88,587.33,659.25,783.99,987.77]
+  };
+  var bgmTmr = null, noiseSrc = null, noiseGain = null;
+  function stopBgm(){
+    if(bgmTmr){clearInterval(bgmTmr); bgmTmr=null;}
+    if(noiseSrc){try{noiseSrc.stop(); noiseSrc.disconnect();}catch(e){} noiseSrc=null;}
+    if(noiseGain){try{noiseGain.disconnect();}catch(e){} noiseGain=null;}
+  }
+  function startNoiseBed(ctx, kind){
     try{
-      var len=ctx.sampleRate*2;
-      var buf=ctx.createBuffer(1,len,ctx.sampleRate);
-      var data=buf.getChannelData(0),last=0;
-      for(var i=0;i<len;i++){
-        var white=Math.random()*2-1;
-        last=(last*0.955)+(white*0.045);
-        data[i]=last*2.6;
-      }
-      var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
-      var filt=ctx.createBiquadFilter();filt.type='lowpass';
-      filt.frequency.value=(kind==='rain')?520:640;
-      var g=ctx.createGain();g.gain.value=(kind==='rain')?0.022:0.015;
-      src.connect(filt);filt.connect(g);g.connect(ctx.destination);
-      src.start();
-      noiseNode=src;noiseGain=g;
+      var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0), last = 0;
+      for(var i=0;i<len;i++){var w=Math.random()*2-1; last=last*0.955+w*0.045; d[i]=last*2.5;}
+      var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      var filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = kind==='rain'?510:630;
+      var g = ctx.createGain(); g.gain.value = kind==='rain'?0.022:0.014;
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination); src.start();
+      noiseSrc = src; noiseGain = g;
     }catch(e){}
   }
   function startBgm(bgmKey){
     stopBgm();
-    if(!st.sound||!st.bgm||!modal.classList.contains('open'))return;
-    var ctx=getCtx();if(!ctx)return;
-    if(bgmKey==='rain'||bgmKey==='shore')startNoiseBed(ctx,bgmKey);
-    var scale=BGM_SCALES[bgmKey]||BGM_SCALES.calm;
-    var step=0;
-    function chime(){
-      if(!st.sound||!st.bgm||!modal.classList.contains('open')){stopBgm();return;}
+    if(!st.bgm || st.audioMode==='off' || !layer.classList.contains('open')) return;
+    var ctx = getCtx(); if(!ctx) return;
+    if(bgmKey==='rain'||bgmKey==='shore') startNoiseBed(ctx, bgmKey);
+    var scale = BGM_SCALES[bgmKey] || BGM_SCALES.calm, step = 0;
+    function tick(){
+      if(!st.bgm || st.audioMode==='off' || !layer.classList.contains('open')){stopBgm(); return;}
       try{
-        var idx=(step*2+Math.floor(Math.random()*2))%scale.length;
-        step++;
-        var freq=scale[idx];
-        var t=ctx.currentTime;
-        var osc=ctx.createOscillator(),g=ctx.createGain();
-        osc.type='sine';osc.frequency.setValueAtTime(freq,t);
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.linearRampToValueAtTime(0.018,t+0.08);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+1.55);
-        osc.connect(g);g.connect(ctx.destination);
-        osc.start(t);osc.stop(t+1.65);
+        var f = scale[(step*2 + Math.floor(Math.random()*2)) % scale.length]; step++;
+        var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type='sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.017, t+0.09); g.gain.exponentialRampToValueAtTime(0.0001, t+1.6);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+1.7);
       }catch(e){}
     }
-    chime();
-    bgmTimer=setInterval(chime,1950);
+    tick();
+    bgmTmr = setInterval(tick, 1980);
   }
 
-  /* 挑选最自然的中文语音 */
-  var pickedVoice=null;
+  var pickedVoice = null;
   function pickZhVoice(){
     try{
-      if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return null;
-      var vs=window.speechSynthesis.getVoices()||[];
-      var zhCn=[],zhAny=[];
+      if(!window.speechSynthesis||!window.speechSynthesis.getVoices) return null;
+      var vs = window.speechSynthesis.getVoices()||[], cn=[], any=[];
       for(var i=0;i<vs.length;i++){
-        var lang=String(vs[i].lang||'').toLowerCase();
-        if(lang.indexOf('zh-cn')===0||lang.indexOf('zh_cn')===0)zhCn.push(vs[i]);
-        else if(lang.indexOf('zh')===0)zhAny.push(vs[i]);
+        var l = String(vs[i].lang||'').toLowerCase();
+        if(l.indexOf('zh-cn')===0||l.indexOf('zh_cn')===0) cn.push(vs[i]);
+        else if(l.indexOf('zh')===0) any.push(vs[i]);
       }
-      var pool=zhCn.length?zhCn:zhAny;
-      if(!pool.length)return null;
+      var pool = cn.length?cn:any; if(!pool.length) return null;
       for(var j=0;j<pool.length;j++){
-        var nm=String(pool[j].name||'').toLowerCase();
-        if(nm.indexOf('natural')>=0||nm.indexOf('neural')>=0||nm.indexOf('online')>=0||nm.indexOf('tingting')>=0||nm.indexOf('xiaoxiao')>=0||nm.indexOf('yunxi')>=0)return pool[j];
+        var nm = String(pool[j].name||'').toLowerCase();
+        if(/natural|neural|online|tingting|xiaoxiao|yunxi|yunjian/.test(nm)) return pool[j];
       }
       return pool[0];
     }catch(e){return null;}
   }
   try{
     if(window.speechSynthesis){
-      pickedVoice=pickZhVoice();
+      pickedVoice = pickZhVoice();
       if('onvoiceschanged' in window.speechSynthesis){
-        window.speechSynthesis.onvoiceschanged=function(){pickedVoice=pickZhVoice();};
+        window.speechSynthesis.onvoiceschanged = function(){pickedVoice = pickZhVoice();};
       }
     }
   }catch(e){}
 
-  var speakToken=0,speakDelayTimer=null,autoTimer=null;
-  function stopSpeech(){
-    speakToken++;
-    if(speakDelayTimer){clearTimeout(speakDelayTimer);speakDelayTimer=null;}
-    if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
-    try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+  var mp3El = null, speechTok = 0, speechTmr = null, autoTmr = null;
+  function stopAudio(){
+    speechTok++;
+    if(speechTmr){clearTimeout(speechTmr); speechTmr=null;}
+    if(autoTmr){clearTimeout(autoTmr); autoTmr=null;}
+    if(mp3El){try{mp3El.pause(); mp3El.src='';}catch(e){} mp3El=null;}
+    try{if(window.speechSynthesis) window.speechSynthesis.cancel();}catch(e){}
+    setTalkingVisual(false);
   }
-  function scheduleAutoNext(tok,fallbackMs){
-    if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
-    if(!st.auto||!curEp||!modal.classList.contains('open'))return;
-    autoTimer=setTimeout(function(){
-      if(tok!==speakToken||!st.auto||!curEp||!modal.classList.contains('open'))return;
-      if(curIdx<curEp.lines.length-1){curIdx++;renderLine(true);}
-      else{st.read[curEp.id]=1;saveState();refreshCards();modal.querySelector('#ldth6-auto').textContent='▶ 自动连播';st.auto=false;saveState();renderButtonsOnly();}
-    },fallbackMs);
+  function setTalkingVisual(on){
+    var art = layer && layer.querySelector('#s6-art');
+    if(!art) return;
+    art.querySelectorAll('[data-spk="1"]').forEach(function(el){
+      el.classList.toggle('s6-talk-bob', !!on);
+    });
+    art.querySelectorAll('[data-mouth="1"]').forEach(function(el){
+      el.classList.toggle('s6-mouth-talk', !!on);
+    });
   }
-  function speakLine(roleKey,text,allowAuto){
-    stopSpeech();
-    var tok=speakToken;
-    var r=ROLES[roleKey]||ROLES.narrator;
-    var estMs=Math.min(7200,Math.max(1900,text.length*220+1100));
+  function scheduleAutoNext(tok, ms){
+    if(autoTmr){clearTimeout(autoTmr); autoTmr=null;}
+    if(!st.auto || !curEp || !layer.classList.contains('open')) return;
+    autoTmr = setTimeout(function(){
+      if(tok!==speechTok || !st.auto || !curEp || !layer.classList.contains('open')) return;
+      if(curIdx < curEp.lines.length-1){curIdx++; renderLine();}
+      else{markRead(curEp.id); st.auto=false; saveSt(); renderTools(); renderShelfBannerHint();}
+    }, ms);
+  }
 
-    if(!st.sound){
-      if(allowAuto&&st.auto)scheduleAutoNext(tok,estMs);
-      return;
-    }
-    playVoiceMotif(roleKey);
-    var hasTts=false;
-    try{hasTts=!!window.speechSynthesis&&typeof window.SpeechSynthesisUtterance!=='undefined';}catch(e){hasTts=false;}
-    if(!hasTts){
-      if(allowAuto&&st.auto)scheduleAutoNext(tok,estMs);
-      return;
-    }
+  function speakForLine(roleKey, text, lineKey, allowAuto){
+    var tok = speechTok;
+    var r = ROLES[roleKey] || ROLES.narrator;
+    var estMs = Math.min(7200, Math.max(1800, text.length*210 + 1000));
 
-    var finished=false;
-    if(allowAuto&&st.auto)scheduleAutoNext(tok,estMs+2600);
-    speakDelayTimer=setTimeout(function(){
-      if(tok!==speakToken)return;
+    /* 可选外部 MP3 覆盖接口 */
+    var customUrl = lineKey && window.__tldS6AudioMap && window.__tldS6AudioMap[lineKey];
+    if(customUrl && st.audioMode!=='off'){
       try{
-        var u=new SpeechSynthesisUtterance(text);
-        u.lang='zh-CN';
-        if(!pickedVoice)pickedVoice=pickZhVoice();
-        if(pickedVoice)u.voice=pickedVoice;
-        u.pitch=r.pitch;
-        u.rate=r.rate;
-        u.volume=0.92;
-        u.onend=function(){
-          if(finished||tok!==speakToken)return;
-          finished=true;
-          if(allowAuto&&st.auto)scheduleAutoNext(tok,560);
-        };
-        u.onerror=function(){
-          if(finished||tok!==speakToken)return;
-          finished=true;
-          if(allowAuto&&st.auto)scheduleAutoNext(tok,1200);
-        };
+        mp3El = new Audio(customUrl);
+        mp3El.onplay = function(){if(tok===speechTok) setTalkingVisual(true);};
+        mp3El.onended = function(){if(tok===speechTok){setTalkingVisual(false); if(allowAuto&&st.auto) scheduleAutoNext(tok, 520);}};
+        mp3El.onerror = function(){if(tok===speechTok){mp3El=null; speakTtsFallback(roleKey, text, tok, estMs, allowAuto);}};
+        mp3El.play().catch(function(){if(tok===speechTok){mp3El=null; speakTtsFallback(roleKey, text, tok, estMs, allowAuto);}});
+        return;
+      }catch(e){}
+    }
+
+    if(st.audioMode==='babble' || st.audioMode==='off'){
+      if(st.audioMode==='babble' && roleKey!=='narrator') setTalkingVisual(true);
+      return;
+    }
+    if(st.audioMode==='both') playMotif(roleKey);
+    speakTtsFallback(roleKey, text, tok, estMs, allowAuto);
+  }
+  function speakTtsFallback(roleKey, text, tok, estMs, allowAuto){
+    var r = ROLES[roleKey] || ROLES.narrator;
+    var hasTts = false;
+    try{hasTts = !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance!=='undefined';}catch(e){}
+    if(!hasTts){if(allowAuto&&st.auto) scheduleAutoNext(tok, estMs); return;}
+    if(allowAuto&&st.auto) scheduleAutoNext(tok, estMs+2400);
+    speechTmr = setTimeout(function(){
+      if(tok!==speechTok) return;
+      try{
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN';
+        if(!pickedVoice) pickedVoice = pickZhVoice();
+        if(pickedVoice) u.voice = pickedVoice;
+        u.pitch = r.pitch; u.rate = r.rate; u.volume = 0.92;
+        u.onstart = function(){if(tok===speechTok && roleKey!=='narrator') setTalkingVisual(true);};
+        u.onend = function(){if(tok!==speechTok) return; setTalkingVisual(false); if(allowAuto&&st.auto) scheduleAutoNext(tok, 560);};
+        u.onerror = function(){if(tok!==speechTok) return; setTalkingVisual(false); if(allowAuto&&st.auto) scheduleAutoNext(tok, 1200);};
         window.speechSynthesis.speak(u);
-      }catch(e){
-        if(allowAuto&&st.auto)scheduleAutoNext(tok,estMs);
-      }
-    },55);
+      }catch(e){if(allowAuto&&st.auto) scheduleAutoNext(tok, estMs);}
+    }, st.audioMode==='both'?120:40);
   }
 
-  /* ===== 5. 播放器弹窗 UI ===== */
-  var modal=document.createElement('div');modal.id='ldth6-modal';
-  modal.innerHTML=
-    '<div class="ldth6-box">'+
-      '<div class="ldth6-hd">'+
-        '<div style="min-width:0;flex:1"><b id="ldth6-title" style="font-size:13.5px;color:#1e5d52;display:block;line-height:1.25"></b><div class="ldth6-scene" id="ldth6-scene"></div></div>'+
-        '<div class="ldth6-hd-nav">'+
-          '<button type="button" class="ldth6-btn mini ghost" id="ldth6-ep-prev" title="上一话">‹上话</button>'+
-          '<button type="button" class="ldth6-btn mini ghost" id="ldth6-ep-next" title="下一话">下话›</button>'+
-          '<button type="button" class="ldth6-btn mini ghost" id="ldth6-close">关闭</button>'+
-        '</div>'+
+  /* ===== 6 套动态 SVG 场景（320×190，无 clipPath ID 冲突） ===== */
+  function bgS6(bg, anim){
+    var c = anim;
+    if(bg==='courtyard'){
+      return '<rect width="320" height="190" fill="#23344a"/>'+
+        '<rect x="0" y="0" width="320" height="28" fill="#182436"/>'+
+        '<path d="M0 28 Q20 38 40 28 T80 28 T120 28 T160 28 T200 28 T240 28 T280 28 T320 28 L320 0 L0 0 Z" fill="#2e4057"/>'+
+        '<rect x="26" y="42" width="54" height="58" rx="6" fill="#2d4158" stroke="#536b82" stroke-width="3"/>'+
+        '<rect x="30" y="46" width="46" height="50" rx="4" fill="#ffe1a3" opacity=".7"/>'+
+        '<line x1="53" y1="46" x2="53" y2="96" stroke="#5c4738" stroke-width="2"/><line x1="30" y1="71" x2="76" y2="71" stroke="#5c4738" stroke-width="2"/>'+
+        '<line x1="256" y1="26" x2="256" y2="48" stroke="#a69578" stroke-width="2"/>'+
+        '<circle cx="256" cy="58" r="34" fill="#ffe29c" opacity=".12"'+(c?' class="s6-glow"':'')+'/>'+
+        '<rect x="246" y="48" width="20" height="22" rx="8" fill="#ffbe6b" stroke="#99612a" stroke-width="1.8"/>'+
+        '<rect y="142" width="320" height="48" fill="#32465b"/>'+
+        '<ellipse cx="86" cy="166" rx="34" ry="8" fill="#465c72"/><ellipse cx="174" cy="170" rx="42" ry="8" fill="#465c72"/><ellipse cx="256" cy="164" rx="28" ry="7" fill="#ffe19e" opacity=".16"/>'+
+        '<g'+(c?' class="s6-rain"':'')+' stroke="#a6cce3" stroke-width="1.6" stroke-linecap="round" opacity=".52">'+
+          '<path d="M36 10 L28 32 M88 22 L80 44 M134 12 L126 34 M186 24 L178 46 M232 10 L224 32 M290 18 L282 40"/>'+
+          '<path d="M18 72 L10 94 M118 82 L110 104 M210 68 L202 90 M298 78 L290 100"/>'+
+        '</g>';
+    }
+    if(bg==='desk_dawn'){
+      return '<rect width="320" height="190" fill="#f7ebd8"/>'+
+        '<rect x="28" y="18" width="126" height="82" rx="8" fill="#b8e3f5" stroke="#a67c52" stroke-width="4.5"/>'+
+        '<circle cx="118" cy="44" r="16" fill="#fff2b5"/>'+
+        '<ellipse cx="64" cy="54" rx="22" ry="8" fill="#fff" opacity=".82"/>'+
+        '<polygon points="32,100 150,100 220,164 12,164" fill="#fff4d1" opacity=".28"/>'+
+        '<rect x="224" y="42" width="56" height="44" rx="6" fill="#e8d6bc" stroke="#b5946e" stroke-width="2"/>'+
+        '<path d="M236 74 Q252 54 268 74" fill="none" stroke="#6aa0b8" stroke-width="2.5"/>'+
+        '<rect x="28" y="88" width="24" height="16" rx="4" fill="#d98c66"/><path d="M40 88 Q32 72 28 78 M40 88 Q48 70 52 78" fill="none" stroke="#6fa86f" stroke-width="3" stroke-linecap="round"/>'+
+        '<rect y="138" width="320" height="52" fill="#d9b78f"/><rect y="138" width="320" height="6" fill="#b88f62"/>'+
+        '<rect x="210" y="150" width="76" height="24" rx="4" fill="#c49a6d" stroke="#8c643b" stroke-width="2"/><circle cx="248" cy="162" r="3" fill="#ffe6a3"/>';
+    }
+    if(bg==='steps'){
+      return '<rect width="320" height="190" fill="#cde6d8"/>'+
+        '<path d="M0 132 L38 66 L76 132 Z M58 134 L104 50 L150 134 Z M184 134 L228 54 L272 134 Z M246 134 L286 68 L322 134 Z" fill="#7da890"/>'+
+        '<path d="M0 144 Q80 120 160 136 T320 126 L320 190 L0 190 Z" fill="#639675"/>'+
+        '<g'+(c?' class="s6-mist"':'')+'><ellipse cx="90" cy="108" rx="64" ry="12" fill="#fff"/><ellipse cx="238" cy="96" rx="70" ry="11" fill="#fff"/></g>'+
+        '<rect x="108" y="160" width="106" height="14" rx="4" fill="#b8c4bc" stroke="#7d8f85" stroke-width="1.5"/>'+
+        '<rect x="122" y="148" width="78" height="13" rx="4" fill="#c5d1c8" stroke="#7d8f85" stroke-width="1.5"/>'+
+        '<ellipse cx="132" cy="150" rx="14" ry="4" fill="#7eb87a"/><ellipse cx="192" cy="162" rx="16" ry="4" fill="#7eb87a"/>'+
+        '<rect x="262" y="96" width="10" height="44" rx="2" fill="#9ea8a0"/><path d="M250 96 L267 82 L284 96 Z" fill="#829186"/><rect x="259" y="96" width="16" height="10" rx="2" fill="#ffe699" opacity=".82"/>'+
+        '<rect y="170" width="320" height="20" fill="#528263"/>';
+    }
+    if(bg==='balcony'){
+      return '<rect width="320" height="190" fill="#ffdcc6"/>'+
+        '<rect width="320" height="84" fill="#b6ddf5" opacity=".62"/>'+
+        '<circle cx="72" cy="84" r="28" fill="#ffe48f" opacity=".88"/>'+
+        '<path d="M0 118 Q90 96 180 120 T320 108 L320 144 L0 144 Z" fill="#a2cfba" opacity=".65"/>'+
+        '<path d="M226 112 Q256 36 320 50 L320 126 Z" fill="#68a16b"/>'+
+        '<g'+(c?' class="s6-swing"':'')+' transform="translate(260,64)"><line x1="0" y1="0" x2="0" y2="18" stroke="#7d5c43" stroke-width="1.6"/><circle cx="0" cy="24" r="8" fill="#fff6e0" stroke="#e0744c" stroke-width="2"/><line x1="0" y1="24" x2="0" y2="19" stroke="#3b4d5d" stroke-width="1.5"/></g>'+
+        '<rect y="118" width="320" height="5" fill="#9e7451"/>'+
+        '<rect x="24" y="123" width="6" height="22" fill="#9e7451"/><rect x="92" y="123" width="6" height="22" fill="#9e7451"/><rect x="160" y="123" width="6" height="22" fill="#9e7451"/><rect x="228" y="123" width="6" height="22" fill="#9e7451"/><rect x="292" y="123" width="6" height="22" fill="#9e7451"/>'+
+        '<rect y="142" width="320" height="48" fill="#e6cfa8"/><rect y="142" width="320" height="5" fill="#cfa97c"/>'+
+        '<g'+(c?' class="s6-drift"':'')+' fill="#fff"><circle cx="146" cy="86" r="2.2"/><circle cx="188" cy="70" r="1.8"/><circle cx="218" cy="96" r="2.4"/></g>';
+    }
+    if(bg==='roof'){
+      return '<rect width="320" height="190" fill="#1d2d4e"/>'+
+        '<path d="M254 24 A14 14 0 1 1 240 42 A11 11 0 1 0 254 24 Z" fill="#fff0b3"/>'+
+        '<g'+(c?' class="s6-twinkle"':'')+' fill="#fff6c7">'+
+          '<circle cx="38" cy="24" r="1.8"/><circle cx="88" cy="40" r="1.4"/><circle cx="136" cy="18" r="2.2"/>'+
+          '<circle cx="188" cy="36" r="1.6"/><circle cx="288" cy="54" r="1.9"/><circle cx="66" cy="72" r="1.5"/>'+
+        '</g>'+
+        '<ellipse cx="180" cy="116" rx="90" ry="14" fill="#314975" opacity=".55"/>'+
+        '<path d="M0 132 L160 116 L320 132 L320 190 L0 190 Z" fill="#394f70"/>'+
+        '<path d="M0 144 Q20 150 40 144 T80 144 T120 144 T160 144 T200 144 T240 144 T280 144 T320 144" fill="none" stroke="#283952" stroke-width="2"/>'+
+        '<path d="M0 162 Q20 168 40 162 T80 162 T120 162 T160 162 T200 162 T240 162 T280 162 T320 162" fill="none" stroke="#283952" stroke-width="2"/>'+
+        '<g'+(c?' class="s6-drift"':'')+' fill="#ffe485"><circle cx="96" cy="96" r="2.2"/><circle cx="192" cy="84" r="2.6"/><circle cx="242" cy="108" r="1.9"/></g>';
+    }
+    return '<rect width="320" height="190" fill="#a8e0f7"/>'+
+      '<rect y="56" width="320" height="60" fill="#dcf4fc" opacity=".58"/>'+
+      '<circle cx="256" cy="38" r="19" fill="#ffe694"/>'+
+      '<ellipse cx="76" cy="40" rx="28" ry="10" fill="#fff" opacity=".88"/><ellipse cx="182" cy="52" rx="34" ry="11" fill="#fff" opacity=".76"/>'+
+      '<rect y="106" width="320" height="36" fill="#5cb6d6"/>'+
+      '<path d="M22 118 L52 118 M120 124 L162 124 M220 116 L264 116" stroke="#dff6fc" stroke-width="2" stroke-linecap="round" opacity=".68"/>'+
+      '<path d="M0 140 Q100 112 210 138 T320 128 L320 190 L0 190 Z" fill="#7bc98a"/>'+
+      '<circle cx="48" cy="164" r="2.6" fill="#fff4b8"/><circle cx="268" cy="162" r="2.8" fill="#ffd1dc"/><circle cx="128" cy="172" r="2.2" fill="#fff"/>'+
+      '<g'+(c?' class="s6-drift"':'')+' fill="#fff"><circle cx="110" cy="74" r="2.4"/><circle cx="176" cy="64" r="2"/><circle cx="238" cy="84" r="2.2"/></g>';
+  }
+
+  /* ===== 10 种剧情道具（本地坐标底座在 0,0） ===== */
+  function propS6(p){
+    if(p==='bottle') return '<g><rect x="-11" y="-26" width="22" height="24" rx="7" fill="#dff6ff" fill-opacity=".75" stroke="#5b9ab3" stroke-width="2"/><rect x="-6" y="-33" width="12" height="8" rx="2" fill="#d9a675"/><circle cx="-2" cy="-12" r="4" fill="#ffe68c" opacity=".85"/><circle cx="4" cy="-18" r="2.5" fill="#fff" opacity=".8"/></g>';
+    if(p==='bell') return '<g><path d="M-12 -4 Q-11 -26 0 -26 Q11 -26 12 -4 Z" fill="#cdeefa" stroke="#5998b5" stroke-width="2"/><ellipse cx="0" cy="-13" rx="6" ry="9" fill="#fff" opacity=".45"/><line x1="-15" y1="-4" x2="15" y2="-4" stroke="#5998b5" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="0" r="3.5" fill="#ffd166"/></g>';
+    if(p==='tea') return '<g><rect x="-12" y="-20" width="24" height="20" rx="5" fill="#fffaf0" stroke="#6aa094" stroke-width="2.2"/><path d="M12 -16 C19 -16 19 -6 12 -6" fill="none" stroke="#6aa094" stroke-width="2.2"/><path d="M-5 -25 Q-2 -31 -5 -36 M4 -25 Q7 -31 4 -36" fill="none" stroke="#e6c4a0" stroke-width="1.8" stroke-linecap="round"/></g>';
+    if(p==='bag') return '<g><path d="M-10 -24 Q0 -34 10 -24" fill="none" stroke="#7d4a26" stroke-width="2.5"/><rect x="-18" y="-24" width="36" height="24" rx="6" fill="#d99a59" stroke="#7d4a26" stroke-width="2"/><polygon points="-18,-24 0,-11 18,-24" fill="#f0c184" stroke="#7d4a26" stroke-width="1.6"/><circle cx="0" cy="-11" r="2.6" fill="#fff"/></g>';
+    if(p==='alarm') return '<g><circle cx="-11" cy="-30" r="6" fill="#e6a64c" stroke="#8c5820" stroke-width="1.6"/><circle cx="11" cy="-30" r="6" fill="#e6a64c" stroke="#8c5820" stroke-width="1.6"/><circle cx="0" cy="-16" r="14" fill="#fff6e0" stroke="#d96b4e" stroke-width="3"/><line x1="0" y1="-16" x2="0" y2="-24" stroke="#2d3c4a" stroke-width="2"/><line x1="0" y1="-16" x2="6" y2="-16" stroke="#e0744c" stroke-width="2"/><path d="M-10 -3 L-14 2 M10 -3 L14 2" stroke="#8c5820" stroke-width="2.4" stroke-linecap="round"/></g>';
+    if(p==='feather') return '<g transform="rotate(-22)"><path d="M0 0 Q-10 -22 2 -40 Q12 -22 0 0 Z" fill="#32384f" stroke="#1e2230" stroke-width="1.8"/><line x1="0" y1="3" x2="1" y2="-37" stroke="#9cd0f0" stroke-width="1.4"/><circle cx="-1" cy="-24" r="3" fill="#ffe68c" opacity=".82"/></g>';
+    if(p==='moss') return '<g><ellipse cx="0" cy="-8" rx="18" ry="10" fill="#77b874" stroke="#457844" stroke-width="2"/><ellipse cx="-7" cy="-12" rx="9" ry="6" fill="#99d488"/><circle cx="4" cy="-10" r="3" fill="#ffe68c" opacity=".9"/></g>';
+    if(p==='cake') return '<g><rect x="-18" y="-18" width="36" height="18" rx="4" fill="#fff2de" stroke="#c4955c" stroke-width="2"/><path d="M-18 -14 Q-10 -8 -2 -14 T18 -14 L18 -18 L-18 -18 Z" fill="#ff9fb4"/><rect x="-2" y="-28" width="4" height="10" fill="#ffd166"/><circle cx="0" cy="-30" r="3" fill="#ff6b52"/></g>';
+    if(p==='letter') return '<g transform="rotate(6)"><rect x="-18" y="-22" width="36" height="22" rx="3" fill="#fff9ed" stroke="#c9b498" stroke-width="2"/><path d="M-18 -22 L0 -9 L18 -22" fill="none" stroke="#c9b498" stroke-width="1.8"/><circle cx="0" cy="-9" r="3.2" fill="#e86e54"/></g>';
+    if(p==='starjar') return '<g><rect x="-13" y="-32" width="26" height="32" rx="8" fill="#fff" fill-opacity=".62" stroke="#6ea5bc" stroke-width="2"/><rect x="-9" y="-39" width="18" height="8" rx="3" fill="#d9a675"/><circle cx="-4" cy="-14" r="3.2" fill="#ffd166"/><circle cx="5" cy="-20" r="2.8" fill="#9ef0e6"/><circle cx="2" cy="-9" r="2.5" fill="#ffb3c6"/></g>';
+    if(p==='umbrella') return '<g><path d="M-20 -18 Q0 -44 20 -18 Z" fill="#ff9f87" stroke="#c96853" stroke-width="2"/><path d="M0 -18 L0 -2 Q0 2 -6 0" fill="none" stroke="#855a36" stroke-width="2.6" stroke-linecap="round"/></g>';
+    if(p==='drawer') return '<g><rect x="-24" y="-24" width="48" height="24" rx="4" fill="#d4aa78" stroke="#8f6745" stroke-width="2"/><rect x="-20" y="-20" width="40" height="10" rx="2" fill="#2c3a4f" opacity=".62"/><circle cx="-8" cy="-15" r="2.4" fill="#ffe68c"/><circle cx="6" cy="-14" r="2" fill="#9ef0e6"/><circle cx="0" cy="-5" r="2.8" fill="#fff"/></g>';
+    return '';
+  }
+
+  /* ===== 9 位 Q 版角色 SVG（本地坐标底座在 0,0，方便精确排布、呼吸、嘴型同步） ===== */
+  function faceMood(mood, y, sp, isSpk){
+    var mAttr = isSpk ? ' data-mouth="1"' : '';
+    var eyes = '<circle cx="-11" cy="'+y+'" r="3.2" fill="#2d3c4a"/><circle cx="11" cy="'+y+'" r="3.2" fill="#2d3c4a"/><circle cx="-10" cy="'+(y-1)+'" r="1.1" fill="#fff"/><circle cx="12" cy="'+(y-1)+'" r="1.1" fill="#fff"/>';
+    var mouth = '<path'+mAttr+' d="M-4 '+(y+9)+' Q0 '+(y+13)+' 4 '+(y+9)+'" fill="none" stroke="#3b4d5d" stroke-width="1.9" stroke-linecap="round"/>';
+    if(mood==='happy'){
+      eyes = '<path d="M-15 '+(y+1)+' Q-11 '+(y-4)+' -7 '+(y+1)+' M7 '+(y+1)+' Q11 '+(y-4)+' 15 '+(y+1)+'" fill="none" stroke="#2d3c4a" stroke-width="2.2" stroke-linecap="round"/>';
+      mouth = '<path'+mAttr+' d="M-6 '+(y+8)+' Q0 '+(y+15)+' 6 '+(y+8)+'" fill="#ff9e91" stroke="#3b4d5d" stroke-width="1.6"/>';
+    }else if(mood==='wow'){
+      eyes = '<circle cx="-11" cy="'+(y-1)+'" r="3.8" fill="#2d3c4a"/><circle cx="11" cy="'+(y-1)+'" r="3.8" fill="#2d3c4a"/><circle cx="-9.8" cy="'+(y-2.5)+'" r="1.3" fill="#fff"/><circle cx="12.2" cy="'+(y-2.5)+'" r="1.3" fill="#fff"/>';
+      mouth = '<ellipse'+mAttr+' cx="0" cy="'+(y+10)+'" rx="3.4" ry="4.2" fill="#ff9e91" stroke="#3b4d5d" stroke-width="1.6"/>';
+    }else if(mood==='sleepy'){
+      eyes = '<path d="M-15 '+y+' L-7 '+y+' M7 '+y+' L15 '+y+'" stroke="#2d3c4a" stroke-width="2.2" stroke-linecap="round"/>';
+      mouth = '<circle'+mAttr+' cx="0" cy="'+(y+10)+'" r="2.2" fill="#e98e82"/>';
+    }else if(mood==='think'){
+      mouth = '<path'+mAttr+' d="M-4 '+(y+10)+' L4 '+(y+9)+'" stroke="#3b4d5d" stroke-width="2" stroke-linecap="round"/>';
+    }else if(mood==='proud'){
+      eyes = '<path d="M-15 '+(y+1)+' Q-11 '+(y-4)+' -7 '+(y+1)+' M7 '+(y+1)+' Q11 '+(y-4)+' 15 '+(y+1)+'" fill="none" stroke="#2d3c4a" stroke-width="2.2" stroke-linecap="round"/>';
+    }else if(mood==='calm'){
+      eyes = '<path d="M-14 '+(y+1)+' Q-11 '+(y-1.5)+' -8 '+(y+1)+' M8 '+(y+1)+' Q11 '+(y-1.5)+' 14 '+(y+1)+'" fill="none" stroke="#2d3c4a" stroke-width="2" stroke-linecap="round"/>';
+    }
+    return eyes + mouth;
+  }
+
+  function charSvg(role, mood, isSpk){
+    var mAttr = isSpk ? ' data-mouth="1"' : '';
+    if(role==='rabbit'){
+      return '<ellipse cx="-9" cy="-4" rx="8" ry="5" fill="#fff8ef" stroke="#c8b7a2" stroke-width="1.7"/>'+
+        '<ellipse cx="9" cy="-4" rx="8" ry="5" fill="#fff8ef" stroke="#c8b7a2" stroke-width="1.7"/>'+
+        '<ellipse cx="-21" cy="-76" rx="8.5" ry="19" transform="rotate(-18 -21 -76)" fill="#a5cbd9" stroke="#6293a8" stroke-width="1.8"/>'+
+        '<ellipse cx="21" cy="-76" rx="8.5" ry="19" transform="rotate(18 21 -76)" fill="#a5cbd9" stroke="#6293a8" stroke-width="1.8"/>'+
+        '<ellipse cx="-20" cy="-74" rx="4.2" ry="11" transform="rotate(-18 -20 -74)" fill="#ffd8d8"/>'+
+        '<ellipse cx="20" cy="-74" rx="4.2" ry="11" transform="rotate(18 20 -74)" fill="#ffd8d8"/>'+
+        '<ellipse cx="0" cy="-19" rx="23" ry="16" fill="#fff8ef" stroke="#d5c6b3" stroke-width="1.8"/>'+
+        '<path d="M-15 -28 Q0 -21 15 -28" fill="none" stroke="#4f95b0" stroke-width="5" stroke-linecap="round"/>'+
+        '<ellipse cx="0" cy="-49" rx="31" ry="26" fill="#fff8ef" stroke="#d5c6b3" stroke-width="1.8"/>'+
+        '<path d="M-30 -56 Q0 -79 30 -56 Q22 -70 0 -73 Q-22 -70 -30 -56 Z" fill="#9cc6d6" stroke="#6293a8" stroke-width="1.8"/>'+
+        '<ellipse cx="-20" cy="-41" rx="5.5" ry="3.5" fill="#ffb8b8" opacity=".68"/><ellipse cx="20" cy="-41" rx="5.5" ry="3.5" fill="#ffb8b8" opacity=".68"/>'+
+        faceMood(mood, -46, role, isSpk)+
+        '<circle cx="-11" cy="-46" r="8.2" fill="none" stroke="#7c5c43" stroke-width="2"/><circle cx="11" cy="-46" r="8.2" fill="none" stroke="#7c5c43" stroke-width="2"/>'+
+        '<line x1="-2.8" y1="-46" x2="2.8" y2="-46" stroke="#7c5c43" stroke-width="2"/>';
+    }
+    if(role==='aman'){
+      return '<ellipse cx="-12" cy="-4" rx="5" ry="3.5" fill="#9bc786" stroke="#487c4b" stroke-width="1.4"/>'+
+        '<ellipse cx="12" cy="-4" rx="5" ry="3.5" fill="#9bc786" stroke="#487c4b" stroke-width="1.4"/>'+
+        '<ellipse cx="-2" cy="-16" rx="22" ry="15" fill="#6fa86f" stroke="#3e6e42" stroke-width="2"/>'+
+        '<path d="M-15 -22 Q-2 -30 12 -22 M-11 -12 Q-2 -18 9 -12" fill="none" stroke="#487c4b" stroke-width="1.7"/>'+
+        '<circle cx="19" cy="-16" r="9.5" fill="#9bc786" stroke="#487c4b" stroke-width="1.8"/>'+
+        '<path d="M15 -25 Q20 -31 24 -25 Z" fill="#b7e088" stroke="#4c7a38" stroke-width="1.2"/>'+
+        '<circle cx="21.5" cy="-18" r="1.8" fill="#2d3c4a"/><path'+mAttr+' d="M18 -12 Q21 -10 24 -12" fill="none" stroke="#3e6e42" stroke-width="1.4" stroke-linecap="round"/>';
+    }
+    if(role==='crab'){
+      return '<path d="M-14 -14 L-22 -4 M-8 -10 L-12 -2 M8 -10 L12 -2 M14 -14 L22 -4" stroke="#b94831" stroke-width="2.2" stroke-linecap="round"/>'+
+        '<path d="M-14 -20 Q-22 -28 -16 -36 M14 -20 Q22 -28 16 -36" fill="none" stroke="#df6d52" stroke-width="3.6" stroke-linecap="round"/>'+
+        '<circle cx="-17" cy="-35" r="5" fill="#ff8c70" stroke="#b94831" stroke-width="1.6"/>'+
+        '<circle cx="17" cy="-35" r="5" fill="#ff8c70" stroke="#b94831" stroke-width="1.6"/>'+
+        '<ellipse cx="0" cy="-17" rx="19" ry="12.5" fill="#ff8264" stroke="#b94831" stroke-width="2"/>'+
+        '<circle cx="-6" cy="-21" r="2.2" fill="#2d3c4a"/><circle cx="6" cy="-21" r="2.2" fill="#2d3c4a"/>'+
+        '<path'+mAttr+' d="M-4 -13 Q0 -10 4 -13" fill="none" stroke="#7d2b1d" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    if(role==='motuan'){
+      return '<path d="M16 -14 Q36 -28 24 -42 Q14 -34 12 -18" fill="#2a2d40" stroke="#181a28" stroke-width="1.8"/>'+
+        '<circle cx="29" cy="-42" r="2.4" fill="#ffe68c" class="s6-glow"/><circle cx="34" cy="-32" r="1.6" fill="#c7b8ff" class="s6-glow"/>'+
+        '<ellipse cx="0" cy="-20" rx="22" ry="19" fill="#2f3347" stroke="#1c1e2c" stroke-width="2"/>'+
+        '<polygon points="-19,-42 -24,-66 -4,-54" fill="#2f3347" stroke="#1c1e2c" stroke-width="1.8"/>'+
+        '<polygon points="19,-42 24,-66 4,-54" fill="#2f3347" stroke="#1c1e2c" stroke-width="1.8"/>'+
+        '<polygon points="-16,-45 -20,-58 -8,-52" fill="#8b7ca8"/><polygon points="16,-45 20,-58 8,-52" fill="#8b7ca8"/>'+
+        '<ellipse cx="0" cy="-37" rx="24" ry="20" fill="#2f3347" stroke="#1c1e2c" stroke-width="2"/>'+
+        '<circle cx="-9" cy="-38" r="5" fill="#ffbe4f"/><circle cx="9" cy="-38" r="5" fill="#ffbe4f"/>'+
+        '<circle cx="-9" cy="-38" r="2.4" fill="#2b2016"/><circle cx="9" cy="-38" r="2.4" fill="#2b2016"/>'+
+        '<circle cx="-7.5" cy="-39.5" r="1.4" fill="#fff"/><circle cx="10.5" cy="-39.5" r="1.4" fill="#fff"/>'+
+        '<path'+mAttr+' d="M-4 -29 Q-2 -26 0 -29 Q2 -26 4 -29" fill="none" stroke="#ffcf9e" stroke-width="1.7" stroke-linecap="round"/>';
+    }
+    if(role==='taitai'){
+      return '<path d="M-12 -18 L-16 -2 L16 -2 L12 -18 Z" fill="#86bf73" stroke="#4a7c3f" stroke-width="1.8"/>'+
+        '<circle cx="0" cy="-32" r="15" fill="#fff9ef" stroke="#d9cfc0" stroke-width="1.6"/>'+
+        '<circle cx="-12" cy="-46" r="8" fill="#ffffff" stroke="#c8dec5" stroke-width="1.5"/>'+
+        '<circle cx="12" cy="-46" r="8" fill="#ffffff" stroke="#c8dec5" stroke-width="1.5"/>'+
+        '<circle cx="0" cy="-50" r="10.5" fill="#ffffff" stroke="#c8dec5" stroke-width="1.5"/>'+
+        '<circle cx="0" cy="-64" r="2.2" fill="#e6f5e0"/><line x1="0" y1="-62" x2="0" y2="-56" stroke="#85b578" stroke-width="1.3"/>'+
+        '<ellipse cx="-7" cy="-29" rx="3.2" ry="2" fill="#ffb8b8" opacity=".68"/><ellipse cx="7" cy="-29" rx="3.2" ry="2" fill="#ffb8b8" opacity=".68"/>'+
+        '<circle cx="-5" cy="-33" r="2.2" fill="#2d3c4a"/><circle cx="5" cy="-33" r="2.2" fill="#2d3c4a"/>'+
+        '<path'+mAttr+' d="M-3 -27 Q0 -24 3 -27" fill="none" stroke="#4a7c3f" stroke-width="1.5" stroke-linecap="round"/>';
+    }
+    if(role==='doupi'){
+      return '<path d="M12 -10 Q38 -14 34 -42 Q26 -54 14 -38 Q22 -24 10 -14" fill="#b8733c" stroke="#73421d" stroke-width="2"/>'+
+        '<ellipse cx="0" cy="-16" rx="18" ry="15" fill="#c9834b" stroke="#73421d" stroke-width="1.8"/>'+
+        '<ellipse cx="0" cy="-14" rx="11" ry="10" fill="#fff3e0"/>'+
+        '<line x1="-11" y1="-26" x2="11" y2="-4" stroke="#538ba2" stroke-width="4"/>'+
+        '<ellipse cx="-14" cy="-56" rx="5.5" ry="9" transform="rotate(-14 -14 -56)" fill="#c9834b" stroke="#73421d" stroke-width="1.8"/>'+
+        '<ellipse cx="14" cy="-56" rx="5.5" ry="9" transform="rotate(14 14 -56)" fill="#c9834b" stroke="#73421d" stroke-width="1.8"/>'+
+        '<ellipse cx="0" cy="-39" rx="22" ry="18" fill="#c9834b" stroke="#73421d" stroke-width="1.8"/>'+
+        '<ellipse cx="0" cy="-34" rx="14" ry="10" fill="#fff3e0"/>'+
+        '<path d="M-19 -48 Q0 -62 19 -48 Z" fill="#4f95b0" stroke="#2f667c" stroke-width="1.6"/>'+
+        '<path d="M-21 -48 L4 -46 L-12 -43 Z" fill="#2f667c"/>'+
+        '<circle cx="-8" cy="-40" r="2.7" fill="#2d3c4a"/><circle cx="8" cy="-40" r="2.7" fill="#2d3c4a"/>'+
+        '<circle cx="-7" cy="-41" r="1" fill="#fff"/><circle cx="9" cy="-41" r="1" fill="#fff"/>'+
+        '<path'+mAttr+' d="M-3 -32 Q0 -29 3 -32" fill="none" stroke="#6b3d1c" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    if(role==='qingyou'){
+      return '<path d="M10 -12 Q36 -18 28 -36 Q18 -30 8 -14" fill="#fff5e6" stroke="#8f7358" stroke-width="1.8"/>'+
+        '<path d="M22 -27 Q31 -30 28 -36 Q23 -32 22 -27 Z" fill="#639e8d"/>'+
+        '<path d="M-18 -2 L-14 -32 L14 -32 L18 -2 Z" fill="#5e9e8e" stroke="#36665a" stroke-width="1.8"/>'+
+        '<path d="M-8 -32 L0 -18 L8 -32" fill="#fff6e8" stroke="#36665a" stroke-width="1.4"/>'+
+        '<polygon points="-19,-54 -25,-78 -5,-64" fill="#fff6e8" stroke="#8f7358" stroke-width="1.8"/>'+
+        '<polygon points="19,-54 25,-78 5,-64" fill="#fff6e8" stroke="#8f7358" stroke-width="1.8"/>'+
+        '<polygon points="-22,-66 -24,-77 -14,-70" fill="#639e8d"/><polygon points="22,-66 24,-77 14,-70" fill="#639e8d"/>'+
+        '<ellipse cx="0" cy="-46" rx="24" ry="20" fill="#fff6e8" stroke="#8f7358" stroke-width="1.8"/>'+
+        '<path d="M-12 -46 Q-8 -49 -4 -46 M4 -46 Q8 -49 12 -46" fill="none" stroke="#473322" stroke-width="2" stroke-linecap="round"/>'+
+        '<path'+mAttr+' d="M-3 -38 Q0 -35 3 -38" fill="none" stroke="#785840" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    if(role==='yingzai'){
+      return '<circle cx="0" cy="-16" r="24" fill="#ffe985" opacity=".24" class="s6-glow"/>'+
+        '<ellipse cx="-12" cy="-22" rx="10" ry="5" fill="#dff6ff" opacity=".82" class="s6-wings"/>'+
+        '<ellipse cx="12" cy="-22" rx="10" ry="5" fill="#dff6ff" opacity=".82" class="s6-wings"/>'+
+        '<circle cx="0" cy="-12" r="10" fill="#ffe66d" class="s6-glow"/>'+
+        '<path d="M-5 -32 Q-8 -40 -12 -39 M5 -32 Q8 -40 12 -39" fill="none" stroke="#a67c2e" stroke-width="1.6" stroke-linecap="round"/>'+
+        '<circle cx="0" cy="-24" r="11" fill="#fff3c4" stroke="#b58328" stroke-width="1.6"/>'+
+        '<circle cx="-4" cy="-25" r="2" fill="#2d3c4a"/><circle cx="4" cy="-25" r="2" fill="#2d3c4a"/>'+
+        '<path'+mAttr+' d="M-2 -20 Q0 -18 2 -20" fill="none" stroke="#855a1c" stroke-width="1.4" stroke-linecap="round"/>';
+    }
+    /* bird 阿啾 */
+    return '<path d="M-12 -14 Q-24 -22 -18 -28 Q-12 -22 -10 -18" fill="#5b9cc7" class="s6-wings"/>'+
+      '<path d="M12 -14 Q24 -22 18 -28 Q12 -22 10 -18" fill="#5b9cc7" class="s6-wings"/>'+
+      '<line x1="-5" y1="-6" x2="-6" y2="0" stroke="#e09c38" stroke-width="2"/><line x1="5" y1="-6" x2="6" y2="0" stroke="#e09c38" stroke-width="2"/>'+
+      '<path d="M-2 -34 Q0 -42 5 -36" fill="none" stroke="#477b9c" stroke-width="2.4" stroke-linecap="round"/>'+
+      '<ellipse cx="0" cy="-20" rx="15" ry="14" fill="#7ab8de" stroke="#477b9c" stroke-width="1.8"/>'+
+      '<ellipse cx="0" cy="-15" rx="9.5" ry="8" fill="#fff6eb"/>'+
+      '<circle cx="-5.5" cy="-23" r="2.2" fill="#2d3c4a"/><circle cx="5.5" cy="-23" r="2.2" fill="#2d3c4a"/>'+
+      '<polygon'+mAttr+' points="0,-20 5,-17 0,-14 -5,-17" fill="#ffbe4f" stroke="#b57a1c" stroke-width="1.2"/>';
+  }
+
+  function avatarSvg(role){
+    var vb = (role==='rabbit'||role==='qingyou') ? '-44 -102 88 108'
+           : (role==='motuan'||role==='doupi'||role==='taitai') ? '-38 -74 76 80'
+           : (role==='yingzai') ? '-28 -44 56 50'
+           : '-30 -44 60 50';
+    return '<svg viewBox="'+vb+'" xmlns="http://www.w3.org/2000/svg">'+charSvg(role,'happy',false)+'</svg>';
+  }
+
+  function sceneS6(pg, bg, isTalk, anim){
+    var sp = pg.r;
+    var list = (pg.cast||[]).slice();
+    if(sp && sp!=='narrator' && list.indexOf(sp)<0) list.unshift(sp);
+    if(!list.length) list = ['rabbit'];
+
+    var ground=[], sky=[];
+    list.forEach(function(k){
+      if(k==='yingzai' || k==='bird') sky.push(k);
+      else ground.push(k);
+    });
+    if(ground.length>3) ground = ground.slice(0,3);
+
+    var posMap = {
+      1: [160],
+      2: [108, 212],
+      3: [74, 160, 246]
+    };
+    var xs = posMap[ground.length] || [160];
+    var charsHtml = '';
+
+    ground.forEach(function(k, i){
+      var isSpk = (k===sp);
+      var x = xs[i];
+      var y = isSpk ? 166 : 161;
+      var sc = isSpk ? 1.05 : 0.90;
+      var mCls = '';
+      if(anim && isSpk && pg.m && pg.m!=='stand' && pg.m!=='float') mCls = ' s6-m-'+pg.m;
+      var bobCls = anim ? ((isSpk && isTalk && sp!=='narrator') ? 's6-talk-bob' : 's6-idle') : '';
+      var flipX = (isSpk && pg.m==='walk-l') ? ' scale(-1,1)' : '';
+      charsHtml += '<ellipse cx="'+x+'" cy="'+(y+1)+'" rx="'+(isSpk?28:22)+'" ry="5.5" fill="#000" opacity="'+(isSpk?'.15':'.1')+'"/>';
+      charsHtml += '<g transform="translate('+x+','+y+') scale('+sc+')">'+
+        '<g class="'+mCls+'">'+
+          '<g class="'+bobCls+'" data-spk="'+(isSpk?'1':'0')+'" transform="scale(1,1)'+flipX+'">'+
+            charSvg(k, isSpk?(pg.mood||'calm'):'calm', isSpk)+
+          '</g>'+
+        '</g>'+
+      '</g>';
+    });
+
+    sky.forEach(function(k, idx){
+      var isSpk = (k===sp);
+      var x = ground.length===1 ? (idx===0?226:94) : (idx===0?256:64);
+      var y = isSpk ? 98 : 88;
+      var sc = isSpk ? 1.05 : 0.88;
+      var mCls = anim ? 's6-float' : '';
+      charsHtml += '<g transform="translate('+x+','+y+') scale('+sc+')">'+
+        '<g class="'+mCls+'"><g data-spk="'+(isSpk?'1':'0')+'">'+charSvg(k, isSpk?(pg.mood||'happy'):'calm', isSpk)+'</g></g>'+
+      '</g>';
+    });
+
+    var propX = (ground.length===2) ? 160 : (ground.length===3 ? 286 : 254);
+    if(ground.length===3 && pg.prop==='starjar') propX = 160;
+    var pHtml = pg.prop ? ('<g transform="translate('+propX+',160) scale(.92)">'+propS6(pg.prop)+'</g>') : '';
+
+    return '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">'+
+      bgS6(bg, anim) + pHtml + charsHtml +
+    '</svg>';
+  }
+
+  /* ===== 创建独立第六季弹窗层 ===== */
+  var layer = document.createElement('div');
+  layer.id = 'tld-s6-layer';
+  layer.innerHTML =
+    '<div class="s6-hd">'+
+      '<div class="s6-ht" id="s6-ht">📖 兔老大小剧场</div>'+
+      '<div style="display:flex;gap:6px">'+
+        '<button id="s6-back" type="button" class="s6-pill" style="display:none">‹ 目录</button>'+
+        '<button id="s6-close" type="button" class="s6-pill">关闭</button>'+
       '</div>'+
-      '<div class="ldth6-prog"><i id="ldth6-bar" style="width:0%"></i></div>'+
-      '<div class="ldth6-stage m-rain" id="ldth6-stage">'+
-        '<div class="ldth6-ava" id="ldth6-ava">🍃</div>'+
-        '<div class="ldth6-role" id="ldth6-role">旁白</div>'+
-        '<div class="ldth6-act" id="ldth6-act"></div>'+
-        '<div class="ldth6-line" id="ldth6-line"></div>'+
-      '</div>'+
-      '<div id="ldth6-script"></div>'+
-      '<div class="ldth6-ctrl">'+
-        '<div class="ldth6-row">'+
-          '<button type="button" class="ldth6-btn mini" id="ldth6-sound">🔊 配音</button>'+
-          '<button type="button" class="ldth6-btn mini" id="ldth6-bgm">🎵 配乐</button>'+
-          '<button type="button" class="ldth6-btn mini" id="ldth6-auto">▶ 连播</button>'+
-          '<button type="button" class="ldth6-btn mini" id="ldth6-replay">↻ 重播</button>'+
-          '<button type="button" class="ldth6-btn mini" id="ldth6-script-tog">📜 剧本</button>'+
+    '</div>'+
+    '<div class="s6-scr">'+
+      '<div id="s6-shelf"></div>'+
+      '<div id="s6-reader" class="s6-reader">'+
+        '<div class="s6-prog"><i id="s6-bar" style="width:0%"></i></div>'+
+        '<div class="s6-stage" id="s6-stage">'+
+          '<div class="s6-art" id="s6-art">'+
+            '<div class="s6-slot" id="s6-sa"></div>'+
+            '<div class="s6-slot" id="s6-sb"></div>'+
+            '<div class="s6-curt s6-curt-l"></div>'+
+            '<div class="s6-curt s6-curt-r"></div>'+
+            '<button type="button" class="s6-replay" id="s6-repbtn">↻ 重演</button>'+
+            '<span class="s6-loc" id="s6-loc"></span>'+
+          '</div>'+
+          '<div class="s6-dlg">'+
+            '<div class="s6-dlg-top"><span class="s6-spk" id="s6-spk"></span><span class="s6-idx" id="s6-idx"></span></div>'+
+            '<div class="s6-act" id="s6-act"></div>'+
+            '<div class="s6-txt" id="s6-txt"></div>'+
+            '<div class="s6-ch" id="s6-ch" style="display:none"></div>'+
+            '<div class="s6-rep" id="s6-rep" style="display:none"></div>'+
+          '</div>'+
         '</div>'+
-        '<div class="ldth6-row">'+
-          '<button type="button" class="ldth6-btn ghost" id="ldth6-prev">上一句</button>'+
-          '<span id="ldth6-idx" style="font-size:11px;color:#627f84;font-weight:900"></span>'+
-          '<button type="button" class="ldth6-btn pri" id="ldth6-next" style="flex:1;max-width:190px">下一句 ›</button>'+
+        '<div class="s6-tools">'+
+          '<button type="button" class="s6-tool" id="s6-amode">🐾 拟人音</button>'+
+          '<button type="button" class="s6-tool" id="s6-bgm">🎵 配乐</button>'+
+          '<button type="button" class="s6-tool" id="s6-auto">▶ 连播</button>'+
+          '<button type="button" class="s6-tool" id="s6-sc-tog">📜 剧本</button>'+
         '</div>'+
+        '<div class="s6-script" id="s6-script"></div>'+
+        '<div class="s6-nav">'+
+          '<button id="s6-prev" type="button" class="s6-pill">‹ 上一幕</button>'+
+          '<div class="s6-dots" id="s6-dots"></div>'+
+          '<button id="s6-next" type="button" class="s6-pill prim">下一幕 ›</button>'+
+        '</div>'+
+        '<div class="s6-hint">轻点舞台翻页 · 点「🐾 拟人音」可随时切换中文朗读或双声道</div>'+
+        '<div class="s6-fin" id="s6-fin"></div>'+
       '</div>'+
     '</div>';
-  document.body.appendChild(modal);
+  document.body.appendChild(layer);
 
-  var curEpIdx=0,curEp=null,curIdx=0,scriptOpen=false;
+  var curEpIdx = 0, curEp = null, curIdx = 0, activeSlot = 'a', trTok = 0;
+  var typeTmr = null, typingFull = '', typingDone = true, scriptOpen = false;
 
-  function renderButtonsOnly(){
-    var sb=modal.querySelector('#ldth6-sound');
-    sb.textContent=st.sound?'🔊 配音开':'🔇 已静音';
-    sb.classList.toggle('on',st.sound);
-    var bb=modal.querySelector('#ldth6-bgm');
-    bb.textContent=(st.bgm&&st.sound)?'🎵 配乐开':'🎵 配乐关';
-    bb.classList.toggle('on',st.bgm&&st.sound);
-    var ab=modal.querySelector('#ldth6-auto');
-    ab.textContent=st.auto?'⏸ 连播中':'▶ 连播';
-    ab.classList.toggle('on',st.auto);
-    var tb=modal.querySelector('#ldth6-script-tog');
-    tb.classList.toggle('on',scriptOpen);
-    modal.querySelector('#ldth6-ep-prev').disabled=(curEpIdx<=0);
-    modal.querySelector('#ldth6-ep-next').disabled=(curEpIdx>=EPISODES.length-1);
+  function stopType(){
+    if(typeTmr){clearInterval(typeTmr); typeTmr=null;}
+    typingDone = true;
+  }
+  function finishTypeNow(){
+    if(!typingDone){
+      stopType();
+      layer.querySelector('#s6-txt').textContent = typingFull;
+      if(st.audioMode==='babble') setTalkingVisual(false);
+      return true;
+    }
+    return false;
+  }
+  function runType(text, roleKey, allowAuto){
+    stopType();
+    typingFull = text; typingDone = false;
+    var el = layer.querySelector('#s6-txt');
+    el.textContent = '';
+    var i = 0, tok = speechTok, r = ROLES[roleKey]||ROLES.narrator;
+    var stepMs = (st.audioMode==='tts'||st.audioMode==='both') ? 52 : 42;
+    typeTmr = setInterval(function(){
+      if(tok!==speechTok){stopType(); return;}
+      i++;
+      var ch = typingFull.charAt(i-1);
+      el.textContent = typingFull.slice(0, i);
+      if(st.audioMode==='babble' && (i%(r.step||2)===1) && !/[\s，。！？…—、·“”‘’：；（）]/.test(ch)){
+        playBabbleTick(roleKey, i);
+      }
+      if(i >= typingFull.length){
+        stopType();
+        if(st.audioMode==='babble' || st.audioMode==='off'){
+          setTalkingVisual(false);
+          if(allowAuto && st.auto){
+            scheduleAutoNext(tok, Math.min(3400, Math.max(1050, text.length*95)));
+          }
+        }
+      }
+    }, stepMs);
+  }
+
+  function markRead(epId){
+    st.read[epId] = 1;
+    saveSt();
+    syncHomeDot();
+  }
+  function hasUnread(){
+    return S6_EPISODES.some(function(e){return !st.read[e.id];});
+  }
+
+  function renderTools(){
+    var am = layer.querySelector('#s6-amode');
+    am.textContent = AUDIO_LABELS[st.audioMode] || '🐾 拟人音';
+    am.classList.toggle('on', st.audioMode!=='off');
+    var bg = layer.querySelector('#s6-bgm');
+    bg.textContent = (st.bgm && st.audioMode!=='off') ? '🎵 配乐开' : '🎵 配乐关';
+    bg.classList.toggle('on', st.bgm && st.audioMode!=='off');
+    var au = layer.querySelector('#s6-auto');
+    au.textContent = st.auto ? '⏸ 连播中' : '▶ 连播';
+    au.classList.toggle('on', st.auto);
+    layer.querySelector('#s6-sc-tog').classList.toggle('on', scriptOpen);
   }
 
   function renderScript(){
-    var sc=modal.querySelector('#ldth6-script');
-    sc.classList.toggle('open',scriptOpen);
-    if(!scriptOpen||!curEp)return;
-    sc.innerHTML='';
-    curEp.lines.forEach(function(ln,i){
-      var rr=ROLES[ln.r]||ROLES.narrator;
-      var item=document.createElement('button');
-      item.type='button';
-      item.className='ldth6-sc-item'+(i===curIdx?' cur':'');
-      item.textContent=(i+1)+'. '+rr.emo+' '+rr.name+'：'+ln.t;
-      item.onclick=function(){curIdx=i;renderLine(true);};
-      sc.appendChild(item);
+    var sc = layer.querySelector('#s6-script');
+    sc.classList.toggle('open', scriptOpen);
+    if(!scriptOpen || !curEp) return;
+    sc.innerHTML = '';
+    curEp.lines.forEach(function(ln, i){
+      var rr = ROLES[ln.r] || ROLES.narrator;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 's6-sc-item'+(i===curIdx?' cur':'');
+      b.textContent = (i+1)+'. '+rr.emo+' '+rr.name+'：'+ln.t;
+      b.onclick = function(){curIdx=i; renderLine();};
+      sc.appendChild(b);
     });
-    var curEl=sc.querySelector('.cur');
-    if(curEl&&curEl.scrollIntoView){try{curEl.scrollIntoView({block:'nearest'});}catch(e){}}
+    var c = sc.querySelector('.cur');
+    if(c && c.scrollIntoView){try{c.scrollIntoView({block:'nearest'});}catch(e){}}
   }
 
-  function renderLine(autoSpeak){
-    if(!curEp)return;
-    var ln=curEp.lines[curIdx];
-    var r=ROLES[ln.r]||ROLES.narrator;
-    modal.querySelector('#ldth6-title').textContent=curEp.title;
-    modal.querySelector('#ldth6-scene').textContent='第六季 · 听风篇 · '+curEp.scene;
-    var stage=modal.querySelector('#ldth6-stage');
-    stage.className='ldth6-stage m-'+(curEp.mood||'rain');
-    var ava=modal.querySelector('#ldth6-ava');
-    ava.textContent=r.emo;
-    ava.classList.remove('talk');
-    void ava.offsetWidth;
-    ava.classList.add('talk');
-    modal.querySelector('#ldth6-role').textContent=r.name;
-    modal.querySelector('#ldth6-act').textContent=ln.act?('（'+ln.act+'）'):'';
-    modal.querySelector('#ldth6-line').textContent=ln.t;
-    modal.querySelector('#ldth6-idx').textContent=(curIdx+1)+' / '+curEp.lines.length;
-    modal.querySelector('#ldth6-bar').style.width=Math.round(((curIdx+1)/curEp.lines.length)*100)+'%';
-    modal.querySelector('#ldth6-prev').disabled=(curIdx<=0);
-    modal.querySelector('#ldth6-next').textContent=(curIdx>=curEp.lines.length-1)?(curEpIdx<EPISODES.length-1?'✓ 看完·下一话':'✓ 完结撒花'):'下一句 ›';
-    renderButtonsOnly();
-    renderScript();
-    if(autoSpeak)speakLine(ln.r,ln.t,true);
-  }
+  function showScene(pg, epBg, forceTr){
+    var tok = ++trTok;
+    var art = layer.querySelector('#s6-art');
+    var sA = layer.querySelector('#s6-sa'), sB = layer.querySelector('#s6-sb');
+    var curSlot = activeSlot==='a'?sA:sB, nextSlot = activeSlot==='a'?sB:sA;
+    var tr = forceTr || pg.tr || '';
+    var svg = sceneS6(pg, epBg, pg.r!=='narrator', true);
 
-  function openEpByIndex(idx){
-    curEpIdx=Math.max(0,Math.min(EPISODES.length-1,idx));
-    curEp=EPISODES[curEpIdx];
-    curIdx=0;
-    modal.classList.add('open');
-    startBgm(curEp.bgm||'calm');
-    renderLine(true);
-  }
-  function closeEp(){
-    stopSpeech();
-    stopBgm();
-    modal.classList.remove('open');
-  }
+    layer.querySelector('#s6-loc').textContent = '📍 '+(BG_NAME[epBg]||epBg);
+    art.classList.remove('s6-curt-on');
+    curSlot.className = 's6-slot'; nextSlot.className = 's6-slot';
 
-  modal.querySelector('#ldth6-close').onclick=closeEp;
-  modal.onclick=function(e){if(e.target===modal)closeEp();};
-  modal.querySelector('#ldth6-ep-prev').onclick=function(){if(curEpIdx>0)openEpByIndex(curEpIdx-1);};
-  modal.querySelector('#ldth6-ep-next').onclick=function(){if(curEpIdx<EPISODES.length-1)openEpByIndex(curEpIdx+1);};
-  modal.querySelector('#ldth6-sound').onclick=function(){
-    st.sound=!st.sound;saveState();
-    if(!st.sound){stopSpeech();stopBgm();}
-    else if(curEp){startBgm(curEp.bgm||'calm');}
-    renderLine(st.sound);
-  };
-  modal.querySelector('#ldth6-bgm').onclick=function(){
-    st.bgm=!st.bgm;
-    if(st.bgm&&!st.sound)st.sound=true;
-    saveState();
-    if(st.bgm&&st.sound&&curEp)startBgm(curEp.bgm||'calm');
-    else stopBgm();
-    renderButtonsOnly();
-  };
-  modal.querySelector('#ldth6-auto').onclick=function(){
-    st.auto=!st.auto;saveState();
-    renderButtonsOnly();
-    if(st.auto&&curEp){var ln=curEp.lines[curIdx];speakLine(ln.r,ln.t,true);}
-    else if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
-  };
-  modal.querySelector('#ldth6-replay').onclick=function(){renderLine(true);};
-  modal.querySelector('#ldth6-script-tog').onclick=function(){scriptOpen=!scriptOpen;renderButtonsOnly();renderScript();};
-  modal.querySelector('#ldth6-prev').onclick=function(){if(curIdx>0){curIdx--;renderLine(true);}};
-  modal.querySelector('#ldth6-next').onclick=function(){
-    if(!curEp)return;
-    if(curIdx<curEp.lines.length-1){curIdx++;renderLine(true);}
-    else{
-      st.read[curEp.id]=1;saveState();refreshCards();
-      if(curEpIdx<EPISODES.length-1){openEpByIndex(curEpIdx+1);}
-      else{closeEp();}
+    if(!curSlot.innerHTML || !tr){
+      curSlot.innerHTML = svg;
+      return;
     }
-  };
+    if(tr==='curtain'){
+      art.classList.add('s6-curt-on');
+      setTimeout(function(){
+        if(tok!==trTok) return;
+        curSlot.innerHTML = svg; nextSlot.innerHTML = '';
+        art.classList.remove('s6-curt-on');
+      }, 390);
+      return;
+    }
+    nextSlot.innerHTML = svg;
+    if(tr==='slide'){curSlot.classList.add('s6-out-slide'); nextSlot.classList.add('s6-in-slide');}
+    else if(tr==='iris'){nextSlot.classList.add('s6-in-iris');}
+    else if(tr==='zoom'){curSlot.classList.add('s6-out-zoom'); nextSlot.classList.add('s6-in-zoom');}
+    else{curSlot.classList.add('s6-out-fade'); nextSlot.classList.add('s6-in-fade');}
 
-  /* ===== 6. 挂载到剧场列表（O(1) 缓存 + 最小匹配容器 + 新角色试听条） ===== */
-  var wrap=document.createElement('div');
-  wrap.id='ldth6-list-wrap';
-  var cachedTarget=null;
+    activeSlot = activeSlot==='a'?'b':'a';
+    setTimeout(function(){
+      if(tok!==trTok) return;
+      curSlot.innerHTML = ''; curSlot.className = 's6-slot'; nextSlot.className = 's6-slot';
+    }, 580);
+  }
 
-  function refreshCards(){
-    var doneCnt=0;
-    EPISODES.forEach(function(ep){if(st.read[ep.id])doneCnt++;});
-    var castOrder=['motuan','taitai','doupi','qingyou','yingzai','rabbit','aman','crab','bird'];
-    var castHtml='<div class="ldth6-cast-row">';
-    castOrder.forEach(function(k){
-      var r=ROLES[k];
-      castHtml+='<button type="button" class="ldth6-cast-chip" data-role="'+escHtml(k)+'" title="点击试听声音">'+escHtml(r.emo+' '+r.name)+(r.isNew?'·新':'')+'</button>';
+  function renderFin(){
+    var fin = layer.querySelector('#s6-fin');
+    if(!curEp || curIdx < curEp.lines.length-1){fin.classList.remove('show'); return;}
+    markRead(curEp.id);
+    fin.classList.add('show');
+    var nx = S6_EPISODES[curEpIdx+1];
+    if(nx) fin.innerHTML = '<b>本话已读 ✓</b><p>点右下角继续看第 '+nx.num+' 话《'+esc(nx.title)+'》～</p>';
+    else fin.innerHTML = '<b>🍃 第六季典藏票根 · 006</b><p>《听风篇》6 话 94 句全部达成！窗台上的墨羽轻轻颤着，随时回来重看每一幕～</p>';
+  }
+
+  function renderShelfBannerHint(){
+    renderFin();
+  }
+
+  function renderLine(forceTr){
+    if(!curEp) return;
+    stopAudio();
+    var ln = curEp.lines[curIdx];
+    var r = ROLES[ln.r] || ROLES.narrator;
+    var isDark = document.body.classList.contains('tld-dark');
+
+    showScene(ln, curEp.bg, forceTr);
+
+    var spk = layer.querySelector('#s6-spk');
+    spk.textContent = r.emo+' '+r.name;
+    spk.style.background = isDark ? r.dbg : r.bg;
+    spk.style.color = isDark ? r.dcol : r.col;
+    layer.querySelector('#s6-idx').textContent = (curIdx+1)+' / '+curEp.lines.length;
+    layer.querySelector('#s6-act').textContent = ln.act ? ('（'+ln.act+'）') : '';
+    layer.querySelector('#s6-bar').style.width = Math.round(((curIdx+1)/curEp.lines.length)*100)+'%';
+
+    var chBox = layer.querySelector('#s6-ch'), rep = layer.querySelector('#s6-rep');
+    chBox.innerHTML = ''; rep.style.display = 'none';
+    if(ln.choice){
+      chBox.style.display = 'flex';
+      var picked = st.choices[ln.choice.key] || '';
+      ln.choice.opts.forEach(function(op){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 's6-cbtn'+(picked===op.id?' picked':'');
+        b.textContent = op.l;
+        b.onclick = function(ev){
+          ev.stopPropagation();
+          st.choices[ln.choice.key] = op.id; saveSt();
+          chBox.querySelectorAll('.s6-cbtn').forEach(function(x){x.classList.toggle('picked', x===b);});
+          rep.textContent = op.reply; rep.style.display = 'block';
+          playChimeSfx();
+        };
+        chBox.appendChild(b);
+        if(picked===op.id){rep.textContent = op.reply; rep.style.display = 'block';}
+      });
+    }else chBox.style.display = 'none';
+
+    var dots = layer.querySelector('#s6-dots'); dots.innerHTML = '';
+    curEp.lines.forEach(function(_, i){
+      var d = document.createElement('i');
+      if(i===curIdx) d.className = 'on';
+      dots.appendChild(d);
     });
-    castHtml+='</div>';
 
-    var html=
-      '<div class="ldth6-sec-hd">'+
-        '<span class="ldth6-sec-t">🍃 第六季 · 听风篇（精修有声版）</span>'+
-        '<span class="ldth6-badge">已听 '+doneCnt+'/'+EPISODES.length+' · 9角色配音</span>'+
+    layer.querySelector('#s6-prev').disabled = (curIdx<=0);
+    var isLast = curIdx===curEp.lines.length-1;
+    layer.querySelector('#s6-next').textContent = isLast ? (curEpIdx<S6_EPISODES.length-1?'下一话 ›':'完结 ✓') : '下一幕 ›';
+
+    renderTools();
+    renderScript();
+    renderFin();
+    runType(ln.t, ln.r, true);
+    speakForLine(ln.r, ln.t, curEp.id+'_'+curIdx, true);
+  }
+
+  function openEp(idx){
+    curEpIdx = Math.max(0, Math.min(S6_EPISODES.length-1, idx));
+    curEp = S6_EPISODES[curEpIdx];
+    curIdx = 0; activeSlot = 'a';
+    layer.querySelector('#s6-sa').innerHTML = '';
+    layer.querySelector('#s6-sb').innerHTML = '';
+    layer.querySelector('#s6-shelf').style.display = 'none';
+    layer.querySelector('#s6-reader').classList.add('open');
+    layer.querySelector('#s6-back').style.display = 'inline-block';
+    layer.querySelector('#s6-ht').textContent = '第'+curEp.num+'话 · '+curEp.title;
+    startBgm(curEp.bgm||'calm');
+    renderLine('curtain');
+  }
+
+  function jumpOtherSeason(sid){
+    stopAudio(); stopBgm(); stopType();
+    layer.classList.remove('open');
+    if(sid===4 || sid===5){
+      if(window.__tldTheaterV4Api && window.__tldTheaterV4Api.open){
+        window.__tldTheaterV4Api.open(sid);
+      }
+      return;
+    }
+    var v4 = document.getElementById('tld-v4-layer');
+    if(v4) v4.classList.remove('open');
+    var v3 = document.getElementById('tld-th-modal');
+    if(v3 && !v3.classList.contains('open') && window.__tldTheater && window.__tldTheater.open){
+      window.__tldTheater.open();
+    }
+    setTimeout(function(){
+      var v3m = document.getElementById('tld-th-modal');
+      if(!v3m) return;
+      var back = document.getElementById('tld-th-back');
+      if(back && back.style.display!=='none') back.click();
+      setTimeout(function(){
+        var tb = v3m.querySelector('.tld-th-tab[data-sid="'+sid+'"]');
+        if(tb) tb.click();
+      }, 45);
+    }, 30);
+  }
+
+  function renderShelf(){
+    stopAudio(); stopBgm(); stopType();
+    curEp = null;
+    layer.querySelector('#s6-reader').classList.remove('open');
+    layer.querySelector('#s6-shelf').style.display = 'block';
+    layer.querySelector('#s6-back').style.display = 'none';
+    layer.querySelector('#s6-ht').textContent = '📖 兔老大小剧场';
+
+    var done = S6_EPISODES.filter(function(e){return !!st.read[e.id];}).length;
+    var pct = Math.round((done/S6_EPISODES.length)*100);
+
+    var tabs = '<div class="s6-tabs">'+
+      '<button type="button" class="s6-tab" data-go="1">第一季 · 书桌</button>'+
+      '<button type="button" class="s6-tab" data-go="2">第二季 · 海岛</button>'+
+      '<button type="button" class="s6-tab" data-go="3">第三季 · 战队</button>'+
+      '<button type="button" class="s6-tab" data-go="4">第四季 · 云车站</button>'+
+      '<button type="button" class="s6-tab" data-go="5">第五季 · 极光</button>'+
+      '<button type="button" class="s6-tab on" data-go="6">🍃 第六季 · 听风篇'+(hasUnread()?'<i class="s6-dot"></i>':'')+'</button>'+
+    '</div>';
+
+    var castBar = '<div class="s6-cast">';
+    CAST_ORDER.forEach(function(k){
+      var r = ROLES[k];
+      castBar += '<button type="button" class="s6-chip" data-role="'+k+'" title="点击试听声音">'+
+        '<span class="s6-chip-av">'+avatarSvg(k)+'</span>'+
+        '<span class="s6-chip-n">'+esc(r.name)+(r.isNew?' <i class="s6-chip-new">新</i>':'')+'</span>'+
+      '</button>';
+    });
+    castBar += '</div>';
+
+    var html = tabs +
+      '<div class="s6-hero">'+
+        '<div class="s6-hero-t">🍃 第六季 · 听风篇（已看 '+done+' / '+S6_EPISODES.length+' 话 · 全季开放）</div>'+
+        '<div class="s6-hero-s">9 位角色同框 SVG 动画 · 拟人嘀哩咕噜音 / 中文朗读自由切换（轻点下方头像可试听）</div>'+
+        '<div class="s6-pbar"><i style="width:'+pct+'%"></i></div>'+
       '</div>'+
-      castHtml;
+      castBar +
+      '<div class="s6-grid">';
 
-    EPISODES.forEach(function(ep,idx){
-      var done=!!st.read[ep.id];
-      html+='<div class="ldth6-entry-card'+(done?' done':'')+'" data-ep-idx="'+idx+'">'+
-        '<div class="ldth6-entry-l">'+
-          '<div class="ldth6-entry-t">'+escHtml(ep.title)+(done?' <span class="ldth6-badge">已听</span>':'')+'</div>'+
-          '<div class="ldth6-entry-s">'+escHtml(ep.scene)+' · '+escHtml(ep.sub)+'（'+ep.lines.length+'句）</div>'+
-        '</div>'+
-        '<button type="button" class="ldth6-entry-btn">'+(done?'重听':'播放 ›')+'</button>'+
+    S6_EPISODES.forEach(function(ep, idx){
+      var isDone = !!st.read[ep.id];
+      var tag = isDone ? '<span class="s6-tag done">已读</span>' : '<span class="s6-tag new">可观看</span>';
+      html += '<div class="s6-card" data-idx="'+idx+'">'+
+        '<div class="s6-cov">'+sceneS6({r:ep.coverCast[0],cast:ep.coverCast,mood:ep.coverMood,prop:ep.coverProp}, ep.bg, false, false)+tag+'</div>'+
+        '<div class="s6-cm"><div class="s6-ct">第'+ep.num+'话 '+esc(ep.title)+'</div><div class="s6-cs">'+esc(BG_NAME[ep.bg]||ep.bg)+' · '+ep.lines.length+'幕</div></div>'+
       '</div>';
     });
-    wrap.innerHTML=html;
+    html += '</div>';
 
-    var chips=wrap.querySelectorAll('.ldth6-cast-chip');
-    for(var i=0;i<chips.length;i++){
-      chips[i].onclick=function(e){
-        e.stopPropagation();
-        var rk=this.getAttribute('data-role');
-        var rr=ROLES[rk];if(!rr)return;
-        var prevSound=st.sound;st.sound=true;
-        speakLine(rk,rr.hello,false);
-        st.sound=prevSound;
+    var shelf = layer.querySelector('#s6-shelf');
+    shelf.innerHTML = html;
+
+    shelf.querySelectorAll('.s6-tab').forEach(function(b){
+      b.onclick = function(){
+        var g = Number(b.dataset.go);
+        if(g<6) jumpOtherSeason(g);
       };
-    }
-    var cards=wrap.querySelectorAll('.ldth6-entry-card');
-    for(var j=0;j<cards.length;j++){
-      cards[j].onclick=function(){
-        openEpByIndex(Number(this.getAttribute('data-ep-idx'))||0);
+    });
+    shelf.querySelectorAll('.s6-chip').forEach(function(b){
+      b.onclick = function(){
+        var k = b.dataset.role, rr = ROLES[k]; if(!rr) return;
+        stopAudio();
+        var prev = st.audioMode;
+        if(prev==='off') st.audioMode = 'both';
+        playMotif(k);
+        if(st.audioMode==='tts' || st.audioMode==='both'){
+          speakTtsFallback(k, rr.hello, speechTok, 3200, false);
+        }
+        st.audioMode = prev;
       };
+    });
+    shelf.querySelectorAll('.s6-card').forEach(function(c){
+      c.onclick = function(){openEp(Number(c.dataset.idx)||0);};
+    });
+  }
+
+  function openS6(epIdx){
+    var v4 = document.getElementById('tld-v4-layer');
+    if(v4) v4.classList.remove('open');
+    layer.classList.add('open');
+    document.body.classList.add('tld-th-lock');
+    if(typeof epIdx==='number') openEp(epIdx);
+    else renderShelf();
+  }
+  function closeAll(){
+    stopAudio(); stopBgm(); stopType();
+    layer.classList.remove('open');
+    var v4 = document.getElementById('tld-v4-layer');
+    if(v4) v4.classList.remove('open');
+    var c = document.getElementById('tld-th-close');
+    if(c) c.click();
+    document.body.classList.remove('tld-th-lock');
+    syncHomeDot();
+  }
+
+  function goNext(){
+    if(!curEp) return;
+    if(finishTypeNow()) return;
+    if(curIdx < curEp.lines.length-1){curIdx++; renderLine();}
+    else{
+      markRead(curEp.id);
+      if(curEpIdx < S6_EPISODES.length-1) openEp(curEpIdx+1);
+      else renderShelf();
     }
   }
 
-  function findTheaterList(){
-    var els=document.querySelectorAll('div,section,ul');
-    var best=null,bestArea=Infinity;
-    var seasonMarks=['第一季','第1季','第二季','第2季','第三季','第3季','第四季','第4季','第五季','第5季'];
-    for(var i=0;i<els.length;i++){
-      var el=els[i];
-      if(el.closest('#ldth6-modal,#ldth6-list-wrap,#ldlab-card,#ldcal-modal,#tld-ld-modal,#ld7p-modal'))continue;
-      var r=el.getBoundingClientRect();
-      if(r.width<220||r.height<140)continue;
-      var tx=el.textContent||'';
-      if(tx.length>12000)continue;
-      var hits=0;
-      for(var s=0;s<seasonMarks.length;s++){if(tx.indexOf(seasonMarks[s])>=0)hits++;}
-      var looksLikeTheater=(hits>=2)||(tx.indexOf('第五季')>=0&&(tx.indexOf('已读')>=0||tx.indexOf('剧场')>=0||tx.indexOf('话')>=0));
-      if(!looksLikeTheater)continue;
-      var ch=el.querySelectorAll('div,button,li');
-      if(ch.length<5)continue;
-      var area=r.width*r.height;
-      if(area<bestArea){best=el;bestArea=area;}
+  layer.querySelector('#s6-close').onclick = closeAll;
+  layer.querySelector('#s6-back').onclick = renderShelf;
+  layer.querySelector('#s6-prev').onclick = function(){if(curIdx>0){curIdx--; renderLine();}};
+  layer.querySelector('#s6-next').onclick = goNext;
+  layer.querySelector('#s6-stage').onclick = function(e){
+    if(e.target.closest('.s6-cbtn,#s6-repbtn')) return;
+    goNext();
+  };
+  layer.querySelector('#s6-repbtn').onclick = function(e){
+    e.stopPropagation();
+    if(curEp) renderLine(curEp.lines[curIdx].tr||'curtain');
+  };
+  layer.querySelector('#s6-amode').onclick = function(){
+    var i = AUDIO_MODES.indexOf(st.audioMode);
+    st.audioMode = AUDIO_MODES[(i+1)%AUDIO_MODES.length];
+    saveSt();
+    stopAudio();
+    if(st.audioMode==='off') stopBgm();
+    else if(curEp) startBgm(curEp.bgm||'calm');
+    renderTools();
+    if(curEp && st.audioMode!=='off'){
+      var ln = curEp.lines[curIdx];
+      speakForLine(ln.r, ln.t, curEp.id+'_'+curIdx, true);
     }
-    return best;
+  };
+  layer.querySelector('#s6-bgm').onclick = function(){
+    st.bgm = !st.bgm;
+    if(st.bgm && st.audioMode==='off') st.audioMode = 'babble';
+    saveSt();
+    if(st.bgm && curEp) startBgm(curEp.bgm||'calm'); else stopBgm();
+    renderTools();
+  };
+  layer.querySelector('#s6-auto').onclick = function(){
+    st.auto = !st.auto; saveSt(); renderTools();
+    if(st.auto && curEp){
+      var ln = curEp.lines[curIdx];
+      if(typingDone) scheduleAutoNext(speechTok, 1100);
+      else speakForLine(ln.r, ln.t, curEp.id+'_'+curIdx, true);
+    }else if(autoTmr){clearTimeout(autoTmr); autoTmr=null;}
+  };
+  layer.querySelector('#s6-sc-tog').onclick = function(){
+    scriptOpen = !scriptOpen; renderTools(); renderScript();
+  };
+
+  document.addEventListener('keydown', function(e){
+    if(!layer.classList.contains('open')) return;
+    if(e.key==='Escape') closeAll();
+    else if(curEp && e.key==='ArrowLeft' && curIdx>0){curIdx--; renderLine();}
+    else if(curEp && (e.key==='ArrowRight'||e.key===' ')){e.preventDefault(); goNext();}
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){stopAudio(); stopBgm(); stopType();}
+  });
+
+  /* ===== 自动向 V3 与 V4 目录顶部标签栏注入「第六季 · 听风篇」 ===== */
+  function injectTab(sel, btnCls){
+    var bar = document.querySelector(sel);
+    if(!bar || bar.querySelector('[data-s6tab="1"]')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = btnCls;
+    b.setAttribute('data-s6tab', '1');
+    b.innerHTML = '🍃 第六季 · 听风篇'+(hasUnread()?'<i class="s6-dot"></i>':'');
+    b.onclick = function(ev){ev.stopPropagation(); openS6();};
+    bar.appendChild(b);
+  }
+  function injectAllTabs(){
+    injectTab('#tld-th-shelf .tld-th-tabs', 'tld-th-tab');
+    injectTab('#v4-shelf .v4-tabs', 'v4-tab');
+  }
+  function syncHomeDot(){
+    var badge = document.getElementById('tld-th-badge');
+    if(!badge) return;
+    var dot = document.getElementById('tld-s6-bdot');
+    if(!dot){dot = document.createElement('i'); dot.id = 'tld-s6-bdot'; badge.appendChild(dot);}
+    dot.classList.toggle('show', hasUnread());
   }
 
-  function mount(){
-    if(cachedTarget&&cachedTarget.isConnected&&wrap.parentElement===cachedTarget)return;
-    var target=findTheaterList();
-    if(!target)return;
-    cachedTarget=target;
-    if(wrap.parentElement!==target){
-      refreshCards();
-      target.appendChild(wrap);
-    }
+  function boot(){
+    injectAllTabs(); syncHomeDot();
+    ['tld-th-shelf','v4-shelf'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && window.MutationObserver){
+        new MutationObserver(injectAllTabs).observe(el, {childList:true, subtree:true});
+      }
+    });
+    setInterval(function(){injectAllTabs(); syncHomeDot();}, 2400);
   }
 
-  document.addEventListener('visibilitychange',function(){if(document.hidden){stopSpeech();stopBgm();}});
-  setInterval(mount,1200);
-  document.addEventListener('click',function(e){
-    if(e.target&&e.target.closest&&e.target.closest('#ldth6-modal,#ldth6-list-wrap'))return;
-    setTimeout(mount,180);setTimeout(mount,480);
-  },false);
+  window.__tldTheaterS6Api = {open:openS6, episodes:S6_EPISODES, roles:ROLES};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </body>
