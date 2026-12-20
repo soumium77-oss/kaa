@@ -26939,15 +26939,16 @@ function showToast(msg,ms){
     }
   ];
 
-  function esc(s){
+ function esc(s){
+    var a = '&';
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-      return {'&':'&','<':'<','>':'>','"':'"',"'":'''}[c];
+      if(c==='&') return a+'amp;';
+      if(c==='<') return a+'lt;';
+      if(c==='>') return a+'gt;';
+      if(c==='"') return a+'quot;';
+      return a+'#39;';
     });
   }
-  function getDays(){
-    if(window.__tldTheater && typeof window.__tldTheater.progress==='function'){
-      try{ return Number(window.__tldTheater.progress().days)||0; }catch(e){}
-    }
     var set = {};
     try{
       var ck = JSON.parse(localStorage.getItem('tulanda_ios_checkin_v4')||'{}');
