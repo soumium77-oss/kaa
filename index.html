@@ -1793,10 +1793,19 @@
       function playSound(chord) {
         if (!state.settings.sound) return;
         try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!audioCtx) audioCtx = new AC();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
+         if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'ambient') {
+        navigator.audioSession.type = 'ambient';
+      }
+    } catch (e) {}
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+      var rp = audioCtx.resume();
+      if (rp && rp.catch) rp.catch(function () {});
+    }
           var freqs = chord ? [523.25, 659.25, 783.99] : [640];
           freqs.forEach(function (f, i) {
             var osc = audioCtx.createOscillator();
@@ -20924,7 +20933,13 @@ var SEASONS=[
 
     function unlockSync(){
       setAudioSession();
-      var i;
+if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+  try{
+    if(navigator.audioSession && navigator.audioSession.type!=='ambient'){
+      navigator.audioSession.type='ambient';
+    }
+  }catch(e){}
+  var c=ensureCtx();
       for(i=0;i<ctxPool.length;i++){
         var cx=ctxPool[i];
         try{
