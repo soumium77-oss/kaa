@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="兔老大解压小铺">
+<title>兔老大解压小铺 · 三合一</title>
+<style>
+  :root{
+    --bg:#f2f7fb;--card:#fff;--line:#d5e4ed;--tx:#203240;--sub:#5e7688;
+    --ac:#1f7a6d;--ac-bg:#e2f4ef;--ac-ln:#6cb5a6;--warn:#c86428;--bad:#c04040;
+    --soft:#f7fafc;--shadow:0 6px 18px rgba(28,58,76,.08);
+  }
+  body.dark{
+    --bg:#121b24;--card:#1a2632;--line:#2d4052;--tx:#e0ebf3;--sub:#91abc0;
+    --ac:#67c5b2;--ac-bg:#1c3834;--ac-ln:#3d8476;--warn:#f0a36b;--bad:#ef7c7c;
+    --soft:#15202b;--shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+  button{font-family:inherit;color:inherit;cursor:pointer}
+  button:active{transform:scale(.96)}
+
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--card);border-bottom:1px solid var(--line);
+  }
+  .tb-l{display:flex;align-items:center;gap:8px;min-width:0}
+  .tb-t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-r{display:flex;gap:6px;flex:0 0 auto}
+  .pill{
+    border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;
+    border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;
+  }
+  .pill.on{background:var(--ac-bg);border-color:var(--ac-ln);color:var(--ac)}
+
+  .wrap{max-width:760px;margin:0 auto;padding:12px 12px calc(36px + env(safe-area-inset-bottom))}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+  .tab{
+    border:1px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:14px;padding:9px 6px;font-size:12.5px;font-weight:800;line-height:1.25;text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .tab.on{background:var(--ac-bg);border-color:var(--ac-ln);color:var(--ac)}
+  .panel{display:none}
+  .panel.on{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;
+    margin-bottom:11px;box-shadow:var(--shadow);
+  }
+  .sec-t{font-size:13px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sub{font-size:12px;color:var(--sub);line-height:1.45}
+  .btn-main{
+    border:none;background:var(--ac);color:#fff;border-radius:12px;padding:10px 14px;
+    font-size:13.5px;font-weight:800;width:100%;box-shadow:0 4px 12px rgba(31,122,109,.25);
+  }
+  body.dark .btn-main{color:#0e2420}
+  .btn-ghost{
+    border:1px solid var(--line);background:var(--soft);color:var(--tx);
+    border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    border:1px solid var(--line);background:var(--soft);color:var(--tx);
+    border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;
+  }
+  .chip.on{background:var(--ac-bg);border-color:var(--ac-ln);color:var(--ac)}
+
+  /* Toast */
+  #toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+    background:rgba(24,38,50,.94);color:#fff;padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:700;
+    opacity:0;pointer-events:none;transition:all .22s ease;z-index:99;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ===== 1. 黑暗料理调饮吧台 ===== */
+  .bar-stage{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:16px 10px 12px;background:var(--soft);border:1px dashed var(--line);border-radius:14px;margin-bottom:10px;
+  }
+  .cup-wrap{position:relative;width:118px;height:142px;display:flex;align-items:flex-end;justify-content:center}
+  .cup-wrap.shake{animation:cupShake .55s ease}
+  @keyframes cupShake{
+    0%,100%{transform:rotate(0) translateY(0)}
+    20%{transform:rotate(-11deg) translateY(-4px)}
+    40%{transform:rotate(11deg) translateY(-6px)}
+    60%{transform:rotate(-9deg) translateY(-3px)}
+    80%{transform:rotate(8deg) translateY(-2px)}
+  }
+  .straw{position:absolute;top:0;right:34px;width:7px;height:52px;border-radius:4px;background:#e88d7c;transform:rotate(14deg);z-index:1}
+  .cup-body{
+    position:relative;z-index:2;width:82px;height:112px;border:3px solid #6b889c;background:rgba(255,255,255,.55);
+    overflow:hidden;display:flex;flex-direction:column-reverse;box-shadow:inset 0 0 12px rgba(255,255,255,.5);
+    border-radius:10px 10px 20px 20px;transition:all .2s ease;
+  }
+  body.dark .cup-body{background:rgba(255,255,255,.08);border-color:#7c9bb0}
+  .cup-body.tall{width:70px;height:122px;border-radius:8px 8px 18px 18px}
+  .cup-body.mug{width:88px;height:96px;border-radius:8px 8px 16px 16px}
+  .cup-body.jar{width:84px;height:106px;border-radius:26px 26px 18px 18px}
+  .cup-handle{
+    display:none;position:absolute;right:2px;bottom:26px;width:22px;height:42px;
+    border:4px solid #6b889c;border-left:none;border-radius:0 16px 16px 0;z-index:1;
+  }
+  .cup-wrap.has-handle .cup-handle{display:block}
+  .layer{width:100%;transition:height .25s ease;opacity:.9}
+  .cup-ice{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .ice{position:absolute;width:15px;height:14px;background:rgba(235,248,255,.78);border:1px solid rgba(150,200,225,.8);border-radius:4px;transform:rotate(12deg)}
+  .cup-tops{position:absolute;inset:6px 4px;pointer-events:none;z-index:4;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;font-size:17px}
+  .bubbles{position:absolute;inset:0;pointer-events:none;z-index:5}
+  .bub{position:absolute;bottom:6px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75);animation:bubRise 2.1s ease-in infinite}
+  @keyframes bubRise{0%{transform:translateY(0) scale(.7);opacity:.8}100%{transform:translateY(-86px) scale(1.1);opacity:0}}
+  .bar-res{
+    margin-top:10px;padding:11px 12px;border-radius:13px;background:var(--ac-bg);border:1px solid var(--ac-ln);
+  }
+  .bar-res-t{font-size:15px;font-weight:800;margin-bottom:4px}
+  .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+  .m-item{font-size:11.5px;font-weight:700}
+  .m-bar{height:7px;border-radius:99px;background:rgba(120,150,170,.22);overflow:hidden;margin-top:4px}
+  .m-fill{height:100%;border-radius:99px;background:var(--ac)}
+  .rec-list{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto}
+  .rec-row{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;
+    padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--soft);font-size:12px;
+  }
+
+  /* ===== 2. 摆摊30天模拟 ===== */
+  .stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+  .stat-box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
+  .stat-k{font-size:10.5px;color:var(--sub);font-weight:700}
+  .stat-v{font-size:14px;font-weight:800;margin-top:2px}
+  .ev-box{
+    background:rgba(255,232,188,.35);border:1px dashed #d4a65a;border-radius:13px;padding:10px 11px;margin-bottom:10px;
+  }
+  body.dark .ev-box{background:rgba(212,166,90,.12);border-color:#9e7838}
+  .ev-acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+  .goods-row{
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;
+    padding:9px 0;border-bottom:1px solid var(--line);
+  }
+  .goods-row:last-child{border-bottom:none}
+  .g-ctrl{display:flex;align-items:center;gap:4px}
+  .g-btn{border:1px solid var(--line);background:var(--soft);border-radius:8px;min-width:28px;height:28px;font-size:12px;font-weight:800}
+  .g-num{min-width:34px;text-align:center;font-size:12.5px;font-weight:800}
+  .log-box{font-size:12px;line-height:1.55;max-height:185px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .log-it{padding:7px 9px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+
+  /* ===== 3. 便当盒收纳拼图 ===== */
+  .bento-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+  .bento-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .bento-box{
+    display:grid;gap:3px;padding:8px;border-radius:16px;background:#7c563a;border:4px solid #593b25;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.28),var(--shadow);touch-action:manipulation;
+    width:min(100%,332px);
+  }
+  .b-cell{
+    aspect-ratio:1/1;border-radius:7px;background:#efe2ce;border:1px solid rgba(90,60,35,.15);
+    display:flex;align-items:center;justify-content:center;font-size:clamp(15px,5vw,21px);
+    user-select:none;transition:transform .1s ease,background .15s ease;
+  }
+  body.dark .b-cell{background:#342a22;border-color:rgba(255,255,255,.08)}
+  .b-cell.filled{border:1.5px solid rgba(0,0,0,.18);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+  .b-cell.hint{outline:3px dashed #ffd166;outline-offset:-3px;animation:hintPulse 1s ease-in-out infinite}
+  @keyframes hintPulse{0%,100%{opacity:.72}50%{opacity:1}}
+  .b-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
+  .tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}
+  .p-card{
+    border:2px solid var(--line);background:var(--soft);border-radius:12px;padding:7px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;min-width:68px;
+  }
+  .p-card.sel{border-color:var(--ac);background:var(--ac-bg);box-shadow:0 0 0 2px rgba(31,122,109,.18)}
+  .p-mini{display:grid;gap:2px}
+  .p-mc{width:14px;height:14px;border-radius:4px;font-size:9px;display:flex;align-items:center;justify-content:center}
+  .p-nm{font-size:11px;font-weight:700;color:var(--sub)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="tb-l">
+    <a class="pill" href="./index.html">← 打卡</a>
+    <div class="tb-t">🐰 兔老大解压小铺</div>
+  </div>
+  <div class="tb-r">
+    <button id="btn-snd" class="pill" type="button" title="默认静音不打断音乐">🔇 静音</button>
+    <button id="btn-thm" class="pill" type="button">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs">
+    <button class="tab on" type="button" data-tab="bar">🧪<br>调饮吧台</button>
+    <button class="tab" type="button" data-tab="stall">🛒<br>摆摊30天</button>
+    <button class="tab" type="button" data-tab="bento">🍱<br>便当收纳</button>
+  </nav>
+
+  <!-- ===== 1. 黑暗料理调饮吧台 ===== -->
+  <section id="tab-bar" class="panel on">
+    <div class="card">
+      <div class="sec-t">
+        <span>🧪 黑暗料理调饮吧台</span>
+        <span class="sub" id="bar-sel-cnt">已选 0/5</span>
+      </div>
+      <div class="bar-stage">
+        <div class="cup-wrap" id="cup-wrap">
+          <div class="straw"></div>
+          <div class="cup-handle"></div>
+          <div class="cup-body" id="cup-body">
+            <div class="cup-ice" id="cup-ice"></div>
+            <div class="cup-tops" id="cup-tops"></div>
+            <div class="bubbles" id="cup-bub"></div>
+          </div>
+        </div>
+        <div class="sub" id="cup-caption">选 1～5 种材料，摇出一杯神秘特调</div>
+      </div>
+
+      <div class="sec-t" style="font-size:12px;margin-bottom:6px">杯型 & 冰量</div>
+      <div class="chips" id="cup-chips" style="margin-bottom:8px"></div>
+      <div class="chips" id="ice-chips" style="margin-bottom:10px"></div>
+
+      <div class="sec-t" style="font-size:12px;margin-bottom:6px">茶饮基底</div>
+      <div class="chips" id="base-chips" style="margin-bottom:10px"></div>
+
+      <div class="sec-t" style="font-size:12px;margin-bottom:6px">怪奇配料</div>
+      <div class="chips" id="top-chips" style="margin-bottom:12px"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+        <button class="btn-ghost" type="button" id="bar-clear">倒掉重来</button>
+        <button class="btn-main" type="button" id="bar-mix">🥤 摇一摇调配！</button>
+      </div>
+      <div id="bar-res"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">
+        <span>📒 配方图鉴（<span id="bar-cnt">0</span>）</span>
+        <button class="btn-ghost" type="button" id="bar-wipe">清空图鉴</button>
+      </div>
+      <div class="rec-list" id="rec-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 摆摊30天模拟 ===== -->
+  <section id="tab-stall" class="panel">
+    <div class="card">
+      <div class="sec-t">
+        <span>🛒 夜市小摊 · 撑满30天</span>
+        <span class="sub" id="st-best">最高 ¥120</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-k">天数</div><div class="stat-v" id="st-day">1/30</div></div>
+        <div class="stat-box"><div class="stat-k">资金</div><div class="stat-v" id="st-cash">¥120</div></div>
+        <div class="stat-box"><div class="stat-k">口碑</div><div class="stat-v" id="st-rep">50</div></div>
+        <div class="stat-box"><div class="stat-k">日租</div><div class="stat-v" id="st-rent">¥15</div></div>
+      </div>
+      <div class="sub" id="st-weather" style="margin-bottom:8px;font-weight:700"></div>
+      <div id="st-event"></div>
+      <div id="st-goods"></div>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px">
+        <button class="btn-ghost" type="button" id="st-reset">重开一局</button>
+        <button class="btn-main" type="button" id="st-open">🎬 开摊营业！</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-t"><span>🧾 账本记录</span></div>
+      <div class="log-box" id="st-log"></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. 便当盒收纳拼图 ===== -->
+  <section id="tab-bento" class="panel">
+    <div class="card">
+      <div class="sec-t">
+        <span>🍱 便当盒收纳拼图</span>
+        <span class="sub" id="bt-prog">已通关 0/6</span>
+      </div>
+      <div class="bento-bar" id="bt-levels"></div>
+      <div class="bento-wrap">
+        <div class="sub" id="bt-desc" style="font-weight:700"></div>
+        <div class="bento-box" id="bt-board"></div>
+        <div class="b-tools">
+          <button class="btn-ghost" type="button" id="bt-rot">↻ 旋转90°</button>
+          <button class="btn-ghost" type="button" id="bt-hint">💡 提示</button>
+          <button class="btn-ghost" type="button" id="bt-clear">🧹 清空重摆</button>
+        </div>
+        <div class="sub" id="bt-tip">点下方小菜选中（再点一次旋转），再点盒中空格放入；点盒里已放的菜可收回。</div>
+      </div>
+      <div class="tray" id="bt-tray"></div>
+      <div id="bt-win"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var K_THM='tld_shop_theme_v1', K_BAR='tld_shop_bar_v1', K_STL='tld_shop_stall_v1', K_BT='tld_shop_bento_v1';
+
+  function loadJson(k, fb){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v!==null?v:fb;}catch(e){return fb;}}
+  function saveJson(k, v){try{localStorage.setItem(k, JSON.stringify(v));}catch(e){}}
+  function el(tag, cls, txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+
+  var toastTimer=null;
+  function toast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){t.classList.remove('show');}, 1900);
+  }
+
+  /* 主题切换 */
+  var savedThm=loadJson(K_THM, null);
+  var isDark = savedThm!==null ? savedThm==='dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyThm(){
+    document.body.classList.toggle('dark', isDark);
+    document.getElementById('btn-thm').textContent = isDark ? '☀️' : '🌙';
+  }
+  applyThm();
+  document.getElementById('btn-thm').onclick=function(){isDark=!isDark;saveJson(K_THM,isDark?'dark':'light');applyThm();};
+
+  /* 默认完全静音，点开关才启用 ambient 混音，不打断 iPhone 音乐 */
+  var soundOn=false, audioCtx=null;
+  document.getElementById('btn-snd').onclick=function(){
+    soundOn=!soundOn;
+    this.classList.toggle('on', soundOn);
+    this.textContent = soundOn ? '🔊 混音开' : '🔇 静音';
+    if(soundOn){beep([523,659]); toast('已开混音提示音（跟随 iPhone 静音键）');}
+  };
+  function beep(freqs){
+    if(!soundOn) return;
+    try{
+      if(navigator.audioSession && navigator.audioSession.type!=='ambient') navigator.audioSession.type='ambient';
+    }catch(e){}
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!audioCtx || audioCtx.state==='closed') audioCtx=new AC();
+      if(audioCtx.state==='suspended'||audioCtx.state==='interrupted'){var p=audioCtx.resume();if(p&&p.catch)p.catch(function(){});}
+      freqs.forEach(function(f,i){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+i*0.065;
+        o.type='sine'; o.frequency.setValueAtTime(f,t);
+        g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.03,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.2);
+      });
+    }catch(e){}
+  }
+
+  /* 顶栏分页 */
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+      btn.classList.add('on');
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('on');
+      beep([440]);
+    };
+  });
+
+  /* ==================== 1. 黑暗料理调饮吧台 ==================== */
+  (function initBar(){
+    var CUPS=[{id:'glass',n:'玻璃杯',cls:''},{id:'tall',n:'高脚杯',cls:'tall'},{id:'mug',n:'马克杯',cls:'mug has-handle'},{id:'jar',n:'星星瓶',cls:'jar'}];
+    var ICES=[{id:0,n:'去冰'},{id:2,n:'少冰'},{id:5,n:'爆满冰'}];
+    var INGS=[
+      {k:'oolong',g:'base',n:'乌龙茶',e:'🍵',c:'#c88a4b',s:2,d:0,w:2,f:1},
+      {k:'milk',g:'base',n:'冰牛奶',e:'🥛',c:'#f7f3e8',s:3,d:0,w:0,f:0},
+      {k:'soda',g:'base',n:'气泡水',e:'🫧',c:'#bce8f7',s:1,d:0,w:2,f:1},
+      {k:'coffee',g:'base',n:'浓缩咖啡',e:'☕',c:'#4a3022',s:-1,d:1,w:6,f:0},
+      {k:'matcha',g:'base',n:'抹茶',e:'🍃',c:'#7db56e',s:1,d:0,w:3,f:0},
+      {k:'berry',g:'base',n:'草莓汁',e:'🍓',c:'#ea7a95',s:5,d:0,w:1,f:0},
+      {k:'salty',g:'base',n:'咸柠七',e:'🍋',c:'#d9ef8b',s:3,d:1,w:2,f:1},
+      {k:'boba',g:'top',n:'黑糖珍珠',e:'🧋',c:'#3a2920',s:5,d:0,w:1,f:0},
+      {k:'pudding',g:'top',n:'焦糖布丁',e:'🍮',c:'#f0be59',s:5,d:0,w:0,f:0},
+      {k:'mint',g:'top',n:'薄荷叶',e:'🌿',c:'#4db88a',s:1,d:0,w:3,f:0},
+      {k:'chili',g:'top',n:'朝天椒',e:'🌶️',c:'#d94a38',s:-5,d:6,w:5,f:0},
+      {k:'cilantro',g:'top',n:'新鲜香菜',e:'🥬',c:'#56a04e',s:-4,d:5,w:2,f:0},
+      {k:'pop',g:'top',n:'跳跳糖',e:'✨',c:'#f7b2e6',s:3,d:2,w:4,f:1},
+      {k:'cheese',g:'top',n:'芝士奶盖',e:'🧀',c:'#fff6db',s:4,d:0,w:0,f:0},
+      {k:'salt',g:'top',n:'海盐粒',e:'🧂',c:'#dce6ed',s:0,d:1,w:2,f:0},
+      {k:'garlic',g:'top',n:'大蒜碎',e:'🧄',c:'#e8dfc8',s:-7,d:7,w:6,f:0},
+      {k:'lemon',g:'top',n:'黄柠檬片',e:'🍋',c:'#f7dc52',s:1,d:0,w:3,f:0},
+      {k:'houttuynia',g:'top',n:'折耳根',e:'🌱',c:'#768c54',s:-8,d:8,w:4,f:0},
+      {k:'rainbow',g:'top',n:'彩虹糖',e:'🍬',c:'#ff9f6e',s:4,d:1,w:2,f:0}
+    ];
+    var SPECIALS=[
+      {keys:['boba','milk','pudding'],name:'正经满分快乐奶茶',note:'难得没瞎搞！兔老大喝了一大口直接盖章好评。'},
+      {keys:['coffee','garlic'],name:'蒜香防困核弹',note:'别说困了，半径三米之内的蚊子和同事都清醒了。'},
+      {keys:['chili','mint'],name:'冰火两重天漱口水',note:'上半口北极冰川，下半口火山喷发，墨团毛都炸圆了。'},
+      {keys:['cilantro','houttuynia'],name:'云贵灵魂暴击特调',note:'青柚礼貌微笑：“这一杯……很有个人风格。”'},
+      {keys:['matcha','milk','cheese'],name:'云朵抹茶厚拿铁',note:'清爽微苦带奶香，喝完感觉实验报告都能少写两页。'},
+      {keys:['berry','mint','soda'],name:'晚风粉红泡泡',note:'咕嘟咕嘟冒粉泡泡，阿啾对着杯口啄了三下。'},
+      {keys:['lemon','oolong','salt'],name:'海风咸柠乌龙',note:'清爽解腻，像把整片海边的风装进了杯子里。'},
+      {keys:['coffee','lemon','soda'],name:'打工人续命美式',note:'微酸微苦带气感，喝完立刻想把今天打卡全点亮。'},
+      {keys:['pop','soda'],name:'舌尖放烟花汽水',note:'噼里啪啦！豆皮差点把手里的小报抖飞。'},
+      {keys:['garlic','berry'],name:'吸血鬼退散果饮',note:'粉粉嫩嫩的外表下藏着直击天灵盖的辛辣。'},
+      {keys:['chili','salty'],name:'嗓子冒烟汽水',note:'小咕递来一桶凉白开：“别逞强了快漱口！”'},
+      {keys:['milk','pudding','salt'],name:'海盐焦糖炖奶',note:'咸甜顺滑，适合晚上写完东西慢慢抿一口。'}
+    ];
+    var ingMap={}; INGS.forEach(function(x){ingMap[x.k]=x;});
+    var cup='glass', ice=2, sel=[], book=loadJson(K_BAR, []);
+
+    function renderChips(){
+      var cc=document.getElementById('cup-chips'); cc.innerHTML='';
+      CUPS.forEach(function(c){
+        var b=el('button','chip'+(cup===c.id?' on':''),c.n); b.type='button';
+        b.onclick=function(){cup=c.id;renderChips();renderCup();}; cc.appendChild(b);
+      });
+      var ic=document.getElementById('ice-chips'); ic.innerHTML='';
+      ICES.forEach(function(x){
+        var b=el('button','chip'+(ice===x.id?' on':''),x.n); b.type='button';
+        b.onclick=function(){ice=x.id;renderChips();renderCup();}; ic.appendChild(b);
+      });
+      var bc=document.getElementById('base-chips'), tc=document.getElementById('top-chips');
+      bc.innerHTML=''; tc.innerHTML='';
+      INGS.forEach(function(it){
+        var b=el('button','chip'+(sel.indexOf(it.k)>=0?' on':''),it.e+' '+it.n); b.type='button';
+        b.onclick=function(){
+          var idx=sel.indexOf(it.k);
+          if(idx>=0) sel.splice(idx,1);
+          else if(sel.length>=5){toast('一杯最多加 5 种材料哦');return;}
+          else sel.push(it.k);
+          beep([480]); renderChips(); renderCup();
+        };
+        (it.g==='base'?bc:tc).appendChild(b);
+      });
+      document.getElementById('bar-sel-cnt').textContent='已选 '+sel.length+'/5';
+    }
+
+    function renderCup(){
+      var co=CUPS.filter(function(c){return c.id===cup;})[0]||CUPS[0];
+      var wrap=document.getElementById('cup-wrap'); wrap.className='cup-wrap '+co.cls;
+      var body=document.getElementById('cup-body');
+      body.className='cup-body '+co.cls.replace(' has-handle','');
+      body.querySelectorAll('.layer').forEach(function(n){n.remove();});
+      var bases=sel.filter(function(k){return ingMap[k].g==='base';});
+      var tops=sel.filter(function(k){return ingMap[k].g==='top';});
+      var fillKeys=bases.length?bases:sel.slice(0,2);
+      var totalH=Math.min(82, sel.length*18);
+      fillKeys.forEach(function(k){
+        var l=el('div','layer'); l.style.height=(totalH/fillKeys.length)+'%'; l.style.background=ingMap[k].c;
+        body.insertBefore(l, body.firstChild);
+      });
+      var iceBox=document.getElementById('cup-ice'); iceBox.innerHTML='';
+      var pos=[[10,16],[44,24],[24,42],[50,52],[12,62]];
+      for(var i=0;i<ice;i++){
+        var d=el('div','ice'); d.style.left=pos[i][0]+'px'; d.style.bottom=pos[i][1]+'px';
+        d.style.transform='rotate('+(i%2?18:-14)+'deg)'; iceBox.appendChild(d);
+      }
+      var topBox=document.getElementById('cup-tops'); topBox.innerHTML='';
+      tops.forEach(function(k){topBox.appendChild(el('span','',ingMap[k].e));});
+      var bubBox=document.getElementById('cup-bub'); bubBox.innerHTML='';
+      var fizzy=sel.some(function(k){return ingMap[k].f;});
+      if(fizzy){
+        for(var j=0;j<6;j++){
+          var bb=el('div','bub'); bb.style.left=(12+j*12)+'%'; bb.style.animationDelay=(j*0.32)+'s';
+          bubBox.appendChild(bb);
+        }
+      }
+      document.getElementById('cup-caption').textContent=sel.length?sel.map(function(k){return ingMap[k].e+ingMap[k].n;}).join(' + '):'选 1～5 种材料，摇出一杯神秘特调';
+    }
+
+    function mix(){
+      if(!sel.length){toast('先至少选 1 种材料吧');return;}
+      var wrap=document.getElementById('cup-wrap');
+      wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+      beep([392,523,659]);
+      var sorted=sel.slice().sort();
+      var spec=null;
+      SPECIALS.forEach(function(sp){
+        if(sp.keys.every(function(k){return sel.indexOf(k)>=0;})) spec=sp;
+      });
+      var tasty=46, dark=8, awake=18;
+      sel.forEach(function(k){
+        var x=ingMap[k]; tasty+=x.s*6; dark+=x.d*12; awake+=x.w*9;
+      });
+      if(ice>0) awake+=ice*3;
+      tasty=Math.max(3,Math.min(100,tasty));
+      dark=Math.max(0,Math.min(100,dark));
+      awake=Math.max(5,Math.min(100,awake));
+      var name, note;
+      if(spec){name=spec.name; note=spec.note;}
+      else{
+        var adj=dark>=55?'暗黑系':tasty>=70?'元气':awake>=65?'暴击醒脑':'谜之';
+        var tail=sel.some(function(k){return ingMap[k].f;})?'气泡特调':(sel.indexOf('milk')>=0?'厚乳饮':'实验杯');
+        name=adj+ingMap[sel[0]].n+(sel[1]?ingMap[sel[1]].n:'')+tail;
+        if(dark>=60) note=['墨团闻了一下直接后退三步。','兔老大把笔筒推远了半米：“你确定要喝？”','这杯大概可以拿去做实验对照组的反面教材。'][sorted.join('').length%3];
+        else if(tasty>=72) note=['阿啾啾啾两声给了好评：“可以开店卖啦！”','青柚抿了一口点点头：“比想象中顺口。”','今天的好心情被这杯稳稳接住了。'][sorted.join('').length%3];
+        else note=['豆皮记在松果小报上：“味道微妙，但挺上头。”','喝第一口愣住了，第二口居然有点想再来一口。','说不出好不好喝，但绝对独一无二。'][sorted.join('').length%3];
+      }
+      var sig=sorted.join(',');
+      var exists=book.some(function(r){return r.sig===sig;});
+      if(!exists){
+        book.unshift({sig:sig,keys:sorted,name:name,note:note,tasty:tasty,dark:dark,awake:awake,cup:cup,ice:ice});
+        if(book.length>30) book.pop();
+        saveJson(K_BAR, book);
+      }
+      showRes({name:name,note:note,tasty:tasty,dark:dark,awake:awake,isNew:!exists,sp:!!spec});
+      renderBook();
+    }
+
+    function showRes(r){
+      var box=document.getElementById('bar-res'); box.innerHTML='';
+      var card=el('div','bar-res');
+      card.appendChild(el('div','bar-res-t',(r.sp?'🌟 隐藏配方：':'🥤 ')+r.name+(r.isNew?'（新收录！）':'')));
+      var mt=el('div','meters');
+      [['美味度',r.tasty,'#2a9d8f'],['暗黑值',r.dark,'#b85252'],['清醒值',r.awake,'#d99326']].forEach(function(m){
+        var it=el('div','m-item',m[0]+' '+m[1]);
+        var bar=el('div','m-bar'), fill=el('div','m-fill');
+        fill.style.width=m[1]+'%'; fill.style.background=m[2];
+        bar.appendChild(fill); it.appendChild(bar); mt.appendChild(it);
+      });
+      card.appendChild(mt);
+      card.appendChild(el('div','sub',r.note));
+      box.appendChild(card);
+    }
+
+    function renderBook(){
+      document.getElementById('bar-cnt').textContent=book.length;
+      var list=document.getElementById('rec-list'); list.innerHTML='';
+      if(!book.length){list.appendChild(el('div','sub','还没调出任何饮品，快乱拼一杯试试！'));return;}
+      book.forEach(function(r){
+        var row=el('button','rec-row'); row.type='button';
+        var l=el('div');
+        l.appendChild(el('div','', '<b>'+r.name+'</b>'));
+        l.firstChild.textContent=r.name; l.firstChild.style.fontWeight='800';
+        l.appendChild(el('div','sub',r.keys.map(function(k){return ingMap[k]?ingMap[k].e+ingMap[k].n:'';}).join(' · ')));
+        var rt=el('span','sub','暗黑 '+r.dark);
+        row.appendChild(l); row.appendChild(rt);
+        row.onclick=function(){sel=r.keys.slice();cup=r.cup||'glass';ice=typeof r.ice==='number'?r.ice:2;renderChips();renderCup();showRes(r);toast('已载入配方：'+r.name);};
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('bar-clear').onclick=function(){sel=[];document.getElementById('bar-res').innerHTML='';renderChips();renderCup();};
+    document.getElementById('bar-mix').onclick=mix;
+    document.getElementById('bar-wipe').onclick=function(){if(!book.length)return;book=[];saveJson(K_BAR,book);renderBook();toast('图鉴已清空');};
+    renderChips(); renderCup(); renderBook();
+  })();
+
+  /* ==================== 2. 摆摊30天模拟 ==================== */
+  (function initStall(){
+    var GOODS=[
+      {k:'lemon',e:'🍋',n:'柠檬茶',base:6,def:12,min:6,max:28},
+      {k:'rice',e:'🍙',n:'烤饭团',base:5,def:10,min:5,max:24},
+      {k:'tart',e:'🧁',n:'松果挞',base:9,def:18,min:9,max:38}
+    ];
+    var WEATHERS=[
+      {n:'☀️ 大晴天',d:'柠檬茶销量 UP',m:{lemon:1.35,rice:1.0,tart:0.95}},
+      {n:'⛅ 舒服阴天',d:'各类客流稳稳的',m:{lemon:1.0,rice:1.05,tart:1.05}},
+      {n:'🌧️ 微雨傍晚',d:'热乎烤饭团卖得更好',m:{lemon:0.72,rice:1.4,tart:1.1}},
+      {n:'🌬️ 降温刮风',d:'饭团和松果挞抢手',m:{lemon:0.65,rice:1.35,tart:1.3}},
+      {n:'🎉 周末集市',d:'客流大爆发！',m:{lemon:1.4,rice:1.45,tart:1.45}}
+    ];
+    var EVENTS=[
+      {t:'🐿️ 豆皮想用一条宣传情报换 1 杯柠檬茶',a:'送一杯 (口碑+8)',b:'婉拒 (无变化)',fa:function(s){if(s.stock.lemon<1)return '柠檬茶库存不够啦';s.stock.lemon--;s.rep=Math.min(100,s.rep+8);return '豆皮发了小报宣传，口碑+8！';},fb:function(){return '专注看摊，风平浪静。';}},
+      {t:'🐈‍⬛ 墨团毛遂自荐当招财猫，出场费 ¥12 鱼干',a:'请它坐镇 (客流+30%)',b:'省下 ¥12',fa:function(s){if(s.cash<12)return '资金不足请不起猫猫';s.cash-=12;s.mult=1.3;s.rep=Math.min(100,s.rep+3);return '围观撸猫的人挤满了摊前！';},fb:function(){return '省下鱼干钱，自己吆喝！';}},
+      {t:'🐦 阿啾把价格牌叼飞了，客人以为今天 8 折促销',a:'顺势打折 (口碑+10/爆单)',b:'追回重摆',fa:function(s){s.disc=0.82;s.mult=1.45;s.rep=Math.min(100,s.rep+10);return '大家直呼良心摊主，客流飙升！';},fb:function(){return '费了好大劲才把牌子找回来。';}},
+      {t:'📦 隔壁大叔甩卖 5 个新鲜烤饭团，只要 ¥16',a:'全收了 (-¥16)',b:'不用了',fa:function(s){if(s.cash<16)return '钱不够买这批货';s.cash-=16;s.stock.rice+=5;return '捡到便宜！烤饭团 +5。';},fb:function(){return '稳健进货不贪便宜。';}},
+      {t:'🦀 小咕想先赊 1 份松果挞，留了张红钳印欠条',a:'同意赊账 (口碑+6/明还¥24)',b:'不赊账',fa:function(s){if(s.stock.tart<1)return '松果挞没库存了';s.stock.tart--;s.rep=Math.min(100,s.rep+6);s.debt+=24;return '小咕感激涕零，明天还款 ¥24！';},fb:function(){return '现金为王，礼貌婉拒。';}},
+      {t:'📸 美食探店博主想拍你的招牌，需试吃 1 份柠檬茶',a:'大方请喝 (客流+35%)',b:'低调拒绝',fa:function(s){if(s.stock.lemon<1)return '柠檬茶库存不足';s.stock.lemon--;s.mult=1.35;s.rep=Math.min(100,s.rep+7);return '视频发出后排队变长啦！';},fb:function(){return '安静摆摊也挺自在。';}}
+    ];
+
+    function newGame(best){
+      var s={day:1,cash:120,rep:50,rent:15,stock:{lemon:4,rice:4,tart:2},price:{lemon:12,rice:10,tart:18},cost:{lemon:6,rice:5,tart:9},wIdx:0,evIdx:0,evDone:false,evMsg:'',mult:1,disc:1,debt:0,over:false,best:best||120,logs:['第 1 天开张！目标：撑满 30 天别破产。']};
+      rollDay(s); return s;
+    }
+    function rollDay(s){
+      s.wIdx=Math.floor(Math.random()*WEATHERS.length);
+      s.evIdx=Math.floor(Math.random()*EVENTS.length);
+      s.evDone=false; s.evMsg=''; s.mult=1; s.disc=1;
+      GOODS.forEach(function(g){s.cost[g.k]=Math.max(3,g.base+Math.floor(Math.random()*5)-2);});
+    }
+    var st=loadJson(K_STL, null);
+    if(!st || !st.stock) st=newGame(120);
+    function save(){if(st.cash>st.best)st.best=st.cash;saveJson(K_STL, st);}
+
+    function render(){
+      document.getElementById('st-best').textContent='最高 ¥'+st.best;
+      document.getElementById('st-day').textContent=Math.min(30,st.day)+'/30';
+      document.getElementById('st-cash').textContent='¥'+st.cash;
+      document.getElementById('st-cash').style.color=st.cash<20?'var(--bad)':'';
+      document.getElementById('st-rep').textContent=st.rep;
+      document.getElementById('st-rent').textContent='¥'+st.rent;
+      var w=WEATHERS[st.wIdx]||WEATHERS[0];
+      document.getElementById('st-weather').textContent=st.over?'🏁 本局已结算，点「重开一局」再挑战！':('今日天气：'+w.n+' · '+w.d);
+
+      var evBox=document.getElementById('st-event'); evBox.innerHTML='';
+      if(!st.over){
+        var ev=EVENTS[st.evIdx]||EVENTS[0];
+        var d=el('div','ev-box');
+        d.appendChild(el('div','',ev.t));
+        d.firstChild.style.fontWeight='700'; d.firstChild.style.fontSize='12.5px';
+        if(!st.evDone){
+          var acts=el('div','ev-acts');
+          var ba=el('button','btn-ghost',ev.a), bb=el('button','btn-ghost',ev.b);
+          ba.type='button'; bb.type='button';
+          ba.onclick=function(){var m=ev.fa(st);if(/不足|不够/.test(m)){toast(m);return;}st.evDone=true;st.evMsg=m;beep([587]);save();render();};
+          bb.onclick=function(){st.evMsg=ev.fb(st);st.evDone=true;beep([392]);save();render();};
+          acts.appendChild(ba); acts.appendChild(bb); d.appendChild(acts);
+        }else{
+          d.appendChild(el('div','sub','结果：'+st.evMsg));
+        }
+        evBox.appendChild(d);
+      }
+
+      var gd=document.getElementById('st-goods'); gd.innerHTML='';
+      GOODS.forEach(function(g){
+        var row=el('div','goods-row');
+        var info=el('div');
+        var nm=el('div','',g.e+' '+g.n+'（库存 '+st.stock[g.k]+'）');
+        nm.style.fontWeight='800'; nm.style.fontSize='13px';
+        info.appendChild(nm);
+        info.appendChild(el('div','sub','进货 ¥'+st.cost[g.k]+' · 售价 ¥'+st.price[g.k]));
+        var buy=el('div','g-ctrl');
+        var b1=el('button','g-btn','+1'), b5=el('button','g-btn','+5');
+        b1.type='button'; b5.type='button';
+        b1.onclick=function(){if(st.over)return;if(st.cash<st.cost[g.k]){toast('钱不够进货啦');return;}st.cash-=st.cost[g.k];st.stock[g.k]++;beep([520]);save();render();};
+        b5.onclick=function(){if(st.over)return;var c=st.cost[g.k]*5;if(st.cash<c){toast('买 5 个需要 ¥'+c);return;}st.cash-=c;st.stock[g.k]+=5;beep([520,620]);save();render();};
+        buy.appendChild(b1); buy.appendChild(b5);
+
+        var pr=el('div','g-ctrl');
+        var bm=el('button','g-btn','-'), pn=el('span','g-num','¥'+st.price[g.k]), bp=el('button','g-btn','+');
+        bm.type='button'; bp.type='button';
+        bm.onclick=function(){st.price[g.k]=Math.max(g.min,st.price[g.k]-1);save();render();};
+        bp.onclick=function(){st.price[g.k]=Math.min(g.max,st.price[g.k]+1);save();render();};
+        pr.appendChild(bm); pr.appendChild(pn); pr.appendChild(bp);
+        row.appendChild(info); row.appendChild(buy); row.appendChild(pr); gd.appendChild(row);
+      });
+
+      document.getElementById('st-open').disabled=st.over;
+      document.getElementById('st-open').textContent=st.over?'已结算':'🎬 第 '+st.day+' 天开摊！';
+
+      var lg=document.getElementById('st-log'); lg.innerHTML='';
+      st.logs.slice(0,18).forEach(function(line){lg.appendChild(el('div','log-it',line));});
+    }
+
+    function openDay(){
+      if(st.over) return;
+      var w=WEATHERS[st.wIdx], rev=0, soldParts=[], repDelta=0;
+      if(st.debt>0){rev+=st.debt; soldParts.push('收回欠款¥'+st.debt); st.debt=0;}
+      GOODS.forEach(function(g){
+        var p=Math.max(1,Math.round(st.price[g.k]*st.disc));
+        var fair=g.def;
+        var pFactor=Math.max(0.2, 1.55 - (p/fair)*0.55);
+        var baseDem=(5.5 + st.rep*0.08) * w.m[g.k] * st.mult * pFactor;
+        var want=Math.max(0, Math.round(baseDem + (Math.random()*2-1)));
+        var sold=Math.min(st.stock[g.k], want);
+        st.stock[g.k]-=sold;
+        rev+=sold*p;
+        if(sold>0) soldParts.push(g.e+sold);
+        if(p<=fair-1 && sold>0) repDelta+=1;
+        else if(p>=fair+7 && want>0) repDelta-=1;
+      });
+      var net=rev-st.rent;
+      st.cash+=net;
+      st.rep=Math.max(5,Math.min(100,st.rep+repDelta));
+      var summary='第 '+st.day+' 天（'+w.n+'）：'+(soldParts.length?soldParts.join(' '):'空手而归')+'，收入 ¥'+rev+'，扣租 ¥'+st.rent+'，净赚 '+(net>=0?'+¥':'-¥')+Math.abs(net);
+      st.logs.unshift(summary);
+      beep(net>=0?[523,659,784]:[330,262]);
+
+      if(st.cash<0){
+        st.over=true; st.logs.unshift('💸 资金跌破 0 元，小摊无奈提前收摊……'); toast('破产啦！点「重开一局」再战');
+      }else if(st.day>=30){
+        st.over=true;
+        var title=st.cash>=1200?'传奇夜市霸主':st.cash>=600?'人气金牌摊主':st.cash>=250?'稳扎稳打小老板':'佛系体验派';
+        st.logs.unshift('🎉 30 天满勤通关！最终资产 ¥'+st.cash+'，获封【'+title+'】！');
+        toast('通关啦：'+title+'！');
+      }else{
+        st.day++; rollDay(st);
+      }
+      save(); render();
+    }
+
+    document.getElementById('st-open').onclick=openDay;
+    document.getElementById('st-reset').onclick=function(){st=newGame(st.best);save();render();toast('新的一局开始！');};
+    render();
+  })();
+
+  /* ==================== 3. 便当盒收纳拼图 ==================== */
+  (function initBento(){
+    function mk(id,n,e,c,sol){
+      var minR=99,minC=99;
+      sol.forEach(function(p){if(p[0]<minR)minR=p[0];if(p[1]<minC)minC=p[1];});
+      return {id:id,n:n,e:e,c:c,sol:sol,base:sol.map(function(p){return [p[0]-minR,p[1]-minC];})};
+    }
+    var LEVELS=[
+      {name:'1. 入门方盒',rows:4,cols:4,pieces:[
+        mk('A','饭团','🍙','#f0d9b5',[[0,0],[0,1],[1,0]]),
+        mk('B','玉子烧','🥚','#f7dc6f',[[0,2],[1,2]]),
+        mk('C','炸虾','🍤','#f5a26f',[[0,3],[1,3],[2,3]]),
+        mk('D','西兰花','🥦','#7bc47f',[[1,1],[2,1],[2,2]]),
+        mk('E','香肠','🌭','#e87b7b',[[2,0],[3,0],[3,1]]),
+        mk('F','草莓','🍓','#f29cb8',[[3,2],[3,3]])
+      ]},
+      {name:'2. 午休双层盒',rows:4,cols:5,pieces:[
+        mk('A','饭团','🍙','#f0d9b5',[[0,0],[0,1],[1,0]]),
+        mk('B','炸虾','🍤','#f5a26f',[[0,2],[0,3],[0,4],[1,4]]),
+        mk('C','玉子烧','🥚','#f7dc6f',[[1,1],[1,2],[2,2]]),
+        mk('D','西兰花','🥦','#7bc47f',[[1,3],[2,3],[2,4],[3,4]]),
+        mk('E','香肠','🌭','#e87b7b',[[2,0],[2,1],[3,0]]),
+        mk('F','海苔卷','🥒','#6eb89f',[[3,1],[3,2],[3,3]])
+      ]},
+      {name:'3. 野餐方盒',rows:5,cols:5,pieces:[
+        mk('A','厚蛋烧','🥚','#f7dc6f',[[0,0],[0,1],[1,0],[1,1]]),
+        mk('B','猪排','🥩','#d98e62',[[0,2],[0,3],[0,4],[1,2]]),
+        mk('C','秋葵','🥒','#6eb89f',[[1,3],[2,3],[3,3]]),
+        mk('D','长炸虾','🍤','#f5a26f',[[1,4],[2,4],[3,4],[4,4]]),
+        mk('E','西兰花','🥦','#7bc47f',[[2,0],[2,1],[3,0]]),
+        mk('F','香肠','🌭','#e87b7b',[[2,2],[3,2],[4,2],[4,3]]),
+        mk('G','饭团','🍙','#f0d9b5',[[3,1],[4,0],[4,1]])
+      ]},
+      {name:'4. 赏樱豪华盒',rows:5,cols:6,pieces:[
+        mk('A','特大虾排','🍤','#f5a26f',[[0,0],[0,1],[0,2],[0,3],[1,3]]),
+        mk('B','草莓','🍓','#f29cb8',[[0,4],[0,5],[1,4]]),
+        mk('C','饭团','🍙','#f0d9b5',[[1,0],[2,0],[2,1]]),
+        mk('D','西兰花','🥦','#7bc47f',[[1,1],[1,2],[2,2],[3,2]]),
+        mk('E','玉子烧','🥚','#f7dc6f',[[1,5],[2,5],[3,5],[4,5]]),
+        mk('F','香肠','🌭','#e87b7b',[[2,3],[2,4],[3,3]]),
+        mk('G','栗子','🌰','#c9996b',[[3,0],[4,0]]),
+        mk('H','毛豆','🫛','#94c973',[[3,1],[4,1],[4,2]]),
+        mk('I','鱼板','🍥','#a8c8ed',[[3,4],[4,3],[4,4]])
+      ]},
+      {name:'5. 兔老大特供盒',rows:5,cols:6,pieces:[
+        mk('A','豆腐块','🧈','#f4e2b8',[[0,0],[0,1],[1,0],[1,1]]),
+        mk('B','香肠','🌭','#e87b7b',[[0,2],[1,2],[2,1],[2,2]]),
+        mk('C','猪排','🥩','#d98e62',[[0,3],[0,4],[0,5],[1,4]]),
+        mk('D','秋葵','🥒','#6eb89f',[[1,3],[2,3],[3,3]]),
+        mk('E','西兰花','🥦','#7bc47f',[[1,5],[2,4],[2,5],[3,5]]),
+        mk('F','炸虾','🍤','#f5a26f',[[2,0],[3,0],[3,1],[4,0]]),
+        mk('G','玉子烧','🥚','#f7dc6f',[[3,2],[4,1],[4,2],[4,3]]),
+        mk('H','鱼板','🍥','#a8c8ed',[[3,4],[4,4],[4,5]])
+      ]},
+      {name:'6. 终极满汉便当',rows:6,cols:6,pieces:[
+        mk('A','饭团','🍙','#f0d9b5',[[0,0],[0,1],[1,0]]),
+        mk('B','草莓','🍓','#f29cb8',[[0,2],[0,3],[1,3]]),
+        mk('C','猪排','🥩','#d98e62',[[0,4],[0,5],[1,4],[2,4]]),
+        mk('D','西兰花','🥦','#7bc47f',[[1,1],[1,2],[2,1]]),
+        mk('E','秋葵','🥒','#6eb89f',[[1,5],[2,5],[3,5]]),
+        mk('F','炸虾','🍤','#f5a26f',[[2,0],[3,0],[4,0],[4,1]]),
+        mk('G','鱼板','🍥','#a8c8ed',[[2,2],[2,3],[3,3]]),
+        mk('H','毛豆','🫛','#94c973',[[3,1],[3,2],[4,2]]),
+        mk('I','香肠','🌭','#e87b7b',[[3,4],[4,3],[4,4],[5,4]]),
+        mk('J','栗子','🌰','#c9996b',[[4,5],[5,5]]),
+        mk('K','玉子烧','🥚','#f7dc6f',[[5,0],[5,1],[5,2],[5,3]])
+      ]}
+    ];
+
+    function rotPts(base, rot){
+      var pts=base.map(function(p){return [p[0],p[1]];});
+      for(var r=0;r<(rot%4);r++){
+        pts=pts.map(function(p){return [p[1],-p[0]];});
+        var minR=99,minC=99;
+        pts.forEach(function(p){if(p[0]<minR)minR=p[0];if(p[1]<minC)minC=p[1];});
+        pts=pts.map(function(p){return [p[0]-minR,p[1]-minC];});
+      }
+      return pts;
+    }
+    function dims(pts){
+      var h=0,w=0; pts.forEach(function(p){if(p[0]+1>h)h=p[0]+1;if(p[1]+1>w)w=p[1]+1;});
+      return {h:h,w:w};
+    }
+
+    var done=loadJson(K_BT, {}), cur=0, placed={}, rots={}, selId=null, hintCells=[], hintTmr=null;
+    function loadLevel(i){
+      cur=i; placed={}; rots={}; hintCells=[];
+      LEVELS[i].pieces.forEach(function(p,idx){rots[p.id]=(idx%3)+1;});
+      selId=LEVELS[i].pieces[0].id;
+      document.getElementById('bt-win').innerHTML='';
+      render();
+    }
+    function cellOwner(r,c){
+      var lv=LEVELS[cur];
+      for(var i=0;i<lv.pieces.length;i++){
+        var id=lv.pieces[i].id, pl=placed[id];
+        if(!pl) continue;
+        for(var j=0;j<pl.cells.length;j++){
+          if(pl.cells[j][0]===r && pl.cells[j][1]===c) return lv.pieces[i];
+        }
+      }
+      return null;
+    }
+    function render(){
+      var lv=LEVELS[cur];
+      var doneCnt=Object.keys(done).filter(function(k){return done[k];}).length;
+      document.getElementById('bt-prog').textContent='已通关 '+doneCnt+'/'+LEVELS.length;
+      document.getElementById('bt-desc').textContent=lv.name+'（'+lv.rows+'×'+lv.cols+' · '+lv.pieces.length+' 道菜）';
+
+      var bar=document.getElementById('bt-levels'); bar.innerHTML='';
+      LEVELS.forEach(function(x,i){
+        var b=el('button','chip'+(i===cur?' on':''),(done[i]?'✓ ':'')+x.name); b.type='button';
+        b.onclick=function(){beep([440]);loadLevel(i);}; bar.appendChild(b);
+      });
+
+      var bd=document.getElementById('bt-board'); bd.innerHTML='';
+      bd.style.gridTemplateColumns='repeat('+lv.cols+',minmax(0,1fr))';
+      for(var r=0;r<lv.rows;r++){
+        for(var c=0;c<lv.cols;c++){
+          (function(rr,cc){
+            var ow=cellOwner(rr,cc);
+            var cell=el('div','b-cell'+(ow?' filled':''));
+            if(ow){
+              cell.style.background=ow.c;
+              var fc=placed[ow.id].cells[0];
+              if(fc[0]===rr && fc[1]===cc) cell.textContent=ow.e;
+            }
+            if(hintCells.some(function(h){return h[0]===rr&&h[1]===cc;})) cell.classList.add('hint');
+            cell.onclick=function(){onBoardTap(rr,cc);};
+            bd.appendChild(cell);
+          })(r,c);
+        }
+      }
+
+      var tr=document.getElementById('bt-tray'); tr.innerHTML='';
+      lv.pieces.forEach(function(p){
+        if(placed[p.id]) return;
+        var card=el('button','p-card'+(selId===p.id?' sel':'')); card.type='button';
+        var pts=rotPts(p.base, rots[p.id]||0), d=dims(pts);
+        var mini=el('div','p-mini');
+        mini.style.gridTemplateColumns='repeat('+d.w+',14px)';
+        for(var r=0;r<d.h;r++){
+          for(var c=0;c<d.w;c++){
+            var hit=pts.some(function(q){return q[0]===r&&q[1]===c;});
+            var mc=el('div','p-mc',hit&&(r===pts[0][0]&&c===pts[0][1])?p.e:'');
+            if(hit) mc.style.background=p.c;
+            mini.appendChild(mc);
+          }
+        }
+        card.appendChild(mini); card.appendChild(el('span','p-nm',p.n));
+        card.onclick=function(){
+          if(selId===p.id){rots[p.id]=((rots[p.id]||0)+1)%4; beep([580]);}
+          else{selId=p.id; beep([480]);}
+          render();
+        };
+        tr.appendChild(card);
+      });
+    }
+
+    function onBoardTap(r,c){
+      var lv=LEVELS[cur];
+      var ow=cellOwner(r,c);
+      if(ow){
+        delete placed[ow.id]; selId=ow.id; hintCells=[]; beep([360]); render(); return;
+      }
+      if(!selId) return;
+      var p=lv.pieces.filter(function(x){return x.id===selId;})[0]; if(!p) return;
+      var pts=rotPts(p.base, rots[p.id]||0), d=dims(pts);
+      var ar=Math.max(0,Math.min(lv.rows-d.h, r));
+      var ac=Math.max(0,Math.min(lv.cols-d.w, c));
+      var cells=pts.map(function(q){return [ar+q[0],ac+q[1]];});
+      if(cells.some(function(q){return cellOwner(q[0],q[1]);})){
+        toast('这里位置冲突，试试旋转或挪一下！'); return;
+      }
+      placed[p.id]={cells:cells}; hintCells=[]; beep([523]);
+      var next=lv.pieces.filter(function(x){return !placed[x.id];})[0];
+      selId=next?next.id:null;
+      render();
+      if(!next) onWin();
+    }
+
+    function onWin(){
+      var lv=LEVELS[cur];
+      done[cur]=true; saveJson(K_BT, done);
+      beep([523,659,784,1046]);
+      var wb=document.getElementById('bt-win'); wb.innerHTML='';
+      var box=el('div','bar-res');
+      box.appendChild(el('div','bar-res-t','🎉 「'+lv.name+'」严丝合缝装满啦！'));
+      if(cur<LEVELS.length-1){
+        var nb=el('button','btn-main','去下一关：'+LEVELS[cur+1].name); nb.type='button'; nb.style.marginTop='8px';
+        nb.onclick=function(){loadLevel(cur+1);}; box.appendChild(nb);
+      }else{
+        box.appendChild(el('div','sub','全部 6 个便当盒都收完啦，收纳大师！'));
+      }
+      wb.appendChild(box);
+      render();
+    }
+
+    document.getElementById('bt-rot').onclick=function(){
+      if(!selId){toast('先点一下要旋转的小菜');return;}
+      rots[selId]=((rots[selId]||0)+1)%4; beep([580]); render();
+    };
+    document.getElementById('bt-clear').onclick=function(){
+      placed={}; hintCells=[];
+      selId=LEVELS[cur].pieces[0].id;
+      document.getElementById('bt-win').innerHTML='';
+      render(); toast('已全部倒回盘子里');
+    };
+    document.getElementById('bt-hint').onclick=function(){
+      var lv=LEVELS[cur];
+      var target=lv.pieces.filter(function(p){
+        var pl=placed[p.id];
+        if(!pl) return true;
+        var a=pl.cells.map(function(q){return q[0]+','+q[1];}).sort().join('|');
+        var b=p.sol.map(function(q){return q[0]+','+q[1];}).sort().join('|');
+        return a!==b;
+      })[0];
+      if(!target){toast('已经在正确位置啦！');return;}
+      delete placed[target.id];
+      rots[target.id]=0; selId=target.id;
+      hintCells=target.sol.slice();
+      if(hintTmr) clearTimeout(hintTmr);
+      hintTmr=setTimeout(function(){hintCells=[];render();}, 3200);
+      beep([659,880]); render();
+      toast('已选中并转好「'+target.n+'」，虚线框就是它的位置！');
+    };
+
+    loadLevel(0);
+  })();
+})();
+</script>
+</body>
+</html>
