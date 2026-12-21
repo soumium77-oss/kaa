@@ -28610,19 +28610,44 @@ function showToast(msg,ms){
   window.__tldS6CourtyardApi = {open:openLayer, close:closeLayer};
 })();
 </script>
-<!-- 兔老大解压小铺 入口按钮 -->
+<!-- 兔老大解压小铺 入口按钮（同时错开 小院 与 原有悬浮标签） -->
 <style>
-  #tld-shop-link{
-    position:fixed;right:14px;bottom:124px;z-index:9600;
-    padding:8px 13px;border-radius:999px;
-    background:rgba(255,255,255,.95);border:1px solid #b9dcd6;color:#1e6358;
-    font-size:12.5px;font-weight:700;text-decoration:none;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-    box-shadow:0 6px 16px rgba(32,76,82,.14);
+  html body #tld-shop-link,
+  html body #s6c-fab{
+    position:fixed!important;
+    right:14px!important;
+    z-index:9600!important;
+    padding:7px 12px!important;
+    font-size:12px!important;
+    line-height:1.2!important;
+    font-weight:700!important;
+    border-radius:999px!important;
+    white-space:nowrap!important;
+    background:rgba(255,255,255,.95)!important;
+    border:1px solid #b9dcd6!important;
+    color:#1e6358!important;
+    text-decoration:none!important;
+    cursor:pointer!important;
+    box-shadow:0 6px 16px rgba(32,76,82,.14)!important;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif!important;
   }
-  #tld-shop-link:active{transform:scale(.95);}
-  body.tld-dark #tld-shop-link{
-    background:#1b2c38;border-color:#356963;color:#a7e5d5;
+  html body #tld-shop-link{
+    bottom:192px!important;
+    bottom:calc(192px + env(safe-area-inset-bottom))!important;
+  }
+  html body #s6c-fab{
+    bottom:232px!important;
+    bottom:calc(232px + env(safe-area-inset-bottom))!important;
+  }
+  html body #tld-shop-link:active,
+  html body #s6c-fab:active{
+    transform:scale(.95)!important;
+  }
+  html body.tld-dark #tld-shop-link,
+  html body.tld-dark #s6c-fab{
+    background:#1b2c38!important;
+    border-color:#356963!important;
+    color:#a7e5d5!important;
   }
 </style>
 <a id="tld-shop-link" href="./shop.html">🎮 小铺</a>
