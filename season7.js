@@ -1,5 +1,5 @@
-/* 每日打卡助手 · 第七季《烛影学院篇》（12话 · 222幕 · 10场景 · 公共休息室）
- * 独立挂载文件：不修改原有第一～六季及打卡存档，默认静音，混音模式保护 iPhone 背景音乐。
+/* 每日打卡助手 · 第七季《烛影学院篇》（12话 · 10场景 · 公共休息室 · 萝卜币商店 · 可爱拟人声）
+ * 独立挂载文件：不修改原有第一～六季及打卡主存档，默认静音，ambient 混音保护 iPhone 背景音乐。
  */
 (function () {
   'use strict';
@@ -8,7 +8,9 @@
 
   var K_WATCH = 'tld_s7_watched_v1';
   var K_DAYS  = 'tld_s7_days_cache_v1';
+  var K_COINS = 'tld_s7_coins_cache_v1';
   var K_ROOM  = 'tld_s7_room_v1';
+  var K_SHOP  = 'tld_s7_shop_v1';
 
   function loadJson(k, fb) {
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v !== null ? v : fb; } catch (e) { return fb; }
@@ -17,42 +19,279 @@
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
   }
 
-  /* ==================== 声音（默认静音，仅在点击开启后以 ambient 混音播放） ==================== */
+  /* ==================== 可爱拟人声合成引擎（纯 Web Audio 共振峰嘟嘟语，无外链） ==================== */
   var s7Sound = false;
   var s7Ctx = null;
-  function playVoice(id, force) {
-    if (!s7Sound && !force) return;
-    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  var s7NoiseBuf = null;
+  var s7ActiveNodes = [];
+  var s7PhraseGain = null;
+
+  var VOWELS = {
+    a: [780, 1250], e: [530, 1850], i: [340, 2250], o: [500, 920], u: [370, 760]
+  };
+
+  /* 角色声线参数：base 基频 / wave 波形 / rate 语速(秒) / vowels 元音库 / vib 颤音 / vol 响度 */
+  var VOICE_PROFILES = {
+    tu:      { base: 470, wave: 'triangle', rate: 0.088, gap: 0.024, vowels: ['e', 'i', 'a', 'e'], vib: 0,  vol: 0.92, warm: 0.24, range: 0.16, chirp: 0.10 },
+    aman:    { base: 268, wave: 'triangle', rate: 0.155, gap: 0.055, vowels: ['u', 'o', 'u', 'e'], vib: 3,  vol: 0.85, warm: 0.30, range: 0.09, chirp: -0.10 },
+    xiaogu:  { base: 590, wave: 'triangle', rate: 0.072, gap: 0.020, vowels: ['a', 'i', 'u', 'a'], vib: 0,  vol: 0.88, warm: 0.20, range: 0.22, chirp: 0.16 },
+    huiling: { base: 358, wave: 'triangle', rate: 0.118, gap: 0.036, vowels: ['u', 'o', 'u', 'o'], vib: 14, vol: 0.95, warm: 0.28, range: 0.14, chirp: 0.06 },
+    laoguo:  { base: 176, wave: 'sawtooth', rate: 0.104, gap: 0.034, vowels: ['o', 'e', 'a', 'o'], vib: 0,  vol: 0.72, warm: 0.18, range: 0.08, chirp: -0.08 },
+    maoshu:  { base: 242, wave: 'sawtooth', rate: 0.132, gap: 0.044, vowels: ['o', 'u', 'a', 'e'], vib: 9,  vol: 0.70, warm: 0.20, range: 0.12, chirp: -0.04 },
+    hulu_l:  { base: 192, wave: 'sawtooth', rate: 0.095, gap: 0.026, vowels: ['o', 'a', 'u'],      vib: 6,  vol: 0.76, warm: 0.20, range: 0.14, chirp: -0.14 },
+    hulu_m:  { base: 158, wave: 'triangle', rate: 0.170, gap: 0.055, vowels: ['u', 'o', 'u'],      vib: 4,  vol: 0.84, warm: 0.28, range: 0.07, chirp: -0.12 },
+    hulu_r:  { base: 430, wave: 'triangle', rate: 0.080, gap: 0.022, vowels: ['i', 'e', 'a', 'i'], vib: 0,  vol: 0.90, warm: 0.22, range: 0.16, chirp: 0.18 },
+    huorong: { base: 650, wave: 'triangle', rate: 0.078, gap: 0.024, vowels: ['i', 'a', 'e', 'u'], vib: 8,  vol: 0.82, warm: 0.18, range: 0.20, chirp: 0.14, puff: true },
+    cloak:   { base: 198, wave: 'sawtooth', rate: 0.112, gap: 0.038, vowels: ['e', 'o', 'i', 'e'], vib: 11, vol: 0.68, warm: 0.16, range: 0.13, chirp: -0.06 }
+  };
+
+  function ensureAudio() {
     try {
       if (navigator.audioSession && navigator.audioSession.type !== 'ambient') {
         navigator.audioSession.type = 'ambient';
       }
     } catch (e) {}
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!s7Ctx || s7Ctx.state === 'closed') s7Ctx = new AC();
+    if (s7Ctx.state === 'suspended' || s7Ctx.state === 'interrupted') {
+      var rp = s7Ctx.resume(); if (rp && rp.catch) rp.catch(function () {});
+    }
+    return s7Ctx;
+  }
+
+  function getNoiseBuffer(ctx) {
+    if (s7NoiseBuf) return s7NoiseBuf;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!s7Ctx || s7Ctx.state === 'closed') s7Ctx = new AC();
-      if (s7Ctx.state === 'suspended' || s7Ctx.state === 'interrupted') {
-        var rp = s7Ctx.resume(); if (rp && rp.catch) rp.catch(function () {});
+      var len = Math.floor(ctx.sampleRate * 0.25);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      s7NoiseBuf = buf;
+    } catch (e) {}
+    return s7NoiseBuf;
+  }
+
+  function stopVoice() {
+    if (s7PhraseGain && s7Ctx) {
+      try {
+        var now = s7Ctx.currentTime;
+        s7PhraseGain.gain.cancelScheduledValues(now);
+        s7PhraseGain.gain.setTargetAtTime(0.0001, now, 0.015);
+      } catch (e) {}
+    }
+    var nodes = s7ActiveNodes;
+    s7ActiveNodes = [];
+    nodes.forEach(function (n) {
+      try { if (n.stop) n.stop((s7Ctx ? s7Ctx.currentTime : 0) + 0.03); } catch (e) {}
+    });
+    s7PhraseGain = null;
+  }
+
+  function strHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  function makeRand(seed) {
+    var s = seed || 1234567;
+    return function () {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function synthSyllable(ctx, dest, p, start, dur, freq, v1Key, v2Key, glide) {
+    var end = start + Math.max(0.045, dur);
+    var osc = ctx.createOscillator();
+    osc.type = p.wave;
+    var f0 = Math.max(60, freq);
+    var f1Target = Math.max(60, f0 * (1 + glide));
+    osc.frequency.setValueAtTime(f0, start);
+    osc.frequency.exponentialRampToValueAtTime(f1Target, start + dur * 0.72);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(60, f1Target * 0.96), end);
+
+    /* 可爱颤音 */
+    if (p.vib > 0) {
+      var lfo = ctx.createOscillator();
+      var lg = ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(p.vib, start);
+      lg.gain.setValueAtTime(f0 * 0.032, start);
+      lfo.connect(lg); lg.connect(osc.frequency);
+      lfo.start(start); lfo.stop(end + 0.02);
+      s7ActiveNodes.push(lfo);
+    }
+
+    var env = ctx.createGain();
+    var peak = 0.095 * (p.vol || 0.85);
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(peak, start + Math.min(0.018, dur * 0.25));
+    env.gain.setValueAtTime(peak * 0.88, start + dur * 0.55);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    /* 双共振峰滤波模拟可爱元音嘴型变化 */
+    var F1 = VOWELS[v1Key] || VOWELS.a;
+    var F2 = VOWELS[v2Key] || F1;
+
+    var bp1 = ctx.createBiquadFilter();
+    bp1.type = 'bandpass';
+    bp1.Q.setValueAtTime(4.8, start);
+    bp1.frequency.setValueAtTime(F1[0], start);
+    bp1.frequency.exponentialRampToValueAtTime(F2[0], end);
+
+    var bp2 = ctx.createBiquadFilter();
+    bp2.type = 'bandpass';
+    bp2.Q.setValueAtTime(5.2, start);
+    bp2.frequency.setValueAtTime(F1[1], start);
+    bp2.frequency.exponentialRampToValueAtTime(F2[1], end);
+
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(2600, f0 * 3.4), start);
+    var warmG = ctx.createGain();
+    warmG.gain.setValueAtTime(p.warm || 0.22, start);
+
+    var bp1G = ctx.createGain(); bp1G.gain.setValueAtTime(0.85, start);
+    var bp2G = ctx.createGain(); bp2G.gain.setValueAtTime(0.55, start);
+
+    osc.connect(bp1); bp1.connect(bp1G); bp1G.connect(env);
+    osc.connect(bp2); bp2.connect(bp2G); bp2G.connect(env);
+    osc.connect(lp);  lp.connect(warmG); warmG.connect(env);
+    env.connect(dest);
+
+    osc.start(start); osc.stop(end + 0.03);
+    s7ActiveNodes.push(osc);
+  }
+
+  function synthPuff(ctx, dest, start, dur, freq, gainLv) {
+    var buf = getNoiseBuffer(ctx);
+    if (!buf) return;
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(freq || 1400, start);
+    flt.Q.setValueAtTime(2.6, start);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(gainLv || 0.05, start + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    src.connect(flt); flt.connect(g); g.connect(dest);
+    src.start(start); src.stop(start + dur + 0.02);
+    s7ActiveNodes.push(src);
+  }
+
+  function playVoice(id, force, opts) {
+    if (!s7Sound && !force) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    opts = opts || {};
+    var text = String(opts.text || '');
+    var mood = opts.mood || 'calm';
+    try {
+      var ctx = ensureAudio();
+      if (!ctx) return;
+      stopVoice();
+
+      var master = ctx.createGain();
+      master.gain.setValueAtTime(0.92, ctx.currentTime);
+      master.connect(ctx.destination);
+      s7PhraseGain = master;
+
+      var t0 = ctx.currentTime + 0.01;
+
+      /* 购买音效：脆亮金币双连跳 */
+      if (id === 'buy') {
+        [523, 659, 784, 1046].forEach(function (f, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          var st = t0 + i * 0.065;
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(0.075, st + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + 0.22);
+          o.connect(g); g.connect(master);
+          o.start(st); o.stop(st + 0.24);
+          s7ActiveNodes.push(o);
+        });
+        return;
       }
-      var MAP = {
-        tu: [523, 659], aman: [330, 311], xiaogu: [587, 740],
-        huiling: [440, 392, 440], laoguo: [220, 196], maoshu: [293, 349],
-        hulu: [247, 330, 494], huorong: [659, 880], cloak: [196, 185], nar: [415]
-      };
-      var notes = MAP[id] || [480];
-      notes.forEach(function (f, i) {
-        var o = s7Ctx.createOscillator();
-        var g = s7Ctx.createGain();
-        var t = s7Ctx.currentTime + i * 0.08;
-        o.type = (id === 'laoguo' || id === 'cloak' || id === 'maoshu') ? 'triangle' : 'sine';
-        o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.032, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-        o.connect(g); g.connect(s7Ctx.destination);
-        o.start(t); o.stop(t + 0.21);
-      });
+
+      /* 旁白：超轻柔木音翻页声，不抢角色风头 */
+      if (id === 'nar') {
+        synthPuff(ctx, master, t0, 0.055, 2200, 0.018);
+        var no = ctx.createOscillator(), ng = ctx.createGain();
+        no.type = 'sine';
+        no.frequency.setValueAtTime(460, t0 + 0.01);
+        no.frequency.exponentialRampToValueAtTime(390, t0 + 0.14);
+        ng.gain.setValueAtTime(0.0001, t0 + 0.01);
+        ng.gain.linearRampToValueAtTime(0.022, t0 + 0.025);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+        no.connect(ng); ng.connect(master);
+        no.start(t0 + 0.01); no.stop(t0 + 0.18);
+        s7ActiveNodes.push(no);
+        return;
+      }
+
+      /* 呼噜王试听：三头各自开口打招呼 */
+      if (id === 'hulu' && text.indexOf('左头') < 0 && text.indexOf('中头') < 0 && text.indexOf('右头') < 0) {
+        synthSyllable(ctx, master, VOICE_PROFILES.hulu_l, t0,        0.11, 195, 'o', 'u', -0.14);
+        synthSyllable(ctx, master, VOICE_PROFILES.hulu_m, t0 + 0.16, 0.15, 158, 'u', 'o', -0.12);
+        synthSyllable(ctx, master, VOICE_PROFILES.hulu_r, t0 + 0.36, 0.08, 430, 'i', 'e',  0.14);
+        synthSyllable(ctx, master, VOICE_PROFILES.hulu_r, t0 + 0.46, 0.09, 495, 'e', 'a',  0.22);
+        return;
+      }
+
+      var pKey = id;
+      if (id === 'hulu') {
+        if (text.indexOf('左头') >= 0) pKey = 'hulu_l';
+        else if (text.indexOf('中头') >= 0) pKey = 'hulu_m';
+        else pKey = 'hulu_r';
+      }
+      var p = VOICE_PROFILES[pKey] || VOICE_PROFILES.tu;
+
+      var rand = makeRand(text ? strHash(id + ':' + text) : Math.floor(Math.random() * 99999));
+      var cleanLen = text.replace(/[，。！？、；：“”‘’（）\s…—~·《》]/g, '').length;
+      var count = text ? Math.min(10, Math.max(3, Math.round(cleanLen / 2.6))) : (opts.preview ? 4 : 3);
+
+      /* 根据情绪和标点微调语速、音高和结尾上扬 */
+      var rateMul = mood === 'sleepy' ? 1.24 : (mood === 'shock' ? 0.84 : (mood === 'grumpy' ? 0.92 : 1.0));
+      var pitchMul = mood === 'happy' || mood === 'proud' ? 1.08 : (mood === 'sleepy' ? 0.93 : (mood === 'grumpy' ? 0.90 : 1.0));
+      var isQ = /[？?]\s*$/.test(text);
+      var isExc = /[！!]\s*$/.test(text);
+      var isEll = /……|…/.test(text);
+      if (isEll && mood !== 'shock') rateMul *= 1.12;
+
+      var cursor = t0;
+      for (var i = 0; i < count; i++) {
+        var last = (i === count - 1);
+        var sylDur = p.rate * rateMul * (0.86 + rand() * 0.28);
+        if (last && mood === 'sleepy') sylDur *= 1.25;
+        if (last && isExc) sylDur *= 0.95;
+
+        var jitter = (rand() * 2 - 1) * p.range;
+        var freq = p.base * pitchMul * (1 + jitter + (isExc && i % 2 === 0 ? 0.06 : 0));
+        var glide = p.chirp + (rand() * 0.14 - 0.07);
+        if (last && isQ) glide = 0.28;
+        else if (last && isExc) glide = 0.20;
+        else if (last && (isEll || mood === 'sleepy')) glide = -0.18;
+
+        var v1 = p.vowels[Math.floor(rand() * p.vowels.length)];
+        var v2 = p.vowels[Math.floor(rand() * p.vowels.length)];
+
+        synthSyllable(ctx, master, p, cursor, sylDur, freq, v1, v2, glide);
+        cursor += sylDur + p.gap * rateMul * (0.75 + rand() * 0.65);
+        if (i === Math.floor(count / 2) - 1 && count >= 6) cursor += 0.045;
+      }
+
+      /* 火绒标志性小喷火/打嗝气音 */
+      if (p.puff && (opts.preview || text.indexOf('嗝') >= 0 || rand() > 0.62)) {
+        synthPuff(ctx, master, cursor + 0.02, 0.09, 1300, 0.055);
+      }
     } catch (e) {}
   }
 
@@ -125,8 +364,8 @@
     '.s7-card:active{transform:scale(.97);}',
     'body.tld-dark .s7-card{background:#182030;border-color:#323557;}',
     '.s7-thumb{position:relative;width:100%;aspect-ratio:360/190;background:#1f1c38;overflow:hidden;}',
-    '.s7-thumb svg{width:100%;height:100%;display:block;}',
-    '.s7-card.locked .s7-thumb svg{filter:grayscale(.3) brightness(.86) opacity(.62);}',
+    '.s7-thumb>svg{width:100%;height:100%;display:block;}',
+    '.s7-card.locked .s7-thumb>svg{filter:grayscale(.3) brightness(.86) opacity(.62);}',
     '.s7-badge{',
     '  position:absolute;top:7px;right:7px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;',
     '  box-shadow:0 2px 6px rgba(0,0,0,.22);',
@@ -159,7 +398,7 @@
     '}',
     '.s7-m-hd button{',
     '  border:1px solid rgba(255,234,181,.35);background:rgba(255,255,255,.12);color:#ffeab5;',
-    '  border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;',
+    '  border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;',
     '}',
     '.s7-stage{position:relative;width:100%;aspect-ratio:360/210;background:#1c1933;overflow:hidden;cursor:pointer;user-select:none;}',
     '.s7-stage>svg{width:100%;height:100%;display:block;}',
@@ -173,6 +412,7 @@
     '}',
     '.s7-actors{position:absolute;inset:0;pointer-events:none;}',
     '.s7-actor{position:absolute;bottom:14px;width:96px;height:96px;transition:all .28s ease;}',
+    '.s7-actor svg{width:100%;height:100%;display:block;}',
     '.s7-actor.left{left:14%;}',
     '.s7-actor.right{right:14%;}',
     '.s7-actor.center{left:50%;transform:translateX(-50%);}',
@@ -187,8 +427,17 @@
     '.s7-fx-pop{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:22px;animation:s7Pop .65s ease both;pointer-events:none;}',
     '@keyframes s7Pop{0%{opacity:0;transform:translateX(-50%) scale(.6)}35%{opacity:1;transform:translateX(-50%) scale(1.25)}100%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(1)}}',
     '.s7-dlg-box{padding:13px 14px;min-height:112px;cursor:pointer;}',
-    '.s7-spk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#46328a;margin-bottom:5px;}',
+    '.s7-spk{',
+    '  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#46328a;',
+    '  margin-bottom:5px;padding:2px 8px 2px 0;border-radius:999px;cursor:pointer;',
+    '}',
+    '.s7-spk-rep{',
+    '  font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;',
+    '  background:#efe9fb;color:#5a469c;border:1px solid #d5c9ee;',
+    '}',
+    '.s7-spk:active .s7-spk-rep{background:#dfd4f7;}',
     'body.tld-dark .s7-spk{color:#f1d385;}',
+    'body.tld-dark .s7-spk-rep{background:#2d254d;color:#e6dcff;border-color:#5b4b94;}',
     '.s7-txt{font-size:14.5px;line-height:1.62;color:#231c3c;}',
     'body.tld-dark .s7-txt{color:#efeaff;}',
     '.s7-bar{height:4px;background:#e6dff7;margin:0 14px;border-radius:99px;overflow:hidden;}',
@@ -202,20 +451,55 @@
     '.s7-ctrl button.pri{background:linear-gradient(135deg,#332761,#523e94);color:#ffe9b0;border-color:#d8b46a;}',
     'body.tld-dark .s7-ctrl button{background:#231f3f;border-color:#534684;color:#e5dcff;}',
 
-    /* 公共休息室 */
+    /* 公共休息室 & 萝卜币装扮商店 */
     '.s7-room-wrap{padding:12px 14px 14px;}',
     '.s7-room-svg{width:100%;aspect-ratio:360/215;border-radius:15px;overflow:hidden;border:1.5px solid #c9b9ef;background:#1e1938;}',
-    '.s7-room-svg svg{width:100%;height:100%;display:block;}',
-    '.s7-room-msg{margin:9px 0;padding:9px 11px;border-radius:12px;background:#f0ecfc;border:1px dashed #a895de;font-size:12.5px;line-height:1.5;color:#2f2459;min-height:42px;}',
+    '.s7-room-svg>svg{width:100%;height:100%;display:block;}',
+    '.s7-room-msg{margin:9px 0;padding:8px 11px;border-radius:12px;background:#f0ecfc;border:1px dashed #a895de;font-size:12.2px;line-height:1.48;color:#2f2459;min-height:38px;}',
     'body.tld-dark .s7-room-msg{background:#241e44;border-color:#6857a6;color:#e6dcff;}',
+    '.s7-r-tabs{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;background:#f1ecfa;border:1px solid #d5c9ee;padding:4px;border-radius:12px;margin-bottom:10px;}',
+    'body.tld-dark .s7-r-tabs{background:#1d1836;border-color:#44386e;}',
+    '.s7-r-tabs button{border:none;background:transparent;border-radius:9px;padding:7px 8px;font-size:12.5px;font-weight:800;color:#5c5182;cursor:pointer;}',
+    '.s7-r-tabs button.on{background:#342763;color:#ffe6a5;box-shadow:0 2px 8px rgba(42,30,85,.2);}',
+    'body.tld-dark .s7-r-tabs button{color:#b6aad8;}',
+    'body.tld-dark .s7-r-tabs button.on{background:#4f3e8c;color:#ffe8ad;}',
     '.s7-r-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center;}',
-    '.s7-r-lbl{font-size:11.5px;font-weight:800;color:#5a507d;min-width:46px;}',
+    '.s7-r-lbl{font-size:11.5px;font-weight:800;color:#5a507d;min-width:38px;}',
     'body.tld-dark .s7-r-lbl{color:#b6aad8;}',
     '.s7-r-chip{border:1px solid #d1c6ec;background:#fff;color:#34295c;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}',
     '.s7-r-chip.on{background:#342763;color:#ffe6a5;border-color:#d8b46a;}',
     'body.tld-dark .s7-r-chip{background:#221d3b;border-color:#4b3f7a;color:#ddd3ff;}',
+
+    '.s7-wallet{',
+    '  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;',
+    '  padding:8px 11px;border-radius:12px;background:#fff5e0;border:1px solid #ebd094;margin-bottom:9px;font-size:12px;',
+    '}',
+    'body.tld-dark .s7-wallet{background:#332718;border-color:#7d6033;color:#ffe9b5;}',
+    '.s7-shop-cat{font-size:11.5px;font-weight:800;color:#5c5182;margin:8px 0 6px;}',
+    'body.tld-dark .s7-shop-cat{color:#c4b8e6;}',
+    '.s7-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}',
+    '.s7-shop-item{',
+    '  border:1px solid #d5cce9;background:#fff;border-radius:12px;padding:8px 9px;',
+    '  display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:left;',
+    '}',
+    '.s7-shop-item.eq{border-color:#d49e38;background:#fff9ec;}',
+    'body.tld-dark .s7-shop-item{background:#211c3a;border-color:#463b73;}',
+    'body.tld-dark .s7-shop-item.eq{border-color:#e0b458;background:#32281c;}',
+    '.s7-si-t{font-size:12.5px;font-weight:800;color:#271e45;}',
+    'body.tld-dark .s7-si-t{color:#f0e8ff;}',
+    '.s7-si-d{font-size:10.8px;color:#686085;line-height:1.35;}',
+    'body.tld-dark .s7-si-d{color:#a89ec9;}',
+    '.s7-si-btn{',
+    '  border:1px solid #c9b9ef;background:#f3effc;color:#382a6b;border-radius:8px;padding:5px 8px;',
+    '  font-size:11.5px;font-weight:800;cursor:pointer;width:100%;',
+    '}',
+    '.s7-si-btn.buy{background:linear-gradient(135deg,#f0a448,#dc7832);color:#fff;border-color:transparent;}',
+    '.s7-si-btn.buy.poor{background:#e5e0ee;color:#867e9c;cursor:pointer;}',
+    '.s7-si-btn.eq{background:#2a8c76;color:#fff;border-color:transparent;}',
+    'body.tld-dark .s7-si-btn{background:#2c254d;color:#e6dcff;border-color:#5a4b91;}',
+    'body.tld-dark .s7-si-btn.buy.poor{background:#2d283f;color:#7a7294;}',
     '.s7-hot{cursor:pointer;}',
-    '.s7-flame{transform-origin:180px 145px;animation:s7Flicker 1.1s ease-in-out infinite alternate;}',
+    '.s7-flame{transform-origin:180px 146px;animation:s7Flicker 1.1s ease-in-out infinite alternate;}',
     '@keyframes s7Flicker{0%{transform:scaleY(.92) scaleX(.97)}100%{transform:scaleY(1.08) scaleX(1.03)}}',
     '.s7-toast{',
     '  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);',
@@ -400,18 +684,15 @@
     return '';
   }
 
+  function charInner(id, mood) {
+    return charSvg(id, mood).replace(/^<svg[^>]*>/i, '').replace(/<\/svg>\s*$/i, '');
+  }
+
   /* ==================== 10 套原创矢量场景背景 ==================== */
   var SCENE_NAME = {
-    mailroom: '门厅信雨',
-    alley: '歪斜魔法街',
-    platform: '9¾ 漏风站台',
-    train: '夜行蒸汽车厢',
-    great_hall: '浮烛大礼堂',
-    dorm: '烛影公共休息室',
-    dungeon: '地下魔药教室',
-    pitch: '狂风飞行草坪',
-    corridor: '三头犬禁忌走廊',
-    chamber: '棋盘与魔镜密室'
+    mailroom: '门厅信雨', alley: '歪斜魔法街', platform: '9¾ 漏风站台', train: '夜行蒸汽车厢',
+    great_hall: '浮烛大礼堂', dorm: '烛影公共休息室', dungeon: '地下魔药教室',
+    pitch: '狂风飞行草坪', corridor: '三头犬禁忌走廊', chamber: '棋盘与魔镜密室'
   };
 
   function bgSvg(key) {
@@ -547,8 +828,7 @@
       + '</svg>';
   }
 
-  /* ==================== 12 话 × 18～20 幕（共 222 幕冷幽默剧本） ==================== */
-  /* 每幕格式：[背景key, 说话人key, 表情mood, 特效fx, 台词] */
+  /* ==================== 12 话冷幽默剧本 ==================== */
   var EPISODES = [
     {
       id: 1, unlock: 66, preview: true,
@@ -610,12 +890,12 @@
         ['great_hall', 'tu', 'calm', '', '听上去像那种开会前先宣布“再讲最后一点”的领导。'],
         ['great_hall', 'maoshu', 'calm', '', '第一位，兔老大——上来让我摸摸脑袋，顺便问一句，你熬夜打卡时吃宵夜吗？'],
         ['great_hall', 'tu', 'calm', '', '偶尔喝温水，尽量不熬夜，遇到没关好的弹窗会焦虑两分钟。'],
-        ['maoshu', 'nar', 'calm', '', '帽叔皱着布褶子思考了足足十秒。'],
+        ['great_hall', 'nar', 'calm', '', '帽叔皱着布褶子思考了足足十秒。'],
         ['great_hall', 'maoshu', 'proud', 'spark', '务实、嘴硬、还爱整理表格——那去「烛影院」吧！顺便今晚食堂炖萝卜加香菜！'],
         ['great_hall', 'tu', 'shock', 'shake', '等等！后面那半句能撤回吗？'],
         ['great_hall', 'maoshu', 'happy', '', '下一位阿慢——哎呀你头顶好暖和，让我再歇五秒……算了也去烛影院！'],
         ['great_hall', 'aman', 'sleepy', '', '谢谢帽叔，你也很柔软，像刚晒完太阳的靠垫。'],
-        ['great_hall', 'maoshu', 'bounce', '', '最后是小咕——爪子别夹我帽檐！好好好，烛影院加一，祝你们三个互不耽误！'],
+        ['great_hall', 'maoshu', 'happy', 'bounce', '最后是小咕——爪子别夹我帽檐！好好好，烛影院加一，祝你们三个互不耽误！'],
         ['dorm', 'nar', 'calm', '', '吃饱喝足，众人来到八楼一幅画着巨大茶壶的门前。'],
         ['dorm', 'maoshu', 'calm', '', '（不知怎么顺路跟来了）口令是什么来着？提示：四个字，跟每天都要做的事有关。'],
         ['dorm', 'xiaogu', 'happy', '', '“按时吃饭”？'],
@@ -736,7 +1016,7 @@
         ['pitch', 'cloak', 'shock', 'shake', '（旁边一排的冷面披风客突然被撞得一趔趄，差点把歪头巾甩飞）'],
         ['pitch', 'nar', 'calm', 'spark', '就在那一瞬间，兔老大的扫帚奇迹般地稳住了！'],
         ['pitch', 'tu', 'calm', '', '……刚才好像不是老锅。是旁边那个裹得像冬瓜的披风客一眨不眨盯着我看！'],
-        ['pitch', 'pitch' === 'x' ? 'dorm' : 'pitch', 'aman', 'sleepy', ''],
+        ['pitch', 'nar', 'calm', '', '与此同时，球场另一头飘着一团睡眼惺忪的薄荷色身影——正是阿慢。'],
         ['pitch', 'aman', 'sleepy', 'bounce', '唔……有个金色小虫子一直在我眼前嗡嗡飞……好吵……（抬手随手一拍，刚好攥进手心）'],
         ['pitch', 'huiling', 'shock', 'bounce', '裁判吹哨！！烛影院选手阿慢——用额头顺带手心抓住了金色飞贼纽扣！比赛提前散场！！'],
         ['great_hall', 'nar', 'calm', '', '庆功宴上，小咕还在认真复盘刚才的“战术撞人”。'],
@@ -846,7 +1126,36 @@
     }
   ];
 
-  /* ==================== 工具：读取当前累计天数 & 状态 ==================== */
+  /* ==================== 休息室萝卜币装扮商店 ==================== */
+  var SHOP_ITEMS = [
+    { id: 'scarf_gold',    cat: 'outfit', price: 1, name: '🧣 学院金纹围巾', desc: '给兔老大和阿慢系上学院风保暖围巾。' },
+    { id: 'glasses_round', cat: 'outfit', price: 2, name: '👓 灰翎防裂新眼镜', desc: '换掉灰翎的蜘蛛网裂纹镜片，投信更准。' },
+    { id: 'sleepmask',     cat: 'outfit', price: 2, name: '💤 云朵眼罩头饰', desc: '推在阿慢帽檐上的软绵绵午睡眼罩。' },
+    { id: 'cape_star',     cat: 'outfit', price: 3, name: '🧥 星夜小披肩', desc: '兔老大的暗夜星光短披肩配暖金搭扣。' },
+    { id: 'apron_chef',    cat: 'outfit', price: 3, name: '🍳 夜宵小围裙', desc: '给火绒或小咕换上值班护食小围裙。' },
+    { id: 'crown_candle',  cat: 'outfit', price: 5, name: '👑 烛影小皇冠', desc: '稳稳顶在兔老大巫师帽尖上的迷你金冠。' },
+    { id: 'decor_cushion', cat: 'decor',  price: 1, name: '🛋️ 暖绒坐垫组', desc: '铺在兔老大和阿慢脚边的厚软坐垫。' },
+    { id: 'decor_snacks',  cat: 'decor',  price: 2, name: '🍪 板栗曲奇盘', desc: '摆在小矮桌茶壶旁，点开还能触发吃货彩蛋。' },
+    { id: 'decor_plant',   cat: 'decor',  price: 2, name: '🪴 发光魔植小盆', desc: '放在壁炉架右侧，夜里会吐出微光孢子。' },
+    { id: 'decor_clock',   cat: 'decor',  price: 3, name: '🕰️ 夜宵提醒挂钟', desc: '挂在圆窗和壁炉之间的复古小圆钟。' },
+    { id: 'decor_books',   cat: 'decor',  price: 3, name: '📚 歪斜魔法书堆', desc: '整齐摞在右侧栖架下方的厚厚笔记本。' },
+    { id: 'decor_trophy',  cat: 'decor',  price: 4, name: '🏆 烛影杯奖杯', desc: '摆在壁炉正中央的学院金杯。' },
+    { id: 'decor_bunting', cat: 'decor',  price: 4, name: '🎏 星夜庆典彩旗', desc: '挂在蜡烛之间的星紫暖金三角彩旗。' },
+    { id: 'decor_crystal', cat: 'decor',  price: 5, name: '🔮 占卜水晶球', desc: '壁炉架左侧会泛淡紫光的神秘水晶球。' },
+    { id: 'decor_garland', cat: 'decor',  price: 5, name: '🎄 冬夜松枝花环', desc: '缠满暖黄小灯珠的壁炉边缘松枝装饰。' }
+  ];
+
+  function getShop() {
+    var s = loadJson(K_SHOP, null);
+    if (!s || !Array.isArray(s.owned)) s = { owned: [], equipped: {}, spent: 0 };
+    if (!s.equipped) s.equipped = {};
+    s.spent = parseInt(s.spent, 10) || 0;
+    return s;
+  }
+  function saveShop(s) { saveJson(K_SHOP, s); }
+  function isEquipped(shop, id) { return !!(shop.equipped && shop.equipped[id]); }
+
+  /* ==================== 工具：读取累计天数与萝卜币 ==================== */
   function readDays(excludeEl) {
     var cached = parseInt(localStorage.getItem(K_DAYS) || '0', 10) || 0;
     try {
@@ -871,9 +1180,39 @@
     return cached;
   }
 
-  function isUnlocked(ep, days) {
-    return !!ep.preview || days >= ep.unlock;
+  function readMainCoins() {
+    var cached = parseInt(localStorage.getItem(K_COINS) || '0', 10) || 0;
+    try {
+      var nodes = document.querySelectorAll('div, span, a');
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.closest && n.closest('#s7-root,#s7-modal-mask,button')) continue;
+        if (n.children.length > 3) continue;
+        var tx = (n.textContent || '').trim();
+        if (!tx || tx.length > 42) continue;
+        var m1 = tx.match(/返岛[\s\S]{0,18}?(\d+)\s*币/);
+        if (m1) {
+          var v1 = parseInt(m1[1], 10);
+          if (!isNaN(v1)) { localStorage.setItem(K_COINS, String(v1)); return v1; }
+        }
+      }
+      for (var j = 0; j < nodes.length; j++) {
+        var n2 = nodes[j];
+        if (n2.closest && n2.closest('#s7-root,#s7-modal-mask,button')) continue;
+        if (n2.children.length > 2) continue;
+        var t2 = (n2.textContent || '').trim();
+        if (!t2 || t2.length > 18 || t2.indexOf('+') >= 0) continue;
+        var m2 = t2.match(/(\d+)\s*币/);
+        if (m2) {
+          var v2 = parseInt(m2[1], 10);
+          if (!isNaN(v2)) { localStorage.setItem(K_COINS, String(v2)); return v2; }
+        }
+      }
+    } catch (e) {}
+    return cached;
   }
+
+  function isUnlocked(ep, days) { return !!ep.preview || days >= ep.unlock; }
 
   /* ==================== 弹窗容器 ==================== */
   var mask = document.createElement('div');
@@ -884,10 +1223,7 @@
   mask.appendChild(modal);
   document.body.appendChild(mask);
   mask.onclick = function (e) { if (e.target === mask) closeModal(); };
-  function closeModal() {
-    mask.classList.remove('show');
-    modal.innerHTML = '';
-  }
+  function closeModal() { stopVoice(); mask.classList.remove('show'); modal.innerHTML = ''; }
 
   /* ==================== 剧场播放器 ==================== */
   function openEpisode(ep) {
@@ -898,10 +1234,7 @@
     function draw() {
       var act = ep.acts[idx];
       var bg = act[0], who = act[1], mood = act[2], fx = act[3], text = act[4];
-      if (!text && idx < ep.acts.length - 1) { idx++; return draw(); }
-      if (who !== 'nar') {
-        if (who !== lastSpk) { rightSpk = lastSpk; lastSpk = who; }
-      }
+      if (who !== 'nar' && who !== lastSpk) { rightSpk = lastSpk; lastSpk = who; }
       var fxIcon = fx === 'spark' ? '✨' : fx === 'puff' ? '💨' : fx === 'note' ? '🎵' : fx === 'bounce' ? '❗' : fx === 'shake' ? '💦' : '';
       var pct = Math.round(((idx + 1) / ep.acts.length) * 100);
 
@@ -909,7 +1242,7 @@
         + '<div class="s7-m-hd">'
         + '  <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">第' + ep.id + '话 ' + ep.title + '</div>'
         + '  <div style="display:flex;gap:6px;flex:0 0 auto;">'
-        + '    <button type="button" id="s7-p-snd">' + (s7Sound ? '🔊 混音' : '🔇 静音') + '</button>'
+        + '    <button type="button" id="s7-p-snd">' + (s7Sound ? '🔊 拟人声' : '🔇 静音') + '</button>'
         + '    <button type="button" id="s7-p-cls">关闭</button>'
         + '  </div>'
         + '</div>'
@@ -926,7 +1259,10 @@
         + '  </div>'
         + '</div>'
         + '<div class="s7-dlg-box" id="s7-p-dlg">'
-        + '  <div class="s7-spk">' + (who === 'nar' ? '📜 旁白' : (CHARS[who] ? CHARS[who].name : who)) + '</div>'
+        + '  <div class="s7-spk" id="s7-p-spk">'
+        +      (who === 'nar' ? '📜 旁白' : (CHARS[who] ? CHARS[who].name : who))
+        +      (who !== 'nar' ? '<span class="s7-spk-rep">🔊 重听</span>' : '')
+        + '  </div>'
         + '  <div class="s7-txt"></div>'
         + '</div>'
         + '<div class="s7-bar"><div style="width:' + pct + '%;"></div></div>'
@@ -939,25 +1275,37 @@
       modal.querySelector('.s7-txt').textContent = text;
       modal.querySelector('#s7-p-cls').onclick = closeModal;
       modal.querySelector('#s7-p-snd').onclick = function () {
-        s7Sound = !s7Sound;
-        syncSoundButtons();
-        this.textContent = s7Sound ? '🔊 混音' : '🔇 静音';
-        if (s7Sound) { playVoice(who); toast('已开启混音音效（跟随 iPhone 静音键）'); }
+        s7Sound = !s7Sound; syncSoundButtons();
+        this.textContent = s7Sound ? '🔊 拟人声' : '🔇 静音';
+        if (s7Sound) {
+          playVoice(who, false, { text: text, mood: mood });
+          toast('已开启可爱拟人声（跟随 iPhone 静音键）');
+        } else {
+          stopVoice();
+        }
       };
-      modal.querySelector('#s7-p-prev').onclick = function () { if (idx > 0) { idx--; draw(); } };
-      modal.querySelector('#s7-p-room').onclick = function () { openCommonRoom(); };
+      modal.querySelector('#s7-p-spk').onclick = function (e) {
+        e.stopPropagation();
+        playVoice(who, true, { text: text, mood: mood });
+      };
+      modal.querySelector('#s7-p-prev').onclick = function () {
+        if (idx > 0) {
+          idx--;
+          var pa = ep.acts[idx];
+          playVoice(pa[1], false, { text: pa[4], mood: pa[2] });
+          draw();
+        }
+      };
+      modal.querySelector('#s7-p-room').onclick = function () { stopVoice(); openCommonRoom(); };
       function nextAct() {
         if (idx >= ep.acts.length - 1) {
-          var watched = loadJson(K_WATCH, {});
-          watched[ep.id] = true;
-          saveJson(K_WATCH, watched);
-          closeModal();
-          renderS7();
-          toast('🎉 已看完第 ' + ep.id + ' 话《' + ep.title + '》');
+          stopVoice();
+          var watched = loadJson(K_WATCH, {}); watched[ep.id] = true; saveJson(K_WATCH, watched);
+          closeModal(); renderS7(); toast('🎉 已看完第 ' + ep.id + ' 话《' + ep.title + '》');
         } else {
           idx++;
-          var nxWho = ep.acts[idx][1];
-          playVoice(nxWho);
+          var na = ep.acts[idx];
+          playVoice(na[1], false, { text: na[4], mood: na[2] });
           draw();
         }
       }
@@ -966,17 +1314,16 @@
       modal.querySelector('#s7-p-dlg').onclick = nextAct;
     }
 
-    draw();
-    mask.classList.add('show');
-    playVoice(ep.acts[0][1]);
+    draw(); mask.classList.add('show');
+    playVoice(ep.acts[0][1], false, { text: ep.acts[0][4], mood: ep.acts[0][2] });
   }
 
-  /* ==================== 附属互动场景：烛影公共休息室 ==================== */
+  /* ==================== 附属互动场景：烛影公共休息室 + 萝卜币商店 ==================== */
   var ROOM_SKIES = {
-    star:   { name: '星夜', fill: '#171d42', fx: '<circle cx="48" cy="44" r="2" fill="#fff"/><circle cx="78" cy="60" r="1.5" fill="#ffe6a5"/><circle cx="64" cy="36" r="10" fill="#ffe6a5"/>' },
-    snow:   { name: '飘雪', fill: '#2a3759', fx: '<circle cx="44" cy="42" r="2.2" fill="#fff"/><circle cx="70" cy="54" r="2" fill="#fff"/><circle cx="58" cy="74" r="2.2" fill="#fff"/><circle cx="84" cy="44" r="1.6" fill="#fff"/>' },
-    rain:   { name: '细雨', fill: '#1f2b42', fx: '<line x1="48" y1="34" x2="40" y2="54" stroke="#8fb8e6" stroke-width="1.6"/><line x1="72" y1="40" x2="64" y2="60" stroke="#8fb8e6" stroke-width="1.6"/><line x1="58" y1="62" x2="50" y2="82" stroke="#8fb8e6" stroke-width="1.6"/>' },
-    aurora: { name: '极光', fill: '#112238', fx: '<path d="M26,72 Q58,36 96,62" stroke="#66e8b5" stroke-width="10" opacity=".45" fill="none"/><path d="M26,56 Q62,28 96,50" stroke="#a68eff" stroke-width="8" opacity=".4" fill="none"/>' }
+    star:   { name: '星夜', fill: '#171d42', fx: '<circle cx="40" cy="54" r="1.8" fill="#fff"/><circle cx="72" cy="84" r="1.5" fill="#ffe6a5"/><circle cx="66" cy="56" r="9" fill="#ffe6a5"/><circle cx="44" cy="86" r="1.2" fill="#d9e8ff"/>' },
+    snow:   { name: '飘雪', fill: '#2a3759', fx: '<circle cx="38" cy="54" r="2.2" fill="#fff"/><circle cx="64" cy="64" r="2" fill="#fff"/><circle cx="52" cy="84" r="2.2" fill="#fff"/><circle cx="74" cy="52" r="1.6" fill="#fff"/><circle cx="36" cy="78" r="1.8" fill="#fff"/>' },
+    rain:   { name: '细雨', fill: '#1f2b42', fx: '<line x1="42" y1="44" x2="34" y2="64" stroke="#8fb8e6" stroke-width="1.6"/><line x1="66" y1="48" x2="58" y2="68" stroke="#8fb8e6" stroke-width="1.6"/><line x1="52" y1="70" x2="44" y2="90" stroke="#8fb8e6" stroke-width="1.6"/><line x1="74" y1="72" x2="66" y2="92" stroke="#8fb8e6" stroke-width="1.6"/>' },
+    aurora: { name: '极光', fill: '#112238', fx: '<path d="M18,74 Q54,40 94,64" stroke="#66e8b5" stroke-width="11" opacity=".48" fill="none"/><path d="M18,58 Q58,32 94,54" stroke="#a68eff" stroke-width="8" opacity=".42" fill="none"/>' }
   };
   var ROOM_RUGS = {
     purple: { name: '星夜紫', floor: '#4c2c46', wall: '#31234a' },
@@ -999,128 +1346,318 @@
       '阿慢端着杯子：“慢点喝……反正水也没急着变凉。”',
       '茶杯里浮着一片薄荷叶，看起来像个迷你救生圈。'
     ],
+    snack: [
+      '刚烤好的板栗还微微冒着热气，小咕已经在盯着最后一颗曲奇了。',
+      '饼干罐上贴着纸条：“熬夜补水，别只顾着啃曲奇。”'
+    ],
     owl: [
       '灰翎投下一张纸条：“今日学院通知——没有通知，记得喝水，咕。”',
-      '灰翎推了推裂纹眼镜：“您订购的‘周五快点来’包裹已发出，预计按真实时间抵达。”',
+      '灰翎推了推眼镜：“您订购的‘周五快点来’包裹已发出，预计按真实时间抵达。”',
       '灰翎打了个盹，信封刚好滑到了你的拖鞋边。'
     ],
     win: [
       '窗外风声很轻，正好适合关掉烦心事听两首歌。',
       '玻璃上结了一小圈雾气，兔老大偷偷画了副小眼镜上去。',
-      '听说天气切换三次，会有颗流星路过屋顶——虽然也可能只是小咕丢的按钮。'
+      '切换窗景时似乎有颗流星路过屋顶——虽然也可能只是小咕丢的按钮。'
     ]
   };
 
+  function outfitOverlay(charId, shop) {
+    var out = '';
+    if (charId === 'tu') {
+      if (isEquipped(shop, 'cape_star')) {
+        out += '<path d="M22,70 Q48,82 74,70 L82,91 Q48,96 14,91 Z" fill="#2c225c" stroke="#e0bc6c" stroke-width="1.8"/>'
+             + '<circle cx="48" cy="76" r="3.8" fill="#ffe184" stroke="#8a641b" stroke-width="1.2"/>'
+             + '<circle cx="31" cy="82" r="1.4" fill="#ffe9a8"/><circle cx="65" cy="83" r="1.4" fill="#ffe9a8"/>';
+      }
+      if (isEquipped(shop, 'scarf_gold')) {
+        out += '<path d="M30,68 Q48,78 66,68 L64,77 Q48,86 32,77 Z" fill="#c94646" stroke="#6e1e1e" stroke-width="1.5"/>'
+             + '<path d="M34,71 Q48,79 62,71" stroke="#f6d272" stroke-width="2.1" fill="none"/>'
+             + '<rect x="52" y="75" width="8" height="14" rx="2" fill="#c94646" stroke="#6e1e1e" stroke-width="1.3"/>'
+             + '<line x1="53" y1="82" x2="59" y2="82" stroke="#f6d272" stroke-width="2"/>';
+      }
+      if (isEquipped(shop, 'crown_candle')) {
+        out += '<polygon points="36,11 34,0 41,5 46,-3 51,5 58,0 56,11" fill="#ffd966" stroke="#8a5f14" stroke-width="1.6"/>'
+             + '<circle cx="46" cy="7" r="1.6" fill="#d94f6e"/>';
+      }
+    } else if (charId === 'aman') {
+      if (isEquipped(shop, 'scarf_gold')) {
+        out += '<path d="M28,67 Q48,77 68,67 L66,76 Q48,85 30,76 Z" fill="#3f7399" stroke="#1d3c54" stroke-width="1.5"/>'
+             + '<path d="M32,70 Q48,79 64,70" stroke="#f6d272" stroke-width="2.1" fill="none"/>';
+      }
+      if (isEquipped(shop, 'sleepmask')) {
+        out += '<ellipse cx="40" cy="29" rx="10" ry="5.5" fill="#d9ecff" stroke="#527aa3" stroke-width="1.5"/>'
+             + '<ellipse cx="56" cy="29" rx="10" ry="5.5" fill="#d9ecff" stroke="#527aa3" stroke-width="1.5"/>'
+             + '<line x1="49" y1="29" x2="47" y2="29" stroke="#527aa3" stroke-width="1.6"/>';
+      }
+    } else if (charId === 'huiling') {
+      if (isEquipped(shop, 'glasses_round')) {
+        out += '<circle cx="37" cy="45" r="10.5" fill="rgba(166,245,232,.24)" stroke="#e0bc6c" stroke-width="2.6"/>'
+             + '<circle cx="59" cy="45" r="10.5" fill="rgba(166,245,232,.24)" stroke="#e0bc6c" stroke-width="2.6"/>'
+             + '<line x1="47.5" y1="45" x2="48.5" y2="45" stroke="#e0bc6c" stroke-width="2.4"/>'
+             + '<path d="M31,40 L35,38" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+      }
+    } else if (charId === 'huorong' || charId === 'xiaogu') {
+      if (isEquipped(shop, 'apron_chef')) {
+        out += '<path d="M34,64 L62,64 L65,83 Q48,87 31,83 Z" fill="#fff7e6" stroke="#c98e46" stroke-width="1.7"/>'
+             + '<circle cx="48" cy="74" r="3.6" fill="#eb8a4b"/>';
+      }
+    }
+    return out;
+  }
+
   function openCommonRoom() {
     var room = loadJson(K_ROOM, { sky: 'star', rug: 'purple', candles: true, fire: true, pet: 'huorong' });
-    var msg = '轻点画面里的【壁炉】【画像】【茶壶】【窗户】【邮差】试试触发彩蛋吧！';
+    var shop = getShop();
+    var rTab = 'play';
+    var msg = '轻点画面里的【壁炉】【画像】【茶壶】【窗户】【灰翎】试试触发彩蛋吧！';
 
     function draw() {
       var sk = ROOM_SKIES[room.sky] || ROOM_SKIES.star;
       var rg = ROOM_RUGS[room.rug] || ROOM_RUGS.purple;
+      var mainCoins = readMainCoins();
+      var avail = Math.max(0, mainCoins - shop.spent);
+      var petId = room.pet === 'xiaogu' ? 'xiaogu' : 'huorong';
+
+      var dBunting = isEquipped(shop, 'decor_bunting')
+        ? '<path d="M96,14 Q176,34 254,14" stroke="#d8b46a" stroke-width="1.5" fill="none"/>'
+          + '<polygon points="108,18 118,20 112,30" fill="#a88ee6"/>'
+          + '<polygon points="134,22 144,23 138,34" fill="#f3d284"/>'
+          + '<polygon points="160,24 170,24 165,35" fill="#e8879a"/>'
+          + '<polygon points="190,24 200,23 195,34" fill="#63c5b2"/>'
+          + '<polygon points="216,22 226,20 222,31" fill="#f3d284"/>'
+        : '';
+      var dClock = isEquipped(shop, 'decor_clock')
+        ? '<g><circle cx="111" cy="64" r="12" fill="#f8f1df" stroke="#b8903c" stroke-width="2.4"/>'
+          + '<line x1="111" y1="64" x2="111" y2="57" stroke="#3b2f4d" stroke-width="1.8" stroke-linecap="round"/>'
+          + '<line x1="111" y1="64" x2="116" y2="66" stroke="#c94f4f" stroke-width="1.5" stroke-linecap="round"/>'
+          + '<circle cx="111" cy="64" r="1.6" fill="#3b2f4d"/></g>'
+        : '';
+      var dGarland = isEquipped(shop, 'decor_garland')
+        ? '<g><path d="M124,78 Q152,92 180,82 Q208,92 236,78" stroke="#356e4d" stroke-width="6" fill="none" stroke-linecap="round"/>'
+          + '<circle cx="140" cy="84" r="2.2" fill="#ffe680"/><circle cx="164" cy="86" r="2.2" fill="#ff9e8a"/>'
+          + '<circle cx="180" cy="82" r="2.5" fill="#ffe680"/><circle cx="198" cy="86" r="2.2" fill="#ff9e8a"/>'
+          + '<circle cx="222" cy="83" r="2.2" fill="#ffe680"/></g>'
+        : '';
+      var dCrystal = isEquipped(shop, 'decor_crystal')
+        ? '<g><rect x="143" y="69" width="14" height="5" rx="2" fill="#6b4e38"/>'
+          + '<circle cx="150" cy="61" r="8.5" fill="rgba(182,158,255,.88)" stroke="#e6dcff" stroke-width="1.2"/>'
+          + '<path d="M146,57 Q148,54 152,56" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>'
+        : '';
+      var dTrophy = isEquipped(shop, 'decor_trophy')
+        ? '<g><rect x="172" y="69" width="16" height="5" rx="1.5" fill="#5e412c"/>'
+          + '<path d="M174,54 L186,54 L184,65 L176,65 Z" fill="#f3c85b" stroke="#8f6617" stroke-width="1.2"/>'
+          + '<rect x="178" y="65" width="4" height="4" fill="#d9a441"/></g>'
+        : '';
+      var dPlant = isEquipped(shop, 'decor_plant')
+        ? '<g><polygon points="205,65 219,65 217,74 207,74" fill="#b86c4b" stroke="#613320" stroke-width="1.2"/>'
+          + '<path d="M212,65 Q204,54 207,48 Q214,55 212,65" fill="#5cc28e"/>'
+          + '<path d="M212,65 Q220,53 217,47 Q210,55 212,65" fill="#46a374"/>'
+          + '<circle cx="207" cy="48" r="2" fill="#e8ff9e"/><circle cx="217" cy="47" r="2" fill="#e8ff9e"/></g>'
+        : '';
+      var dCushion = isEquipped(shop, 'decor_cushion')
+        ? '<g><ellipse cx="50" cy="191" rx="28" ry="8" fill="#a84a62" stroke="#592232" stroke-width="1.5"/>'
+          + '<ellipse cx="246" cy="192" rx="28" ry="8" fill="#4b7b9e" stroke="#223e54" stroke-width="1.5"/></g>'
+        : '';
+      var dBooks = isEquipped(shop, 'decor_books')
+        ? '<g><rect x="296" y="186" width="42" height="10" rx="2" fill="#8f4141" stroke="#3d1717" stroke-width="1.3"/>'
+          + '<rect x="300" y="177" width="36" height="9" rx="2" fill="#3d6a8c" stroke="#183245" stroke-width="1.3"/>'
+          + '<rect x="304" y="169" width="28" height="8" rx="2" fill="#d49e44" stroke="#5c4014" stroke-width="1.3"/></g>'
+        : '';
+      var dSnacks = isEquipped(shop, 'decor_snacks')
+        ? '<g class="s7-hot" id="s7-h-snack">'
+          + '<ellipse cx="196" cy="166" rx="10" ry="3.6" fill="#fff5df" stroke="#9e8254" stroke-width="1.2"/>'
+          + '<circle cx="193" cy="164" r="3" fill="#c98542"/><circle cx="199" cy="164.5" r="2.8" fill="#9c5c33"/>'
+          + '</g>'
+        : '';
+
       var svg = '<svg viewBox="0 0 360 215">'
+        + '<defs>'
+        + '  <clipPath id="s7-win-clip"><circle cx="56" cy="72" r="31.5"/></clipPath>'
+        + '  <clipPath id="s7-port-clip"><rect x="264" y="40" width="60" height="46" rx="3"/></clipPath>'
+        + '</defs>'
         + '<rect width="360" height="215" fill="' + rg.wall + '"/>'
-        + '<rect x="0" y="156" width="360" height="59" fill="' + rg.floor + '"/>'
-        + '<ellipse cx="180" cy="182" rx="135" ry="20" fill="rgba(235,198,118,.18)" stroke="rgba(235,198,118,.35)" stroke-width="2"/>'
-        /* 窗户 */
+        + '<rect x="0" y="150" width="360" height="65" fill="' + rg.floor + '"/>'
+        + '<rect x="0" y="147" width="360" height="5" fill="#261922" opacity=".45"/>'
+        + '<ellipse cx="180" cy="186" rx="146" ry="22" fill="rgba(235,198,118,.18)" stroke="rgba(235,198,118,.35)" stroke-width="2"/>'
+        + dBunting + dClock
         + '<g class="s7-hot" id="s7-h-win">'
-        + '  <circle cx="62" cy="74" r="38" fill="' + sk.fill + '" stroke="#c8a862" stroke-width="4"/>'
-        +    sk.fx
-        + '  <line x1="62" y1="36" x2="62" y2="112" stroke="#c8a862" stroke-width="2.5"/>'
-        + '  <line x1="24" y1="74" x2="100" y2="74" stroke="#c8a862" stroke-width="2.5"/>'
+        + '  <circle cx="56" cy="72" r="33" fill="' + sk.fill + '"/>'
+        + '  <g clip-path="url(#s7-win-clip)">' + sk.fx + '</g>'
+        + '  <circle cx="56" cy="72" r="33" fill="none" stroke="#c8a862" stroke-width="4"/>'
+        + '  <line x1="56" y1="39" x2="56" y2="105" stroke="#c8a862" stroke-width="2.2"/>'
+        + '  <line x1="23" y1="72" x2="89" y2="72" stroke="#c8a862" stroke-width="2.2"/>'
         + '</g>'
-        /* 浮烛 */
-        + (room.candles ? '<g fill="#ffe89c"><rect x="116" y="20" width="4" height="16"/><circle cx="118" cy="16" r="4"/><rect x="176" y="14" width="4" height="16"/><circle cx="178" cy="10" r="4"/><rect x="236" y="22" width="4" height="16"/><circle cx="238" cy="18" r="4"/></g>' : '')
-        /* 画像 */
+        + (room.candles ? '<g fill="#ffe89c"><rect x="112" y="18" width="4" height="15" rx="1"/><circle cx="114" cy="14" r="3.6"/><rect x="178" y="12" width="4" height="15" rx="1"/><circle cx="180" cy="8" r="3.6"/><rect x="240" y="20" width="4" height="15" rx="1"/><circle cx="242" cy="16" r="3.6"/></g>' : '')
         + '<g class="s7-hot" id="s7-h-port">'
-        + '  <rect x="256" y="34" width="76" height="62" rx="6" fill="#2c2447" stroke="#cfa857" stroke-width="4"/>'
-        + '  <g transform="translate(268,40) scale(0.54)">' + charSvg('maoshu', 'happy') + '</g>'
+        + '  <rect x="258" y="34" width="72" height="58" rx="6" fill="#2c2447" stroke="#cfa857" stroke-width="4"/>'
+        + '  <g clip-path="url(#s7-port-clip)"><g transform="translate(272,43) scale(0.46)">' + charInner('maoshu', 'happy') + '</g></g>'
         + '</g>'
-        /* 壁炉 */
         + '<g class="s7-hot" id="s7-h-fire">'
-        + '  <rect x="128" y="88" width="104" height="72" rx="6" fill="#5e4338" stroke="#2d1d17" stroke-width="3"/>'
-        + '  <path d="M146,160 L146,118 Q180,96 214,118 L214,160 Z" fill="#1c1311"/>'
-        + (room.fire ? '<g class="s7-flame"><path d="M162,158 Q180,104 198,158 Z" fill="#ff8f3b"/><path d="M170,158 Q180,122 190,158 Z" fill="#ffe06b"/></g>' : '<circle cx="172" cy="148" r="5" fill="#703f38"/><circle cx="188" cy="150" r="4" fill="#5e3630"/>')
+        + '  <rect x="132" y="78" width="96" height="72" rx="5" fill="#5e4338" stroke="#2d1d17" stroke-width="3"/>'
+        + '  <rect x="124" y="74" width="112" height="8" rx="3" fill="#6f4f42" stroke="#2d1d17" stroke-width="2"/>'
+        + '  <path d="M152,150 L152,110 Q180,92 208,110 L208,150 Z" fill="#1c1311"/>'
+        + (room.fire ? '<g class="s7-flame"><path d="M164,149 Q180,103 196,149 Z" fill="#ff8f3b"/><path d="M172,149 Q180,120 188,149 Z" fill="#ffe06b"/></g>' : '<circle cx="173" cy="140" r="4.5" fill="#703f38"/><circle cx="187" cy="142" r="4" fill="#5e3630"/>')
         + '</g>'
-        /* 角色坐镇 */
-        + '<g transform="translate(22,124) scale(0.68)">' + charSvg('tu', 'happy') + '</g>'
-        + '<g transform="translate(240,126) scale(0.66)">' + charSvg('aman', 'sleepy') + '</g>'
-        + '<g class="s7-hot" id="s7-h-owl" transform="translate(288,82) scale(0.46)">' + charSvg('huiling', 'calm') + '</g>'
-        /* 桌子与茶壶 */
+        + dGarland + dCrystal + dTrophy + dPlant + dCushion + dBooks
+        + '<rect x="288" y="156" width="56" height="6" rx="2" fill="#7c5238" stroke="#362216" stroke-width="1.5"/>'
+        + '<line x1="298" y1="162" x2="294" y2="170" stroke="#4f3323" stroke-width="2.5"/>'
+        + '<line x1="334" y1="162" x2="338" y2="170" stroke="#4f3323" stroke-width="2.5"/>'
+        + '<g class="s7-hot" id="s7-h-owl" transform="translate(289,108) scale(0.54)">' + charInner('huiling', 'calm') + outfitOverlay('huiling', shop) + '</g>'
+        + '<g class="s7-hot" id="s7-h-tu" transform="translate(18,128) scale(0.68)">' + charInner('tu', 'happy') + outfitOverlay('tu', shop) + '</g>'
+        + '<g class="s7-hot" id="s7-h-pet" transform="translate(90,144) scale(0.56)">' + charInner(petId, 'happy') + outfitOverlay(petId, shop) + '</g>'
         + '<g class="s7-hot" id="s7-h-tea">'
-        + '  <rect x="148" y="162" width="64" height="22" rx="6" fill="#7c5238" stroke="#362216" stroke-width="2"/>'
-        + '  <circle cx="180" cy="157" r="10" fill="#e8dff5" stroke="#5b4a7a" stroke-width="2"/>'
-        + '  <path d="M190,156 Q198,151 196,160" stroke="#5b4a7a" stroke-width="2" fill="none"/>'
+        + '  <rect x="152" y="170" width="56" height="24" rx="6" fill="#7c5238" stroke="#362216" stroke-width="2"/>'
+        + '  <circle cx="171" cy="164" r="8.5" fill="#e8dff5" stroke="#5b4a7a" stroke-width="1.8"/>'
+        + '  <path d="M163,163 Q156,158 158,166" stroke="#5b4a7a" stroke-width="1.8" fill="none"/>'
         + '</g>'
-        /* 宠物 */
-        + '<g class="s7-hot" id="s7-h-pet" transform="translate(88,136) scale(0.56)">' + charSvg(room.pet === 'xiaogu' ? 'xiaogu' : 'huorong', 'happy') + '</g>'
+        + dSnacks
+        + '<g class="s7-hot" id="s7-h-aman" transform="translate(216,134) scale(0.64)">' + charInner('aman', 'sleepy') + outfitOverlay('aman', shop) + '</g>'
         + '</svg>';
+
+      var panelHtml = '';
+      if (rTab === 'play') {
+        panelHtml = ''
+          + '<div class="s7-r-row"><span class="s7-r-lbl">窗景</span>'
+          + Object.keys(ROOM_SKIES).map(function (k) {
+              return '<button type="button" class="s7-r-chip' + (room.sky === k ? ' on' : '') + '" data-sky="' + k + '">' + ROOM_SKIES[k].name + '</button>';
+            }).join('')
+          + '</div>'
+          + '<div class="s7-r-row"><span class="s7-r-lbl">地毯</span>'
+          + Object.keys(ROOM_RUGS).map(function (k) {
+              return '<button type="button" class="s7-r-chip' + (room.rug === k ? ' on' : '') + '" data-rug="' + k + '">' + ROOM_RUGS[k].name + '</button>';
+            }).join('')
+          + '</div>'
+          + '<div class="s7-r-row"><span class="s7-r-lbl">布置</span>'
+          + '  <button type="button" class="s7-r-chip' + (room.fire ? ' on' : '') + '" id="s7-t-fire">🔥 壁炉火势</button>'
+          + '  <button type="button" class="s7-r-chip' + (room.candles ? ' on' : '') + '" id="s7-t-can">🕯️ 悬浮蜡烛</button>'
+          + '  <button type="button" class="s7-r-chip' + (room.pet === 'huorong' ? ' on' : '') + '" id="s7-t-pet">' + (room.pet === 'huorong' ? '🐉 留火绒' : '🦀 留小咕') + '</button>'
+          + '</div>';
+      } else {
+        function renderShopGroup(cat) {
+          return SHOP_ITEMS.filter(function (it) { return it.cat === cat; }).map(function (it) {
+            var owned = shop.owned.indexOf(it.id) >= 0;
+            var eq = isEquipped(shop, it.id);
+            var canBuy = avail >= it.price;
+            var btnCls = eq ? 'eq' : (owned ? '' : ('buy' + (canBuy ? '' : ' poor')));
+            var btnTxt = eq ? '✓ 使用中（点收起）' : (owned ? '点击装扮' : ('🥕 ' + it.price + ' 币购买'));
+            return '<div class="s7-shop-item' + (eq ? ' eq' : '') + '">'
+              + '<div><div class="s7-si-t">' + it.name + '</div><div class="s7-si-d">' + it.desc + '</div></div>'
+              + '<button type="button" class="s7-si-btn ' + btnCls + '" data-buy="' + it.id + '">' + btnTxt + '</button>'
+              + '</div>';
+          }).join('');
+        }
+        panelHtml = ''
+          + '<div class="s7-wallet">'
+          + '  <div style="font-weight:800;">🥕 休息室可用：<span style="font-size:14px;">' + avail + '</span> 币</div>'
+          + '  <div style="font-size:11px;opacity:.78;">主页面 ' + mainCoins + ' 币 · 已花 ' + shop.spent + ' 币（独立记账不改主存档）</div>'
+          + '</div>'
+          + '<div class="s7-shop-cat">🧥 角色服装（买后实时穿在人物身上）</div>'
+          + '<div class="s7-shop-grid">' + renderShopGroup('outfit') + '</div>'
+          + '<div class="s7-shop-cat">🛋️ 休息室装饰</div>'
+          + '<div class="s7-shop-grid">' + renderShopGroup('decor') + '</div>';
+      }
 
       modal.innerHTML = ''
         + '<div class="s7-m-hd">'
         + '  <div style="font-size:14px;font-weight:800;">🕯️ 烛影公共休息室（暖炉厅）</div>'
         + '  <div style="display:flex;gap:6px;">'
-        + '    <button type="button" id="s7-r-snd">' + (s7Sound ? '🔊 混音' : '🔇 静音') + '</button>'
+        + '    <button type="button" id="s7-r-snd">' + (s7Sound ? '🔊 拟人声' : '🔇 静音') + '</button>'
         + '    <button type="button" id="s7-r-cls">关闭</button>'
         + '  </div>'
         + '</div>'
         + '<div class="s7-room-wrap">'
         + '  <div class="s7-room-svg">' + svg + '</div>'
         + '  <div class="s7-room-msg" id="s7-r-msg"></div>'
-        + '  <div class="s7-r-row"><span class="s7-r-lbl">窗景</span>'
-        + Object.keys(ROOM_SKIES).map(function (k) {
-            return '<button type="button" class="s7-r-chip' + (room.sky === k ? ' on' : '') + '" data-sky="' + k + '">' + ROOM_SKIES[k].name + '</button>';
-          }).join('')
+        + '  <div class="s7-r-tabs">'
+        + '    <button type="button" id="s7-rt-play" class="' + (rTab === 'play' ? 'on' : '') + '">🎨 场景与天气</button>'
+        + '    <button type="button" id="s7-rt-shop" class="' + (rTab === 'shop' ? 'on' : '') + '">🥕 装扮商店（' + avail + '币）</button>'
         + '  </div>'
-        + '  <div class="s7-r-row"><span class="s7-r-lbl">地毯</span>'
-        + Object.keys(ROOM_RUGS).map(function (k) {
-            return '<button type="button" class="s7-r-chip' + (room.rug === k ? ' on' : '') + '" data-rug="' + k + '">' + ROOM_RUGS[k].name + '</button>';
-          }).join('')
-        + '  </div>'
-        + '  <div class="s7-r-row"><span class="s7-r-lbl">布置</span>'
-        + '    <button type="button" class="s7-r-chip' + (room.fire ? ' on' : '') + '" id="s7-t-fire">🔥 壁炉火势</button>'
-        + '    <button type="button" class="s7-r-chip' + (room.candles ? ' on' : '') + '" id="s7-t-can">🕯️ 悬浮蜡烛</button>'
-        + '    <button type="button" class="s7-r-chip' + (room.pet === 'huorong' ? ' on' : '') + '" id="s7-t-pet">' + (room.pet === 'huorong' ? '🐉 留火绒' : '🦀 留小咕') + '</button>'
-        + '  </div>'
+        +    panelHtml
         + '</div>';
 
       modal.querySelector('#s7-r-msg').textContent = msg;
       modal.querySelector('#s7-r-cls').onclick = closeModal;
       modal.querySelector('#s7-r-snd').onclick = function () {
         s7Sound = !s7Sound; syncSoundButtons();
-        this.textContent = s7Sound ? '🔊 混音' : '🔇 静音';
-        if (s7Sound) playVoice('huorong');
+        this.textContent = s7Sound ? '🔊 拟人声' : '🔇 静音';
+        if (s7Sound) {
+          playVoice('huorong', false, { text: '嗝！欢迎来到暖炉厅！', mood: 'happy' });
+          toast('已开启可爱拟人声（跟随 iPhone 静音键）');
+        } else {
+          stopVoice();
+        }
       };
-      function pickQuip(cat, spk) {
+      modal.querySelector('#s7-rt-play').onclick = function () { rTab = 'play'; draw(); };
+      modal.querySelector('#s7-rt-shop').onclick = function () { rTab = 'shop'; draw(); };
+
+      function pickQuip(cat, spk, mood) {
         var arr = ROOM_QUIPS[cat];
         msg = arr[Math.floor(Math.random() * arr.length)];
-        playVoice(spk);
+        playVoice(spk, false, { text: msg, mood: mood || 'happy' });
         draw();
       }
-      modal.querySelector('#s7-h-fire').onclick = function () { pickQuip('fire', 'huorong'); };
-      modal.querySelector('#s7-h-pet').onclick = function () { pickQuip('fire', room.pet === 'xiaogu' ? 'xiaogu' : 'huorong'); };
-      modal.querySelector('#s7-h-port').onclick = function () { pickQuip('portrait', 'maoshu'); };
-      modal.querySelector('#s7-h-tea').onclick = function () { pickQuip('tea', 'aman'); };
-      modal.querySelector('#s7-h-owl').onclick = function () { pickQuip('owl', 'huiling'); };
+      modal.querySelector('#s7-h-fire').onclick = function () { pickQuip('fire', 'huorong', 'happy'); };
+      modal.querySelector('#s7-h-pet').onclick = function () { pickQuip('fire', petId, 'happy'); };
+      modal.querySelector('#s7-h-tu').onclick = function () {
+        msg = '兔老大推了推眼镜：“今天的打卡也别忘啦，喝口温水慢慢来。”';
+        playVoice('tu', false, { text: msg, mood: 'happy' }); draw();
+      };
+      modal.querySelector('#s7-h-aman').onclick = function () {
+        msg = '阿慢打了个小哈欠：“休息室换新装潢的话……别吵醒我就行。”';
+        playVoice('aman', false, { text: msg, mood: 'sleepy' }); draw();
+      };
+      modal.querySelector('#s7-h-port').onclick = function () { pickQuip('portrait', 'maoshu', 'calm'); };
+      modal.querySelector('#s7-h-tea').onclick = function () { pickQuip('tea', 'aman', 'sleepy'); };
+      modal.querySelector('#s7-h-owl').onclick = function () { pickQuip('owl', 'huiling', 'proud'); };
+      var sn = modal.querySelector('#s7-h-snack');
+      if (sn) sn.onclick = function () { pickQuip('snack', 'xiaogu', 'happy'); };
       modal.querySelector('#s7-h-win').onclick = function () {
         var ks = Object.keys(ROOM_SKIES);
         room.sky = ks[(ks.indexOf(room.sky) + 1) % ks.length];
-        saveJson(K_ROOM, room);
-        pickQuip('win', 'tu');
+        saveJson(K_ROOM, room); pickQuip('win', 'tu', 'calm');
       };
-      modal.querySelectorAll('[data-sky]').forEach(function (b) {
-        b.onclick = function () { room.sky = b.dataset.sky; saveJson(K_ROOM, room); draw(); };
-      });
-      modal.querySelectorAll('[data-rug]').forEach(function (b) {
-        b.onclick = function () { room.rug = b.dataset.rug; saveJson(K_ROOM, room); draw(); };
-      });
-      modal.querySelector('#s7-t-fire').onclick = function () { room.fire = !room.fire; saveJson(K_ROOM, room); draw(); };
-      modal.querySelector('#s7-t-can').onclick = function () { room.candles = !room.candles; saveJson(K_ROOM, room); draw(); };
-      modal.querySelector('#s7-t-pet').onclick = function () { room.pet = (room.pet === 'huorong' ? 'xiaogu' : 'huorong'); saveJson(K_ROOM, room); draw(); };
+
+      if (rTab === 'play') {
+        modal.querySelectorAll('[data-sky]').forEach(function (b) {
+          b.onclick = function () { room.sky = b.dataset.sky; saveJson(K_ROOM, room); draw(); };
+        });
+        modal.querySelectorAll('[data-rug]').forEach(function (b) {
+          b.onclick = function () { room.rug = b.dataset.rug; saveJson(K_ROOM, room); draw(); };
+        });
+        modal.querySelector('#s7-t-fire').onclick = function () { room.fire = !room.fire; saveJson(K_ROOM, room); draw(); };
+        modal.querySelector('#s7-t-can').onclick = function () { room.candles = !room.candles; saveJson(K_ROOM, room); draw(); };
+        modal.querySelector('#s7-t-pet').onclick = function () { room.pet = (room.pet === 'huorong' ? 'xiaogu' : 'huorong'); saveJson(K_ROOM, room); draw(); };
+      } else {
+        modal.querySelectorAll('[data-buy]').forEach(function (btn) {
+          btn.onclick = function () {
+            var id = btn.dataset.buy;
+            var it = SHOP_ITEMS.filter(function (x) { return x.id === id; })[0];
+            if (!it) return;
+            var owned = shop.owned.indexOf(id) >= 0;
+            if (owned) {
+              shop.equipped[id] = !shop.equipped[id];
+              saveShop(shop);
+              msg = shop.equipped[id] ? ('已装扮上「' + it.name + '」！') : ('已收起「' + it.name + '」。');
+              playVoice('tu', false, { text: msg, mood: 'happy' }); draw(); return;
+            }
+            if (avail < it.price) {
+              toast('萝卜币还差 ' + (it.price - avail) + ' 币，继续打卡攒币再来买～');
+              return;
+            }
+            shop.spent += it.price;
+            shop.owned.push(id);
+            shop.equipped[id] = true;
+            saveShop(shop);
+            msg = '购买成功！已自动为你布置「' + it.name + '」(-' + it.price + '币)';
+            playVoice('buy'); toast('🎉 解锁 ' + it.name);
+            draw();
+          };
+        });
+      }
     }
 
-    draw();
-    mask.classList.add('show');
+    draw(); mask.classList.add('show');
   }
 
   /* ==================== 主视图渲染（第七季） ==================== */
@@ -1132,7 +1669,7 @@
 
   function syncSoundButtons() {
     var b = document.getElementById('s7-main-snd');
-    if (b) { b.classList.toggle('on', s7Sound); b.textContent = s7Sound ? '🔊 混音已开' : '🔇 默认静音'; }
+    if (b) { b.classList.toggle('on', s7Sound); b.textContent = s7Sound ? '🔊 拟人声已开' : '🔇 默认静音'; }
   }
 
   function renderS7() {
@@ -1168,8 +1705,8 @@
         ? ('试映开放 · ' + ep.sub + ' · ' + ep.acts.length + '幕')
         : (open ? (ep.sub + ' · ' + ep.acts.length + '幕') : ('累计满 ' + ep.unlock + ' 天解锁（还差 ' + left + ' 天）'));
 
-      var thumbActors = '<g transform="translate(52,66) scale(1.06)">' + charSvg(ep.coverChars[0], 'happy') + '</g>'
-        + '<g transform="translate(206,70) scale(1.0)">' + charSvg(ep.coverChars[1], 'calm') + '</g>';
+      var thumbActors = '<g transform="translate(52,68) scale(1.02)">' + charInner(ep.coverChars[0], 'happy') + '</g>'
+        + '<g transform="translate(208,72) scale(0.96)">' + charInner(ep.coverChars[1], 'calm') + '</g>';
 
       return '<button type="button" class="s7-card' + (open ? '' : ' locked') + '" data-ep="' + ep.id + '">'
         + '<div class="s7-thumb">'
@@ -1190,15 +1727,15 @@
       + '  </div>'
       + '  <div class="s7-b-sub">'
       +      (days >= 77
-              ? '累计 ' + days + ' 天 · 全部 12 话已解锁，随时重温魔法学院副本！'
+              ? '累计 ' + days + ' 天 · 全部 12 话已解锁 · 轻点下方头像可试听各角色拟人声'
               : (days < 66
-                  ? '累计 ' + days + ' 天 · 第 1 话可试映；再坚持 ' + firstFullDiff + ' 天（满 66 天）正式连更，67～77 天一天一更'
-                  : '累计 ' + days + ' 天 · 正在连更中！下一话将在满 ' + nextDay + ' 天解锁（还差 ' + diffNext + ' 天）'))
+                  ? '累计 ' + days + ' 天 · 第 1 话可试映；满 66 天正式连更（还差 ' + firstFullDiff + ' 天）· 轻点头像试听拟人声'
+                  : '累计 ' + days + ' 天 · 连更中！下一话满 ' + nextDay + ' 天解锁（还差 ' + diffNext + ' 天）· 轻点头像试听拟人声'))
       + '  </div>'
       + '  <div class="s7-prog"><div style="width:' + pct + '%;"></div></div>'
       + '  <div class="s7-b-acts">'
-      + '    <button type="button" class="s7-room-btn" id="s7-enter-room">🕯️ 进入公共休息室（新场景与装饰）</button>'
-      + '    <button type="button" class="s7-snd-btn' + (s7Sound ? ' on' : '') + '" id="s7-main-snd">' + (s7Sound ? '🔊 混音已开' : '🔇 默认静音') + '</button>'
+      + '    <button type="button" class="s7-room-btn" id="s7-enter-room">🕯️ 进入公共休息室（装饰与商店）</button>'
+      + '    <button type="button" class="s7-snd-btn' + (s7Sound ? ' on' : '') + '" id="s7-main-snd">' + (s7Sound ? '🔊 拟人声已开' : '🔇 默认静音') + '</button>'
       + '  </div>'
       + '</div>'
       + '<div class="s7-chars">' + charsHtml + '</div>'
@@ -1207,12 +1744,17 @@
     rootEl.querySelector('#s7-enter-room').onclick = openCommonRoom;
     rootEl.querySelector('#s7-main-snd').onclick = function () {
       s7Sound = !s7Sound; syncSoundButtons();
-      if (s7Sound) { playVoice('tu'); toast('已开混音（跟随 iPhone 静音键，不打断听歌）'); }
+      if (s7Sound) {
+        playVoice('tu', false, { text: '你好呀，拟人声已经打开啦！', mood: 'happy' });
+        toast('已开拟人声（跟随 iPhone 静音键，不打断听歌）');
+      } else {
+        stopVoice();
+      }
     };
     rootEl.querySelectorAll('.s7-c-pill').forEach(function (btn) {
       btn.onclick = function () {
         var cid = btn.dataset.cid;
-        playVoice(cid, true);
+        playVoice(cid, true, { preview: true, mood: cid === 'aman' ? 'sleepy' : (cid === 'laoguo' ? 'grumpy' : 'happy') });
         toast(CHARS[cid].name + '：' + CHARS[cid].bio);
       };
     });
@@ -1238,22 +1780,16 @@
       if (n.id === 's7-tab-btn' || (n.closest && n.closest('#s7-root,#s7-modal-mask'))) continue;
       if (n.children.length > 2) continue;
       var t = (n.textContent || '').replace(/\s+/g, '');
-      if (t.indexOf('第六季') >= 0 && t.indexOf('听风') >= 0 && t.length <= 16) {
-        return n;
-      }
+      if (t.indexOf('第六季') >= 0 && t.indexOf('听风') >= 0 && t.length <= 16) return n;
     }
     return null;
   }
 
   function findHostAfter(tabBar) {
-    var node = tabBar;
-    var host = tabBar.parentElement;
+    var node = tabBar, host = tabBar.parentElement;
     for (var up = 0; up < 3 && host && host !== document.body; up++) {
-      if (node.nextElementSibling) {
-        return { host: host, anchor: node };
-      }
-      node = host;
-      host = host.parentElement;
+      if (node.nextElementSibling) return { host: host, anchor: node };
+      node = host; host = host.parentElement;
     }
     return { host: tabBar.parentElement, anchor: tabBar };
   }
@@ -1264,20 +1800,14 @@
   }
 
   function deactivateS7(tabBar) {
-    s7Active = false;
-    clearHidden();
-    rootEl.style.display = 'none';
-    var btn = document.getElementById('s7-tab-btn');
-    if (btn) btn.classList.remove('s7-on');
-    if (tabBar) {
-      Array.prototype.forEach.call(tabBar.children, function (ch) { ch.classList.remove('s7-muted-tab'); });
-    }
+    s7Active = false; stopVoice(); clearHidden(); rootEl.style.display = 'none';
+    var btn = document.getElementById('s7-tab-btn'); if (btn) btn.classList.remove('s7-on');
+    if (tabBar) Array.prototype.forEach.call(tabBar.children, function (ch) { ch.classList.remove('s7-muted-tab'); });
   }
 
   function activateS7(tabBar, btn) {
-    readDays(rootEl); // 先抓取原界面显示的累计天数
-    var loc = findHostAfter(tabBar);
-    if (!loc.host) return;
+    readDays(rootEl); readMainCoins();
+    var loc = findHostAfter(tabBar); if (!loc.host) return;
     clearHidden();
     var cur = loc.anchor.nextElementSibling;
     while (cur) {
@@ -1286,22 +1816,15 @@
         var cs = window.getComputedStyle(cur);
         var cls = String(cur.className || '');
         if (cs.position !== 'fixed' && cs.position !== 'sticky' && !/bottom-?nav|tab-?bar/i.test(cls)) {
-          cur.classList.add('s7-hide-native');
-          hiddenSibs.push(cur);
+          cur.classList.add('s7-hide-native'); hiddenSibs.push(cur);
         }
       }
       cur = next;
     }
-    if (rootEl.parentElement !== loc.host) {
-      loc.host.insertBefore(rootEl, loc.anchor.nextElementSibling);
-    }
-    Array.prototype.forEach.call(tabBar.children, function (ch) {
-      if (ch !== btn) ch.classList.add('s7-muted-tab');
-    });
+    if (rootEl.parentElement !== loc.host) loc.host.insertBefore(rootEl, loc.anchor.nextElementSibling);
+    Array.prototype.forEach.call(tabBar.children, function (ch) { if (ch !== btn) ch.classList.add('s7-muted-tab'); });
     btn.classList.add('s7-on');
-    s7Active = true;
-    rootEl.style.display = 'block';
-    renderS7();
+    s7Active = true; rootEl.style.display = 'block'; renderS7();
     try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
   }
 
@@ -1314,16 +1837,10 @@
       return;
     }
     var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 's7-tab-btn';
-    btn.textContent = '🪄 第七季 • 烛影篇';
+    btn.type = 'button'; btn.id = 's7-tab-btn'; btn.textContent = '🪄 第七季 • 烛影篇';
     if (s6.nextSibling) tabBar.insertBefore(btn, s6.nextSibling);
     else tabBar.appendChild(btn);
-
-    btn.onclick = function (e) {
-      e.stopPropagation();
-      activateS7(tabBar, btn);
-    };
+    btn.onclick = function (e) { e.stopPropagation(); activateS7(tabBar, btn); };
     if (!tabBar.dataset.s7Bound) {
       tabBar.dataset.s7Bound = '1';
       tabBar.addEventListener('click', function (e) {
