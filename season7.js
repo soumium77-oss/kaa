@@ -1,4 +1,4 @@
-/* 每日打卡助手 · 第七季《烛影学院篇》（12话 · 10场景 · 公共休息室 · 萝卜币商店 · 可爱拟人声）
+/* 每日打卡助手 · 第七季《烛影学院篇》（12话 · 10场景 · 公共休息室 · 独立萝卜币钱包 · 可爱拟人声）
  * 独立挂载文件：不修改原有第一～六季及打卡主存档，默认静音，ambient 混音保护 iPhone 背景音乐。
  */
 (function () {
@@ -6,11 +6,11 @@
   if (window.__TLD_S7_LOADED__) return;
   window.__TLD_S7_LOADED__ = true;
 
-  var K_WATCH = 'tld_s7_watched_v1';
-  var K_DAYS  = 'tld_s7_days_cache_v1';
-  var K_COINS = 'tld_s7_coins_cache_v1';
-  var K_ROOM  = 'tld_s7_room_v1';
-  var K_SHOP  = 'tld_s7_shop_v1';
+  var K_WATCH  = 'tld_s7_watched_v1';
+  var K_DAYS   = 'tld_s7_days_cache_v1';
+  var K_ROOM   = 'tld_s7_room_v1';
+  var K_SHOP   = 'tld_s7_shop_v1';
+  var K_WALLET = 'tld_s7_wallet_v1';
 
   function loadJson(k, fb) {
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v !== null ? v : fb; } catch (e) { return fb; }
@@ -18,6 +18,24 @@
   function saveJson(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
   }
+
+  /* ==================== 独立萝卜币钱包 ==================== */
+  function getTodayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function getWallet() {
+    var w = loadJson(K_WALLET, null);
+    if (!w || typeof w !== 'object') {
+      /* 首次初始化：默认送 4 币起步，不读取/不影响主页面存档 */
+      w = { coins: 4, epRewarded: {}, lastVisit: '', eggDate: '', eggCount: 0 };
+      saveJson(K_WALLET, w);
+    }
+    if (!w.epRewarded) w.epRewarded = {};
+    w.coins = Math.max(0, parseInt(w.coins, 10) || 0);
+    return w;
+  }
+  function saveWallet(w) { saveJson(K_WALLET, w); }
 
   /* ==================== 可爱拟人声合成引擎（纯 Web Audio 共振峰嘟嘟语，无外链） ==================== */
   var s7Sound = false;
@@ -115,7 +133,6 @@
     osc.frequency.exponentialRampToValueAtTime(f1Target, start + dur * 0.72);
     osc.frequency.exponentialRampToValueAtTime(Math.max(60, f1Target * 0.96), end);
 
-    /* 可爱颤音 */
     if (p.vib > 0) {
       var lfo = ctx.createOscillator();
       var lg = ctx.createGain();
@@ -134,7 +151,6 @@
     env.gain.setValueAtTime(peak * 0.88, start + dur * 0.55);
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
-    /* 双共振峰滤波模拟可爱元音嘴型变化 */
     var F1 = VOWELS[v1Key] || VOWELS.a;
     var F2 = VOWELS[v2Key] || F1;
 
@@ -204,7 +220,6 @@
 
       var t0 = ctx.currentTime + 0.01;
 
-      /* 购买音效：脆亮金币双连跳 */
       if (id === 'buy') {
         [523, 659, 784, 1046].forEach(function (f, i) {
           var o = ctx.createOscillator(), g = ctx.createGain();
@@ -221,7 +236,6 @@
         return;
       }
 
-      /* 旁白：超轻柔木音翻页声，不抢角色风头 */
       if (id === 'nar') {
         synthPuff(ctx, master, t0, 0.055, 2200, 0.018);
         var no = ctx.createOscillator(), ng = ctx.createGain();
@@ -237,7 +251,6 @@
         return;
       }
 
-      /* 呼噜王试听：三头各自开口打招呼 */
       if (id === 'hulu' && text.indexOf('左头') < 0 && text.indexOf('中头') < 0 && text.indexOf('右头') < 0) {
         synthSyllable(ctx, master, VOICE_PROFILES.hulu_l, t0,        0.11, 195, 'o', 'u', -0.14);
         synthSyllable(ctx, master, VOICE_PROFILES.hulu_m, t0 + 0.16, 0.15, 158, 'u', 'o', -0.12);
@@ -258,7 +271,6 @@
       var cleanLen = text.replace(/[，。！？、；：“”‘’（）\s…—~·《》]/g, '').length;
       var count = text ? Math.min(10, Math.max(3, Math.round(cleanLen / 2.6))) : (opts.preview ? 4 : 3);
 
-      /* 根据情绪和标点微调语速、音高和结尾上扬 */
       var rateMul = mood === 'sleepy' ? 1.24 : (mood === 'shock' ? 0.84 : (mood === 'grumpy' ? 0.92 : 1.0));
       var pitchMul = mood === 'happy' || mood === 'proud' ? 1.08 : (mood === 'sleepy' ? 0.93 : (mood === 'grumpy' ? 0.90 : 1.0));
       var isQ = /[？?]\s*$/.test(text);
@@ -288,7 +300,6 @@
         if (i === Math.floor(count / 2) - 1 && count >= 6) cursor += 0.045;
       }
 
-      /* 火绒标志性小喷火/打嗝气音 */
       if (p.puff && (opts.preview || text.indexOf('嗝') >= 0 || rand() > 0.62)) {
         synthPuff(ctx, master, cursor + 0.02, 0.09, 1300, 0.055);
       }
@@ -380,7 +391,6 @@
     '.s7-c-s{font-size:11px;color:#686382;margin-top:3px;line-height:1.35;}',
     'body.tld-dark .s7-c-s{color:#a19bb8;}',
 
-    /* 剧场播放器 & 休息室弹窗 */
     '.s7-mask{',
     '  position:fixed;inset:0;z-index:99990;background:rgba(12,11,26,.72);backdrop-filter:blur(4px);',
     '  display:none;align-items:center;justify-content:center;padding:12px;',
@@ -451,7 +461,6 @@
     '.s7-ctrl button.pri{background:linear-gradient(135deg,#332761,#523e94);color:#ffe9b0;border-color:#d8b46a;}',
     'body.tld-dark .s7-ctrl button{background:#231f3f;border-color:#534684;color:#e5dcff;}',
 
-    /* 公共休息室 & 萝卜币装扮商店 */
     '.s7-room-wrap{padding:12px 14px 14px;}',
     '.s7-room-svg{width:100%;aspect-ratio:360/215;border-radius:15px;overflow:hidden;border:1.5px solid #c9b9ef;background:#1e1938;}',
     '.s7-room-svg>svg{width:100%;height:100%;display:block;}',
@@ -1155,7 +1164,7 @@
   function saveShop(s) { saveJson(K_SHOP, s); }
   function isEquipped(shop, id) { return !!(shop.equipped && shop.equipped[id]); }
 
-  /* ==================== 工具：读取累计天数与萝卜币 ==================== */
+  /* ==================== 工具：读取累计天数 ==================== */
   function readDays(excludeEl) {
     var cached = parseInt(localStorage.getItem(K_DAYS) || '0', 10) || 0;
     try {
@@ -1174,38 +1183,6 @@
             if (val !== cached) localStorage.setItem(K_DAYS, String(val));
             return val;
           }
-        }
-      }
-    } catch (e) {}
-    return cached;
-  }
-
-  function readMainCoins() {
-    var cached = parseInt(localStorage.getItem(K_COINS) || '0', 10) || 0;
-    try {
-      var nodes = document.querySelectorAll('div, span, a');
-      for (var i = 0; i < nodes.length; i++) {
-        var n = nodes[i];
-        if (n.closest && n.closest('#s7-root,#s7-modal-mask,button')) continue;
-        if (n.children.length > 3) continue;
-        var tx = (n.textContent || '').trim();
-        if (!tx || tx.length > 42) continue;
-        var m1 = tx.match(/返岛[\s\S]{0,18}?(\d+)\s*币/);
-        if (m1) {
-          var v1 = parseInt(m1[1], 10);
-          if (!isNaN(v1)) { localStorage.setItem(K_COINS, String(v1)); return v1; }
-        }
-      }
-      for (var j = 0; j < nodes.length; j++) {
-        var n2 = nodes[j];
-        if (n2.closest && n2.closest('#s7-root,#s7-modal-mask,button')) continue;
-        if (n2.children.length > 2) continue;
-        var t2 = (n2.textContent || '').trim();
-        if (!t2 || t2.length > 18 || t2.indexOf('+') >= 0) continue;
-        var m2 = t2.match(/(\d+)\s*币/);
-        if (m2) {
-          var v2 = parseInt(m2[1], 10);
-          if (!isNaN(v2)) { localStorage.setItem(K_COINS, String(v2)); return v2; }
         }
       }
     } catch (e) {}
@@ -1301,7 +1278,16 @@
         if (idx >= ep.acts.length - 1) {
           stopVoice();
           var watched = loadJson(K_WATCH, {}); watched[ep.id] = true; saveJson(K_WATCH, watched);
-          closeModal(); renderS7(); toast('🎉 已看完第 ' + ep.id + ' 话《' + ep.title + '》');
+          var w = getWallet();
+          if (!w.epRewarded[ep.id]) {
+            w.epRewarded[ep.id] = true;
+            w.coins += 3;
+            saveWallet(w);
+            toast('🎉 看完第 ' + ep.id + ' 话 · 奖励 +3 萝卜币！');
+          } else {
+            toast('🎉 已重温第 ' + ep.id + ' 话《' + ep.title + '》');
+          }
+          closeModal(); renderS7();
         } else {
           idx++;
           var na = ep.acts[idx];
@@ -1318,7 +1304,7 @@
     playVoice(ep.acts[0][1], false, { text: ep.acts[0][4], mood: ep.acts[0][2] });
   }
 
-  /* ==================== 附属互动场景：烛影公共休息室 + 萝卜币商店 ==================== */
+  /* ==================== 附属互动场景：烛影公共休息室 + 独立萝卜币商店 ==================== */
   var ROOM_SKIES = {
     star:   { name: '星夜', fill: '#171d42', fx: '<circle cx="40" cy="54" r="1.8" fill="#fff"/><circle cx="72" cy="84" r="1.5" fill="#ffe6a5"/><circle cx="66" cy="56" r="9" fill="#ffe6a5"/><circle cx="44" cy="86" r="1.2" fill="#d9e8ff"/>' },
     snow:   { name: '飘雪', fill: '#2a3759', fx: '<circle cx="38" cy="54" r="2.2" fill="#fff"/><circle cx="64" cy="64" r="2" fill="#fff"/><circle cx="52" cy="84" r="2.2" fill="#fff"/><circle cx="74" cy="52" r="1.6" fill="#fff"/><circle cx="36" cy="78" r="1.8" fill="#fff"/>' },
@@ -1412,11 +1398,21 @@
     var rTab = 'play';
     var msg = '轻点画面里的【壁炉】【画像】【茶壶】【窗户】【灰翎】试试触发彩蛋吧！';
 
+    /* 每日首次进入休息室赠送 2 萝卜币 */
+    var wInit = getWallet();
+    var today = getTodayStr();
+    if (wInit.lastVisit !== today) {
+      wInit.lastVisit = today;
+      wInit.coins += 2;
+      saveWallet(wInit);
+      toast('🕯️ 欢迎回暖炉厅 · 每日 +2 萝卜币！');
+    }
+
     function draw() {
       var sk = ROOM_SKIES[room.sky] || ROOM_SKIES.star;
       var rg = ROOM_RUGS[room.rug] || ROOM_RUGS.purple;
-      var mainCoins = readMainCoins();
-      var avail = Math.max(0, mainCoins - shop.spent);
+      var wallet = getWallet();
+      var avail = wallet.coins;
       var petId = room.pet === 'xiaogu' ? 'xiaogu' : 'huorong';
 
       var dBunting = isEquipped(shop, 'decor_bunting')
@@ -1549,8 +1545,8 @@
         }
         panelHtml = ''
           + '<div class="s7-wallet">'
-          + '  <div style="font-weight:800;">🥕 休息室可用：<span style="font-size:14px;">' + avail + '</span> 币</div>'
-          + '  <div style="font-size:11px;opacity:.78;">主页面 ' + mainCoins + ' 币 · 已花 ' + shop.spent + ' 币（独立记账不改主存档）</div>'
+          + '  <div style="font-weight:800;">🥕 休息室钱包：<span style="font-size:14px;">' + avail + '</span> 币</div>'
+          + '  <div style="font-size:11px;opacity:.78;">每日入场 +2 · 彩蛋每天前5次 +1 · 看剧每话 +3</div>'
           + '</div>'
           + '<div class="s7-shop-cat">🧥 角色服装（买后实时穿在人物身上）</div>'
           + '<div class="s7-shop-grid">' + renderShopGroup('outfit') + '</div>'
@@ -1591,20 +1587,33 @@
       modal.querySelector('#s7-rt-play').onclick = function () { rTab = 'play'; draw(); };
       modal.querySelector('#s7-rt-shop').onclick = function () { rTab = 'shop'; draw(); };
 
+      function rewardEgg() {
+        var w = getWallet();
+        var td = getTodayStr();
+        if (w.eggDate !== td) { w.eggDate = td; w.eggCount = 0; }
+        if (w.eggCount < 5) {
+          w.eggCount += 1;
+          w.coins += 1;
+          saveWallet(w);
+          return ' （彩蛋奖励 +1 萝卜币 · 今日 ' + w.eggCount + '/5）';
+        }
+        return '';
+      }
+
       function pickQuip(cat, spk, mood) {
         var arr = ROOM_QUIPS[cat];
-        msg = arr[Math.floor(Math.random() * arr.length)];
+        msg = arr[Math.floor(Math.random() * arr.length)] + rewardEgg();
         playVoice(spk, false, { text: msg, mood: mood || 'happy' });
         draw();
       }
       modal.querySelector('#s7-h-fire').onclick = function () { pickQuip('fire', 'huorong', 'happy'); };
       modal.querySelector('#s7-h-pet').onclick = function () { pickQuip('fire', petId, 'happy'); };
       modal.querySelector('#s7-h-tu').onclick = function () {
-        msg = '兔老大推了推眼镜：“今天的打卡也别忘啦，喝口温水慢慢来。”';
+        msg = '兔老大推了推眼镜：“今天的打卡也别忘啦，喝口温水慢慢来。”' + rewardEgg();
         playVoice('tu', false, { text: msg, mood: 'happy' }); draw();
       };
       modal.querySelector('#s7-h-aman').onclick = function () {
-        msg = '阿慢打了个小哈欠：“休息室换新装潢的话……别吵醒我就行。”';
+        msg = '阿慢打了个小哈欠：“休息室换新装潢的话……别吵醒我就行。”' + rewardEgg();
         playVoice('aman', false, { text: msg, mood: 'sleepy' }); draw();
       };
       modal.querySelector('#s7-h-port').onclick = function () { pickQuip('portrait', 'maoshu', 'calm'); };
@@ -1641,11 +1650,13 @@
               msg = shop.equipped[id] ? ('已装扮上「' + it.name + '」！') : ('已收起「' + it.name + '」。');
               playVoice('tu', false, { text: msg, mood: 'happy' }); draw(); return;
             }
-            if (avail < it.price) {
-              toast('萝卜币还差 ' + (it.price - avail) + ' 币，继续打卡攒币再来买～');
+            var wBuy = getWallet();
+            if (wBuy.coins < it.price) {
+              toast('萝卜币还差 ' + (it.price - wBuy.coins) + ' 币，去看剧或点彩蛋攒币吧～');
               return;
             }
-            shop.spent += it.price;
+            wBuy.coins -= it.price;
+            saveWallet(wBuy);
             shop.owned.push(id);
             shop.equipped[id] = true;
             saveShop(shop);
@@ -1806,7 +1817,7 @@
   }
 
   function activateS7(tabBar, btn) {
-    readDays(rootEl); readMainCoins();
+    readDays(rootEl);
     var loc = findHostAfter(tabBar); if (!loc.host) return;
     clearHidden();
     var cur = loc.anchor.nextElementSibling;
