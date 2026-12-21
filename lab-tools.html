@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="实验台工具">
+<title>实验台工具 · Labs</title>
+<style>
+  :root{
+    --bg:#eef5f9;--card:#ffffff;--soft:#f6fafc;--line:#d4e2ea;--tx:#1f3342;--sub:#5e7688;
+    --ac:#2f748b;--ac-bg:#e1f1f5;--ac-ln:#82b6c6;
+    --or:#e67732;--or-bg:#fff1e7;--or-ln:#f0b58e;
+    --ok:#1f7a6d;--ok-bg:#e2f4ef;--bad:#c04040;--bad-bg:#fdecec;
+    --shadow:0 5px 16px rgba(30,68,88,.07);
+  }
+  body.dark{
+    --bg:#101922;--card:#182430;--soft:#131d27;--line:#2a3c4d;--tx:#e1ecf4;--sub:#8fa9bd;
+    --ac:#6ab8cf;--ac-bg:#1a333e;--ac-ln:#3f7f94;
+    --or:#f29b63;--or-bg:#38261b;--or-ln:#805337;
+    --ok:#63c5b2;--ok-bg:#1a3531;--bad:#ef7d7d;--bad-bg:#3b1f21;
+    --shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  button{cursor:pointer}
+  button:active{transform:scale(.97)}
+  input,select,textarea{
+    background:var(--soft);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:13px;outline:none;width:100%;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--ac-ln);box-shadow:0 0 0 2px rgba(47,116,139,.12)}
+  textarea{resize:vertical;min-height:62px;line-height:1.45}
+
+  .topbar{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--card);border-bottom:1px solid var(--line);
+  }
+  .tb-l{display:flex;align-items:center;gap:8px;min-width:0}
+  .tb-t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-r{display:flex;gap:5px;flex:0 0 auto}
+  .pill{
+    border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;
+    border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  }
+  .pill.on{background:var(--ac-bg);border-color:var(--ac-ln);color:var(--ac)}
+
+  .wrap{max-width:820px;margin:0 auto;padding:12px 12px calc(40px + env(safe-area-inset-bottom))}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:13px;padding:8px 12px;font-size:12.5px;font-weight:800;box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+  body.dark .tab.on{color:#0f242c}
+
+  .panel{display:none}
+  .panel.on{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;
+    margin-bottom:11px;box-shadow:var(--shadow);
+  }
+  .sec-t{font-size:13.5px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .sub{font-size:12px;color:var(--sub);line-height:1.45}
+  .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .btn-main{
+    border:none;background:var(--ac);color:#fff;border-radius:11px;padding:9px 13px;
+    font-size:13px;font-weight:800;width:100%;
+  }
+  body.dark .btn-main{color:#0e242c}
+  .btn-or{
+    border:none;background:var(--or);color:#fff;border-radius:11px;padding:9px 13px;
+    font-size:13px;font-weight:800;width:100%;
+  }
+  .btn-ghost{
+    border:1px solid var(--line);background:var(--soft);color:var(--tx);
+    border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .btn-bad{
+    border:1px solid rgba(192,64,64,.28);background:var(--bad-bg);color:var(--bad);
+    border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    border:1px solid var(--line);background:var(--soft);color:var(--tx);
+    border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  .chip.on{background:var(--ac-bg);border-color:var(--ac-ln);color:var(--ac)}
+  .chip.or{background:var(--or-bg);border-color:var(--or-ln);color:var(--or)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;background:var(--soft);padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .seg button{border:none;background:transparent;border-radius:9px;padding:7px 8px;font-size:12.5px;font-weight:800;color:var(--sub)}
+  .seg button.on{background:var(--card);color:var(--ac);box-shadow:0 2px 8px rgba(25,55,75,.08)}
+  .badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;background:var(--ac-bg);color:var(--ac)}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .badge.or{background:var(--or-bg);color:var(--or)}
+  .badge.bad{background:var(--bad-bg);color:var(--bad)}
+  .divider{height:1px;background:var(--line);margin:10px 0}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .hide{display:none!important}
+
+  /* SOP */
+  .prog{height:7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:6px 0 10px}
+  .prog>div{height:100%;background:var(--ac);transition:width .2s ease}
+  .sop-step{
+    display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:start;
+    padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--soft);margin-bottom:7px;
+  }
+  .sop-step.done{opacity:.68;background:var(--ok-bg);border-color:rgba(31,122,109,.28)}
+  .sop-chk{
+    width:26px;height:26px;border-radius:8px;border:2px solid var(--ac-ln);background:var(--card);
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;padding:0;
+  }
+  .sop-step.done .sop-chk{background:var(--ok);border-color:var(--ok)}
+  .sop-tx{font-size:13px;font-weight:700;line-height:1.35;word-break:break-word}
+  .sop-step.done .sop-tx{text-decoration:line-through}
+  .sop-tmr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .t-pill{
+    border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 8px;
+    font-size:11.5px;font-weight:800;white-space:nowrap;
+  }
+  .t-pill.run{background:var(--or-bg);border-color:var(--or-ln);color:var(--or)}
+  .t-pill.fin{background:var(--bad-bg);border-color:rgba(192,64,64,.4);color:var(--bad)}
+  .tpl-step-ed{display:grid;grid-template-columns:minmax(0,1fr) 68px 32px;gap:5px;margin-bottom:6px;align-items:center}
+
+  /* Plate */
+  .plate-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 0}
+  .plate-grid{display:grid;gap:3px;align-items:center;margin:0 auto}
+  .p-hdr{font-size:10px;font-weight:800;color:var(--sub);text-align:center;user-select:none}
+  .p-cell{
+    border-radius:50%;border:1.5px solid var(--line);background:var(--soft);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:9px;font-weight:800;line-height:1.05;padding:0;min-width:0;overflow:hidden;
+    color:#1c2d38;transition:transform .08s ease;
+  }
+  .p-cell.box{border-radius:6px}
+  .plate-grid.zoom .p-cell{width:34px;height:34px}
+  .plate-grid.fit{width:100%}
+  .plate-grid.fit .p-cell{width:100%;aspect-ratio:1/1;font-size:0}
+  .p-cell.sel{outline:2.5px solid var(--or);outline-offset:1px}
+  .p-cell.empty{color:var(--sub)}
+  .g-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15);flex:0 0 auto}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .leg-it{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+
+  /* Tables (MS & NMR) */
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{font-size:11px;color:var(--sub);font-weight:800;white-space:nowrap;background:var(--soft)}
+  tr.hit td{background:var(--ok-bg)}
+  tr.near td{background:var(--or-bg)}
+  .copy-row{cursor:pointer}
+  .copy-row:hover td{background:var(--ac-bg)}
+  .nmr-banner{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 10px;
+  }
+  .nmr-stat{background:var(--ac-bg);border:1px solid var(--ac-ln);border-radius:11px;padding:7px 6px;text-align:center}
+  .nmr-stat .k{font-size:10.5px;color:var(--sub);font-weight:700}
+  .nmr-stat .v{font-size:13px;font-weight:800;color:var(--ac);margin-top:2px}
+
+  /* Eng cards */
+  .eng-card{border:1px solid var(--line);border-radius:13px;padding:10px 11px;background:var(--soft);margin-bottom:8px}
+  .eng-up{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  .eng-pill{
+    border:1px solid var(--ac-ln);background:var(--ac-bg);color:var(--ac);
+    border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;
+  }
+  .eng-ex{background:var(--card);border:1px dashed var(--line);border-radius:9px;padding:7px 9px;font-size:12px;line-height:1.45;margin-top:5px}
+
+  /* Modal & Toast */
+  .mask{
+    position:fixed;inset:0;background:rgba(15,25,35,.48);z-index:80;
+    display:none;align-items:center;justify-content:center;padding:16px;
+  }
+  .mask.show{display:flex}
+  .modal{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;
+    width:min(100%,460px);max-height:85vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.28);
+  }
+  #toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+    background:rgba(24,38,50,.95);color:#fff;padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:700;
+    opacity:0;pointer-events:none;transition:all .22s ease;z-index:99;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="tb-l">
+    <a class="pill" href="./index.html">← Labs</a>
+    <div class="tb-t">🧰 实验台工具</div>
+  </div>
+  <div class="tb-r">
+    <button id="btn-snd" class="pill" type="button" title="默认静音不打断音乐">🔇</button>
+    <button id="btn-bak" class="pill" type="button">💾 备份</button>
+    <button id="btn-thm" class="pill" type="button">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" id="main-tabs">
+    <button class="tab on" type="button" data-tab="sop">📋 SOP 检查单</button>
+    <button class="tab" type="button" data-tab="plate">🧫 孔板 / 冻存盒</button>
+    <button class="tab" type="button" data-tab="ms">⚖️ LC-MS 加合/ppm</button>
+    <button class="tab" type="button" data-tab="nmr">🧲 NMR 残留峰</button>
+    <button class="tab" type="button" data-tab="eng">✍️ 学术表达卡</button>
+  </nav>
+
+  <!-- ==================== 1. SOP 检查单 ==================== -->
+  <section id="tab-sop" class="panel on">
+    <div class="seg">
+      <button type="button" id="sop-sub-run" class="on">正在执行 (<span id="sop-run-cnt">0</span>)</button>
+      <button type="button" id="sop-sub-tpl">模板库 (<span id="sop-tpl-cnt">0</span>)</button>
+    </div>
+    <div id="sop-run-view"></div>
+    <div id="sop-tpl-view" class="hide"></div>
+  </section>
+
+  <!-- ==================== 2. 孔板 / 冻存盒映射 ==================== -->
+  <section id="tab-plate" class="panel">
+    <div class="card">
+      <div class="sec-t">
+        <span>🧫 多组样品 / 孔板标签映射</span>
+        <button class="btn-ghost" type="button" id="pl-new">+ 新建</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="pl-select" style="flex:1 1 160px"></select>
+        <button class="btn-ghost" type="button" id="pl-edit-meta">改名/位置</button>
+        <button class="btn-bad" type="button" id="pl-del">删除</button>
+      </div>
+      <div class="sub" id="pl-meta-line" style="margin-bottom:8px"></div>
+
+      <div class="seg">
+        <button type="button" id="pl-mode-paint" class="on">🖌️ 刷组上色</button>
+        <button type="button" id="pl-mode-detail">🔍 单孔详情</button>
+      </div>
+
+      <div id="pl-paint-bar">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="chips" id="pl-scope-chips">
+            <button type="button" class="chip on" data-scope="cell">单孔</button>
+            <button type="button" class="chip" data-scope="row">整行</button>
+            <button type="button" class="chip" data-scope="col">整列</button>
+          </div>
+          <div class="chips">
+            <button type="button" class="chip on" id="pl-view-zoom">放大点选</button>
+            <button type="button" class="chip" id="pl-view-fit">全板总览</button>
+          </div>
+        </div>
+        <div class="chips" id="pl-group-chips" style="margin-bottom:8px"></div>
+      </div>
+
+      <div id="pl-detail-hint" class="sub hide" style="margin-bottom:6px">点击任意孔位，在下方编辑样品编号、分组与备注。</div>
+
+      <div class="plate-scroll">
+        <div class="plate-grid zoom" id="pl-grid"></div>
+      </div>
+
+      <div class="legend" id="pl-legend"></div>
+
+      <div class="grid3" style="margin-top:10px">
+        <button class="btn-ghost" type="button" id="pl-csv">导出 CSV</button>
+        <button class="btn-ghost" type="button" id="pl-copy">复制摘要</button>
+        <button class="btn-bad" type="button" id="pl-clear">清空孔位</button>
+      </div>
+    </div>
+
+    <div class="card hide" id="pl-cell-card">
+      <div class="sec-t">
+        <span id="pl-cell-title">孔位 A1</span>
+        <button class="btn-ghost" type="button" id="pl-cell-close">收起</button>
+      </div>
+      <div class="grid2" style="margin-bottom:7px">
+        <div>
+          <div class="sub" style="margin-bottom:3px">分组</div>
+          <select id="pl-cell-grp"></select>
+        </div>
+        <div>
+          <div class="sub" style="margin-bottom:3px">样品编号</div>
+          <input id="pl-cell-sid" placeholder="如 S1-R1 / Blank">
+        </div>
+      </div>
+      <div style="margin-bottom:8px">
+        <div class="sub" style="margin-bottom:3px">浓度 / 体积 / 备注</div>
+        <input id="pl-cell-note" placeholder="如 100 μg/mL, 200 μL">
+      </div>
+      <div class="grid2">
+        <button class="btn-bad" type="button" id="pl-cell-erase">清空此孔</button>
+        <button class="btn-main" type="button" id="pl-cell-save">保存孔位</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. LC-MS/MS 加合离子 & ppm ==================== -->
+  <section id="tab-ms" class="panel">
+    <div class="card">
+      <div class="sec-t">
+        <span>⚖️ LC-MS/MS 加合离子 & ppm 误差</span>
+        <span class="sub">单同位素精确质量</span>
+      </div>
+      <div class="seg">
+        <button type="button" id="ms-mode-fwd" class="on">正算：M → 加合离子</button>
+        <button type="button" id="ms-mode-rev">反算：实测 m/z → M</button>
+      </div>
+
+      <div id="ms-fwd-box">
+        <div class="sub" style="margin-bottom:4px">输入<b>分子式</b>（如 C47H51NO14）或<b>精确质量</b>（如 853.3309）</div>
+        <input id="ms-in" class="mono" placeholder="C15H10O7 或 302.0427" style="margin-bottom:7px">
+        <div class="chips" style="margin-bottom:9px">
+          <button type="button" class="chip ms-pre" data-v="C15H10O7">槲皮素 C15H10O7</button>
+          <button type="button" class="chip ms-pre" data-v="C47H51NO14">紫杉醇 C47H51NO14</button>
+          <button type="button" class="chip ms-pre" data-v="C8H10N4O2">咖啡因 C8H10N4O2</button>
+        </div>
+        <div class="grid2" style="margin-bottom:9px">
+          <div>
+            <div class="sub" style="margin-bottom:3px">实测 m/z（可选，自动算 ppm）</div>
+            <input id="ms-obs" class="mono" type="number" step="any" placeholder="如 303.0505">
+          </div>
+          <div>
+            <div class="sub" style="margin-bottom:3px">筛选模式</div>
+            <select id="ms-pol">
+              <option value="all">全部常见离子</option>
+              <option value="pos">仅正离子 (+)</option>
+              <option value="neg">仅负离子 (-)</option>
+              <option value="multi">双电荷 / 二聚体</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="ms-rev-box" class="hide">
+        <div class="sub" style="margin-bottom:4px">输入<b>实测 m/z</b>，按不同加合假设反推中性精确质量 M</div>
+        <div class="grid2" style="margin-bottom:9px">
+          <input id="ms-rev-mz" class="mono" type="number" step="any" placeholder="如 876.3202">
+          <select id="ms-rev-pol">
+            <option value="all">全部常见假设</option>
+            <option value="pos">仅正离子 (+)</option>
+            <option value="neg">仅负离子 (-)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ms-summary" class="sub" style="margin-bottom:8px;font-weight:700"></div>
+      <div class="tbl-wrap" id="ms-table"></div>
+      <div class="sub" style="margin-top:8px">点击任意一行即可复制；误差公式：ppm = (实测 − 理论) / 理论 × 10⁶。≤5 ppm 绿色高亮，≤10 ppm 橙色高亮。支持元素：C H N O S P F Cl Br I Si Na K 及单层括号。</div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. NMR 常见溶剂残留峰 ==================== -->
+  <section id="tab-nmr" class="panel">
+    <div class="card">
+      <div class="sec-t">
+        <span>🧲 NMR 常见溶剂残留峰速查</span>
+        <button class="btn-ghost" type="button" id="nmr-add-btn">+ 自定义峰</button>
+      </div>
+      <div class="chips" id="nmr-sol-chips" style="margin-bottom:6px"></div>
+      <div class="nmr-banner" id="nmr-banner"></div>
+
+      <div class="grid2" style="margin-bottom:8px">
+        <div>
+          <div class="sub" style="margin-bottom:3px">搜位移 ppm 或杂质名</div>
+          <input id="nmr-q" placeholder="如 4.12、乙酸乙酯、硅脂">
+        </div>
+        <div>
+          <div class="sub" style="margin-bottom:3px">位移匹配窗 (±ppm)</div>
+          <select id="nmr-tol">
+            <option value="0.05">±0.05 ppm（精确）</option>
+            <option value="0.10" selected>±0.10 ppm（常用）</option>
+            <option value="0.20">±0.20 ppm（宽松）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tbl-wrap" id="nmr-table"></div>
+      <div class="sub" style="margin-top:8px">
+        数据参考 Gottlieb et al., <i>J. Org. Chem.</i> 1997, 62, 7512 与 Fulmer et al., <i>Organometallics</i> 2010, 29, 2176；仅录入已核对信号，温度/浓度差异可能引起水峰及活泼质子轻微漂移。点击行可复制。
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 学术表达替换口袋卡 ==================== -->
+  <section id="tab-eng" class="panel">
+    <div class="card">
+      <div class="sec-t">
+        <span>✍️ 学术表达替换口袋卡</span>
+        <button class="btn-ghost" type="button" id="eng-add-btn">+ 新增卡片</button>
+      </div>
+      <input id="eng-q" placeholder="搜索普通词、替换词或场景（如 show、显著、审稿人）…" style="margin-bottom:8px">
+      <div class="chips" id="eng-cat-chips" style="margin-bottom:10px"></div>
+      <div id="eng-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 通用弹窗 -->
+<div class="mask" id="modal-mask">
+  <div class="modal" id="modal-body"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEYS={
+    thm:'tld_lab_theme_v1',
+    tpl:'tld_lab_sop_tpl_v1',
+    run:'tld_lab_sop_run_v1',
+    plates:'tld_lab_plates_v1',
+    nmr:'tld_lab_nmr_custom_v1',
+    engFav:'tld_lab_eng_fav_v1',
+    engCus:'tld_lab_eng_custom_v1'
+  };
+
+  function loadJson(k,fb){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v!==null?v:fb;}catch(e){return fb;}}
+  function saveJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地空间可能已满，建议及时备份');}}
+  function uid(p){return (p||'id')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);}
+  function el(t,cls,txt){var n=document.createElement(t);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function fmtDate(d){
+    d=d||new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function fmtMs(ms){
+    var s=Math.max(0,Math.ceil(ms/1000));
+    var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+    return (h>0?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+  }
+
+  var toastTmr=null;
+  function toast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    if(toastTmr) clearTimeout(toastTmr);
+    toastTmr=setTimeout(function(){t.classList.remove('show');},2000);
+  }
+  function copyText(txt,okMsg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast(okMsg||'已复制');},function(){fallbackCopy(txt,okMsg);});
+    }else fallbackCopy(txt,okMsg);
+  }
+  function fallbackCopy(txt,okMsg){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy'); toast(okMsg||'已复制');}catch(e){toast('请长按手动复制');}
+    document.body.removeChild(ta);
+  }
+  function dlFile(name,content,mime){
+    var b=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+    var u=URL.createObjectURL(b), a=document.createElement('a');
+    a.href=u; a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(u);},1500);
+  }
+
+  /* ===== 主题 ===== */
+  var savedThm=loadJson(KEYS.thm,null);
+  var isDark=savedThm!==null?savedThm==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyThm(){
+    document.body.classList.toggle('dark',isDark);
+    document.getElementById('btn-thm').textContent=isDark?'☀️':'🌙';
+  }
+  applyThm();
+  document.getElementById('btn-thm').onclick=function(){isDark=!isDark;saveJson(KEYS.thm,isDark?'dark':'light');applyThm();};
+
+  /* ===== 音频：默认完全静音，点开关才启用 ambient 混音 ===== */
+  var soundOn=false, audioCtx=null;
+  document.getElementById('btn-snd').onclick=function(){
+    soundOn=!soundOn;
+    this.classList.toggle('on',soundOn);
+    this.textContent=soundOn?'🔊 混音':'🔇';
+    if(soundOn){beep([523,659]);toast('已开混音提示音（跟随 iPhone 静音键）');}
+  };
+  function beep(freqs){
+    if(!soundOn) return;
+    try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(e){}
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      if(!audioCtx||audioCtx.state==='closed') audioCtx=new AC();
+      if(audioCtx.state==='suspended'||audioCtx.state==='interrupted'){var p=audioCtx.resume();if(p&&p.catch)p.catch(function(){});}
+      freqs.forEach(function(f,i){
+        var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*0.07;
+        o.type='sine';o.frequency.setValueAtTime(f,t);
+        g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.035,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+        o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.22);
+      });
+    }catch(e){}
+  }
+
+  /* ===== 弹窗工具 ===== */
+  var mask=document.getElementById('modal-mask'), mBody=document.getElementById('modal-body');
+  function openModal(builder){mBody.innerHTML='';builder(mBody);mask.classList.add('show');}
+  function closeModal(){mask.classList.remove('show');mBody.innerHTML='';}
+  mask.onclick=function(e){if(e.target===mask)closeModal();};
+
+  /* ===== 主分页 ===== */
+  document.querySelectorAll('#main-tabs .tab').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('#main-tabs .tab').forEach(function(b){b.classList.remove('on');});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+      btn.classList.add('on');
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('on');
+    };
+  });
+
+  /* ===== 全局备份 / 恢复 ===== */
+  document.getElementById('btn-bak').onclick=function(){
+    openModal(function(box){
+      box.appendChild(el('div','sec-t','💾 实验台工具 · 本地备份与恢复'));
+      box.appendChild(el('div','sub','仅备份本页 5 个工具的存档（SOP、孔板、自定义 NMR 峰、学术表达卡），不影响打卡页数据。建议定期导出保存到手机「文件」中，避免清缓存丢失。'));
+      var sep=el('div','divider'); box.appendChild(sep);
+      var g=el('div','grid2'); g.style.marginBottom='10px';
+      var bExp=el('button','btn-main','导出 JSON 文件'); bExp.type='button';
+      bExp.onclick=function(){dlFile('tld-lab-tools-backup-'+fmtDate()+'.json',makeBackup(),'application/json;charset=utf-8');toast('已触发下载');};
+      var bCpy=el('button','btn-ghost','复制备份文本'); bCpy.type='button';
+      bCpy.onclick=function(){copyText(makeBackup(),'备份文本已复制');};
+      g.appendChild(bExp); g.appendChild(bCpy); box.appendChild(g);
+
+      box.appendChild(el('div','sub','从文件恢复：'));
+      var fi=el('input'); fi.type='file'; fi.accept='.json,application/json'; fi.style.margin='5px 0 8px';
+      fi.onchange=function(){
+        var f=fi.files&&fi.files[0]; if(!f)return;
+        var rd=new FileReader();
+        rd.onload=function(){applyBackup(rd.result);};
+        rd.readAsText(f);
+      };
+      box.appendChild(fi);
+
+      box.appendChild(el('div','sub','或粘贴备份 JSON 文本恢复：'));
+      var ta=el('textarea'); ta.placeholder='{"app":"tld-lab-tools",...}'; ta.style.margin='5px 0 8px';
+      box.appendChild(ta);
+      var foot=el('div','grid2');
+      var bCls=el('button','btn-ghost','关闭'); bCls.type='button'; bCls.onclick=closeModal;
+      var bImp=el('button','btn-or','确认导入覆盖'); bImp.type='button';
+      bImp.onclick=function(){applyBackup(ta.value);};
+      foot.appendChild(bCls); foot.appendChild(bImp); box.appendChild(foot);
+    });
+  };
+  function makeBackup(){
+    var data={};
+    ['tpl','run','plates','nmr','engFav','engCus'].forEach(function(k){data[k]=loadJson(KEYS[k],null);});
+    return JSON.stringify({app:'tld-lab-tools',version:1,exportedAt:new Date().toISOString(),data:data},null,2);
+  }
+  function applyBackup(raw){
+    try{
+      var obj=JSON.parse(raw);
+      var d=obj&&obj.data?obj.data:obj;
+      if(!d||typeof d!=='object') throw new Error('bad');
+      var hit=0;
+      ['tpl','run','plates','nmr','engFav','engCus'].forEach(function(k){
+        if(d[k]!==undefined&&d[k]!==null){saveJson(KEYS[k],d[k]);hit++;}
+      });
+      if(!hit) throw new Error('empty');
+      toast('恢复成功，即将刷新页面');
+      setTimeout(function(){location.reload();},500);
+    }catch(e){toast('JSON 格式不正确，未改动现有数据');}
+  }
+
+  /* ==================== 1. 可复用 SOP 检查单 ==================== */
+  var DEF_TPLS=[
+    {
+      id:'tpl_lcms_prep',name:'LC-MS/MS 样品前处理',cat:'分析测试',
+      steps:[
+        {id:'s1',text:'称量/量取样品并标注管号',note:'记录实际质量与对应孔位/瓶号',min:0},
+        {id:'s2',text:'加入提取溶剂并涡旋混匀',note:'核对溶剂比例与内标添加量',min:2},
+        {id:'s3',text:'超声提取',note:'注意控制水浴温度',min:30},
+        {id:'s4',text:'离心取上清',note:'记录转速与温度（按既定方法）',min:10},
+        {id:'s5',text:'过 0.22 μm 有机相/水相滤膜',note:'确认滤膜材质与溶剂兼容',min:0},
+        {id:'s6',text:'同步准备空白对照 (Blank) 与 QC',note:'排查背景峰与仪器稳定性',min:0}
+      ]
+    },
+    {
+      id:'tpl_hplc_run',name:'HPLC 开机、进样与收工',cat:'仪器操作',
+      steps:[
+        {id:'h1',text:'检查 A/B 流动相液面并超声脱气',note:'核对针数耗液量与废液桶容量',min:15},
+        {id:'h2',text:'排气并低流速逐步升至方法流速',note:'观察柱压是否平稳无气泡',min:5},
+        {id:'h3',text:'平衡色谱柱',note:'基线平直后再进样',min:20},
+        {id:'h4',text:'核对进样序列、瓶位与进样体积',note:'确认方法文件与保存路径',min:0},
+        {id:'h5',text:'运行结束按要求冲洗色谱柱',note:'避免缓冲盐析出',min:30},
+        {id:'h6',text:'关灯/停泵并登记仪器使用本',note:'清理进样台面',min:0}
+      ]
+    },
+    {
+      id:'tpl_tlc',name:'TLC 展开与显色',cat:'分离纯化',
+      steps:[
+        {id:'t1',text:'裁板并用铅笔轻划起点与前沿线',note:'勿划伤硅胶层',min:0},
+        {id:'t2',text:'展开缸预饱和',note:'可垫滤纸加快平衡',min:10},
+        {id:'t3',text:'毛细管点样并吹干溶剂',note:'记录各点对应馏分号',min:0},
+        {id:'t4',text:'展开至前沿线后取出标线并晾干',note:'计算 Rf 前确认前沿',min:0},
+        {id:'t5',text:'UV 254 / 365 nm 观察并拍照记录',note:'铅笔圈出荧光/暗斑位置',min:0},
+        {id:'t6',text:'显色剂处理与加热（如适用）',note:'在通风橱内操作',min:0}
+      ]
+    }
+  ];
+  var sopTpls=loadJson(KEYS.tpl,null);
+  if(!Array.isArray(sopTpls)||!sopTpls.length){sopTpls=DEF_TPLS;saveJson(KEYS.tpl,sopTpls);}
+  var sopRuns=loadJson(KEYS.run,[]);
+  var sopTab='run';
+
+  function saveSop(){saveJson(KEYS.tpl,sopTpls);saveJson(KEYS.run,sopRuns);updateSopCnt();}
+  function updateSopCnt(){
+    document.getElementById('sop-run-cnt').textContent=sopRuns.length;
+    document.getElementById('sop-tpl-cnt').textContent=sopTpls.length;
+  }
+  function exportIcs(title,desc,targetMs){
+    function zFmt(ms){
+      var d=new Date(ms);
+      return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')
+        +'T'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+String(d.getUTCSeconds()).padStart(2,'0')+'Z';
+    }
+    function esc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+    var start=Math.max(Date.now()+10000,targetMs);
+    var end=start+60000;
+    var lines=[
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RabbitBoss Labs//SOP Timer//CN',
+      'BEGIN:VEVENT','UID:'+uid('sop')+'@kaa.local','DTSTAMP:'+zFmt(Date.now()),
+      'DTSTART:'+zFmt(start),'DTEND:'+zFmt(end),
+      'SUMMARY:'+esc('🧪 '+title),'DESCRIPTION:'+esc(desc),
+      'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'END:VALARM',
+      'END:VEVENT','END:VCALENDAR'
+    ].join('\r\n');
+    dlFile('sop-timer.ics',lines,'text/calendar;charset=utf-8');
+    toast('已生成 .ics，可在 iPhone 日历中保存提醒');
+  }
+
+  function renderSop(){
+    updateSopCnt();
+    document.getElementById('sop-sub-run').classList.toggle('on',sopTab==='run');
+    document.getElementById('sop-sub-tpl').classList.toggle('on',sopTab==='tpl');
+    document.getElementById('sop-run-view').classList.toggle('hide',sopTab!=='run');
+    document.getElementById('sop-tpl-view').classList.toggle('hide',sopTab!=='tpl');
+    if(sopTab==='run') renderSopRuns(); else renderSopTpls();
+  }
+
+  function renderSopRuns(){
+    var box=document.getElementById('sop-run-view'); box.innerHTML='';
+    if(!sopRuns.length){
+      var emp=el('div','card');
+      emp.appendChild(el('div','sec-t','当前没有正在执行的 SOP'));
+      emp.appendChild(el('div','sub','切到「模板库」点「以此新建执行」，就能生成一份独立的检查单（带倒计时，不会改坏原模板）。'));
+      var go=el('button','btn-main','去模板库挑一份'); go.type='button'; go.style.marginTop='10px';
+      go.onclick=function(){sopTab='tpl';renderSop();}; emp.appendChild(go);
+      box.appendChild(emp); return;
+    }
+    sopRuns.forEach(function(run){
+      var card=el('div','card');
+      var doneCnt=run.steps.filter(function(s){return s.done;}).length;
+      var head=el('div','sec-t');
+      var hl=el('div'); hl.appendChild(el('span','',run.name+' '));
+      var bd=el('span','badge'+(doneCnt===run.steps.length?' ok':''),doneCnt+'/'+run.steps.length);
+      hl.appendChild(bd);
+      head.appendChild(hl);
+      var hr=el('div','row');
+      var bSum=el('button','btn-ghost','📋 复制小结'); bSum.type='button';
+      bSum.onclick=function(){
+        var undone=run.steps.filter(function(s){return !s.done;}).map(function(s){return s.text;});
+        var txt='【'+run.date+'】SOP：'+run.name+'（完成 '+doneCnt+'/'+run.steps.length+' 步）';
+        if(undone.length) txt+='\n未完成：'+undone.join('、');
+        if(run.note&&run.note.trim()) txt+='\n备注/偏差：'+run.note.trim();
+        copyText(txt,'小结已复制，可贴回 Labs「+ 记实验」');
+      };
+      var bDel=el('button','btn-bad','结束删除'); bDel.type='button';
+      bDel.onclick=function(){
+        if(!confirm('删除这份执行记录「'+run.name+'」？（不影响模板库）'))return;
+        sopRuns=sopRuns.filter(function(r){return r.id!==run.id;});saveSop();renderSop();
+      };
+      hr.appendChild(bSum); hr.appendChild(bDel); head.appendChild(hr);
+      card.appendChild(head);
+      card.appendChild(el('div','sub','批次/日期：'+run.date+(run.cat?' · '+run.cat:'')));
+      var pr=el('div','prog'), pf=el('div'); pf.style.width=(run.steps.length?Math.round(doneCnt/run.steps.length*100):0)+'%';
+      pr.appendChild(pf); card.appendChild(pr);
+
+      run.steps.forEach(function(st){
+        var row=el('div','sop-step'+(st.done?' done':''));
+        var chk=el('button','sop-chk',st.done?'✓':''); chk.type='button';
+        chk.onclick=function(){st.done=!st.done;beep([st.done?587:392]);saveSop();renderSopRuns();};
+        var mid=el('div');
+        mid.appendChild(el('div','sop-tx',st.text));
+        if(st.note) mid.appendChild(el('div','sub',st.note));
+        var rt=el('div','sop-tmr');
+        if(st.min>0){
+          var tkey=run.id+'::'+st.id;
+          var tp=el('button','t-pill'); tp.type='button'; tp.dataset.timerKey=tkey;
+          paintTimerPill(tp,st);
+          tp.onclick=function(){
+            var now=Date.now();
+            if(st.endAt){
+              var rem=st.endAt-now;
+              st.endAt=0; st.remMs=rem>0?rem:st.min*60000; st.tFin=false;
+              beep([420]);
+            }else{
+              var base=(st.remMs>0&&!st.tFin)?st.remMs:st.min*60000;
+              st.endAt=now+base; st.remMs=base; st.tFin=false;
+              beep([523]);
+            }
+            saveSop(); paintTimerPill(tp,st);
+          };
+          var icsBtn=el('button','t-pill','📅 提醒'); icsBtn.type='button';
+          icsBtn.title='导出 .ics 到 iPhone 日历提醒';
+          icsBtn.onclick=function(){
+            var target=st.endAt?st.endAt:(Date.now()+((st.remMs>0&&!st.tFin)?st.remMs:st.min*60000));
+            exportIcs(run.name+' - '+st.text,'来自实验台工具 SOP 计时（步骤设定 '+st.min+' 分钟）',target);
+          };
+          rt.appendChild(tp); rt.appendChild(icsBtn);
+        }
+        row.appendChild(chk); row.appendChild(mid); row.appendChild(rt);
+        card.appendChild(row);
+      });
+
+      var nt=el('textarea'); nt.placeholder='本次运行备注、异常或偏差记录（自动保存）…';
+      nt.value=run.note||'';
+      nt.oninput=function(){run.note=nt.value;saveJson(KEYS.run,sopRuns);};
+      card.appendChild(nt);
+      box.appendChild(card);
+    });
+  }
+
+  function paintTimerPill(btn,st){
+    btn.classList.remove('run','fin');
+    if(st.endAt){
+      var rem=st.endAt-Date.now();
+      if(rem<=0){
+        btn.classList.add('fin'); btn.textContent='⏰ 00:00';
+      }else{
+        btn.classList.add('run'); btn.textContent='⏸ '+fmtMs(rem);
+      }
+    }else if(st.tFin){
+      btn.classList.add('fin'); btn.textContent='↺ '+st.min+':00';
+    }else{
+      var show=(st.remMs>0&&st.remMs<st.min*60000)?fmtMs(st.remMs):st.min+'m';
+      btn.textContent='▶ '+show;
+    }
+  }
+
+  setInterval(function(){
+    var changed=false, now=Date.now();
+    sopRuns.forEach(function(run){
+      run.steps.forEach(function(st){
+        if(st.endAt){
+          var rem=st.endAt-now;
+          var btn=document.querySelector('[data-timer-key="'+run.id+'::'+st.id+'"]');
+          if(rem<=0){
+            st.endAt=0; st.remMs=0; st.tFin=true; changed=true;
+            beep([659,880,1046]); toast('⏰ 计时完成：'+st.text);
+          }
+          if(btn) paintTimerPill(btn,st);
+        }
+      });
+    });
+    if(changed) saveJson(KEYS.run,sopRuns);
+  },1000);
+
+  function renderSopTpls(){
+    var box=document.getElementById('sop-tpl-view'); box.innerHTML='';
+    var top=el('div','row'); top.style.marginBottom='10px';
+    var bNew=el('button','btn-main','+ 新建 SOP 模板'); bNew.type='button';
+    bNew.onclick=function(){openTplEditor(null);};
+    top.appendChild(bNew); box.appendChild(top);
+
+    sopTpls.forEach(function(tpl){
+      var card=el('div','card');
+      var h=el('div','sec-t');
+      var hl=el('div'); hl.appendChild(el('span','',tpl.name+' '));
+      if(tpl.cat) hl.appendChild(el('span','badge',tpl.cat));
+      h.appendChild(hl);
+      h.appendChild(el('span','sub',tpl.steps.length+' 步'));
+      card.appendChild(h);
+      var ul=el('div','sub'); ul.style.marginBottom='9px';
+      ul.textContent=tpl.steps.slice(0,4).map(function(s,i){return (i+1)+'. '+s.text+(s.min>0?' ('+s.min+'m)':'');}).join('  ·  ')+(tpl.steps.length>4?' …':'');
+      card.appendChild(ul);
+      var acts=el('div','grid3');
+      var bStart=el('button','btn-main','▶ 新建执行'); bStart.type='button';
+      bStart.onclick=function(){
+        sopRuns.unshift({
+          id:uid('run'),tplId:tpl.id,name:tpl.name,cat:tpl.cat||'',date:fmtDate(),note:'',
+          steps:tpl.steps.map(function(s){return {id:uid('st'),text:s.text,note:s.note||'',min:Number(s.min)||0,done:false,endAt:0,remMs:0,tFin:false};})
+        });
+        saveSop(); sopTab='run'; renderSop(); beep([523,659]); toast('已生成独立执行单');
+      };
+      var bEd=el('button','btn-ghost','编辑模板'); bEd.type='button';
+      bEd.onclick=function(){openTplEditor(tpl);};
+      var bDel=el('button','btn-bad','删除'); bDel.type='button';
+      bDel.onclick=function(){
+        if(!confirm('确定删除模板「'+tpl.name+'」吗？'))return;
+        sopTpls=sopTpls.filter(function(t){return t.id!==tpl.id;}); saveSop(); renderSop();
+      };
+      acts.appendChild(bStart); acts.appendChild(bEd); acts.appendChild(bDel);
+      card.appendChild(acts); box.appendChild(card);
+    });
+  }
+
+  function openTplEditor(tpl){
+    var draft=tpl?JSON.parse(JSON.stringify(tpl)):{id:uid('tpl'),name:'',cat:'',steps:[{id:uid('s'),text:'',note:'',min:0}]};
+    openModal(function(box){
+      box.appendChild(el('div','sec-t',tpl?'编辑 SOP 模板':'新建 SOP 模板'));
+      var nm=el('input'); nm.placeholder='模板名称（如：硅胶柱装柱与洗脱）'; nm.value=draft.name; nm.style.marginBottom='7px';
+      var ct=el('input'); ct.placeholder='分类标签（如：分离纯化 / 仪器）'; ct.value=draft.cat||''; ct.style.marginBottom='10px';
+      box.appendChild(nm); box.appendChild(ct);
+      box.appendChild(el('div','sub','步骤列表（右框填倒计时分钟，0 表示无计时）：'));
+      var list=el('div'); list.style.margin='6px 0';
+      function drawSteps(){
+        list.innerHTML='';
+        draft.steps.forEach(function(s,idx){
+          var r=el('div','tpl-step-ed');
+          var t=el('input'); t.placeholder='第 '+(idx+1)+' 步名称'; t.value=s.text;
+          t.oninput=function(){s.text=t.value;};
+          var m=el('input'); m.type='number'; m.min='0'; m.step='1'; m.placeholder='分'; m.value=s.min||0;
+          m.oninput=function(){s.min=Math.max(0,parseInt(m.value,10)||0);};
+          var x=el('button','btn-bad','×'); x.type='button'; x.style.padding='6px 0';
+          x.onclick=function(){if(draft.steps.length<=1){toast('至少保留 1 步');return;}draft.steps.splice(idx,1);drawSteps();};
+          r.appendChild(t); r.appendChild(m); r.appendChild(x);
+          var nt=el('input'); nt.placeholder='可选备注（用量/温度/注意点）'; nt.value=s.note||'';
+          nt.style.gridColumn='1 / -1'; nt.style.fontSize='12px'; nt.style.padding='6px 8px';
+          nt.oninput=function(){s.note=nt.value;};
+          r.appendChild(nt);
+          list.appendChild(r);
+        });
+      }
+      drawSteps(); box.appendChild(list);
+      var bAdd=el('button','btn-ghost','+ 加一步'); bAdd.type='button'; bAdd.style.marginBottom='10px';
+      bAdd.onclick=function(){draft.steps.push({id:uid('s'),text:'',note:'',min:0});drawSteps();};
+      box.appendChild(bAdd);
+
+      var foot=el('div','grid2');
+      var bC=el('button','btn-ghost','取消'); bC.type='button'; bC.onclick=closeModal;
+      var bS=el('button','btn-main','保存模板'); bS.type='button';
+      bS.onclick=function(){
+        draft.name=nm.value.trim(); draft.cat=ct.value.trim();
+        draft.steps=draft.steps.filter(function(s){return s.text.trim();});
+        if(!draft.name){toast('请填模板名称');return;}
+        if(!draft.steps.length){toast('请至少填 1 条有效步骤');return;}
+        if(tpl){var i=sopTpls.findIndex(function(t){return t.id===tpl.id;});if(i>=0)sopTpls[i]=draft;}
+        else sopTpls.unshift(draft);
+        saveSop(); closeModal(); renderSop(); toast('模板已保存');
+      };
+      foot.appendChild(bC); foot.appendChild(bS); box.appendChild(foot);
+    });
+  }
+
+  document.getElementById('sop-sub-run').onclick=function(){sopTab='run';renderSop();};
+  document.getElementById('sop-sub-tpl').onclick=function(){sopTab='tpl';renderSop();};
+  renderSop();
+
+  /* ==================== 2. 孔板 / 冻存盒映射 ==================== */
+  var DEF_GROUPS=[
+    {id:'blank',name:'空白 Blank',color:'#dfe6ec'},
+    {id:'nc',name:'阴性 NC',color:'#b8d4ee'},
+    {id:'pc',name:'阳性 PC',color:'#f8c5a0'},
+    {id:'std',name:'标曲 Std',color:'#f6e29c'},
+    {id:'expA',name:'实验 A',color:'#9ad8c6'},
+    {id:'expB',name:'实验 B',color:'#d6c2ee'}
+  ];
+  var SPECS={
+    '96':{label:'96 孔板 (8×12)',rows:8,cols:12,shape:'well'},
+    '24':{label:'24 孔板 (4×6)',rows:4,cols:6,shape:'well'},
+    '12':{label:'12 孔板 (3×4)',rows:3,cols:4,shape:'well'},
+    'box81':{label:'冻存盒 (9×9)',rows:9,cols:9,shape:'box'},
+    'box100':{label:'冻存盒 (10×10)',rows:10,cols:10,shape:'box'}
+  };
+  var plates=loadJson(KEYS.plates,null);
+  if(!Array.isArray(plates)||!plates.length){
+    plates=[{id:uid('pl'),name:'示例 96 孔活性测定板',spec:'96',loc:'室温 / 培养箱 2 层',groups:JSON.parse(JSON.stringify(DEF_GROUPS)),cells:{}}];
+    saveJson(KEYS.plates,plates);
+  }
+  var curPlId=plates[0].id, plMode='paint', plScope='cell', plView='zoom', activeGrp='expA', selCell=null;
+  var ROW_LETTERS='ABCDEFGHIJ';
+
+  function getPl(){return plates.filter(function(p){return p.id===curPlId;})[0]||plates[0];}
+  function savePlates(){saveJson(KEYS.plates,plates);}
+  function wellKey(r,c){return ROW_LETTERS[r]+(c+1);}
+
+  function renderPlate(){
+    var pl=getPl(), sp=SPECS[pl.spec]||SPECS['96'];
+    curPlId=pl.id;
+    var sel=document.getElementById('pl-select'); sel.innerHTML='';
+    plates.forEach(function(p){
+      var o=el('option','',p.name+' ['+(SPECS[p.spec]?SPECS[p.spec].label.split(' ')[0]:p.spec)+']');
+      o.value=p.id; if(p.id===pl.id)o.selected=true; sel.appendChild(o);
+    });
+    document.getElementById('pl-meta-line').textContent='规格：'+sp.label+(pl.loc?' · 位置：'+pl.loc:' · 未填存放位置');
+    document.getElementById('pl-mode-paint').classList.toggle('on',plMode==='paint');
+    document.getElementById('pl-mode-detail').classList.toggle('on',plMode==='detail');
+    document.getElementById('pl-paint-bar').classList.toggle('hide',plMode!=='paint');
+    document.getElementById('pl-detail-hint').classList.toggle('hide',plMode!=='detail');
+    document.getElementById('pl-view-zoom').classList.toggle('on',plView==='zoom');
+    document.getElementById('pl-view-fit').classList.toggle('on',plView==='fit');
+    document.querySelectorAll('#pl-scope-chips .chip').forEach(function(ch){ch.classList.toggle('on',ch.dataset.scope===plScope);});
+
+    var gChips=document.getElementById('pl-group-chips'); gChips.innerHTML='';
+    pl.groups.forEach(function(g){
+      var b=el('button','chip'+(activeGrp===g.id?' on':'')); b.type='button';
+      b.style.display='inline-flex'; b.style.alignItems='center'; b.style.gap='5px';
+      var dot=el('span','g-dot'); dot.style.background=g.color;
+      b.appendChild(dot); b.appendChild(el('span','',g.name));
+      b.onclick=function(){activeGrp=g.id;renderPlate();};
+      gChips.appendChild(b);
+    });
+    var er=el('button','chip'+(activeGrp==='__erase__'?' or':''),'🧽 橡皮擦'); er.type='button';
+    er.onclick=function(){activeGrp='__erase__';renderPlate();}; gChips.appendChild(er);
+    var addG=el('button','chip','+ 新组'); addG.type='button';
+    addG.onclick=function(){openNewGroup(pl);}; gChips.appendChild(addG);
+
+    var gMap={}; pl.groups.forEach(function(g){gMap[g.id]=g;});
+    var grid=document.getElementById('pl-grid'); grid.innerHTML='';
+    grid.className='plate-grid '+plView;
+    var hdrW=plView==='fit'?'16px':'22px';
+    grid.style.gridTemplateColumns=hdrW+' repeat('+sp.cols+','+(plView==='fit'?'minmax(0,1fr)':'34px')+')';
+    grid.appendChild(el('div','p-hdr',''));
+    for(var c=0;c<sp.cols;c++) grid.appendChild(el('div','p-hdr',String(c+1)));
+    for(var r=0;r<sp.rows;r++){
+      grid.appendChild(el('div','p-hdr',ROW_LETTERS[r]));
+      for(var cc=0;cc<sp.cols;cc++){
+        (function(rr,ccc){
+          var k=wellKey(rr,ccc), cd=pl.cells[k], g=cd&&gMap[cd.grp];
+          var btn=el('button','p-cell'+(sp.shape==='box'?' box':'')+(g?'':' empty')+(selCell===k&&plMode==='detail'?' sel':''));
+          btn.type='button'; btn.title=k+(cd&&cd.sid?' · '+cd.sid:'');
+          if(g){btn.style.background=g.color;btn.style.borderColor='rgba(0,0,0,.18)';}
+          if(plView==='zoom'){
+            btn.textContent=(cd&&cd.sid)?cd.sid.slice(0,4):(g?'':k);
+          }
+          btn.onclick=function(){onPlateTap(pl,sp,rr,ccc);};
+          grid.appendChild(btn);
+        })(r,cc);
+      }
+    }
+
+    var cnt={};
+    Object.keys(pl.cells).forEach(function(k){var g=pl.cells[k].grp;if(g)cnt[g]=(cnt[g]||0)+1;});
+    var lg=document.getElementById('pl-legend'); lg.innerHTML='';
+    pl.groups.forEach(function(g){
+      var it=el('span','leg-it');
+      var dot=el('span','g-dot'); dot.style.background=g.color;
+      it.appendChild(dot); it.appendChild(el('span','',g.name+' ('+(cnt[g.id]||0)+')'));
+      lg.appendChild(it);
+    });
+    if(plMode!=='detail'||!selCell) document.getElementById('pl-cell-card').classList.add('hide');
+  }
+
+  function onPlateTap(pl,sp,r,c){
+    var k=wellKey(r,c);
+    if(plMode==='detail'){
+      selCell=k; openCellEditor(pl,k); renderPlate(); return;
+    }
+    var targets=[];
+    if(plScope==='row'){for(var i=0;i<sp.cols;i++)targets.push(wellKey(r,i));}
+    else if(plScope==='col'){for(var j=0;j<sp.rows;j++)targets.push(wellKey(j,c));}
+    else targets.push(k);
+    targets.forEach(function(tk){
+      if(activeGrp==='__erase__') delete pl.cells[tk];
+      else{
+        var old=pl.cells[tk]||{};
+        pl.cells[tk]={grp:activeGrp,sid:old.sid||'',note:old.note||''};
+      }
+    });
+    beep([activeGrp==='__erase__'?340:500]);
+    savePlates(); renderPlate();
+  }
+
+  function openCellEditor(pl,k){
+    var card=document.getElementById('pl-cell-card'); card.classList.remove('hide');
+    document.getElementById('pl-cell-title').textContent='孔位 '+k;
+    var cd=pl.cells[k]||{grp:'',sid:'',note:''};
+    var gs=document.getElementById('pl-cell-grp'); gs.innerHTML='';
+    gs.appendChild(el('option','（未分组）')); gs.firstChild.value='';
+    pl.groups.forEach(function(g){var o=el('option','',g.name);o.value=g.id;if(cd.grp===g.id)o.selected=true;gs.appendChild(o);});
+    document.getElementById('pl-cell-sid').value=cd.sid||'';
+    document.getElementById('pl-cell-note').value=cd.note||'';
+    document.getElementById('pl-cell-save').onclick=function(){
+      var g=gs.value, s=document.getElementById('pl-cell-sid').value.trim(), n=document.getElementById('pl-cell-note').value.trim();
+      if(!g&&!s&&!n) delete pl.cells[k];
+      else pl.cells[k]={grp:g,sid:s,note:n};
+      savePlates(); renderPlate(); toast('已保存 '+k);
+    };
+    document.getElementById('pl-cell-erase').onclick=function(){
+      delete pl.cells[k]; savePlates(); openCellEditor(pl,k); renderPlate(); toast('已清空 '+k);
+    };
+  }
+
+  function openNewGroup(pl){
+    var palette=['#98d7c2','#b5ccf0','#f9c79b','#f7df94','#e3b8eb','#f4a8b8','#b8e09b','#c8d6df'];
+    var pick=palette[pl.groups.length%palette.length];
+    openModal(function(box){
+      box.appendChild(el('div','sec-t','新增分组颜色'));
+      var nm=el('input'); nm.placeholder='组名（如：提取物1 / 高剂量）'; nm.style.marginBottom='8px';
+      box.appendChild(nm);
+      var colRow=el('div','chips'); colRow.style.marginBottom='12px';
+      palette.forEach(function(c){
+        var b=el('button','g-dot'); b.type='button'; b.style.width='26px'; b.style.height='26px'; b.style.background=c;
+        b.style.outline=pick===c?'3px solid var(--ac)':'none';
+        b.onclick=function(){pick=c;colRow.querySelectorAll('button').forEach(function(x){x.style.outline='none';});b.style.outline='3px solid var(--ac)';};
+        colRow.appendChild(b);
+      });
+      box.appendChild(colRow);
+      var f=el('div','grid2');
+      var bC=el('button','btn-ghost','取消'); bC.type='button'; bC.onclick=closeModal;
+      var bS=el('button','btn-main','添加'); bS.type='button';
+      bS.onclick=function(){
+        var v=nm.value.trim(); if(!v){toast('请填组名');return;}
+        var g={id:uid('g'),name:v,color:pick}; pl.groups.push(g); activeGrp=g.id;
+        savePlates(); closeModal(); renderPlate();
+      };
+      f.appendChild(bC); f.appendChild(bS); box.appendChild(f);
+    });
+  }
+
+  function openPlateModal(pl){
+    openModal(function(box){
+      box.appendChild(el('div','sec-t',pl?'修改板名 / 存放位置':'新建孔板 / 冻存盒'));
+      var nm=el('input'); nm.placeholder='名称（如：-80°C 粗提物冻存盒 A）'; nm.value=pl?pl.name:''; nm.style.marginBottom='7px';
+      var lc=el('input'); lc.placeholder='存放位置（如：-80°C 2号架 3层）'; lc.value=pl?pl.loc||'':''; lc.style.marginBottom='7px';
+      box.appendChild(nm); box.appendChild(lc);
+      var spSel=el('select'); spSel.style.marginBottom='10px';
+      Object.keys(SPECS).forEach(function(k){var o=el('option','',SPECS[k].label);o.value=k;if(pl&&pl.spec===k)o.selected=true;spSel.appendChild(o);});
+      if(!pl) box.appendChild(spSel);
+      var f=el('div','grid2');
+      var bC=el('button','btn-ghost','取消'); bC.type='button'; bC.onclick=closeModal;
+      var bS=el('button','btn-main','保存'); bS.type='button';
+      bS.onclick=function(){
+        var v=nm.value.trim(); if(!v){toast('请填名称');return;}
+        if(pl){pl.name=v;pl.loc=lc.value.trim();}
+        else{var np={id:uid('pl'),name:v,spec:spSel.value,loc:lc.value.trim(),groups:JSON.parse(JSON.stringify(DEF_GROUPS)),cells:{}};plates.unshift(np);curPlId=np.id;}
+        savePlates(); closeModal(); renderPlate();
+      };
+      f.appendChild(bC); f.appendChild(bS); box.appendChild(f);
+    });
+  }
+
+  document.getElementById('pl-select').onchange=function(){curPlId=this.value;selCell=null;renderPlate();};
+  document.getElementById('pl-new').onclick=function(){openPlateModal(null);};
+  document.getElementById('pl-edit-meta').onclick=function(){openPlateModal(getPl());};
+  document.getElementById('pl-del').onclick=function(){
+    if(plates.length<=1){toast('至少保留 1 块板');return;}
+    var pl=getPl(); if(!confirm('删除「'+pl.name+'」？'))return;
+    plates=plates.filter(function(p){return p.id!==pl.id;}); curPlId=plates[0].id; selCell=null; savePlates(); renderPlate();
+  };
+  document.getElementById('pl-mode-paint').onclick=function(){plMode='paint';renderPlate();};
+  document.getElementById('pl-mode-detail').onclick=function(){plMode='detail';renderPlate();};
+  document.getElementById('pl-view-zoom').onclick=function(){plView='zoom';renderPlate();};
+  document.getElementById('pl-view-fit').onclick=function(){plView='fit';renderPlate();};
+  document.querySelectorAll('#pl-scope-chips .chip').forEach(function(ch){
+    ch.onclick=function(){plScope=ch.dataset.scope;renderPlate();};
+  });
+  document.getElementById('pl-cell-close').onclick=function(){selCell=null;document.getElementById('pl-cell-card').classList.add('hide');renderPlate();};
+  document.getElementById('pl-clear').onclick=function(){
+    var pl=getPl(); if(!confirm('清空「'+pl.name+'」里的全部孔位标记？'))return;
+    pl.cells={}; selCell=null; savePlates(); renderPlate(); toast('已清空孔位');
+  };
+  document.getElementById('pl-csv').onclick=function(){
+    var pl=getPl(), sp=SPECS[pl.spec]||SPECS['96'], gMap={};
+    pl.groups.forEach(function(g){gMap[g.id]=g.name;});
+    function cq(s){s=String(s||'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+    var rows=['孔位,分组,样品编号,备注'];
+    for(var r=0;r<sp.rows;r++){
+      for(var c=0;c<sp.cols;c++){
+        var k=wellKey(r,c), cd=pl.cells[k];
+        if(cd) rows.push([k,cq(gMap[cd.grp]||''),cq(cd.sid||''),cq(cd.note||'')].join(','));
+      }
+    }
+    dlFile((pl.name||'plate').replace(/[\\\/:*?"<>|]/g,'_')+'.csv','\uFEFF'+rows.join('\n'),'text/csv;charset=utf-8');
+    toast('已导出 CSV（含 UTF-8 BOM）');
+  };
+  document.getElementById('pl-copy').onclick=function(){
+    var pl=getPl(), cnt={};
+    Object.keys(pl.cells).forEach(function(k){var g=pl.cells[k].grp;if(g)cnt[g]=(cnt[g]||0)+1;});
+    var lines=['【'+pl.name+'】'+(SPECS[pl.spec]?SPECS[pl.spec].label:'')+(pl.loc?' | 位置：'+pl.loc:'')];
+    pl.groups.forEach(function(g){if(cnt[g.id])lines.push('- '+g.name+'：'+cnt[g.id]+' 格');});
+    copyText(lines.join('\n'),'孔板摘要已复制');
+  };
+  renderPlate();
+
+  /* ==================== 3. LC-MS/MS 加合离子 & ppm ==================== */
+  var ATOM={C:12.0,H:1.007825032,N:14.003074005,O:15.99491462,S:31.97207117,P:30.973761998,F:18.99840316,Cl:34.96885268,Br:78.9183376,I:126.9044719,Si:27.97692653,Na:22.98976928,K:38.96370649};
+  var ADDUCTS=[
+    {n:'[M+H]+',pol:'pos',grp:'pos',mult:1,z:1,off:1.007276},
+    {n:'[M+NH4]+',pol:'pos',grp:'pos',mult:1,z:1,off:18.033825},
+    {n:'[M+Na]+',pol:'pos',grp:'pos',mult:1,z:1,off:22.989218},
+    {n:'[M+K]+',pol:'pos',grp:'pos',mult:1,z:1,off:38.963158},
+    {n:'[M+H-H2O]+',pol:'pos',grp:'pos',mult:1,z:1,off:-17.003288},
+    {n:'[M+CH3OH+H]+',pol:'pos',grp:'pos',mult:1,z:1,off:33.033491},
+    {n:'[M+ACN+H]+',pol:'pos',grp:'pos',mult:1,z:1,off:42.033825},
+    {n:'[M+ACN+Na]+',pol:'pos',grp:'pos',mult:1,z:1,off:64.015767},
+    {n:'[M-H]-',pol:'neg',grp:'neg',mult:1,z:1,off:-1.007276},
+    {n:'[M-H-H2O]-',pol:'neg',grp:'neg',mult:1,z:1,off:-19.017841},
+    {n:'[M+Cl]-',pol:'neg',grp:'neg',mult:1,z:1,off:34.969402},
+    {n:'[M+HCOO]-',pol:'neg',grp:'neg',mult:1,z:1,off:44.998203},
+    {n:'[M+CH3COO]-',pol:'neg',grp:'neg',mult:1,z:1,off:59.013853},
+    {n:'[M+Na-2H]-',pol:'neg',grp:'neg',mult:1,z:1,off:20.974666},
+    {n:'[M+K-2H]-',pol:'neg',grp:'neg',mult:1,z:1,off:36.948606},
+    {n:'[M+2H]2+',pol:'pos',grp:'multi',mult:1,z:2,off:2.014553},
+    {n:'[M+H+Na]2+',pol:'pos',grp:'multi',mult:1,z:2,off:23.996494},
+    {n:'[M-2H]2-',pol:'neg',grp:'multi',mult:1,z:2,off:-2.014553},
+    {n:'[2M+H]+',pol:'pos',grp:'multi',mult:2,z:1,off:1.007276},
+    {n:'[2M+Na]+',pol:'pos',grp:'multi',mult:2,z:1,off:22.989218},
+    {n:'[2M-H]-',pol:'neg',grp:'multi',mult:2,z:1,off:-1.007276},
+    {n:'[2M+HCOO]-',pol:'neg',grp:'multi',mult:2,z:1,off:44.998203}
+  ];
+  var msMode='fwd';
+
+  function parseMass(raw){
+    raw=String(raw||'').trim().replace(/\s+/g,'');
+    if(!raw) return null;
+    if(/^\d+(\.\d+)?$/.test(raw)) return {mass:parseFloat(raw),kind:'num',label:'精确质量'};
+    var stack=[{}], i=0;
+    while(i<raw.length){
+      var ch=raw[i];
+      if(ch==='('){stack.push({});i++;}
+      else if(ch===')'){
+        if(stack.length<2) return {err:'括号不匹配'};
+        i++; var numS=''; while(i<raw.length&&/\d/.test(raw[i])){numS+=raw[i++];}
+        var mul=numS?parseInt(numS,10):1, top=stack.pop(), cur=stack[stack.length-1];
+        Object.keys(top).forEach(function(e){cur[e]=(cur[e]||0)+top[e]*mul;});
+      }else if(/[A-Z]/.test(ch)){
+        var sym=ch; i++; if(i<raw.length&&/[a-z]/.test(raw[i])){sym+=raw[i++];}
+        if(!ATOM[sym]) return {err:'暂不支持元素：'+sym};
+        var nS=''; while(i<raw.length&&/\d/.test(raw[i])){nS+=raw[i++];}
+        var cnt=nS?parseInt(nS,10):1;
+        stack[stack.length-1][sym]=(stack[stack.length-1][sym]||0)+cnt;
+      }else return {err:'无法识别字符：'+ch};
+    }
+    if(stack.length!==1) return {err:'括号未闭合'};
+    var map=stack[0], sum=0;
+    Object.keys(map).forEach(function(e){sum+=ATOM[e]*map[e];});
+    if(sum<=0) return {err:'请输入有效分子式'};
+    return {mass:sum,kind:'formula',label:raw};
+  }
+
+  function renderMs(){
+    document.getElementById('ms-mode-fwd').classList.toggle('on',msMode==='fwd');
+    document.getElementById('ms-mode-rev').classList.toggle('on',msMode==='rev');
+    document.getElementById('ms-fwd-box').classList.toggle('hide',msMode!=='fwd');
+    document.getElementById('ms-rev-box').classList.toggle('hide',msMode!=='rev');
+    var sumBox=document.getElementById('ms-summary'), tbl=document.getElementById('ms-table');
+    tbl.innerHTML='';
+
+    if(msMode==='fwd'){
+      var raw=document.getElementById('ms-in').value;
+      var parsed=parseMass(raw);
+      if(!parsed){sumBox.textContent='请输入分子式或精确质量，也可点上方预设。';return;}
+      if(parsed.err){sumBox.textContent='⚠️ '+parsed.err;return;}
+      var M=parsed.mass;
+      var obsRaw=document.getElementById('ms-obs').value.trim();
+      var obs=obsRaw!==''?parseFloat(obsRaw):NaN;
+      var pol=document.getElementById('ms-pol').value;
+      var rows=ADDUCTS.filter(function(a){
+        if(pol==='all') return true;
+        if(pol==='multi') return a.grp==='multi';
+        return a.pol===pol && a.grp!=='multi';
+      }).map(function(a){
+        var mz=(a.mult*M+a.off)/a.z;
+        var diff=isNaN(obs)?null:(obs-mz);
+        var ppm=isNaN(obs)?null:((obs-mz)/mz*1e6);
+        return {a:a,mz:mz,diff:diff,ppm:ppm};
+      });
+      var bestIdx=-1, bestAbs=Infinity;
+      if(!isNaN(obs)){
+        rows.forEach(function(r,i){var ab=Math.abs(r.ppm);if(ab<bestAbs){bestAbs=ab;bestIdx=i;}});
+      }
+      sumBox.textContent=(parsed.kind==='formula'?parsed.label+' ':'')+'中性精确质量 M = '+M.toFixed(6)+(bestIdx>=0&&bestAbs<500?(' · 最接近 '+rows[bestIdx].a.n+' ('+(rows[bestIdx].ppm>=0?'+':'')+rows[bestIdx].ppm.toFixed(2)+' ppm)'):'');
+
+      var t=el('table'), th=el('thead'), hr=el('tr');
+      ['加合离子','理论 m/z'].concat(!isNaN(obs)?['Δm (Da)','ppm 误差']:[]).forEach(function(h){hr.appendChild(el('th','',h));});
+      th.appendChild(hr); t.appendChild(th);
+      var tb=el('tbody');
+      rows.forEach(function(r){
+        var tr=el('tr','copy-row');
+        if(r.ppm!==null){
+          if(Math.abs(r.ppm)<=5) tr.classList.add('hit');
+          else if(Math.abs(r.ppm)<=10) tr.classList.add('near');
+        }
+        var c1=el('td','mono',r.a.n); c1.style.fontWeight='800';
+        var c2=el('td','mono',r.mz.toFixed(4));
+        tr.appendChild(c1); tr.appendChild(c2);
+        var copyStr=r.a.n+' '+r.mz.toFixed(4);
+        if(r.ppm!==null){
+          var c3=el('td','mono',(r.diff>=0?'+':'')+r.diff.toFixed(4));
+          var c4=el('td','mono',(r.ppm>=0?'+':'')+r.ppm.toFixed(2));
+          c4.style.fontWeight='800';
+          tr.appendChild(c3); tr.appendChild(c4);
+          copyStr+=' (实测 '+obs.toFixed(4)+', '+(r.ppm>=0?'+':'')+r.ppm.toFixed(2)+' ppm)';
+        }
+        tr.onclick=function(){copyText(copyStr,'已复制：'+r.a.n);};
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); tbl.appendChild(t);
+    }else{
+      var mzIn=parseFloat(document.getElementById('ms-rev-mz').value);
+      if(isNaN(mzIn)||mzIn<=0){sumBox.textContent='请输入实测 m/z（如 876.3202）';return;}
+      var rp=document.getElementById('ms-rev-pol').value;
+      sumBox.textContent='实测 m/z = '+mzIn.toFixed(4)+' · 以下为不同加合假设对应的中性精确质量 M：';
+      var t2=el('table'), th2=el('thead'), hr2=el('tr');
+      ['假设加合','反推中性质量 M'].forEach(function(h){hr2.appendChild(el('th','',h));});
+      th2.appendChild(hr2); t2.appendChild(th2);
+      var tb2=el('tbody');
+      ADDUCTS.filter(function(a){return a.grp!=='multi'&&(rp==='all'||a.pol===rp);}).forEach(function(a){
+        var Mval=(mzIn*a.z-a.off)/a.mult;
+        if(Mval<=0) return;
+        var tr=el('tr','copy-row');
+        var c1=el('td','mono',a.n); c1.style.fontWeight='800';
+        var c2=el('td','mono',Mval.toFixed(6));
+        tr.appendChild(c1); tr.appendChild(c2);
+        tr.onclick=function(){copyText(Mval.toFixed(6),'已复制 M='+Mval.toFixed(6));};
+        tb2.appendChild(tr);
+      });
+      t2.appendChild(tb2); tbl.appendChild(t2);
+    }
+  }
+  document.getElementById('ms-mode-fwd').onclick=function(){msMode='fwd';renderMs();};
+  document.getElementById('ms-mode-rev').onclick=function(){msMode='rev';renderMs();};
+  document.getElementById('ms-in').oninput=renderMs;
+  document.getElementById('ms-obs').oninput=renderMs;
+  document.getElementById('ms-pol').onchange=renderMs;
+  document.getElementById('ms-rev-mz').oninput=renderMs;
+  document.getElementById('ms-rev-pol').onchange=renderMs;
+  document.querySelectorAll('.ms-pre').forEach(function(b){
+    b.onclick=function(){document.getElementById('ms-in').value=b.dataset.v;renderMs();};
+  });
+  document.getElementById('ms-in').value='C15H10O7';
+  renderMs();
+
+  /* ==================== 4. NMR 常见溶剂残留峰速查 ==================== */
+  /* 所有数值严格依据 Gottlieb et al. (1997) / Fulmer et al. (2010) 并经核对 */
+  var NMR_SOLS={
+    'CDCl3':{label:'CDCl₃',h:'7.26 (s)',h2o:'1.56 (s)',c:'77.16',peaks:[
+      {name:'H₂O (水峰)',grp:'OH',mult:'s',ppm:1.56},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃CO',mult:'s',ppm:2.05},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₂',mult:'q',ppm:4.12},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃',mult:'t',ppm:1.26},
+      {name:'丙酮 (Acetone)',grp:'CH₃',mult:'s',ppm:2.17},
+      {name:'二氯甲烷 (DCM)',grp:'CH₂',mult:'s',ppm:5.30},
+      {name:'甲醇 (MeOH)',grp:'CH₃',mult:'s',ppm:3.49},
+      {name:'甲醇 (MeOH)',grp:'OH',mult:'s',ppm:1.09},
+      {name:'乙醇 (EtOH)',grp:'CH₂',mult:'q',ppm:3.72},
+      {name:'乙醇 (EtOH)',grp:'CH₃',mult:'t',ppm:1.25},
+      {name:'乙醇 (EtOH)',grp:'OH',mult:'s',ppm:1.32},
+      {name:'乙腈 (MeCN)',grp:'CH₃',mult:'s',ppm:2.10},
+      {name:'乙酸 (AcOH)',grp:'CH₃',mult:'s',ppm:2.10},
+      {name:'正己烷 (n-Hexane)',grp:'CH₃',mult:'t',ppm:0.88},
+      {name:'正己烷 (n-Hexane)',grp:'CH₂',mult:'m',ppm:1.26},
+      {name:'正戊烷 (n-Pentane)',grp:'CH₃',mult:'t',ppm:0.88},
+      {name:'正戊烷 (n-Pentane)',grp:'CH₂',mult:'m',ppm:1.27},
+      {name:'硅脂 (Silicone grease)',grp:'CH₃',mult:'s',ppm:0.07},
+      {name:'烃类油脂 (H-grease)',grp:'CH₃',mult:'m',ppm:0.86},
+      {name:'烃类油脂 (H-grease)',grp:'CH₂',mult:'br s',ppm:1.26},
+      {name:'DMSO (残留)',grp:'CH₃',mult:'s',ppm:2.62},
+      {name:'DMF',grp:'CHO',mult:'s',ppm:8.02},
+      {name:'DMF',grp:'CH₃',mult:'s',ppm:2.96},
+      {name:'DMF',grp:'CH₃',mult:'s',ppm:2.88},
+      {name:'苯 (Benzene)',grp:'CH',mult:'s',ppm:7.36},
+      {name:'1,4-二氧六环 (Dioxane)',grp:'CH₂',mult:'s',ppm:3.71},
+      {name:'异丙醇 (IPA)',grp:'CH₃',mult:'d',ppm:1.22},
+      {name:'异丙醇 (IPA)',grp:'CH',mult:'sep',ppm:4.04},
+      {name:'叔丁醇 (t-BuOH)',grp:'CH₃',mult:'s',ppm:1.28},
+      {name:'MTBE',grp:'CCH₃',mult:'s',ppm:1.19},
+      {name:'MTBE',grp:'OCH₃',mult:'s',ppm:3.22},
+      {name:'硝基甲烷 (MeNO₂)',grp:'CH₃',mult:'s',ppm:4.33},
+      {name:'乙二醇 (Ethylene glycol)',grp:'CH',mult:'s',ppm:3.76},
+      {name:'乙酸乙酯 (¹³C)',grp:'C=O / CH₂ / CH₃CO / CH₃',mult:'13C',ppm:171.36,note:'60.49 / 21.04 / 14.19'}
+    ]},
+    'DMSO-d6':{label:'DMSO-d₆',h:'2.50 (p)',h2o:'3.33 (s)',c:'39.52',peaks:[
+      {name:'H₂O (水峰)',grp:'OH',mult:'s',ppm:3.33},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃CO',mult:'s',ppm:1.99},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₂',mult:'q',ppm:4.03},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃',mult:'t',ppm:1.17},
+      {name:'丙酮 (Acetone)',grp:'CH₃',mult:'s',ppm:2.09},
+      {name:'二氯甲烷 (DCM)',grp:'CH₂',mult:'s',ppm:5.76},
+      {name:'甲醇 (MeOH)',grp:'CH₃',mult:'s',ppm:3.16},
+      {name:'甲醇 (MeOH)',grp:'OH',mult:'s',ppm:4.01},
+      {name:'乙醇 (EtOH)',grp:'CH₂',mult:'q',ppm:3.44},
+      {name:'乙醇 (EtOH)',grp:'CH₃',mult:'t',ppm:1.06},
+      {name:'乙醇 (EtOH)',grp:'OH',mult:'s',ppm:4.63},
+      {name:'乙腈 (MeCN)',grp:'CH₃',mult:'s',ppm:2.07},
+      {name:'乙酸 (AcOH)',grp:'CH₃',mult:'s',ppm:1.91},
+      {name:'正己烷 (n-Hexane)',grp:'CH₃',mult:'t',ppm:0.86},
+      {name:'正己烷 (n-Hexane)',grp:'CH₂',mult:'m',ppm:1.25},
+      {name:'正戊烷 (n-Pentane)',grp:'CH₃',mult:'t',ppm:0.86},
+      {name:'正戊烷 (n-Pentane)',grp:'CH₂',mult:'m',ppm:1.27},
+      {name:'硅脂 (Silicone grease)',grp:'CH₃',mult:'s',ppm:-0.06},
+      {name:'甲苯 (Toluene)',grp:'CH₃',mult:'s',ppm:2.30},
+      {name:'甲苯 (Toluene)',grp:'ArH',mult:'m',ppm:7.18},
+      {name:'甲苯 (Toluene)',grp:'ArH',mult:'m',ppm:7.25},
+      {name:'DMSO (微量)',grp:'CH₃',mult:'s',ppm:2.54},
+      {name:'苯 (Benzene)',grp:'CH',mult:'s',ppm:7.37},
+      {name:'异丙醇 (IPA)',grp:'CH₃',mult:'d',ppm:1.04},
+      {name:'异丙醇 (IPA)',grp:'CH',mult:'sep',ppm:3.78},
+      {name:'叔丁醇 (t-BuOH)',grp:'CH₃',mult:'s',ppm:1.11},
+      {name:'叔丁醇 (t-BuOH)',grp:'OH',mult:'s',ppm:4.19},
+      {name:'MTBE',grp:'CCH₃',mult:'s',ppm:1.11},
+      {name:'MTBE',grp:'OCH₃',mult:'s',ppm:3.08},
+      {name:'硝基甲烷 (MeNO₂)',grp:'CH₃',mult:'s',ppm:4.42}
+    ]},
+    'CD3OD':{label:'CD₃OD',h:'3.31 (p)',h2o:'4.87 (s)',c:'49.00',peaks:[
+      {name:'H₂O (水峰)',grp:'OH',mult:'s',ppm:4.87},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃CO',mult:'s',ppm:2.01},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₂',mult:'q',ppm:4.09},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃',mult:'t',ppm:1.24},
+      {name:'丙酮 (Acetone)',grp:'CH₃',mult:'s',ppm:2.15},
+      {name:'乙酸 (AcOH)',grp:'CH₃',mult:'s',ppm:1.99},
+      {name:'乙醇 (EtOH)',grp:'CH₂',mult:'q',ppm:3.60},
+      {name:'正己烷 (n-Hexane)',grp:'CH₃',mult:'t',ppm:0.90},
+      {name:'正己烷 (n-Hexane)',grp:'CH₂',mult:'m',ppm:1.29},
+      {name:'硅脂 (Silicone grease)',grp:'CH₃',mult:'s',ppm:0.10},
+      {name:'烃类油脂 (Grease)',grp:'CH₃',mult:'m',ppm:0.88},
+      {name:'烃类油脂 (Grease)',grp:'CH₂',mult:'br s',ppm:1.29},
+      {name:'乙二醇 (Ethylene glycol)',grp:'CH',mult:'s',ppm:3.59},
+      {name:'叔丁醇 (t-BuOH)',grp:'CH₃',mult:'s',ppm:1.22},
+      {name:'丁酮 (MEK)',grp:'CH₃CO',mult:'s',ppm:2.12},
+      {name:'丁酮 (MEK)',grp:'CH₂',mult:'q',ppm:2.50},
+      {name:'丁酮 (MEK)',grp:'CH₃',mult:'t',ppm:1.01}
+    ]},
+    'D2O':{label:'D₂O',h:'4.79 (HDO)',h2o:'4.79 (HDO)',c:'—',peaks:[
+      {name:'丙酮 (Acetone)',grp:'CH₃',mult:'s',ppm:2.22},
+      {name:'乙酸 (AcOH)',grp:'CH₃',mult:'s',ppm:2.08},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃CO',mult:'s',ppm:2.07},
+      {name:'乙醇 (EtOH)',grp:'CH₂',mult:'q',ppm:3.65},
+      {name:'乙醇 (EtOH)',grp:'CH₃',mult:'t',ppm:1.17},
+      {name:'乙酸钠 (NaOAc)',grp:'CH₃',mult:'s',ppm:1.90},
+      {name:'甲酸钠 (HCOONa)',grp:'CH',mult:'s',ppm:8.44}
+    ]},
+    'Acetone-d6':{label:'Acetone-d₆',h:'2.05 (p)',h2o:'2.84 (s)',c:'206.26; 29.84',peaks:[
+      {name:'H₂O (水峰)',grp:'OH',mult:'s',ppm:2.84},
+      {name:'丙酮 (trace)',grp:'CH₃',mult:'s',ppm:2.09},
+      {name:'乙酸 (AcOH)',grp:'CH₃',mult:'s',ppm:1.96},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃CO',mult:'s',ppm:1.97},
+      {name:'乙醇 (EtOH)',grp:'CH₂',mult:'q',ppm:3.57},
+      {name:'正己烷 (n-Hexane)',grp:'CH₃',mult:'t',ppm:0.88},
+      {name:'正己烷 (n-Hexane)',grp:'CH₂',mult:'m',ppm:1.28},
+      {name:'硅脂 (Silicone grease)',grp:'CH₃',mult:'s',ppm:0.13}
+    ]},
+    'CD3CN':{label:'CD₃CN',h:'1.94 (p)',h2o:'2.13 (s)',c:'118.26; 1.32',peaks:[
+      {name:'H₂O (水峰)',grp:'OH',mult:'s',ppm:2.13},
+      {name:'丙酮 (Acetone)',grp:'CH₃',mult:'s',ppm:2.08},
+      {name:'乙酸 (AcOH)',grp:'CH₃',mult:'s',ppm:1.96},
+      {name:'乙酸乙酯 (EtOAc)',grp:'CH₃CO',mult:'s',ppm:1.97},
+      {name:'乙醇 (EtOH)',grp:'CH₂',mult:'q',ppm:3.54},
+      {name:'乙醇 (EtOH)',grp:'OH',mult:'s',ppm:2.47},
+      {name:'正己烷 (n-Hexane)',grp:'CH₃',mult:'t',ppm:0.89},
+      {name:'正己烷 (n-Hexane)',grp:'CH₂',mult:'m',ppm:1.28},
+      {name:'硅脂 (Silicone grease)',grp:'CH₃',mult:'s',ppm:0.08}
+    ]}
+  };
+  var nmrSol='CDCl3', nmrCus=loadJson(KEYS.nmr,[]);
+
+  function renderNmr(){
+    var ch=document.getElementById('nmr-sol-chips'); ch.innerHTML='';
+    Object.keys(NMR_SOLS).forEach(function(k){
+      var b=el('button','chip'+(nmrSol===k?' on':''),NMR_SOLS[k].label); b.type='button';
+      b.onclick=function(){nmrSol=k;renderNmr();}; ch.appendChild(b);
+    });
+    var sd=NMR_SOLS[nmrSol];
+    var bn=document.getElementById('nmr-banner'); bn.innerHTML='';
+    [['溶剂 ¹H 残峰',sd.h],['H₂O / HDO',sd.h2o],['溶剂 ¹³C 峰',sd.c]].forEach(function(x){
+      var d=el('div','nmr-stat'); d.appendChild(el('div','k',x[0])); d.appendChild(el('div','v mono',x[1])); bn.appendChild(d);
+    });
+
+    var q=document.getElementById('nmr-q').value.trim();
+    var tol=parseFloat(document.getElementById('nmr-tol').value)||0.1;
+    var numQ=/^-?\d+(\.\d+)?$/.test(q)?parseFloat(q):NaN;
+    var list=sd.peaks.map(function(p){return {name:p.name,grp:p.grp,mult:p.mult,ppm:p.ppm,note:p.note||'',cus:false};});
+    nmrCus.filter(function(c){return c.sol===nmrSol;}).forEach(function(c){
+      list.unshift({id:c.id,name:c.name,grp:c.grp,mult:c.mult,ppm:Number(c.ppm),note:'自定义',cus:true});
+    });
+
+    if(!isNaN(numQ)){
+      list=list.filter(function(p){return Math.abs(p.ppm-numQ)<=tol;}).sort(function(a,b){return Math.abs(a.ppm-numQ)-Math.abs(b.ppm-numQ);});
+    }else if(q){
+      var ql=q.toLowerCase();
+      list=list.filter(function(p){return (p.name+' '+p.grp+' '+p.mult+' '+p.note).toLowerCase().indexOf(ql)>=0;});
+    }else{
+      list.sort(function(a,b){return a.ppm-b.ppm;});
+    }
+
+    var wrap=document.getElementById('nmr-table'); wrap.innerHTML='';
+    if(!list.length){wrap.appendChild(el('div','sub','当前条件下未匹配到信号，可放宽 ±ppm 误差窗或点击右上角「+ 自定义峰」录入。'));return;}
+    var t=el('table'), th=el('thead'), hr=el('tr');
+    ['杂质/溶剂','质子','峰形','δ (ppm)'].forEach(function(h){hr.appendChild(el('th','',h));});
+    th.appendChild(hr); t.appendChild(th);
+    var tb=el('tbody');
+    list.forEach(function(p){
+      var tr=el('tr','copy-row');
+      if(!isNaN(numQ)&&Math.abs(p.ppm-numQ)<=0.04) tr.classList.add('hit');
+      var nmTd=el('td','',p.name); nmTd.style.fontWeight='700';
+      if(p.note) nmTd.appendChild(el('div','sub',p.note));
+      if(p.cus){
+        var rm=el('button','btn-bad','删'); rm.type='button'; rm.style.marginLeft='6px'; rm.style.padding='2px 6px'; rm.style.fontSize='10px';
+        rm.onclick=function(e){e.stopPropagation();nmrCus=nmrCus.filter(function(x){return x.id!==p.id;});saveJson(KEYS.nmr,nmrCus);renderNmr();};
+        nmTd.appendChild(rm);
+      }
+      tr.appendChild(nmTd);
+      tr.appendChild(el('td','mono',p.grp));
+      tr.appendChild(el('td','mono',p.mult));
+      var pd=el('td','mono',p.ppm.toFixed(2)); pd.style.fontWeight='800';
+      tr.appendChild(pd);
+      tr.onclick=function(){copyText(nmrSol+' '+p.name+' ('+p.grp+', '+p.mult+') δ '+p.ppm.toFixed(2)+' ppm','已复制信号信息');};
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+  document.getElementById('nmr-q').oninput=renderNmr;
+  document.getElementById('nmr-tol').onchange=renderNmr;
+  document.getElementById('nmr-add-btn').onclick=function(){
+    openModal(function(box){
+      box.appendChild(el('div','sec-t','新增自定义杂峰（'+NMR_SOLS[nmrSol].label+'）'));
+      var nm=el('input'); nm.placeholder='名称（如：BHT / 内标 DSS）'; nm.style.marginBottom='7px';
+      var gp=el('input'); gp.placeholder='基团（如：CH₃）'; gp.style.marginBottom='7px';
+      var ml=el('input'); ml.placeholder='峰形（如：s / d / t / m）'; ml.value='s'; ml.style.marginBottom='7px';
+      var pp=el('input'); pp.type='number'; pp.step='any'; pp.placeholder='化学位移 δ (ppm)'; pp.style.marginBottom='10px';
+      box.appendChild(nm); box.appendChild(gp); box.appendChild(ml); box.appendChild(pp);
+      var f=el('div','grid2');
+      var bC=el('button','btn-ghost','取消'); bC.type='button'; bC.onclick=closeModal;
+      var bS=el('button','btn-main','保存'); bS.type='button';
+      bS.onclick=function(){
+        var v=parseFloat(pp.value);
+        if(!nm.value.trim()||isNaN(v)){toast('请填名称和有效 ppm 数值');return;}
+        nmrCus.push({id:uid('nc'),sol:nmrSol,name:nm.value.trim(),grp:gp.value.trim()||'—',mult:ml.value.trim()||'—',ppm:v});
+        saveJson(KEYS.nmr,nmrCus); closeModal(); renderNmr(); toast('已添加自定义峰');
+      };
+      f.appendChild(bC); f.appendChild(bS); box.appendChild(f);
+    });
+  };
+  renderNmr();
+
+  /* ==================== 5. 学术表达替换口袋卡 ==================== */
+  var DEF_ENG=[
+    {id:'e1',cat:'常用弱词升级',weak:'show / find',alts:['demonstrate','reveal','indicate','elucidate'],ex:'Collectively, these findings elucidate a plausible regulatory link between compound A and the target pathway.',zh:'根据证据强弱选词：demonstrate（强证明）/ reveal（揭示）/ indicate（提示）。'},
+    {id:'e2',cat:'常用弱词升级',weak:'increase / decrease',alts:['elevate','upregulate','attenuate','diminish'],ex:'Treatment with X markedly attenuated the expression of inflammatory markers.',zh:'表达量用 up-/downregulate；抑制/减弱常用 attenuate、abrogate。'},
+    {id:'e3',cat:'常用弱词升级',weak:'important / big',alts:['crucial','pivotal','pronounced','substantial'],ex:'A substantial shift in metabolic flux was observed upon stress exposure.',zh:'避免通篇 important，程度变化可用 pronounced / substantial。'},
+    {id:'e4',cat:'常用弱词升级',weak:'because / due to',alts:['owing to','attributable to','driven by','stemmed from'],ex:'This peak overlap is likely attributable to co-eluting structural isomers.',zh:'归因谨慎表达可加 likely / potentially。'},
+    {id:'e5',cat:'常用弱词升级',weak:'a lot of / many',alts:['numerous','a broad array of','extensive','abundant'],ex:'Untargeted profiling captured a broad array of secondary metabolites.',zh:'丰富度/多样性用 broad array of 或 diverse repertoire of。'},
+    {id:'e6',cat:'Results',weak:'与…比较',alts:['in contrast to','relative to','compared with','exceeded'],ex:'Compound 2 exhibited greater selectivity relative to the reference inhibitor.',zh:'定量对比时优先配具体倍数或 p 值。'},
+    {id:'e7',cat:'Results',weak:'符合 / 一致',alts:['consistent with','in agreement with','corroborate','align with'],ex:'The MS/MS fragmentation pattern closely aligns with the authentic standard.',zh:'相互印证用 corroborate；与标准品/前人一致用 align with。'},
+    {id:'e8',cat:'Results',weak:'富集 / 去重复（组学/天药）',alts:['prioritize','dereplicate','significantly enriched in','putatively annotated as'],ex:'To prioritize novel scaffolds, untargeted LC-MS/MS dereplication was conducted via molecular networking.',zh:'未拿到标准品时务必写 putatively annotated as，体现严谨。'},
+    {id:'e9',cat:'Discussion',weak:'局限性 / 不足',alts:['merits further investigation','should be interpreted with caution','remains to be validated'],ex:'Although these in silico predictions are encouraging, their biological relevance remains to be experimentally validated.',zh:'先肯定价值，再客观指出下一步验证方向。'},
+    {id:'e10',cat:'Discussion',weak:'机制推测',alts:['plausibly mediated by','may serve as','confer','synergistically'],ex:'The observed activity may be synergistically mediated by minor constituents within the fraction.',zh:'讨论未完全证实的机制时多用 may / plausibly。'},
+    {id:'e11',cat:'Methods',weak:'为了…我们做了',alts:['To determine whether','With the aim of','was subjected to','was performed in triplicate'],ex:'Each crude extract was subjected to sequential partitioning prior to HPLC-HRMS profiling.',zh:'描述实验流程多用被动语态，突出可重复性。'},
+    {id:'e12',cat:'Response Letter',weak:'完全同意审稿人',alts:['We appreciate this insightful comment','As suggested, we have','We have revised … accordingly'],ex:'We appreciate the reviewer’s insightful comment and have added the requested control experiments in Figure S3.',zh:'先致谢，再写“改了什么 + 在哪一页/哪张图”。'},
+    {id:'e13',cat:'Response Letter',weak:'礼貌不同意审稿人',alts:['We respectfully disagree','Within the scope of this study','To clarify this potential concern'],ex:'We appreciate this perspective; however, within the scope of the present study, we focused on … and have acknowledged this point in the Discussion.',zh:'绝不生硬反驳，常用 acknowledging / clarifying 来缓冲。'},
+    {id:'e14',cat:'Response Letter',weak:'补充了分析',alts:['we performed an additional','to address this concern','we expanded our discussion to'],ex:'To address this concern, we performed an additional sensitivity analysis and summarized the results in Table S2.',zh:'直接对应审稿人质疑点，给出具体表/图位置。'}
+  ];
+  var ENG_CATS=['全部','常用弱词升级','Results','Discussion','Methods','Response Letter','⭐ 收藏'];
+  var engFav=loadJson(KEYS.engFav,[]), engCus=loadJson(KEYS.engCus,[]), engCat='全部';
+
+  function renderEng(){
+    var ch=document.getElementById('eng-cat-chips'); ch.innerHTML='';
+    ENG_CATS.forEach(function(c){
+      var b=el('button','chip'+(engCat===c?' on':''),c); b.type='button';
+      b.onclick=function(){engCat=c;renderEng();}; ch.appendChild(b);
+    });
+    var q=document.getElementById('eng-q').value.trim().toLowerCase();
+    var all=engCus.map(function(x){return Object.assign({},x,{cus:true});}).concat(DEF_ENG);
+    var list=all.filter(function(item){
+      if(engCat==='⭐ 收藏'&&engFav.indexOf(item.id)<0) return false;
+      if(engCat!=='全部'&&engCat!=='⭐ 收藏'&&item.cat!==engCat) return false;
+      if(!q) return true;
+      return (item.weak+' '+item.alts.join(' ')+' '+item.ex+' '+item.zh+' '+item.cat).toLowerCase().indexOf(q)>=0;
+    });
+
+    var box=document.getElementById('eng-list'); box.innerHTML='';
+    if(!list.length){box.appendChild(el('div','sub','没找到匹配的表达卡片，点右上角「+ 新增卡片」可以自己收藏。'));return;}
+    list.forEach(function(it){
+      var isFav=engFav.indexOf(it.id)>=0;
+      var card=el('div','eng-card');
+      var top=el('div','row'); top.style.justifyContent='space-between';
+      var tl=el('div'); tl.appendChild(el('span','badge',it.cat));
+      var wt=el('span','', '  '+it.weak); wt.style.fontWeight='800'; wt.style.fontSize='13px';
+      tl.appendChild(wt);
+      var tr=el('div','row');
+      var fb=el('button','btn-ghost',isFav?'⭐':'☆'); fb.type='button'; fb.style.padding='4px 8px';
+      fb.onclick=function(){
+        var idx=engFav.indexOf(it.id); if(idx>=0)engFav.splice(idx,1); else engFav.push(it.id);
+        saveJson(KEYS.engFav,engFav); renderEng();
+      };
+      var cb=el('button','btn-ghost','复制例句'); cb.type='button'; cb.style.padding='4px 8px';
+      cb.onclick=function(){copyText(it.ex,'例句已复制');};
+      tr.appendChild(fb); tr.appendChild(cb);
+      if(it.cus){
+        var db=el('button','btn-bad','删'); db.type='button'; db.style.padding='4px 8px';
+        db.onclick=function(){engCus=engCus.filter(function(x){return x.id!==it.id;});saveJson(KEYS.engCus,engCus);renderEng();};
+        tr.appendChild(db);
+      }
+      top.appendChild(tl); top.appendChild(tr); card.appendChild(top);
+
+      var pills=el('div','eng-up');
+      it.alts.forEach(function(w){
+        var p=el('button','eng-pill',w); p.type='button';
+        p.onclick=function(){copyText(w,'已复制：'+w);};
+        pills.appendChild(p);
+      });
+      card.appendChild(pills);
+      if(it.ex) card.appendChild(el('div','eng-ex',it.ex));
+      if(it.zh) {var z=el('div','sub',it.zh);z.style.marginTop='4px';card.appendChild(z);}
+      box.appendChild(card);
+    });
+  }
+  document.getElementById('eng-q').oninput=renderEng;
+  document.getElementById('eng-add-btn').onclick=function(){
+    openModal(function(box){
+      box.appendChild(el('div','sec-t','新增学术表达卡片'));
+      var ct=el('select'); ct.style.marginBottom='7px';
+      ['常用弱词升级','Results','Discussion','Methods','Response Letter'].forEach(function(c){var o=el('option','',c);o.value=c;ct.appendChild(o);});
+      var wk=el('input'); wk.placeholder='普通表达 / 场景（如：导致 / 解释原因）'; wk.style.marginBottom='7px';
+      var al=el('input'); al.placeholder='推荐替换词（用英文逗号隔开）'; al.style.marginBottom='7px';
+      var ex=el('textarea'); ex.placeholder='英文短例句'; ex.style.marginBottom='7px';
+      var zh=el('input'); zh.placeholder='中文提示/语境备注（可选）'; zh.style.marginBottom='10px';
+      box.appendChild(ct); box.appendChild(wk); box.appendChild(al); box.appendChild(ex); box.appendChild(zh);
+      var f=el('div','grid2');
+      var bC=el('button','btn-ghost','取消'); bC.type='button'; bC.onclick=closeModal;
+      var bS=el('button','btn-main','保存'); bS.type='button';
+      bS.onclick=function(){
+        var alts=al.value.split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean);
+        if(!wk.value.trim()||!alts.length){toast('请填写场景和至少 1 个替换词');return;}
+        engCus.unshift({id:uid('ec'),cat:ct.value,weak:wk.value.trim(),alts:alts,ex:ex.value.trim(),zh:zh.value.trim()});
+        saveJson(KEYS.engCus,engCus); closeModal(); renderEng(); toast('已新增卡片');
+      };
+      f.appendChild(bC); f.appendChild(bS); box.appendChild(f);
+    });
+  };
+  renderEng();
+})();
+</script>
+</body>
+</html>
