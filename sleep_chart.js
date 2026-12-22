@@ -1,4 +1,4 @@
-/* 每日打卡助手 · 月历页独立睡眠记录与 7 天丰富柱形图
+/* 每日打卡助手 · 月历页独立睡眠记录与 7 天丰富柱形图（支持历史日期翻页补录）
  * 特性：一周 7 天全算 · 7h 达标线 · 睡眠债与早睡星轻激励（不扣萝卜币）· 时长/时段双视图
  * 独立挂载：自动插入「近 10 个工作日工时」卡片正下方，不修改主存档。
  */
@@ -93,6 +93,10 @@
     '.sl-alert.good{background:#fff4e6;border:1px solid #f5d8b3;color:#b85e16;}',
     'body.tld-dark .sl-alert.warn{background:#1a293a;border-color:#2e4a66;color:#9fc9f2;}',
     'body.tld-dark .sl-alert.good{background:#302518;border-color:#694d29;color:#f5c589;}',
+
+    '.sl-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:12px;}',
+    '.sl-nav input[type=date]{border:1px solid #c9d8e6;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:700;background:#fff;color:#1f2c3a;}',
+    'body.tld-dark .sl-nav input[type=date]{background:#1c2936;border-color:#354a5e;color:#e6f0f8;}',
 
     '.sl-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f4f8fc;border:1px solid #dce7f2;border-radius:13px;padding:9px 10px;margin-bottom:8px;}',
     'body.tld-dark .sl-inputs{background:#121c26;border-color:#263849;}',
@@ -314,6 +318,11 @@
       + '  </div>'
       + '</div>'
       + alertHtml
+      + '<div class="sl-nav">'
+      + '  <button type="button" class="sl-copy-btn" id="sl-prev-w">‹ 前7天</button>'
+      + '  <input type="date" id="sl-pick-d" value="' + activeDate + '">'
+      + '  <button type="button" class="sl-copy-btn" id="sl-next-w">后7天 ›</button>'
+      + '</div>'
       + '<div class="sl-inputs">'
       + '  <div class="sl-inp-box">'
       + '    <div class="sl-inp-lbl"><span>🌙 入睡 (' + activeDate.slice(5) + ')</span><button type="button" class="sl-now-btn" id="sl-now-s">此刻</button></div>'
@@ -361,6 +370,16 @@
       }
       render();
     }
+
+    card.querySelector('#sl-pick-d').onchange = function () {
+      if (this.value) { lastActiveDate = this.value; tipText = ''; render(); }
+    };
+    card.querySelector('#sl-prev-w').onclick = function () {
+      lastActiveDate = shiftDate(activeDate, -7); tipText = ''; render();
+    };
+    card.querySelector('#sl-next-w').onclick = function () {
+      lastActiveDate = shiftDate(activeDate, 7); tipText = ''; render();
+    };
 
     card.querySelector('#sl-inp-s').onchange = function () { saveEntry(this.value, card.querySelector('#sl-inp-w').value); };
     card.querySelector('#sl-inp-w').onchange = function () { saveEntry(card.querySelector('#sl-inp-s').value, this.value); };
